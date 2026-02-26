@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { useCardStore } from '@/stores/cardStore'
-import { restrictionCopyCount } from '@/generated/constants'
+import { restrictionCopyCount, type Restriction } from '@/generated/constants'
 
 interface DeckCardPoolProps {
   onAdd: (cardNo: number) => void
@@ -28,7 +28,7 @@ export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolP
       {ownedCards.map((card) => {
         const owned = ownedCount(card.card_no)
         const inDeck = cardCountInDeck(card.card_no)
-        const maxCopies = restrictionCopyCount(card.restriction as any)
+        const maxCopies = restrictionCopyCount(card.restriction as Restriction)
         const canAdd = !deckFull && inDeck < owned && inDeck < maxCopies
 
         return (

@@ -1,4 +1,4 @@
-import { useGW } from '@/contexts/GameSizeContext'
+import { useGW } from '@/hooks/useGW'
 
 /** Card width as ratio of game width */
 const CARD_W_RATIO = 0.162

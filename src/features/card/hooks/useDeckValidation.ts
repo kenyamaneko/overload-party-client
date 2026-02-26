@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useCardStore } from '@/stores/cardStore'
-import { INITIAL_VALUES, restrictionCopyCount } from '@/generated/constants'
+import { INITIAL_VALUES, restrictionCopyCount, type Restriction } from '@/generated/constants'
 
 interface ValidationResult {
   isValid: boolean
@@ -39,7 +39,7 @@ export function useDeckValidation(cards: number[]): ValidationResult {
       }
 
       // Restriction check
-      const maxCopies = restrictionCopyCount(def.restriction as any)
+      const maxCopies = restrictionCopyCount(def.restriction as Restriction)
       if (count > maxCopies) {
         errors.push(`${def.card_name}: max ${maxCopies} copies (${def.restriction})`)
       }

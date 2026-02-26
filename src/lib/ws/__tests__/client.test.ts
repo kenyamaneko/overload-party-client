@@ -89,7 +89,7 @@ describe('createWSClient', () => {
     // These should not throw even when disconnected
     expect(() => client.sendMatchmakingStart('deck-1')).not.toThrow()
     expect(() => client.sendMatchmakingCancel()).not.toThrow()
-    expect(() => client.sendGameEnter('game-1')).not.toThrow()
+    expect(() => client.sendGameEnter('game-1', 'deck-1')).not.toThrow()
     expect(() => client.sendPing()).not.toThrow()
   })
 })

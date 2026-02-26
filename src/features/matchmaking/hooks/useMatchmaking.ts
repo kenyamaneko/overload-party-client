@@ -9,7 +9,6 @@ export function useMatchmaking() {
   const currentGameId = useGameStore((s) => s.currentGameId)
   const resetGame = useGameStore((s) => s.resetGame)
   const battleReset = useBattleStore((s) => s.reset)
-  const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
   const [elapsed, setElapsed] = useState(0)
   const timerRef = useRef<ReturnType<typeof setInterval>>(undefined)
 

@@ -47,6 +47,8 @@ export const api = {
   getPlayerInfo: () => apiGet<PlayerInfo>(`/api/v1/players/${getUid()}`),
   getBattleLimit: () => apiGet<{ daily_count: number; daily_limit: number }>(`/api/v1/players/${getUid()}/battle-limit`),
   selectFaction: (faction: string) => apiPost<PlayerProfile>(`/api/v1/players/${getUid()}/select-faction`, { faction }),
+  setPlayerName: (name: string) => apiPut<PlayerProfile>(`/api/v1/players/${getUid()}/name`, { name }),
+  selectMotivation: (motivation: string) => apiPost<PlayerProfile>(`/api/v1/players/${getUid()}/select-motivation`, { motivation }),
 
   // Announcements & Tips (not yet implemented on server — will return errors, stores fall back to mock)
   getAnnouncements: () => apiGet<AnnouncementItem[]>('/api/v1/announcements'),

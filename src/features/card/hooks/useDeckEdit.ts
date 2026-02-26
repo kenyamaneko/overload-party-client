@@ -26,13 +26,15 @@ export function useDeckEdit(deckId: string) {
     }
   }, [decks.length, allCards.length, fetchDecks, fetchAllCards, fetchOwnedCards])
 
-  // Sync when deck loads
+  // Sync local state when deck data arrives from store
+  const deckIdFromStore = deck?.deck_id
   useEffect(() => {
     if (deck) {
       setCards(deck.card_nos ?? [])
       setName(deck.deck_name)
     }
-  }, [deck])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deckIdFromStore])
 
   const addCard = useCallback(
     (cardNo: number) => {

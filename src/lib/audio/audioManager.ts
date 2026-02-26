@@ -82,9 +82,9 @@ export function playSE(sound: SESound) {
   se.play()
 }
 
-/** Set global SE volume (handled per-sound via settingsStore) */
-export function setSEVolume(_volume: number) {
-  // Volume is read from settingsStore at play time
+/** Set global SE volume — no-op: volume is read from settingsStore at play time */
+export function setSEVolume() {
+  // intentionally empty
 }
 
 /** Mute/unmute all audio */

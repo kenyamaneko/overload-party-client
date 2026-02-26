@@ -1,5 +1,5 @@
 import type { HandCard as HandCardType } from '@/types/game'
-import { useGW } from '@/contexts/GameSizeContext'
+import { useGW } from '@/hooks/useGW'
 import { HandCard } from './HandCard'
 
 /** Card width as ratio of game width */
