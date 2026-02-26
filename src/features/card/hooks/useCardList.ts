@@ -1,0 +1,90 @@
+import { useState, useMemo, useEffect } from 'react'
+import { useCardStore } from '@/stores/cardStore'
+import type { CardType } from '@/types/card'
+import type { FactionId } from '@/types/api'
+
+export type SortKey = 'card_no' | 'name' | 'cost' | 'throughput'
+export type OwnershipFilter = 'all' | 'owned' | 'not_owned'
+
+export function useCardList() {
+  const allCards = useCardStore((s) => s.allCards)
+  const isOwned = useCardStore((s) => s.isOwned)
+  const fetchAllCards = useCardStore((s) => s.fetchAllCards)
+  const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)
+  const isLoading = useCardStore((s) => s.isLoading)
+
+  const [factionFilter, setFactionFilter] = useState<FactionId | 'neutral' | 'all'>('all')
+  const [typeFilter, setTypeFilter] = useState<CardType | 'all'>('all')
+  const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all')
+  const [sortKey, setSortKey] = useState<SortKey>('card_no')
+  const [searchQuery, setSearchQuery] = useState('')
+
+  useEffect(() => {
+    if (allCards.length === 0) {
+      fetchAllCards()
+      fetchOwnedCards()
+    }
+  }, [allCards.length, fetchAllCards, fetchOwnedCards])
+
+  const filteredCards = useMemo(() => {
+    let cards = [...allCards]
+
+    // Faction filter
+    if (factionFilter !== 'all') {
+      cards = cards.filter((c) => c.faction === factionFilter)
+    }
+
+    // Type filter
+    if (typeFilter !== 'all') {
+      cards = cards.filter((c) => c.card_type === typeFilter)
+    }
+
+    // Ownership filter
+    if (ownershipFilter === 'owned') {
+      cards = cards.filter((c) => isOwned(c.card_no))
+    } else if (ownershipFilter === 'not_owned') {
+      cards = cards.filter((c) => !isOwned(c.card_no))
+    }
+
+    // Search
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase()
+      cards = cards.filter(
+        (c) =>
+          c.card_name.toLowerCase().includes(q) ||
+          c.effect_text.toLowerCase().includes(q),
+      )
+    }
+
+    // Sort
+    cards.sort((a, b) => {
+      switch (sortKey) {
+        case 'name':
+          return a.card_name.localeCompare(b.card_name)
+        case 'cost':
+          return a.stats.deploy_cost - b.stats.deploy_cost
+        case 'throughput':
+          return b.stats.throughput - a.stats.throughput
+        default:
+          return a.card_no - b.card_no
+      }
+    })
+
+    return cards
+  }, [allCards, factionFilter, typeFilter, ownershipFilter, sortKey, searchQuery, isOwned])
+
+  return {
+    cards: filteredCards,
+    isLoading,
+    factionFilter,
+    setFactionFilter,
+    typeFilter,
+    setTypeFilter,
+    ownershipFilter,
+    setOwnershipFilter,
+    sortKey,
+    setSortKey,
+    searchQuery,
+    setSearchQuery,
+  }
+}

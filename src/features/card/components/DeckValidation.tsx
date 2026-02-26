@@ -1,0 +1,27 @@
+import { useDeckValidation } from '../hooks/useDeckValidation'
+
+interface DeckValidationProps {
+  cards: number[]
+}
+
+export function DeckValidation({ cards }: DeckValidationProps) {
+  const { isValid, errors } = useDeckValidation(cards)
+
+  if (isValid) {
+    return (
+      <div className="text-xs text-op-success py-1">
+        Deck is valid
+      </div>
+    )
+  }
+
+  return (
+    <div className="space-y-1">
+      {errors.map((err, i) => (
+        <div key={i} className="text-xs text-op-error py-0.5">
+          {err}
+        </div>
+      ))}
+    </div>
+  )
+}

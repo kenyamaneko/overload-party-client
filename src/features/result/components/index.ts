@@ -1,0 +1,1 @@
+export { BattleResultPage } from './BattleResultPage'

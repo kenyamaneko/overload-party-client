@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-op-primary: #a3d6ff;
+  --color-op-bg-dark: #1a1b26;
+  --color-op-bg-darker: #16161e;
+  --color-op-text: #a9b1d6;
+  --color-op-accent: #7aa2f7;
+  --color-op-success: #9ece6a;
+  --color-op-warning: #e0af68;
+  --color-op-error: #f7768e;
+  --color-faction-sws: #3b82f6;
+  --color-faction-aozora: #38bdf8;
+  --color-faction-guruguru: #a78bfa;
+  --color-faction-miracle: #f472b6;
+}
+
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/* Safe area padding for Capacitor (notch / home indicator) */
+.safe-area-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Battle field slot pulse animation */
+@keyframes slot-pulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 200, 255, 0.1); }
+  50% { box-shadow: 0 0 30px rgba(0, 200, 255, 0.25); }
+}
+
+/* Card selection glow */
+@keyframes select-glow {
+  0%, 100% { border-color: rgba(0, 200, 255, 0.8); box-shadow: 0 0 10px rgba(0, 200, 255, 0.3); }
+  50% { border-color: rgba(0, 200, 255, 0.4); box-shadow: 0 0 5px rgba(0, 200, 255, 0.1); }
+}
+
+/* Card placement animation */
+@keyframes card-place {
+  0% { transform: translateY(40px) scale(0.5) rotate(8deg); opacity: 0; }
+  100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Placement ring effect */
+@keyframes place-ring {
+  0% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(2); opacity: 0; }
+}

@@ -1,0 +1,76 @@
+import { useState, useCallback, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useDeckStore } from '@/stores/deckStore'
+import { useCardStore } from '@/stores/cardStore'
+import { INITIAL_VALUES } from '@/generated/constants'
+
+export function useDeckEdit(deckId: string) {
+  const navigate = useNavigate()
+  const decks = useDeckStore((s) => s.decks)
+  const updateDeck = useDeckStore((s) => s.updateDeck)
+  const fetchDecks = useDeckStore((s) => s.fetchDecks)
+  const allCards = useCardStore((s) => s.allCards)
+  const fetchAllCards = useCardStore((s) => s.fetchAllCards)
+  const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)
+
+  const deck = decks.find((d) => d.deck_id === deckId)
+  const [cards, setCards] = useState<number[]>(deck?.card_nos ?? [])
+  const [name, setName] = useState(deck?.deck_name ?? '')
+  const [isSaving, setIsSaving] = useState(false)
+
+  useEffect(() => {
+    if (decks.length === 0) fetchDecks()
+    if (allCards.length === 0) {
+      fetchAllCards()
+      fetchOwnedCards()
+    }
+  }, [decks.length, allCards.length, fetchDecks, fetchAllCards, fetchOwnedCards])
+
+  // Sync when deck loads
+  useEffect(() => {
+    if (deck) {
+      setCards(deck.card_nos ?? [])
+      setName(deck.deck_name)
+    }
+  }, [deck])
+
+  const addCard = useCallback(
+    (cardNo: number) => {
+      if (cards.length >= INITIAL_VALUES.deckSize) return
+      setCards((prev) => [...prev, cardNo])
+    },
+    [cards.length],
+  )
+
+  const removeCard = useCallback((cardNo: number) => {
+    setCards((prev) => {
+      const idx = prev.lastIndexOf(cardNo)
+      if (idx === -1) return prev
+      return [...prev.slice(0, idx), ...prev.slice(idx + 1)]
+    })
+  }, [])
+
+  const cardCountInDeck = useCallback(
+    (cardNo: number) => cards.filter((c) => c === cardNo).length,
+    [cards],
+  )
+
+  const save = useCallback(async () => {
+    setIsSaving(true)
+    await updateDeck(deckId, { deck_name: name, card_ids: cards.map(String) })
+    setIsSaving(false)
+    navigate('/decks')
+  }, [deckId, name, cards, updateDeck, navigate])
+
+  return {
+    deck,
+    cards,
+    name,
+    setName,
+    addCard,
+    removeCard,
+    cardCountInDeck,
+    save,
+    isSaving,
+  }
+}

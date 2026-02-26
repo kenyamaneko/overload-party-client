@@ -1,0 +1,44 @@
+{
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "files.exclude": {
+    "**/.DS_Store": true,
+    "**/.git": true,
+    "node_modules/": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "tsconfig.json": "tsconfig.*.json",
+    "package.json": "package-lock.json, vite.config.ts, vitest.config.ts, eslint.config.js, capacitor.config.ts"
+  },
+  "typescript.tsdk": "node_modules/typescript/lib",
+
+  // ワークスペースのデザイン設定
+  "workbench.colorCustomizations": {
+    // --- ベースの背景色 ---
+    "editor.background": "#1a1b26",
+    "sideBar.background": "#16161e",
+    "sideBar.foreground": "#a9b1d6",
+
+    // --- タイトルバー（アクティブ）：透明感のあるアイスブルー ---
+    "titleBar.activeBackground": "#a3d6ff",
+    "titleBar.activeForeground": "#1a1b26",
+
+    // --- タイトルバー（非アクティブ） ---
+    "titleBar.inactiveBackground": "#a3d6ff88",
+    "titleBar.inactiveForeground": "#1a1b26aa",
+
+    // --- ステータスバー（下のバー） ---
+    "statusBar.background": "#a3d6ff",
+    "statusBar.foreground": "#1a1b26",
+
+    // --- その他のアクセント ---
+    "activityBar.foreground": "#a3d6ff",
+    "activityBarBadge.background": "#a3d6ff",
+    "editorCursor.foreground": "#a3d6ff",
+    "tab.activeBorder": "#a3d6ff"
+  }
+}

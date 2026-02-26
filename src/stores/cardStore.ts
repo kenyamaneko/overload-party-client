@@ -1,0 +1,55 @@
+import { create } from 'zustand'
+import { devtools } from 'zustand/middleware'
+import type { CardDefinition, OwnedCard } from '@/types/card'
+import { api } from '@/lib/api'
+
+
+export interface CardState {
+  allCards: CardDefinition[]
+  ownedCards: OwnedCard[]
+  isLoading: boolean
+
+  fetchAllCards: () => Promise<void>
+  fetchOwnedCards: () => Promise<void>
+  isOwned: (cardNo: number) => boolean
+  ownedCount: (cardNo: number) => number
+}
+
+export const useCardStore = create<CardState>()(
+  devtools(
+    (set, get) => ({
+      allCards: [],
+      ownedCards: [],
+      isLoading: false,
+
+      fetchAllCards: async () => {
+        set({ isLoading: true }, undefined, 'card/fetchAllCards:start')
+        const res = await api.getAllCards()
+        if (res.ok && res.data) {
+          set({ allCards: res.data, isLoading: false }, undefined, 'card/fetchAllCards:ok')
+        } else {
+          console.error('[CardStore] fetchAllCards failed:', res.error)
+          set({ isLoading: false }, undefined, 'card/fetchAllCards:error')
+        }
+      },
+
+      fetchOwnedCards: async () => {
+        const res = await api.getOwnedCards()
+        if (res.ok && res.data) {
+          set({ ownedCards: res.data }, undefined, 'card/fetchOwnedCards:ok')
+        } else {
+          console.error('[CardStore] fetchOwnedCards failed:', res.error)
+        }
+      },
+
+      isOwned: (cardNo) => {
+        return get().ownedCards.some((c) => c.card_no === cardNo && c.count > 0)
+      },
+
+      ownedCount: (cardNo) => {
+        return get().ownedCards.find((c) => c.card_no === cardNo)?.count ?? 0
+      },
+    }),
+    { name: 'CardStore' },
+  ),
+)

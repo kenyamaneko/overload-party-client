@@ -1,0 +1,152 @@
+// ================================================================
+// WebSocket Protocol Types
+// Unity の WSMessage.cs / ActionRequests.cs からの移植
+// ================================================================
+
+import type { Zone, GameActionType, InstanceFamily } from '../generated/constants'
+import type { ClientGameState } from './game'
+
+export type { GameActionType } from '../generated/constants'
+
+// --- Envelope ---
+
+export type WSEnvelope =
+  | { type: 'match_found'; data: MatchFoundMessage }
+  | { type: 'game_state'; data: ClientGameState }
+  | { type: 'game_over'; data: GameOverMessage }
+  | { type: 'action_rejected'; data: ActionRejectedMessage }
+  | { type: 'stamp_used'; data: StampUsedMessage }
+  | { type: 'error'; data: ErrorMessage }
+  | { type: 'matchmaking_started' }
+  | { type: 'matchmaking_cancelled' }
+  | { type: 'game_entered' }
+  | { type: 'pong' }
+
+/** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
+export interface UnknownEnvelope {
+  type: string
+  data?: unknown
+}
+
+// --- Client → Server ---
+
+export type ClientMessageType =
+  | 'matchmaking_start'
+  | 'matchmaking_cancel'
+  | 'game_enter'
+  | 'select_starters'
+  | 'game_action'
+  | 'use_stamp'
+  | 'ping'
+
+export interface MatchmakingStartPayload {
+  deck_id: string
+}
+
+export interface GameEnterPayload {
+  game_id: string
+  deck_id: string
+}
+
+export interface SelectStartersPayload {
+  game_id: string
+  frontend_card_no: number
+  backend_card_no: number
+}
+
+export interface GameActionPayload {
+  game_id: string
+  action_type: GameActionType
+  data: Record<string, unknown>
+}
+
+export interface UseStampPayload {
+  game_id: string
+  stamp_no: number
+}
+
+// --- Server → Client ---
+
+export type ServerMessageType =
+  | 'match_found'
+  | 'game_state'
+  | 'game_over'
+  | 'action_rejected'
+  | 'stamp_used'
+  | 'error'
+  | 'matchmaking_started'
+  | 'matchmaking_cancelled'
+  | 'game_entered'
+  | 'pong'
+
+export interface MatchFoundMessage {
+  game_id: string
+  player1_id: string
+  player2_id: string
+}
+
+export interface GameOverMessage {
+  game_id: string
+  winner_num: number
+  win_reason: string
+}
+
+export interface ActionRejectedMessage {
+  game_id: string
+  action_type: string
+  reason: string
+}
+
+export interface StampUsedMessage {
+  game_id: string
+  player_id: string
+  stamp_no: number
+}
+
+export interface ErrorMessage {
+  error_code: string
+  message: string
+  retryable: boolean
+}
+
+// --- Action Request Types ---
+
+export interface CardPosition {
+  zone: Zone
+  index: number
+}
+
+export interface PlayCardRequest {
+  cardInstanceId: string
+  position: CardPosition
+  targetInstanceId?: string
+}
+
+export interface AttackRequest {
+  attackerInstanceId: string
+  targetInstanceId: string
+}
+
+export interface ScaleUpRequest {
+  componentInstanceId: string
+  targetRank: 'medium' | 'large'
+  instanceFamily?: InstanceFamily
+}
+
+export interface DVDistribution {
+  componentInstanceId: string
+  amount: number
+}
+
+export interface DistributeDVRequest {
+  distributions: DVDistribution[]
+}
+
+export interface DiscardHandRequest {
+  cardInstanceIds: string[]
+}
+
+export interface ActivateEffectRequest {
+  instanceId: string
+  targetInstanceId?: string
+}
