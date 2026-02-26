@@ -26,6 +26,13 @@ export interface CardDefinition {
 
 export interface OwnedCard {
   card_no: number
+  illustration_variant: number
+  count: number
+}
+
+export interface DeckCardEntry {
+  card_no: number
+  illustration_variant: number
   count: number
 }
 
@@ -38,20 +45,22 @@ export interface Deck {
   sleeve_no?: number | null
   created_at: string
   updated_at: string
-  /** Client-side enriched field: card numbers in this deck (not part of server Deck response) */
+  /** Server-returned deck card entries */
+  card_entries?: DeckCardEntry[]
+  /** Client-side derived field: card numbers expanded from card_entries */
   card_nos?: number[]
 }
 
 export interface DeckCreateRequest {
   deck_name: string
-  card_ids: string[]
+  cards: DeckCardEntry[]
   playmat_no?: number | null
   sleeve_no?: number | null
 }
 
 export interface DeckUpdateRequest {
   deck_name: string
-  card_ids: string[]
+  cards: DeckCardEntry[]
   playmat_no?: number | null
   sleeve_no?: number | null
 }

@@ -23,7 +23,7 @@ export function DeckListPage() {
 
   async function handleCreate() {
     setIsCreating(true)
-    await createDeck({ deck_name: `New Deck ${decks.length + 1}`, card_ids: [] })
+    await createDeck({ deck_name: `New Deck ${decks.length + 1}`, cards: [] })
     setIsCreating(false)
   }
 

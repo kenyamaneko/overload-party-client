@@ -47,7 +47,10 @@ export const useCardStore = create<CardState>()(
       },
 
       ownedCount: (cardNo) => {
-        return get().ownedCards.find((c) => c.card_no === cardNo)?.count ?? 0
+        // Sum counts across all illustration variants for this card_no
+        return get().ownedCards
+          .filter((c) => c.card_no === cardNo)
+          .reduce((sum, c) => sum + c.count, 0)
       },
     }),
     { name: 'CardStore' },

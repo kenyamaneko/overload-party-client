@@ -59,7 +59,17 @@ export function useDeckEdit(deckId: string) {
 
   const save = useCallback(async () => {
     setIsSaving(true)
-    await updateDeck(deckId, { deck_name: name, card_ids: cards.map(String) })
+    // Convert flat card_no list to DeckCardEntry[] (group by card_no, variant=0)
+    const countMap = new Map<number, number>()
+    for (const no of cards) {
+      countMap.set(no, (countMap.get(no) ?? 0) + 1)
+    }
+    const deckCards = Array.from(countMap.entries()).map(([card_no, count]) => ({
+      card_no,
+      illustration_variant: 0,
+      count,
+    }))
+    await updateDeck(deckId, { deck_name: name, cards: deckCards })
     setIsSaving(false)
     navigate('/decks')
   }, [deckId, name, cards, updateDeck, navigate])
