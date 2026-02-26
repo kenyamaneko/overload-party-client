@@ -5,7 +5,7 @@ import { useCardStore } from '@/stores/cardStore'
 
 interface DeckListItemProps {
   deck: Deck
-  onDelete: (id: string) => void
+  onDelete: (id: number) => void
 }
 
 export function DeckListItem({ deck, onDelete }: DeckListItemProps) {

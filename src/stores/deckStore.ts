@@ -9,8 +9,8 @@ export interface DeckState {
 
   fetchDecks: () => Promise<void>
   createDeck: (req: DeckCreateRequest) => Promise<Deck | null>
-  updateDeck: (id: string, req: DeckUpdateRequest) => Promise<Deck | null>
-  deleteDeck: (id: string) => Promise<boolean>
+  updateDeck: (id: number, req: DeckUpdateRequest) => Promise<Deck | null>
+  deleteDeck: (id: number) => Promise<boolean>
 }
 
 export const useDeckStore = create<DeckState>()(

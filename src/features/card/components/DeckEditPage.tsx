@@ -10,7 +10,9 @@ export function DeckEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  if (!id) {
+  const deckId = id ? parseInt(id, 10) : NaN
+
+  if (!id || isNaN(deckId)) {
     return (
       <div className="min-h-screen p-6 flex flex-col items-center justify-center">
         <p className="text-op-text/60">No deck ID</p>
@@ -21,10 +23,10 @@ export function DeckEditPage() {
     )
   }
 
-  return <DeckEditor deckId={id} />
+  return <DeckEditor deckId={deckId} />
 }
 
-function DeckEditor({ deckId }: { deckId: string }) {
+function DeckEditor({ deckId }: { deckId: number }) {
   const navigate = useNavigate()
   const {
     deck,

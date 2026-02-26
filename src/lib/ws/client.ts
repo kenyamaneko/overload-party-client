@@ -45,9 +45,9 @@ export interface WSClient {
   isConnected: () => boolean
 
   // Convenience send helpers
-  sendMatchmakingStart: (deckId: string) => void
+  sendMatchmakingStart: (deckId: number) => void
   sendMatchmakingCancel: () => void
-  sendGameEnter: (gameId: string, deckId: string) => void
+  sendGameEnter: (gameId: string, deckId: number) => void
   sendSelectStarters: (gameId: string, frontendCardNo: number, backendCardNo: number) => void
   sendGameAction: (gameId: string, actionType: string, data?: unknown) => void
   sendStamp: (gameId: string, stampNo: number) => void

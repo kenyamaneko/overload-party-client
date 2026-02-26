@@ -6,11 +6,11 @@ export type BattleMode = 'pvp' | 'npc' | 'spectate'
 
 export interface BattleState {
   selectedMode: BattleMode | null
-  selectedDeckId: string | null
+  selectedDeckId: number | null
   selectedNpcFaction: FactionId | null
 
   setSelectedMode: (mode: BattleMode | null) => void
-  setSelectedDeckId: (deckId: string | null) => void
+  setSelectedDeckId: (deckId: number | null) => void
   setSelectedNpcFaction: (faction: FactionId | null) => void
   reset: () => void
 }

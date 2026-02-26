@@ -341,7 +341,7 @@ export const mockOwnedCards: OwnedCard[] = [
 export const mockDecks: Deck[] = [
   {
     player_id: 'dev-player-001',
-    deck_id: 'deck-1',
+    deck_id: 1,
     deck_name: 'SWS スターターデッキ',
     is_valid: true,
     card_nos: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 21, 21, 21, 22, 22, 22, 24, 24, 24, 25, 25, 1, 2, 3, 4, 5],
@@ -350,7 +350,7 @@ export const mockDecks: Deck[] = [
   },
   {
     player_id: 'dev-player-001',
-    deck_id: 'deck-2',
+    deck_id: 2,
     deck_name: 'Aozora バランス型',
     is_valid: true,
     card_nos: [6, 6, 6, 7, 7, 7, 8, 8, 9, 9, 9, 10, 10, 10, 21, 21, 21, 22, 22, 22, 24, 24, 24, 25, 25, 6, 7, 8, 9, 10],
@@ -359,7 +359,7 @@ export const mockDecks: Deck[] = [
   },
   {
     player_id: 'dev-player-001',
-    deck_id: 'deck-3',
+    deck_id: 3,
     deck_name: '実験デッキ',
     is_valid: false,
     card_nos: [1, 6, 11, 16, 21],

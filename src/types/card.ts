@@ -38,7 +38,7 @@ export interface DeckCardEntry {
 
 export interface Deck {
   player_id: string
-  deck_id: string
+  deck_id: number
   deck_name: string
   is_valid: boolean
   playmat_no?: number | null

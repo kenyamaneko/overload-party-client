@@ -4,7 +4,7 @@ import { useDeckStore } from '@/stores/deckStore'
 import { useCardStore } from '@/stores/cardStore'
 import { INITIAL_VALUES } from '@/generated/constants'
 
-export function useDeckEdit(deckId: string) {
+export function useDeckEdit(deckId: number) {
   const navigate = useNavigate()
   const decks = useDeckStore((s) => s.decks)
   const updateDeck = useDeckStore((s) => s.updateDeck)

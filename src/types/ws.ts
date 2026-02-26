@@ -40,12 +40,12 @@ export type ClientMessageType =
   | 'ping'
 
 export interface MatchmakingStartPayload {
-  deck_id: string
+  deck_id: number
 }
 
 export interface GameEnterPayload {
   game_id: string
-  deck_id: string
+  deck_id: number
 }
 
 export interface SelectStartersPayload {

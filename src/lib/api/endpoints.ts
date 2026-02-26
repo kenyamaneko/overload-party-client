@@ -6,7 +6,7 @@ import { apiGet, apiPost, apiPut, apiDelete } from './client'
 import { useAuthStore } from '@/stores/authStore'
 
 export interface NpcBattleStartRequest {
-  deckId: string
+  deckId: number
   npcFaction: FactionId
 }
 
@@ -60,10 +60,10 @@ export const api = {
 
   // Decks
   getDecks: () => apiGet<Deck[]>(`/api/v1/players/${getUid()}/decks`),
-  getDeck: (id: string) => apiGet<Deck>(`/api/v1/players/${getUid()}/decks/${id}`),
+  getDeck: (id: number) => apiGet<Deck>(`/api/v1/players/${getUid()}/decks/${id}`),
   createDeck: (req: DeckCreateRequest) => apiPost<Deck>(`/api/v1/players/${getUid()}/decks`, req),
-  updateDeck: (id: string, req: DeckUpdateRequest) => apiPut<Deck>(`/api/v1/players/${getUid()}/decks/${id}`, req),
-  deleteDeck: (id: string) => apiDelete<{ success: boolean }>(`/api/v1/players/${getUid()}/decks/${id}`),
+  updateDeck: (id: number, req: DeckUpdateRequest) => apiPut<Deck>(`/api/v1/players/${getUid()}/decks/${id}`, req),
+  deleteDeck: (id: number) => apiDelete<{ success: boolean }>(`/api/v1/players/${getUid()}/decks/${id}`),
 
   // NPC Battle
   npcBattleStart: (req: NpcBattleStartRequest) =>

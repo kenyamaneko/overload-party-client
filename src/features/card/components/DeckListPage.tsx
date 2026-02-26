@@ -13,7 +13,7 @@ export function DeckListPage() {
   const fetchAllCards = useCardStore((s) => s.fetchAllCards)
   const allCards = useCardStore((s) => s.allCards)
 
-  const [deleteTarget, setDeleteTarget] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] = useState<number | null>(null)
   const [isCreating, setIsCreating] = useState(false)
 
   useEffect(() => {
