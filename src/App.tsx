@@ -1,7 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
-import { useDevAuth } from '@/hooks/useDevAuth'
 import { useWSConnection } from '@/hooks/useWSConnection'
 import { useAppStore } from '@/stores/appStore'
 import { AppShell, GameScreenContainer, LoadingSpinner, ToastContainer } from '@/components'
@@ -58,7 +57,6 @@ function OnboardingFlow() {
 }
 
 function AppContent() {
-  useDevAuth()
   useWSConnection()
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding)
   const screen = useAppStore((s) => s.screen)

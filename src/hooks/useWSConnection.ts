@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { wsClient } from '@/lib/ws'
 import { handleWSMessage } from '@/lib/ws/messageHandler'
+import { useAuthStore } from '@/stores/authStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { showToast } from '@/stores/toastStore'
 
@@ -8,10 +9,14 @@ import { showToast } from '@/stores/toastStore'
  * WebSocket 接続を管理するフック。
  * App.tsx のルートレベルで呼ぶ。
  *
- * TODO: Firebase Auth 導入後は認証トークンを使って接続する
+ * 認証トークンを使って WS 接続する。
  */
 export function useWSConnection() {
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+
   useEffect(() => {
+    if (!isAuthenticated) return
+
     const host = import.meta.env.VITE_WS_HOST ?? 'localhost:9001'
 
     // Access store functions directly to avoid dependency on callbacks
@@ -33,9 +38,10 @@ export function useWSConnection() {
     wsClient.on('reconnecting', onReconnecting)
     wsClient.on('error', onError)
 
-    // Connect (dev mode: no auth token)
+    // Connect with auth token
     setConnecting()
-    wsClient.connect(host, '')
+    const token = useAuthStore.getState().idToken ?? ''
+    wsClient.connect(host, token)
 
     // Ping keepalive (every 30 seconds)
     const pingInterval = setInterval(() => {
@@ -53,5 +59,5 @@ export function useWSConnection() {
       wsClient.off('error', onError)
       wsClient.disconnect()
     }
-  }, [])
+  }, [isAuthenticated])
 }
