@@ -15,6 +15,9 @@ interface FieldLayoutProps {
   stampContent?: ReactNode
   highlightZones?: Zone[]
   placedInstanceId?: string | null
+  placedIds?: Set<string>
+  hitIds?: Set<string>
+  dyingIds?: Set<string>
   onSlotClick?: (zone: string, index: number) => void
 }
 
@@ -31,7 +34,7 @@ interface FieldLayoutProps {
  *   [Trash] | [BE3]  [BE2] [BE1] | [SUP2]
  *   [Deck]  | [FE3]  [FE2] [FE1] | [SUP1]
  */
-export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, budget, dv, stampContent, highlightZones, placedInstanceId, onSlotClick }: FieldLayoutProps) {
+export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, budget, dv, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, onSlotClick }: FieldLayoutProps) {
   const feSlots = field.frontend
   const beSlots = field.backend
   const supSlots = field.support
@@ -40,14 +43,21 @@ export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, b
   const hlBe = highlightZones?.includes('backend') ?? false
   const hlSup = highlightZones?.includes('support') ?? false
 
+  const isPlaced = (id: string | undefined) =>
+    id != null && (id === placedInstanceId || (placedIds?.has(id) ?? false))
+  const isHit = (id: string | undefined) =>
+    id != null && (hitIds?.has(id) ?? false)
+  const isDying = (id: string | undefined) =>
+    id != null && (dyingIds?.has(id) ?? false)
+
   const feRow = feSlots.map((slot, i) => (
-    <FieldSlot key={`fe-${i}`} resource={slot} zone="frontend" index={i} isOpponent={isOpponent} highlight={hlFe && !slot} placed={slot?.instanceId === placedInstanceId} onSlotClick={onSlotClick} />
+    <FieldSlot key={`fe-${i}`} resource={slot} zone="frontend" index={i} isOpponent={isOpponent} highlight={hlFe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} onSlotClick={onSlotClick} />
   ))
   const beRow = beSlots.map((slot, i) => (
-    <FieldSlot key={`be-${i}`} resource={slot} zone="backend" index={i} isOpponent={isOpponent} highlight={hlBe && !slot} placed={slot?.instanceId === placedInstanceId} onSlotClick={onSlotClick} />
+    <FieldSlot key={`be-${i}`} resource={slot} zone="backend" index={i} isOpponent={isOpponent} highlight={hlBe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} onSlotClick={onSlotClick} />
   ))
   const supCells = supSlots.map((slot, i) => (
-    <FieldSlot key={`sup-${i}`} support={slot} zone="support" index={i} isOpponent={isOpponent} highlight={hlSup && !slot} placed={slot?.instanceId === placedInstanceId} onSlotClick={onSlotClick} />
+    <FieldSlot key={`sup-${i}`} support={slot} zone="support" index={i} isOpponent={isOpponent} highlight={hlSup && !slot} placed={isPlaced(slot?.instanceId)} onSlotClick={onSlotClick} />
   ))
 
   const deckCell = <UtilitySlot key="deck" label="DECK" count={repoCount} />

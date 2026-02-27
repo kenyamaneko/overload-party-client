@@ -1,14 +1,52 @@
-import { useState, useCallback } from 'react'
+import { createElement, useState, useEffect, useCallback, useRef } from 'react'
+import { useGameStore } from '@/stores/gameStore'
+import { useCardStore } from '@/stores/cardStore'
+import { getFactionDisplay } from '@/lib/factions'
+import type { ActionPerformedMessage } from '@/types/ws'
 import type { AnimationEvent } from '../components/animations/AnimationLayer'
+import { AttackAnimation } from '../components/animations/AttackAnimation'
+import { DestroyAnimation } from '../components/animations/DestroyAnimation'
+import type { ResourceInstance } from '@/types/game'
+
+/** Animation delay (ms) per action type. */
+const ACTION_DELAYS: Record<string, number> = {
+  play_card: 800,
+  attack: 1200,
+  scale_up: 600,
+  activate_effect: 800,
+  distribute_dv: 400,
+  end_phase: 300,
+  discard_hand: 500,
+}
+
+let _eventCounter = 0
 
 /**
- * Manages a queue of battle animations.
- * In full implementation, this would diff gameState snapshots
- * to detect events (card played, attacked, destroyed) and
- * enqueue corresponding animations.
+ * Processes the action_performed queue from gameStore.
+ * Applies each action's post-state with a delay so the player
+ * can see opponent actions happening one at a time.
+ *
+ * Enqueues visual AnimationEvents for AnimationLayer (attack slash,
+ * damage numbers, destroy explosions, screen shake).
  */
 export function useBattleAnimations() {
+  const queue = useGameStore((s) => s.actionQueue)
+  const dequeue = useGameStore((s) => s.dequeueAction)
+  const updateGameState = useGameStore((s) => s.updateGameState)
+  const applyPendingState = useGameStore((s) => s.applyPendingState)
+  const allCards = useCardStore((s) => s.allCards)
+
+  const [isAnimating, setIsAnimating] = useState(false)
+  const [currentAction, setCurrentAction] = useState<ActionPerformedMessage | null>(null)
+  const [shaking, setShaking] = useState(false)
+  const processingRef = useRef(false)
+
+  // Visual animation events (for AnimationLayer)
   const [events, setEvents] = useState<AnimationEvent[]>([])
+
+  // Track which instanceIds are hit or dying this frame
+  const [hitIds, setHitIds] = useState<Set<string>>(new Set())
+  const [dyingIds, setDyingIds] = useState<Set<string>>(new Set())
 
   const enqueue = useCallback((event: AnimationEvent) => {
     setEvents((prev) => [...prev, event])
@@ -18,5 +56,137 @@ export function useBattleAnimations() {
     setEvents((prev) => prev.filter((e) => e.id !== id))
   }, [])
 
-  return { events, enqueue, onComplete }
+  /** Trigger screen shake for a duration. */
+  const triggerShake = useCallback((ms = 400) => {
+    setShaking(true)
+    setTimeout(() => setShaking(false), ms)
+  }, [])
+
+  /** Find a resource instance by ID across both fields in a game state. */
+  const findResource = useCallback(
+    (instanceId: string): ResourceInstance | null => {
+      const gs = useGameStore.getState().gameState
+      if (!gs) return null
+      const fields = [gs.my.field, gs.opponent.field]
+      for (const field of fields) {
+        for (const zone of [field.frontend, field.backend]) {
+          for (const slot of zone) {
+            if (slot?.instanceId === instanceId) return slot
+          }
+        }
+      }
+      return null
+    },
+    [],
+  )
+
+  const processNext = useCallback(async () => {
+    const q = useGameStore.getState().actionQueue
+    if (q.length === 0 || processingRef.current) return
+
+    processingRef.current = true
+    const action = q[0]
+    setIsAnimating(true)
+    setCurrentAction(action)
+
+    const delay = ACTION_DELAYS[action.action_type] ?? 500
+
+    // ─── Enqueue visual effects based on action type ───
+    if (action.action_type === 'attack') {
+      const data = action.action_data as {
+        attackerInstanceId?: string
+        targetInstanceId?: string
+      }
+      const targetId = data.targetInstanceId
+
+      // Compute damage from state diff
+      const preTarget = targetId ? findResource(targetId) : null
+      // Find the target in the post-action state
+      let postTarget: ResourceInstance | null = null
+      if (targetId && action.state) {
+        const postFields = [action.state.my.field, action.state.opponent.field]
+        for (const field of postFields) {
+          for (const zone of [field.frontend, field.backend]) {
+            for (const slot of zone) {
+              if (slot?.instanceId === targetId) postTarget = slot
+            }
+          }
+        }
+      }
+
+      const damage = preTarget && postTarget
+        ? preTarget.currentAV - postTarget.currentAV
+        : preTarget?.currentAV ?? 0
+      const destroyed = postTarget === null || (postTarget?.currentAV ?? 0) <= 0
+
+      // Mark target as hit
+      if (targetId) {
+        setHitIds(new Set([targetId]))
+        setTimeout(() => setHitIds(new Set()), 500)
+      }
+
+      // Screen shake on hit
+      triggerShake(400)
+
+      // Attack slash + damage number
+      const atkEventId = `atk-${++_eventCounter}`
+      enqueue({
+        id: atkEventId,
+        type: 'attack',
+        content: createElement(AttackAnimation, {
+          damage: damage > 0 ? damage : 1,
+          onDone: () => onComplete(atkEventId),
+        }),
+      })
+
+      // If target was destroyed, queue destroy effect after a small delay
+      if (destroyed && targetId) {
+        setTimeout(() => {
+          setDyingIds(new Set([targetId]))
+          triggerShake(500)
+
+          const cardDef = preTarget
+            ? allCards.find((c) => c.card_no === preTarget.cardId)
+            : null
+          const factionInfo = getFactionDisplay(cardDef?.faction ?? 'Neutral')
+
+          const destroyEventId = `destroy-${++_eventCounter}`
+          enqueue({
+            id: destroyEventId,
+            type: 'destroy',
+            content: createElement(DestroyAnimation, {
+              cardName: cardDef?.card_name ?? 'UNKNOWN',
+              color: factionInfo.border.replace(/[,\s][\d.]+\)$/, ')') || '#f87171',
+              onDone: () => {
+                onComplete(destroyEventId)
+                setDyingIds(new Set())
+              },
+            }),
+          })
+        }, 500)
+      }
+    }
+
+    await new Promise((r) => setTimeout(r, delay))
+
+    updateGameState(action.state)
+    dequeue()
+    setCurrentAction(null)
+    processingRef.current = false
+
+    // Check if more actions remain
+    const remaining = useGameStore.getState().actionQueue
+    if (remaining.length === 0) {
+      setIsAnimating(false)
+      applyPendingState()
+    }
+  }, [dequeue, updateGameState, applyPendingState, enqueue, onComplete, triggerShake, findResource, allCards])
+
+  useEffect(() => {
+    if (queue.length > 0 && !processingRef.current) {
+      processNext()
+    }
+  }, [queue.length, processNext])
+
+  return { isAnimating, currentAction, events, enqueue, onComplete, shaking, hitIds, dyingIds }
 }

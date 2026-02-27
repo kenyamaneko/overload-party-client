@@ -2,6 +2,8 @@ import type { CSSProperties } from 'react'
 import type { ResourceInstance, SupportInstance, HiddenSupportInstance } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
+import { isResourceType } from '@/generated/constants'
+import { PlaceParticles } from './PlaceParticles'
 
 const cardSize: CSSProperties = {
   width: 'var(--card-w)',
@@ -16,10 +18,12 @@ interface FieldSlotProps {
   isOpponent?: boolean
   highlight?: boolean
   placed?: boolean
+  hit?: boolean
+  dying?: boolean
   onSlotClick?: (zone: string, index: number) => void
 }
 
-export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, onSlotClick }: FieldSlotProps) {
+export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, onSlotClick }: FieldSlotProps) {
   const instance = zone === 'support' ? support : resource
 
   // Empty slot
@@ -48,6 +52,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
   // Support card
   if (zone === 'support') {
     const sup = instance as SupportInstance | HiddenSupportInstance
+    const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
     return (
       <div
         className="overflow-hidden flex flex-col cursor-pointer active:scale-95 transition-transform relative"
@@ -57,7 +62,8 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
           background: 'linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%)',
           border: '1px solid rgba(100, 116, 139, 0.4)',
           boxShadow: 'inset 0 0 10px rgba(255,255,255,0.05)',
-          animation: placed ? 'card-place 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' : undefined,
+          transform: isOpponent ? 'rotate(180deg)' : undefined,
+          animation: placed ? `${placeAnim} 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
         }}
         onClick={() => onSlotClick?.(zone, index)}
       >
@@ -75,33 +81,52 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
             {sup.faceDown ? 'SET' : `S#${sup.cardId}`}
           </div>
         </div>
-        {/* Placement ring effect */}
+        {/* Placement ring + particles effect */}
         {placed && (
-          <span
-            className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
-            style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
-          />
+          <>
+            <span
+              className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
+              style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
+            />
+            <PlaceParticles />
+          </>
         )}
       </div>
     )
   }
 
   // Resource card
-  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} onSlotClick={onSlotClick} zone={zone} index={index} />
+  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} onSlotClick={onSlotClick} zone={zone} index={index} />
 }
 
-function ResourceSlot({ res, isOpponent, placed, onSlotClick, zone, index }: {
+function ResourceSlot({ res, isOpponent, placed, hit, dying, onSlotClick, zone, index }: {
   res: ResourceInstance
   isOpponent?: boolean
   placed?: boolean
+  hit?: boolean
+  dying?: boolean
   onSlotClick?: (zone: string, index: number) => void
   zone: string
   index: number
 }) {
   const allCards = useCardStore((s) => s.allCards)
   const def = allCards.find((c) => c.card_no === res.cardId)
-  const factionInfo = getFactionDisplay(def?.faction ?? 'neutral')
+  const factionInfo = getFactionDisplay(def?.faction ?? 'Neutral')
   const avPercent = res.maxAV > 0 ? (res.currentAV / res.maxAV) * 100 : 0
+
+  const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
+  const hitAnim = isOpponent ? 'card-hit-opponent' : 'card-hit'
+  const dieAnim = isOpponent ? 'card-die-opponent' : 'card-die'
+
+  // Determine which animation takes priority: dying > hit > placed
+  let animation: string | undefined
+  if (dying) {
+    animation = `${dieAnim} 0.8s ease-in forwards`
+  } else if (hit) {
+    animation = `${hitAnim} 0.4s ease-out`
+  } else if (placed) {
+    animation = `${placeAnim} 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards`
+  }
 
   return (
     <div
@@ -112,7 +137,9 @@ function ResourceSlot({ res, isOpponent, placed, onSlotClick, zone, index }: {
         background: factionInfo.gradient,
         border: `1px solid ${factionInfo.border}`,
         boxShadow: `inset 0 0 10px rgba(255,255,255,0.08)`,
-        animation: placed ? 'card-place 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' : undefined,
+        transform: !animation && isOpponent ? 'rotate(180deg)' : undefined,
+        animation,
+        filter: hit ? 'brightness(2) saturate(0.5)' : undefined,
       }}
       onClick={() => onSlotClick?.(zone, index)}
     >
@@ -143,7 +170,7 @@ function ResourceSlot({ res, isOpponent, placed, onSlotClick, zone, index }: {
         className="flex-1 flex items-center justify-center"
         style={{ fontSize: 'calc(var(--gw) * 0.04)', filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.3))' }}
       >
-        {def?.card_type === 'resource' ? '🖥️' : '⚡'}
+        {def && isResourceType(def.card_type) ? '🖥️' : '⚡'}
       </div>
 
       {/* Card name */}
@@ -171,12 +198,15 @@ function ResourceSlot({ res, isOpponent, placed, onSlotClick, zone, index }: {
         </div>
       </div>
 
-      {/* Placement ring effect */}
+      {/* Placement ring + particles effect */}
       {placed && (
-        <span
-          className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
-          style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
-        />
+        <>
+          <span
+            className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
+            style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
+          />
+          <PlaceParticles />
+        </>
       )}
 
       {/* Opponent overlay tint */}

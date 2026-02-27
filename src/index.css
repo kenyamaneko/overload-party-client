@@ -46,14 +46,124 @@ body {
   50% { border-color: rgba(0, 200, 255, 0.4); box-shadow: 0 0 5px rgba(0, 200, 255, 0.1); }
 }
 
-/* Card placement animation */
+/* Card placement animation (player: from below) */
 @keyframes card-place {
   0% { transform: translateY(40px) scale(0.5) rotate(8deg); opacity: 0; }
   100% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+/* Card placement animation (opponent: from above, ends rotated 180deg) */
+@keyframes card-place-opponent {
+  0% { transform: translateY(-40px) scale(0.5) rotate(188deg); opacity: 0; }
+  100% { transform: translateY(0) scale(1) rotate(180deg); opacity: 1; }
 }
 
 /* Placement ring effect */
 @keyframes place-ring {
   0% { transform: scale(0.5); opacity: 1; }
   100% { transform: scale(2); opacity: 0; }
+}
+
+/* Particle burst on card placement */
+@keyframes particle-fly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(var(--px), var(--py)) scale(0); opacity: 0; }
+}
+
+/* ===== Battle Effects ===== */
+
+/* Damage number float-up */
+@keyframes dmg-float {
+  0% { opacity: 1; transform: scale(0.5) translateY(0); }
+  20% { opacity: 1; transform: scale(1.3) translateY(-20px); }
+  100% { opacity: 0; transform: scale(0.8) translateY(-70px); }
+}
+
+/* Slash line (attack) */
+@keyframes slash-line {
+  0% { opacity: 0; transform: rotate(var(--r, 0deg)) scaleX(0); }
+  30% { opacity: 1; transform: rotate(var(--r, 0deg)) scaleX(1.2); }
+  100% { opacity: 0; transform: rotate(var(--r, 0deg)) scaleX(1.5); }
+}
+
+/* Impact flash at slash center */
+@keyframes impact-flash {
+  0% { transform: scale(0); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.8; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+/* Destroy central flash */
+@keyframes destroy-flash {
+  0% { transform: scale(0); opacity: 1; }
+  30% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* Destroy shockwave ring */
+@keyframes shockwave {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(5); opacity: 0; }
+}
+
+/* Debris particles (destroy) */
+@keyframes debris-fly {
+  0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.2); opacity: 0; }
+}
+
+/* Destroy label fade */
+@keyframes destroy-label {
+  0% { opacity: 0; transform: scale(0.5); }
+  20% { opacity: 1; transform: scale(1.2); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.8); }
+}
+
+/* Screen shake */
+@keyframes screen-shake {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(calc(var(--si) * -1), var(--si)); }
+  20% { transform: translate(var(--si), calc(var(--si) * -1)); }
+  30% { transform: translate(calc(var(--si) * -0.7), calc(var(--si) * 0.5)); }
+  40% { transform: translate(calc(var(--si) * 0.5), var(--si)); }
+  50% { transform: translate(calc(var(--si) * -0.3), calc(var(--si) * -0.7)); }
+  60% { transform: translate(calc(var(--si) * 0.3), calc(var(--si) * 0.3)); }
+  80% { transform: translate(calc(var(--si) * -0.1), calc(var(--si) * 0.1)); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Card hit recoil */
+@keyframes card-hit {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(8px) rotate(3deg); }
+  40% { transform: translateX(-5px) rotate(-2deg); }
+  60% { transform: translateX(3px) rotate(1deg); }
+  100% { transform: translateX(0) rotate(0deg); }
+}
+
+/* Card hit recoil for opponent (rotated cards) */
+@keyframes card-hit-opponent {
+  0% { transform: rotate(180deg) translateX(0); }
+  20% { transform: rotate(183deg) translateX(8px); }
+  40% { transform: rotate(178deg) translateX(-5px); }
+  60% { transform: rotate(181deg) translateX(3px); }
+  100% { transform: rotate(180deg) translateX(0); }
+}
+
+/* Card dying / shrink-out */
+@keyframes card-die {
+  0% { transform: scale(1) rotate(0deg); opacity: 1; filter: brightness(1); }
+  20% { transform: scale(1.1) rotate(0deg); opacity: 1; filter: brightness(3); }
+  60% { transform: scale(0.9) rotate(5deg); opacity: 0.7; filter: brightness(1.5); }
+  100% { transform: scale(0.3) rotate(15deg); opacity: 0; filter: brightness(0.5); }
+}
+
+/* Card dying for opponent (keeps 180deg base rotation) */
+@keyframes card-die-opponent {
+  0% { transform: scale(1) rotate(180deg); opacity: 1; filter: brightness(1); }
+  20% { transform: scale(1.1) rotate(180deg); opacity: 1; filter: brightness(3); }
+  60% { transform: scale(0.9) rotate(185deg); opacity: 0.7; filter: brightness(1.5); }
+  100% { transform: scale(0.3) rotate(195deg); opacity: 0; filter: brightness(0.5); }
 }
