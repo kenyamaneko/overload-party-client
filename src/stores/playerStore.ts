@@ -1,16 +1,16 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { PlayerInfo, AnnouncementItem, DailyTip } from '@/types/api'
+import type { Player, AnnouncementItem, DailyTip } from '@/types/api'
 import { api } from '@/lib/api'
 import { mockAnnouncements, mockDailyTip } from '@/lib/api/mockData'
 
 export interface PlayerState {
-  playerInfo: PlayerInfo | null
+  player: Player | null
   announcements: AnnouncementItem[]
   dailyTip: DailyTip | null
   isLoading: boolean
 
-  fetchPlayerInfo: () => Promise<void>
+  fetchPlayer: () => Promise<void>
   fetchAnnouncements: () => Promise<void>
   fetchDailyTip: () => Promise<void>
   fetchAll: () => Promise<void>
@@ -19,17 +19,17 @@ export interface PlayerState {
 export const usePlayerStore = create<PlayerState>()(
   devtools(
     (set) => ({
-      playerInfo: null,
+      player: null,
       announcements: [],
       dailyTip: null,
       isLoading: false,
 
-      fetchPlayerInfo: async () => {
-        const res = await api.getPlayerInfo()
+      fetchPlayer: async () => {
+        const res = await api.getPlayer()
         if (res.ok && res.data) {
-          set({ playerInfo: res.data }, undefined, 'player/fetchInfo:ok')
+          set({ player: res.data }, undefined, 'player/fetchPlayer:ok')
         } else {
-          console.error('[PlayerStore] fetchPlayerInfo failed:', res.error)
+          console.error('[PlayerStore] fetchPlayer failed:', res.error)
         }
       },
 
@@ -55,7 +55,7 @@ export const usePlayerStore = create<PlayerState>()(
         set({ isLoading: true }, undefined, 'player/fetchAll:start')
         const store = usePlayerStore.getState()
         await Promise.all([
-          store.fetchPlayerInfo(),
+          store.fetchPlayer(),
           store.fetchAnnouncements(),
           store.fetchDailyTip(),
         ])

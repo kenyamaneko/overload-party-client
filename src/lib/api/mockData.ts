@@ -1,5 +1,5 @@
-import type { PlayerInfo, AnnouncementItem, DailyTip } from '@/types/api'
-import type { CardDefinition, OwnedCard, Deck } from '@/types/card'
+import type { AnnouncementItem, DailyTip } from '@/types/api'
+import type { CardDefinition, Deck } from '@/types/card'
 
 // ── Mock Cards ────────────────────────────────────
 
@@ -8,7 +8,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 1,
     card_name: 'EC2 Instance',
-    faction: 'sws',
+    faction: 'SWS',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 3, availability: 4, maintenance_cost: 2, deploy_cost: 3, sla_penalty: 2 },
@@ -20,7 +20,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 2,
     card_name: 'S3 Bucket',
-    faction: 'sws',
+    faction: 'SWS',
     card_type: 'resource',
     scalability: 'non_scalable',
     stats: { throughput: 1, availability: 5, maintenance_cost: 1, deploy_cost: 2, sla_penalty: 1 },
@@ -32,7 +32,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 3,
     card_name: 'Lambda Function',
-    faction: 'sws',
+    faction: 'SWS',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 4, availability: 3, maintenance_cost: 1, deploy_cost: 1, sla_penalty: 3 },
@@ -44,7 +44,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 4,
     card_name: 'CloudFront CDN',
-    faction: 'sws',
+    faction: 'SWS',
     card_type: 'support',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 2, sla_penalty: 0 },
@@ -56,7 +56,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 5,
     card_name: 'Auto Scaling',
-    faction: 'sws',
+    faction: 'SWS',
     card_type: 'action',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 1, sla_penalty: 0 },
@@ -69,7 +69,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 6,
     card_name: 'Compute Engine',
-    faction: 'aozora',
+    faction: 'Aozora',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 3, availability: 4, maintenance_cost: 2, deploy_cost: 3, sla_penalty: 2 },
@@ -81,7 +81,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 7,
     card_name: 'Cloud Storage',
-    faction: 'aozora',
+    faction: 'Aozora',
     card_type: 'resource',
     scalability: 'non_scalable',
     stats: { throughput: 1, availability: 5, maintenance_cost: 1, deploy_cost: 2, sla_penalty: 1 },
@@ -93,7 +93,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 8,
     card_name: 'Cloud Functions',
-    faction: 'aozora',
+    faction: 'Aozora',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 4, availability: 2, maintenance_cost: 1, deploy_cost: 1, sla_penalty: 3 },
@@ -105,7 +105,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 9,
     card_name: 'Cloud CDN',
-    faction: 'aozora',
+    faction: 'Aozora',
     card_type: 'support',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 2, sla_penalty: 0 },
@@ -117,7 +117,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 10,
     card_name: 'Load Balancer',
-    faction: 'aozora',
+    faction: 'Aozora',
     card_type: 'action',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 2, sla_penalty: 0 },
@@ -130,7 +130,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 11,
     card_name: 'Virtual Machine',
-    faction: 'guruguru',
+    faction: 'Guruguru',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 3, availability: 5, maintenance_cost: 3, deploy_cost: 4, sla_penalty: 1 },
@@ -142,7 +142,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 12,
     card_name: 'Blob Storage',
-    faction: 'guruguru',
+    faction: 'Guruguru',
     card_type: 'resource',
     scalability: 'non_scalable',
     stats: { throughput: 1, availability: 5, maintenance_cost: 1, deploy_cost: 2, sla_penalty: 1 },
@@ -154,7 +154,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 13,
     card_name: 'Azure Functions',
-    faction: 'guruguru',
+    faction: 'Guruguru',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 5, availability: 2, maintenance_cost: 1, deploy_cost: 1, sla_penalty: 4 },
@@ -166,7 +166,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 14,
     card_name: 'Front Door',
-    faction: 'guruguru',
+    faction: 'Guruguru',
     card_type: 'support',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 3, sla_penalty: 0 },
@@ -178,7 +178,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 15,
     card_name: 'Chaos Engineering',
-    faction: 'guruguru',
+    faction: 'Guruguru',
     card_type: 'action',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 2, sla_penalty: 0 },
@@ -191,7 +191,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 16,
     card_name: 'Droplet',
-    faction: 'miracle',
+    faction: 'Miracle',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 2, availability: 3, maintenance_cost: 1, deploy_cost: 1, sla_penalty: 2 },
@@ -203,7 +203,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 17,
     card_name: 'Spaces Object',
-    faction: 'miracle',
+    faction: 'Miracle',
     card_type: 'resource',
     scalability: 'non_scalable',
     stats: { throughput: 1, availability: 4, maintenance_cost: 1, deploy_cost: 1, sla_penalty: 1 },
@@ -215,7 +215,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 18,
     card_name: 'App Platform',
-    faction: 'miracle',
+    faction: 'Miracle',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 3, availability: 3, maintenance_cost: 1, deploy_cost: 2, sla_penalty: 2 },
@@ -227,7 +227,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 19,
     card_name: 'Managed DB',
-    faction: 'miracle',
+    faction: 'Miracle',
     card_type: 'support',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 2, sla_penalty: 0 },
@@ -239,7 +239,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 20,
     card_name: 'Quick Deploy',
-    faction: 'miracle',
+    faction: 'Miracle',
     card_type: 'action',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 0, sla_penalty: 0 },
@@ -252,7 +252,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 21,
     card_name: 'Kubernetes Pod',
-    faction: 'neutral',
+    faction: 'Neutral',
     card_type: 'resource',
     scalability: 'scalable',
     stats: { throughput: 3, availability: 3, maintenance_cost: 2, deploy_cost: 2, sla_penalty: 2 },
@@ -264,7 +264,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 22,
     card_name: 'Redis Cache',
-    faction: 'neutral',
+    faction: 'Neutral',
     card_type: 'support',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 1, sla_penalty: 0 },
@@ -276,7 +276,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 23,
     card_name: 'DDoS Attack',
-    faction: 'neutral',
+    faction: 'Neutral',
     card_type: 'action',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 3, sla_penalty: 0 },
@@ -288,7 +288,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 24,
     card_name: 'Firewall',
-    faction: 'neutral',
+    faction: 'Neutral',
     card_type: 'action',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 1, sla_penalty: 0 },
@@ -300,7 +300,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 25,
     card_name: 'Terraform',
-    faction: 'neutral',
+    faction: 'Neutral',
     card_type: 'action',
     scalability: 'none',
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 2, sla_penalty: 0 },
@@ -311,30 +311,7 @@ export const mockCards: CardDefinition[] = [
   },
 ]
 
-// ── Mock Owned Cards ──────────────────────────────
-
-export const mockOwnedCards: OwnedCard[] = [
-  { card_no: 1, illustration_variant: 0, count: 3 },
-  { card_no: 2, illustration_variant: 0, count: 3 },
-  { card_no: 3, illustration_variant: 0, count: 2 },
-  { card_no: 4, illustration_variant: 0, count: 3 },
-  { card_no: 5, illustration_variant: 0, count: 3 },
-  { card_no: 6, illustration_variant: 0, count: 3 },
-  { card_no: 7, illustration_variant: 0, count: 3 },
-  { card_no: 8, illustration_variant: 0, count: 2 },
-  { card_no: 9, illustration_variant: 0, count: 3 },
-  { card_no: 10, illustration_variant: 0, count: 3 },
-  { card_no: 11, illustration_variant: 0, count: 2 },
-  { card_no: 12, illustration_variant: 0, count: 3 },
-  { card_no: 16, illustration_variant: 0, count: 3 },
-  { card_no: 17, illustration_variant: 0, count: 3 },
-  { card_no: 18, illustration_variant: 0, count: 1 },
-  { card_no: 21, illustration_variant: 0, count: 3 },
-  { card_no: 22, illustration_variant: 0, count: 3 },
-  { card_no: 23, illustration_variant: 0, count: 1 },
-  { card_no: 24, illustration_variant: 0, count: 3 },
-  { card_no: 25, illustration_variant: 0, count: 2 },
-]
+// mockOwnedCards removed — server now returns enriched data via /api/v1/player/cards
 
 // ── Mock Decks ────────────────────────────────────
 
@@ -367,20 +344,6 @@ export const mockDecks: Deck[] = [
     updated_at: '2026-02-20T08:00:00Z',
   },
 ]
-
-// ── Mock Player Info ──────────────────────────────
-
-export const mockPlayerInfo: PlayerInfo = {
-  id: 'dev-player-001',
-  name: 'テストプレイヤー',
-  faction: 'sws',
-  level: 5,
-  exp: 320,
-  nextLevelExp: 500,
-  dailyBattleCount: 3,
-  dailyBattleLimit: 10,
-  isPremium: false,
-}
 
 // ── Mock Announcements ────────────────────────────
 

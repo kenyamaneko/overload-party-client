@@ -1,9 +1,8 @@
-import type { HealthResponse, VersionResponse, PlayerProfile, PlayerInfo, AnnouncementItem, DailyTip } from '@/types/api'
-import type { CardDefinition, OwnedCard, Deck, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
+import type { HealthResponse, VersionResponse, Player, SelectFactionResponse, BattleLimitResponse, AnnouncementItem, DailyTip } from '@/types/api'
+import type { CardDefinition, OwnedCard, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import type { ClientGameState } from '@/types/game'
 import type { FactionId } from '@/generated/constants'
 import { apiGet, apiPost, apiPut, apiDelete } from './client'
-import { useAuthStore } from '@/stores/authStore'
 
 export interface NpcBattleStartRequest {
   deckId: number
@@ -27,43 +26,35 @@ export interface NpcActionRequest {
   data: Record<string, unknown>
 }
 
-function getUid(): string {
-  const uid = useAuthStore.getState().uid
-  if (!uid) throw new Error('Not authenticated')
-  return uid
-}
-
 export const api = {
   // System
-  health: () => apiGet<HealthResponse>('/api/v1/health'),
+  health: () => apiGet<HealthResponse>('/health'),
   version: () => apiGet<VersionResponse>('/api/v1/version'),
 
   // Auth
-  register: () => apiPost<PlayerProfile>('/api/v1/auth/register'),
-  login: () => apiPost<PlayerProfile>('/api/v1/auth/login'),
+  register: (username: string) => apiPost<Player>('/api/v1/auth/register', { username }),
+  login: () => apiPost<Player>('/api/v1/auth/login'),
 
   // Player
-  getProfile: () => apiGet<PlayerProfile>(`/api/v1/players/${getUid()}`),
-  getPlayerInfo: () => apiGet<PlayerInfo>(`/api/v1/players/${getUid()}`),
-  getBattleLimit: () => apiGet<{ daily_count: number; daily_limit: number }>(`/api/v1/players/${getUid()}/battle-limit`),
-  selectFaction: (faction: string) => apiPost<PlayerProfile>(`/api/v1/players/${getUid()}/select-faction`, { faction }),
-  setPlayerName: (name: string) => apiPut<PlayerProfile>(`/api/v1/players/${getUid()}/name`, { name }),
-  selectMotivation: (motivation: string) => apiPost<PlayerProfile>(`/api/v1/players/${getUid()}/select-motivation`, { motivation }),
+  getPlayer: () => apiGet<Player>('/api/v1/player'),
+  getBattleLimit: () => apiGet<BattleLimitResponse>('/api/v1/player/battle-limit'),
+  selectFaction: (faction: string) => apiPost<SelectFactionResponse>('/api/v1/player/select-faction', { faction }),
+  setPlayerName: (name: string) => apiPut<Player>('/api/v1/player/name', { name }),
 
-  // Announcements & Tips (not yet implemented on server — will return errors, stores fall back to mock)
+  // Announcements & Tips
   getAnnouncements: () => apiGet<AnnouncementItem[]>('/api/v1/announcements'),
-  getDailyTip: () => apiGet<DailyTip>('/api/v1/tips/daily'),
+  getDailyTip: () => apiGet<DailyTip>('/api/v1/daily'),
 
   // Cards
   getAllCards: () => apiGet<CardDefinition[]>('/api/v1/cards'),
-  getOwnedCards: () => apiGet<OwnedCard[]>(`/api/v1/players/${getUid()}/cards`),
+  getOwnedCards: () => apiGet<OwnedCard[]>('/api/v1/player/cards'),
 
   // Decks
-  getDecks: () => apiGet<Deck[]>(`/api/v1/players/${getUid()}/decks`),
-  getDeck: (id: number) => apiGet<Deck>(`/api/v1/players/${getUid()}/decks/${id}`),
-  createDeck: (req: DeckCreateRequest) => apiPost<Deck>(`/api/v1/players/${getUid()}/decks`, req),
-  updateDeck: (id: number, req: DeckUpdateRequest) => apiPut<Deck>(`/api/v1/players/${getUid()}/decks/${id}`, req),
-  deleteDeck: (id: number) => apiDelete<{ success: boolean }>(`/api/v1/players/${getUid()}/decks/${id}`),
+  getDecks: () => apiGet<Deck[]>('/api/v1/player/decks'),
+  getDeck: (id: number) => apiGet<{ deck: Deck; cards: DeckCard[] }>(`/api/v1/player/decks/${id}`),
+  createDeck: (req: DeckCreateRequest) => apiPost<Deck>('/api/v1/player/decks', req),
+  updateDeck: (id: number, req: DeckUpdateRequest) => apiPut<Deck>(`/api/v1/player/decks/${id}`, req),
+  deleteDeck: (id: number) => apiDelete<void>(`/api/v1/player/decks/${id}`),
 
   // NPC Battle
   npcBattleStart: (req: NpcBattleStartRequest) =>

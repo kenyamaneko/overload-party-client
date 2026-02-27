@@ -14,7 +14,7 @@ export interface CardStats {
 export interface CardDefinition {
   card_no: number
   card_name: string
-  faction: FactionId | 'neutral'
+  faction: FactionId | 'Neutral'
   card_type: CardType
   scalability: Scalability
   stats: CardStats
@@ -28,9 +28,25 @@ export interface OwnedCard {
   card_no: number
   illustration_variant: number
   count: number
+  card_name: string
+  faction: FactionId | 'Neutral'
+  card_type: CardType
+  scalability: Scalability
+  stats: CardStats
+  effect_text?: string
+  restriction: Restriction
 }
 
 export interface DeckCardEntry {
+  card_no: number
+  illustration_variant: number
+  count: number
+}
+
+/** DeckCard as returned by GET /player/decks/{id} (matches server model.DeckCard). */
+export interface DeckCard {
+  player_id: string
+  deck_id: number
   card_no: number
   illustration_variant: number
   count: number

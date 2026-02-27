@@ -14,30 +14,38 @@ export interface VersionResponse {
 }
 
 export type { FactionId } from '../generated/constants'
-export type MotivationId = 'learn' | 'fun' | 'social'
 
 import type { FactionId } from '../generated/constants'
 
-export interface PlayerProfile {
-  id: string
-  name: string
-  faction: FactionId | null
-  motivation: MotivationId | null
+/** Player object returned by the server (matches model.Player). */
+export interface Player {
+  player_id: string
+  firebase_uid: string
+  username: string
   level: number
   exp: number
-  isNewPlayer: boolean
+  wins: number
+  losses: number
+  is_premium: boolean
+  equipped_icon_no?: number | null
+  selected_faction?: FactionId | null
+  premium_expires_at?: string | null
+  created_at: string
+  updated_at: string
 }
 
-export interface PlayerInfo {
-  id: string
-  name: string
-  faction: FactionId | null
-  level: number
-  exp: number
-  nextLevelExp: number
-  dailyBattleCount: number
-  dailyBattleLimit: number
-  isPremium: boolean
+/** Response from POST /player/select-faction */
+export interface SelectFactionResponse {
+  message: string
+  faction: string
+  cards_granted: number
+}
+
+/** Response from GET /player/battle-limit */
+export interface BattleLimitResponse {
+  daily_battle_count: number
+  daily_battle_limit: number
+  can_battle: boolean
 }
 
 export interface AnnouncementItem {

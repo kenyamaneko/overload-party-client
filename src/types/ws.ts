@@ -19,7 +19,8 @@ export type WSEnvelope =
   | { type: 'error'; data: ErrorMessage }
   | { type: 'matchmaking_started' }
   | { type: 'matchmaking_cancelled' }
-  | { type: 'game_entered' }
+  | { type: 'game_entered'; data: GameEnteredMessage }
+  | { type: 'game_state_restore'; data: ClientGameState }
   | { type: 'pong' }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
@@ -70,6 +71,7 @@ export interface UseStampPayload {
 export type ServerMessageType =
   | 'match_found'
   | 'game_state'
+  | 'game_state_restore'
   | 'game_over'
   | 'action_rejected'
   | 'stamp_used'
@@ -78,6 +80,10 @@ export type ServerMessageType =
   | 'matchmaking_cancelled'
   | 'game_entered'
   | 'pong'
+
+export interface GameEnteredMessage {
+  game_id: string
+}
 
 export interface MatchFoundMessage {
   game_id: string

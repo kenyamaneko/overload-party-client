@@ -62,8 +62,15 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       break
 
     case 'game_entered':
-      console.log('[WS] Entered game room.')
+      console.log(`[WS] Entered game room: ${envelope.data.game_id}`)
       break
+
+    case 'game_state_restore': {
+      const state = envelope.data
+      console.log('[WS] Game state restored.')
+      useGameStore.getState().updateGameState(state)
+      break
+    }
 
     case 'pong':
       // No-op

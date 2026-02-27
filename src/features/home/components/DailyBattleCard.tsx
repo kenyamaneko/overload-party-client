@@ -1,14 +1,26 @@
+import { useEffect, useState } from 'react'
 import { usePlayerStore } from '@/stores/playerStore'
+import { api } from '@/lib/api'
+import type { BattleLimitResponse } from '@/types/api'
 
 export function DailyBattleCard() {
-  const info = usePlayerStore((s) => s.playerInfo)
+  const player = usePlayerStore((s) => s.player)
+  const [battleLimit, setBattleLimit] = useState<BattleLimitResponse | null>(null)
 
-  if (!info) return null
+  useEffect(() => {
+    if (!player) return
+    api.getBattleLimit().then((res) => {
+      if (res.ok && res.data) setBattleLimit(res.data)
+    })
+  }, [player])
 
-  const { dailyBattleCount, dailyBattleLimit, isPremium } = info
-  const remaining = dailyBattleLimit - dailyBattleCount
-  const usagePercent = dailyBattleLimit > 0
-    ? Math.round((dailyBattleCount / dailyBattleLimit) * 100)
+  if (!battleLimit) return null
+
+  const { daily_battle_count, daily_battle_limit, can_battle } = battleLimit
+  const isPremium = daily_battle_limit === -1
+  const remaining = isPremium ? Infinity : daily_battle_limit - daily_battle_count
+  const usagePercent = daily_battle_limit > 0
+    ? Math.round((daily_battle_count / daily_battle_limit) * 100)
     : 0
 
   return (
@@ -21,7 +33,7 @@ export function DailyBattleCard() {
           </span>
         ) : (
           <span className="text-xs text-op-text/40">
-            {dailyBattleCount} / {dailyBattleLimit}
+            {daily_battle_count} / {daily_battle_limit}
           </span>
         )}
       </div>
@@ -41,9 +53,9 @@ export function DailyBattleCard() {
           </div>
 
           <p className={`text-sm font-bold ${
-            remaining <= 0 ? 'text-op-error' : remaining <= 2 ? 'text-op-warning' : 'text-op-text'
+            !can_battle ? 'text-op-error' : remaining <= 2 ? 'text-op-warning' : 'text-op-text'
           }`}>
-            {remaining <= 0
+            {!can_battle
               ? 'No battles remaining today'
               : `${remaining} battles remaining`}
           </p>
