@@ -10,13 +10,13 @@ import type { ResourceInstance } from '@/types/game'
 
 /** Animation delay (ms) per action type. */
 const ACTION_DELAYS: Record<string, number> = {
-  play_card: 800,
-  attack: 1200,
-  scale_up: 600,
-  activate_effect: 800,
-  distribute_dv: 400,
-  end_phase: 300,
-  discard_hand: 500,
+  play_card: 1200,
+  attack: 1800,
+  scale_up: 1000,
+  activate_effect: 1200,
+  distribute_dv: 800,
+  end_phase: 500,
+  discard_hand: 800,
 }
 
 let _eventCounter = 0
@@ -174,9 +174,11 @@ export function useBattleAnimations() {
     setCurrentAction(null)
     processingRef.current = false
 
-    // Check if more actions remain
+    // Process next action or finish
     const remaining = useGameStore.getState().actionQueue
-    if (remaining.length === 0) {
+    if (remaining.length > 0) {
+      processNext()
+    } else {
       setIsAnimating(false)
       applyPendingState()
     }
