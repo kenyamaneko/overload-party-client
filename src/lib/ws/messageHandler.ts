@@ -19,8 +19,14 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'game_state': {
       const state = envelope.data
-      console.log('[WS] Game state received.')
-      useGameStore.getState().updateGameState(state)
+      const store = useGameStore.getState()
+      if (store.actionQueue.length > 0) {
+        console.log('[WS] Game state received (queued — animations pending).')
+        store.setPendingFinalState(state)
+      } else {
+        console.log('[WS] Game state received.')
+        store.updateGameState(state)
+      }
       break
     }
 
@@ -69,6 +75,13 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       const state = envelope.data
       console.log('[WS] Game state restored.')
       useGameStore.getState().updateGameState(state)
+      break
+    }
+
+    case 'action_performed': {
+      const msg = envelope.data
+      console.log(`[WS] Action performed: ${msg.action_type}`)
+      useGameStore.getState().enqueueAction(msg)
       break
     }
 

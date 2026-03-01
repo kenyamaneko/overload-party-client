@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import type { ClientGameState } from '@/types/game'
-import type { GameOverMessage, ActionRejectedMessage } from '@/types/ws'
+import type { GameOverMessage, ActionRejectedMessage, ActionPerformedMessage } from '@/types/ws'
 
 export interface GameState {
   currentGameId: string | null
@@ -9,6 +9,8 @@ export interface GameState {
   gameOver: GameOverMessage | null
   lastRejection: ActionRejectedMessage | null
   isInQueue: boolean
+  actionQueue: ActionPerformedMessage[]
+  pendingFinalState: ClientGameState | null
 
   setCurrentGameId: (gameId: string) => void
   updateGameState: (state: ClientGameState) => void
@@ -16,17 +18,23 @@ export interface GameState {
   setActionRejected: (msg: ActionRejectedMessage) => void
   clearRejection: () => void
   setInQueue: (inQueue: boolean) => void
+  enqueueAction: (action: ActionPerformedMessage) => void
+  dequeueAction: () => void
+  setPendingFinalState: (state: ClientGameState) => void
+  applyPendingState: () => void
   resetGame: () => void
 }
 
 export const useGameStore = create<GameState>()(
   devtools(
-    (set) => ({
+    (set, get) => ({
       currentGameId: null,
       gameState: null,
       gameOver: null,
       lastRejection: null,
       isInQueue: false,
+      actionQueue: [],
+      pendingFinalState: null,
 
       setCurrentGameId: (gameId) =>
         set({ currentGameId: gameId }, undefined, 'game/setGameId'),
@@ -46,9 +54,29 @@ export const useGameStore = create<GameState>()(
       setInQueue: (inQueue) =>
         set({ isInQueue: inQueue }, undefined, 'game/setInQueue'),
 
+      enqueueAction: (action) =>
+        set({ actionQueue: [...get().actionQueue, action] }, undefined, 'game/enqueueAction'),
+
+      dequeueAction: () =>
+        set({ actionQueue: get().actionQueue.slice(1) }, undefined, 'game/dequeueAction'),
+
+      setPendingFinalState: (state) =>
+        set({ pendingFinalState: state }, undefined, 'game/setPendingFinal'),
+
+      applyPendingState: () => {
+        const pending = get().pendingFinalState
+        if (pending) {
+          set({ gameState: pending, pendingFinalState: null }, undefined, 'game/applyPending')
+        }
+      },
+
       resetGame: () =>
         set(
-          { currentGameId: null, gameState: null, gameOver: null, lastRejection: null, isInQueue: false },
+          {
+            currentGameId: null, gameState: null, gameOver: null,
+            lastRejection: null, isInQueue: false,
+            actionQueue: [], pendingFinalState: null,
+          },
           undefined,
           'game/reset',
         ),
