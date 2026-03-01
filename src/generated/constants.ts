@@ -23,7 +23,7 @@ export type GameStatus = (typeof GAME_STATUS)[number];
 export const WIN_REASONS = ["budget_zero", "system_down", "repository_out", "timeout", "disconnect", "turn_limit", "draw"] as const;
 export type WinReason = (typeof WIN_REASONS)[number];
 
-export const ACTION_TYPES = ["play_card", "attack", "scale_up", "distribute_dv", "discard_hand", "activate_effect", "set_reactive", "end_phase"] as const;
+export const ACTION_TYPES = ["play_card", "attack", "scale_up", "distribute_dv", "discard_hand", "activate_effect", "set_reactive", "end_phase", "select_starter"] as const;
 export type GameActionType = (typeof ACTION_TYPES)[number];
 
 export const EVENT_TYPES = ["play_card", "attach_card", "attack", "scale_up", "distribute_dv", "discard_hand", "activate_effect", "trap_revealed", "phase_change", "phase_end", "turn_end", "game_over"] as const;

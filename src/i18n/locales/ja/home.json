@@ -20,5 +20,9 @@
     "info": "INFO",
     "event": "EVENT",
     "maintenance": "MAINT"
+  },
+  "cloudNews": {
+    "title": "クラウドニュース",
+    "viewAll": "すべて見る →"
   }
 }

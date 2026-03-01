@@ -1,4 +1,4 @@
-import type { HealthResponse, VersionResponse, Player, SelectFactionResponse, BattleLimitResponse, AnnouncementItem, DailyTip } from '@/types/api'
+import type { HealthResponse, VersionResponse, Player, SelectFactionResponse, BattleLimitResponse, AnnouncementItem, DailyTip, CloudNewsItem } from '@/types/api'
 import type { CardDefinition, OwnedCard, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import type { ClientGameState } from '@/types/game'
 import type { FactionId } from '@/generated/constants'
@@ -41,9 +41,10 @@ export const api = {
   selectFaction: (faction: string) => apiPost<SelectFactionResponse>('/api/v1/player/select-faction', { faction }),
   setPlayerName: (name: string) => apiPut<Player>('/api/v1/player/name', { name }),
 
-  // Announcements & Tips
+  // Announcements, Tips & News
   getAnnouncements: () => apiGet<AnnouncementItem[]>('/api/v1/announcements'),
   getDailyTip: () => apiGet<DailyTip>('/api/v1/daily'),
+  getCloudNews: () => apiGet<CloudNewsItem[]>('/api/v1/cloud-news'),
 
   // Cards
   getAllCards: () => apiGet<CardDefinition[]>('/api/v1/cards'),

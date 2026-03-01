@@ -27,6 +27,7 @@ export type AvailableAction =
   | { type: 'set_reactive'; source_instance_id: string }
   | { type: 'discard_hand'; required_count: number }
   | { type: 'end_phase' }
+  | { type: 'select_starter'; card_id: number; valid_zones: string[] }
 
 export interface PlayerView {
   playerNum: number

@@ -60,3 +60,11 @@ export interface DailyTip {
   id: string
   text: string
 }
+
+export interface CloudNewsItem {
+  id: string
+  tag: 'aws' | 'gcp' | 'azure' | 'topic'
+  headline: string
+  meta: string
+  url?: string
+}

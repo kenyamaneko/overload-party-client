@@ -6,6 +6,9 @@
   --color-op-bg-darker: #16161e;
   --color-op-text: #a9b1d6;
   --color-op-accent: #7aa2f7;
+  --color-op-purple: #b388ff;
+  --color-op-yellow: #ffd740;
+  --color-op-orange: #ff9100;
   --color-op-success: #9ece6a;
   --color-op-warning: #e0af68;
   --color-op-error: #f7768e;
@@ -27,6 +30,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  font-family: 'JetBrains Mono', monospace;
 }
 
 /* Safe area padding for Capacitor (notch / home indicator) */
@@ -216,4 +220,46 @@ body {
   0% { transform: translateY(-100%) scale(0.6); opacity: 0; }
   30% { opacity: 1; }
   100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+/* ===== Battle Field Nebula Background ===== */
+
+@keyframes nebula-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(10px, -8px) scale(1.03); }
+}
+
+@keyframes nebula-drift2 {
+  0% { transform: translate(0, 0) scale(1.02); }
+  100% { transform: translate(-8px, 6px) scale(1); }
+}
+
+/* ===== Turn Banner ===== */
+
+@keyframes tb-overlay {
+  0% { opacity: 0; }
+  8% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes tb-sweep {
+  0% { left: -120px; opacity: 0; }
+  10% { opacity: 0.6; }
+  50% { opacity: 0.3; }
+  100% { left: calc(100% + 120px); opacity: 0; }
+}
+
+@keyframes tb-text {
+  0% { opacity: 0; transform: translateY(8px); }
+  12% { opacity: 1; transform: translateY(0); }
+  75% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+@keyframes tb-corner {
+  0% { opacity: 0; }
+  15% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
 }

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { Player, AnnouncementItem, DailyTip } from '@/types/api'
+import type { Player, AnnouncementItem, DailyTip, CloudNewsItem } from '@/types/api'
 import { api } from '@/lib/api'
 import { mockAnnouncements, mockDailyTip } from '@/lib/api/mockData'
 
@@ -8,11 +8,13 @@ export interface PlayerState {
   player: Player | null
   announcements: AnnouncementItem[]
   dailyTip: DailyTip | null
+  cloudNews: CloudNewsItem[]
   isLoading: boolean
 
   fetchPlayer: () => Promise<void>
   fetchAnnouncements: () => Promise<void>
   fetchDailyTip: () => Promise<void>
+  fetchCloudNews: () => Promise<void>
   fetchAll: () => Promise<void>
 }
 
@@ -22,6 +24,7 @@ export const usePlayerStore = create<PlayerState>()(
       player: null,
       announcements: [],
       dailyTip: null,
+      cloudNews: [],
       isLoading: false,
 
       fetchPlayer: async () => {
@@ -51,6 +54,15 @@ export const usePlayerStore = create<PlayerState>()(
         }
       },
 
+      fetchCloudNews: async () => {
+        const res = await api.getCloudNews()
+        if (res.ok && res.data) {
+          set({ cloudNews: res.data }, undefined, 'player/fetchCloudNews:ok')
+        } else {
+          console.error('[PlayerStore] fetchCloudNews failed:', res.error)
+        }
+      },
+
       fetchAll: async () => {
         set({ isLoading: true }, undefined, 'player/fetchAll:start')
         const store = usePlayerStore.getState()
@@ -58,6 +70,7 @@ export const usePlayerStore = create<PlayerState>()(
           store.fetchPlayer(),
           store.fetchAnnouncements(),
           store.fetchDailyTip(),
+          store.fetchCloudNews(),
         ])
         set({ isLoading: false }, undefined, 'player/fetchAll:done')
       },
