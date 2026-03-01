@@ -80,3 +80,71 @@ describe('apiPost', () => {
     expect(res.error).toBe('Connection refused')
   })
 })
+
+describe('Authorization header', () => {
+  beforeEach(() => {
+    mockFetch.mockReset()
+  })
+
+  it('should include Authorization header when token exists', async () => {
+    // Mock authStore to return a token
+    const { useAuthStore } = await import('@/stores/authStore')
+    useAuthStore.setState({ idToken: 'test-firebase-token' })
+
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({}),
+    })
+
+    await apiGet('/api/v1/player')
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer test-firebase-token',
+        }),
+      }),
+    )
+
+    // Reset
+    useAuthStore.setState({ idToken: null })
+  })
+
+  it('should not include Authorization header when no token', async () => {
+    const { useAuthStore } = await import('@/stores/authStore')
+    useAuthStore.setState({ idToken: null })
+
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({}),
+    })
+
+    await apiGet('/api/v1/health')
+
+    const call = mockFetch.mock.calls[0]
+    const headers = call[1]?.headers as Record<string, string>
+    expect(headers.Authorization).toBeUndefined()
+  })
+
+  it('should include Content-Type header', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({}),
+    })
+
+    await apiPost('/api/v1/test', { key: 'value' })
+
+    expect(mockFetch).toHaveBeenCalledWith(
+      expect.any(String),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          'Content-Type': 'application/json',
+        }),
+      }),
+    )
+  })
+})

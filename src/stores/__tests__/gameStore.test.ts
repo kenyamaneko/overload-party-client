@@ -10,6 +10,8 @@ describe('gameStore', () => {
       gameOver: null,
       lastRejection: null,
       isInQueue: false,
+      actionQueue: [],
+      pendingFinalState: null,
     })
   })
 
@@ -63,5 +65,73 @@ describe('gameStore', () => {
     expect(state.currentGameId).toBeNull()
     expect(state.gameState).toBeNull()
     expect(state.isInQueue).toBe(false)
+  })
+
+  it('should have empty actionQueue initially', () => {
+    const state = useGameStore.getState()
+    expect(state.actionQueue).toEqual([])
+    expect(state.pendingFinalState).toBeNull()
+  })
+
+  it('should enqueue action', () => {
+    const action = { action_type: 'play_card', action_data: { card_id: 1 }, state: mockStates.mainPhaseMyTurn() }
+    useGameStore.getState().enqueueAction(action)
+    expect(useGameStore.getState().actionQueue).toHaveLength(1)
+    expect(useGameStore.getState().actionQueue[0]).toEqual(action)
+  })
+
+  it('should enqueue multiple actions in order', () => {
+    const action1 = { action_type: 'play_card', action_data: { card_id: 1 }, state: mockStates.mainPhaseMyTurn() }
+    const action2 = { action_type: 'attack', action_data: { target: 'f0' }, state: mockStates.battlePhaseMyTurn() }
+    useGameStore.getState().enqueueAction(action1)
+    useGameStore.getState().enqueueAction(action2)
+    expect(useGameStore.getState().actionQueue).toHaveLength(2)
+    expect(useGameStore.getState().actionQueue[0].action_type).toBe('play_card')
+    expect(useGameStore.getState().actionQueue[1].action_type).toBe('attack')
+  })
+
+  it('should dequeue first action', () => {
+    const action1 = { action_type: 'play_card', action_data: { card_id: 1 }, state: mockStates.mainPhaseMyTurn() }
+    const action2 = { action_type: 'attack', action_data: { target: 'f0' }, state: mockStates.battlePhaseMyTurn() }
+    useGameStore.getState().enqueueAction(action1)
+    useGameStore.getState().enqueueAction(action2)
+    useGameStore.getState().dequeueAction()
+    expect(useGameStore.getState().actionQueue).toHaveLength(1)
+    expect(useGameStore.getState().actionQueue[0].action_type).toBe('attack')
+  })
+
+  it('should handle dequeue on empty queue', () => {
+    useGameStore.getState().dequeueAction()
+    expect(useGameStore.getState().actionQueue).toEqual([])
+  })
+
+  it('should set pending final state', () => {
+    const pendingState = mockStates.mainPhaseMyTurn()
+    useGameStore.getState().setPendingFinalState(pendingState)
+    expect(useGameStore.getState().pendingFinalState).toEqual(pendingState)
+  })
+
+  it('should apply pending state to gameState', () => {
+    const pendingState = mockStates.mainPhaseMyTurn()
+    useGameStore.getState().setPendingFinalState(pendingState)
+    useGameStore.getState().applyPendingState()
+    expect(useGameStore.getState().gameState).toEqual(pendingState)
+    expect(useGameStore.getState().pendingFinalState).toBeNull()
+  })
+
+  it('should not apply when pendingFinalState is null', () => {
+    const initialState = mockStates.selectingPhase()
+    useGameStore.getState().updateGameState(initialState)
+    useGameStore.getState().applyPendingState()
+    expect(useGameStore.getState().gameState).toEqual(initialState)
+  })
+
+  it('should reset actionQueue and pendingFinalState on resetGame', () => {
+    const action = { action_type: 'play_card', action_data: { card_id: 1 }, state: mockStates.mainPhaseMyTurn() }
+    useGameStore.getState().enqueueAction(action)
+    useGameStore.getState().setPendingFinalState(mockStates.mainPhaseMyTurn())
+    useGameStore.getState().resetGame()
+    expect(useGameStore.getState().actionQueue).toEqual([])
+    expect(useGameStore.getState().pendingFinalState).toBeNull()
   })
 })

@@ -80,9 +80,9 @@ export const mockStates = {
       isMyTurn: true,
       my: {
         playerNum: 1,
-        budget: 10000,
+        budget: 5000,
         dvPool: 0,
-        timeBank: 300,
+        timeBank: 480,
         field: { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] },
         hand: [
           makeHandCard('h1', 101),
@@ -91,7 +91,7 @@ export const mockStates = {
           makeHandCard('h4', 110),
           makeHandCard('h5', 220),
         ],
-        repoCount: 25,
+        repoCount: 23,
         trashCount: 0,
       },
       opponent: makeOpponent(false),

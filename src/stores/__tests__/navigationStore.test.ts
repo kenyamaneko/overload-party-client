@@ -7,7 +7,6 @@ describe('navigationStore', () => {
       stage: 1,
       playerName: '',
       selectedFaction: null,
-      selectedMotivation: null,
       isSubmitting: false,
     })
   })
@@ -17,7 +16,6 @@ describe('navigationStore', () => {
     expect(state.stage).toBe(1)
     expect(state.playerName).toBe('')
     expect(state.selectedFaction).toBeNull()
-    expect(state.selectedMotivation).toBeNull()
     expect(state.isSubmitting).toBe(false)
   })
 
@@ -33,10 +31,10 @@ describe('navigationStore', () => {
     expect(useNavigationStore.getState().stage).toBe(3)
   })
 
-  it('should not advance past stage 6', () => {
-    useNavigationStore.getState().setStage(6)
+  it('should not advance past stage 5', () => {
+    useNavigationStore.getState().setStage(5)
     useNavigationStore.getState().nextStage()
-    expect(useNavigationStore.getState().stage).toBe(6)
+    expect(useNavigationStore.getState().stage).toBe(5)
   })
 
   it('should set player name', () => {
@@ -45,20 +43,19 @@ describe('navigationStore', () => {
   })
 
   it('should set faction', () => {
-    useNavigationStore.getState().setFaction('aozora')
-    expect(useNavigationStore.getState().selectedFaction).toBe('aozora')
+    useNavigationStore.getState().setFaction('Tenki')
+    expect(useNavigationStore.getState().selectedFaction).toBe('Tenki')
   })
 
-  it('should set motivation', () => {
-    useNavigationStore.getState().setMotivation('fun')
-    expect(useNavigationStore.getState().selectedMotivation).toBe('fun')
+  it('should set submitting', () => {
+    useNavigationStore.getState().setSubmitting(true)
+    expect(useNavigationStore.getState().isSubmitting).toBe(true)
   })
 
   it('should reset all state', () => {
     useNavigationStore.getState().setStage(5)
     useNavigationStore.getState().setPlayerName('Player')
-    useNavigationStore.getState().setFaction('sws')
-    useNavigationStore.getState().setMotivation('learn')
+    useNavigationStore.getState().setFaction('SD')
 
     useNavigationStore.getState().reset()
 
@@ -66,6 +63,5 @@ describe('navigationStore', () => {
     expect(state.stage).toBe(1)
     expect(state.playerName).toBe('')
     expect(state.selectedFaction).toBeNull()
-    expect(state.selectedMotivation).toBeNull()
   })
 })
