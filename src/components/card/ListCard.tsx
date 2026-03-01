@@ -1,0 +1,129 @@
+import type { CSSProperties } from 'react'
+import type { CardDefinition } from '@/types/card'
+import { getFactionDisplay } from '@/lib/factions'
+import { getCardTypeIcon } from '@/lib/cardTypes'
+import { isResourceType } from '@/generated/constants'
+import { FactionStripe } from './FactionStripe'
+import { mixHexColor, mixBorderColor } from './colorUtils'
+
+interface ListCardProps {
+  card: CardDefinition
+  className?: string
+  style?: CSSProperties
+}
+
+export function ListCard({ card, className = '', style }: ListCardProps) {
+  const faction = card.faction ?? 'Neutral'
+  const { theme } = getFactionDisplay(faction)
+  const isResource = isResourceType(card.card_type)
+  const borderColor = mixBorderColor(theme.primary, 0.25)
+  const titlebarBg = mixHexColor(theme.primary, theme.surface, 0.08)
+
+  return (
+    <div
+      className={`w-full aspect-[1/1.4] overflow-hidden flex flex-col transition-[border-color,box-shadow] duration-300 ${className}`}
+      style={{
+        background: theme.bg,
+        border: `1px solid ${borderColor}`,
+        borderRadius: 5,
+        ...style,
+      }}
+    >
+      {/* Titlebar — 5% */}
+      <div
+        className="flex items-center justify-between"
+        style={{
+          padding: '0 6px',
+          height: '5%',
+          minHeight: 0,
+          background: titlebarBg,
+          borderBottom: `1px solid ${theme.border}`,
+        }}
+      >
+        <div className="flex" style={{ gap: 2 }}>
+          <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#ff5f57', display: 'block' }} />
+          <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#ffbd2e', display: 'block' }} />
+          <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#28c840', display: 'block' }} />
+        </div>
+        <span className="font-mono" style={{ fontSize: 6, color: theme.secondary, opacity: 0.5 }}>
+          #{card.card_no}
+        </span>
+      </div>
+
+      {/* Illustration — 50% */}
+      <div
+        className="flex items-center justify-center"
+        style={{
+          height: '50%',
+          minHeight: 0,
+          background: `radial-gradient(ellipse at center, ${theme.glow} 0%, transparent 65%)`,
+        }}
+      >
+        <span style={{ fontSize: 28, filter: `drop-shadow(0 2px 8px ${theme.glow})` }}>
+          {getCardTypeIcon(card.card_type)}
+        </span>
+      </div>
+
+      {/* Stripe — 1% */}
+      <FactionStripe faction={faction} theme={theme} height={1} />
+
+      {/* Bottom area — 44% */}
+      <div
+        className="flex flex-col justify-center overflow-hidden"
+        style={{ height: '44%', minHeight: 0, padding: '3px 5px 4px' }}
+      >
+        {/* Name */}
+        <div
+          className="font-bold text-white text-center truncate"
+          style={{ fontFamily: "'Noto Sans JP', sans-serif", fontSize: 8, marginBottom: 2 }}
+        >
+          {card.card_name}
+        </div>
+
+        {isResource ? (
+          <>
+            {/* Stats row 1: TP + AV */}
+            <div className="flex justify-between items-baseline" style={{ marginTop: 2 }}>
+              <div className="flex items-baseline" style={{ gap: 1 }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>TP</span>
+                {card.elastic ? (
+                  <div className="flex items-baseline" style={{ gap: 1 }}>
+                    <span style={{ fontSize: 6, fontWeight: 700, color: '#999' }}>{card.stats.throughput}</span>
+                    <span style={{ fontSize: 5, color: '#ffd740' }}>→</span>
+                    <span style={{ fontSize: 7, fontWeight: 800, color: '#ffd740' }}>{card.stats.throughput}</span>
+                  </div>
+                ) : (
+                  <span style={{ fontSize: 7, fontWeight: 800, color: '#ffd740' }}>{card.stats.throughput}</span>
+                )}
+              </div>
+              <div className="flex items-baseline" style={{ gap: 1 }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>AV</span>
+                <span style={{ fontSize: 7, fontWeight: 800, color: '#69f0ae' }}>{card.stats.availability}</span>
+              </div>
+            </div>
+
+            {/* Stats row 2: MC DC SLA */}
+            <div className="flex justify-between" style={{ marginTop: 2 }}>
+              <div className="flex items-baseline" style={{ gap: 1 }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>MC</span>
+                <span style={{ fontSize: 7, fontWeight: 800, color: '#42a5f5' }}>{card.stats.maintenance_cost}</span>
+              </div>
+              <div className="flex items-baseline" style={{ gap: 1 }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>DC</span>
+                <span style={{ fontSize: 7, fontWeight: 800, color: '#ffa726' }}>{card.stats.deploy_cost}</span>
+              </div>
+              <div className="flex items-baseline" style={{ gap: 1 }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>SLA</span>
+                <span style={{ fontSize: 7, fontWeight: 800, color: '#b388ff' }}>{card.stats.sla_penalty}</span>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div style={{ fontSize: 7, color: '#333', fontStyle: 'italic', padding: '2px 0' }}>
+            // no stats
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

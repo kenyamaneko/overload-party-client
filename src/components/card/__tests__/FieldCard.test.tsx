@@ -1,0 +1,155 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { FieldCard } from '../FieldCard'
+import type { ResourceInstance } from '@/types/game'
+import type { CardDefinition } from '@/types/card'
+import type { FactionTheme } from '@/lib/factions'
+
+// Mock cardTypes
+vi.mock('@/lib/cardTypes', () => ({
+  getCardTypeIcon: (t: string) => (t === 'Compute' ? '🖥️' : '📦'),
+}))
+
+const theme: FactionTheme = {
+  primary: '#ff9100',
+  secondary: '#ffb74d',
+  bg: '#1a1208',
+  border: '#3d2e0a',
+  glow: 'rgba(255,145,0,0.15)',
+  surface: '#151005',
+  tint: 'rgba(255,145,0,0.06)',
+}
+
+function makeResource(overrides?: Partial<ResourceInstance>): ResourceInstance {
+  return {
+    instanceId: 'res-1',
+    cardId: 42,
+    rank: 'small',
+    instanceFamily: 'M',
+    currentAV: 1000,
+    maxAV: 1400,
+    currentTP: 500,
+    maxTP: 700,
+    currentDVGen: 0,
+    maxDVGen: 0,
+    damage: 0,
+    attachments: [],
+    temporaryEffects: [],
+    monetizedAmount: 0,
+    hasAttacked: false,
+    effectUsedThisTurn: false,
+    deployedOnTurn: 1,
+    deployOrder: 1,
+    ...overrides,
+  }
+}
+
+function makeCardDef(overrides?: Partial<CardDefinition>): CardDefinition {
+  return {
+    card_no: 42,
+    card_name: 'TestServer',
+    faction: 'SD',
+    card_type: 'Compute',
+    resizable: false, elastic: true,
+    stats: {
+      throughput: 700,
+      availability: 1400,
+      maintenance_cost: 150,
+      deploy_cost: 400,
+      sla_penalty: 400,
+    },
+    effect_text: '',
+    effect_id: '',
+    restriction: 'unlimited',
+    is_active: true,
+    ...overrides,
+  }
+}
+
+describe('FieldCard', () => {
+  it('renders card name from cardDef', () => {
+    render(
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+    )
+    expect(screen.getByText('TestServer')).toBeInTheDocument()
+  })
+
+  it('falls back to card ID when cardDef is undefined', () => {
+    render(
+      <FieldCard resource={makeResource({ cardId: 99 })} faction="SD" theme={theme} />,
+    )
+    // #99 appears in both titlebar and name fallback
+    const matches = screen.getAllByText('#99')
+    expect(matches.length).toBe(2)
+  })
+
+  it('renders card number in titlebar', () => {
+    render(
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+    )
+    expect(screen.getByText('#42')).toBeInTheDocument()
+  })
+
+  it('renders card type icon', () => {
+    render(
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+    )
+    expect(screen.getByText('🖥️')).toBeInTheDocument()
+  })
+
+  it('displays currentTP value', () => {
+    render(
+      <FieldCard
+        cardDef={makeCardDef()}
+        resource={makeResource({ currentTP: 350 })}
+        faction="SD"
+        theme={theme}
+      />,
+    )
+    expect(screen.getByText('350')).toBeInTheDocument()
+  })
+
+  it('displays currentAV value', () => {
+    render(
+      <FieldCard
+        cardDef={makeCardDef()}
+        resource={makeResource({ currentAV: 800 })}
+        faction="SD"
+        theme={theme}
+      />,
+    )
+    expect(screen.getByText('800')).toBeInTheDocument()
+  })
+
+  it('renders TP and AV labels', () => {
+    render(
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+    )
+    expect(screen.getByText('TP')).toBeInTheDocument()
+    expect(screen.getByText('AV')).toBeInTheDocument()
+  })
+
+  it('AV gauge bar reflects current/max ratio', () => {
+    const { container } = render(
+      <FieldCard
+        cardDef={makeCardDef()}
+        resource={makeResource({ currentAV: 700, maxAV: 1400 })}
+        faction="SD"
+        theme={theme}
+      />,
+    )
+    // The AV gauge bar should have width 50%
+    const avBar = container.querySelector('.transition-all') as HTMLElement
+    expect(avBar).toBeTruthy()
+    expect(avBar.style.width).toBe('50%')
+  })
+
+  it('renders titlebar with window dots', () => {
+    const { container } = render(
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+    )
+    // 3 macOS dots (red, yellow, green)
+    const dots = container.querySelectorAll('span[style*="border-radius: 50%"]')
+    expect(dots.length).toBe(3)
+  })
+})
