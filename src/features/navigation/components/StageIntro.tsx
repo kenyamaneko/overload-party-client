@@ -1,25 +1,25 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useNavigationStore } from '@/stores/navigationStore'
 
-const STORY_TEXT =
-  'Welcome, traveler. The digital world is in crisis. AI noise has corrupted the cloud infrastructure, and only the bravest engineers can restore balance. I am Uni-kun, your guide through this journey. Together, we will build, defend, and conquer.'
-
 export function StageIntro() {
+  const { t } = useTranslation('navigation')
   const nextStage = useNavigationStore((s) => s.nextStage)
+  const storyText = t('intro.storyText')
   const [displayedChars, setDisplayedChars] = useState(0)
-  const isComplete = displayedChars >= STORY_TEXT.length
+  const isComplete = displayedChars >= storyText.length
 
   useEffect(() => {
-    if (displayedChars < STORY_TEXT.length) {
+    if (displayedChars < storyText.length) {
       const timer = setTimeout(() => setDisplayedChars((c) => c + 1), 30)
       return () => clearTimeout(timer)
     }
-  }, [displayedChars])
+  }, [displayedChars, storyText])
 
   function handleTap() {
     if (!isComplete) {
-      setDisplayedChars(STORY_TEXT.length)
+      setDisplayedChars(storyText.length)
     } else {
       nextStage()
     }
@@ -42,10 +42,10 @@ export function StageIntro() {
         🤖
       </motion.div>
 
-      <h2 className="text-xl font-bold text-op-primary mb-4">Uni-kun</h2>
+      <h2 className="text-xl font-bold text-op-primary mb-4">{t('intro.characterName')}</h2>
 
       <p className="text-op-text max-w-md text-center leading-relaxed min-h-[120px]">
-        {STORY_TEXT.slice(0, displayedChars)}
+        {storyText.slice(0, displayedChars)}
         {!isComplete && <span className="animate-pulse">|</span>}
       </p>
 
@@ -56,7 +56,7 @@ export function StageIntro() {
           transition={{ duration: 2, repeat: Infinity }}
           className="text-op-text/60 text-sm mt-8"
         >
-          Tap to continue
+          {t('intro.tapToContinue')}
         </motion.p>
       )}
     </motion.div>

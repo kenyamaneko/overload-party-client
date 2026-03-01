@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PageTransition, Button } from '@/components'
 import { api } from '@/lib/api'
 import { useAppStore } from '@/stores/appStore'
 
 export function MaintenanceScreen() {
+  const { t } = useTranslation('auth')
   const message = useAppStore((s) => s.maintenanceMessage)
   const endTime = useAppStore((s) => s.maintenanceEndTime)
   const setScreen = useAppStore((s) => s.setScreen)
@@ -29,17 +31,17 @@ export function MaintenanceScreen() {
     <PageTransition>
       <div className="min-h-screen bg-op-bg-dark flex flex-col items-center justify-center gap-6 p-6 text-center">
         <div className="text-6xl">🔧</div>
-        <h1 className="text-2xl font-bold text-op-primary">Maintenance</h1>
+        <h1 className="text-2xl font-bold text-op-primary">{t('maintenance.title')}</h1>
         <p className="text-op-text max-w-sm">
-          {message ?? 'The server is currently under maintenance.'}
+          {message ?? t('maintenance.defaultMessage')}
         </p>
         {endTime && (
           <p className="text-op-text/60 text-sm">
-            Estimated end: {new Date(endTime).toLocaleString()}
+            {t('maintenance.estimatedEnd', { date: new Date(endTime).toLocaleString() })}
           </p>
         )}
         <Button onClick={handleRetry} isLoading={isRetrying} variant="secondary">
-          Retry
+          {t('maintenance.retry')}
         </Button>
       </div>
     </PageTransition>

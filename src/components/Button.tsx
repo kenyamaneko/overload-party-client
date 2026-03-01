@@ -1,5 +1,6 @@
 import { type ReactNode } from 'react'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 
 const variantStyles = {
   primary: 'bg-op-primary text-op-bg-dark hover:bg-op-primary/90',
@@ -34,6 +35,8 @@ export function Button({
   type = 'button',
   onClick,
 }: ButtonProps) {
+  const { t } = useTranslation()
+
   return (
     <motion.button
       whileTap={{ scale: 0.97 }}
@@ -45,7 +48,7 @@ export function Button({
       {isLoading ? (
         <span className="inline-flex items-center gap-2">
           <span className="size-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-          Loading...
+          {t('loading')}
         </span>
       ) : (
         children

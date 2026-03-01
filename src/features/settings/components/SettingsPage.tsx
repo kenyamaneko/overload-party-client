@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useAppStore } from '@/stores/appStore'
 import { devLogout } from '@/lib/auth'
@@ -5,6 +6,7 @@ import { SettingsSection } from './SettingsSection'
 import { SettingsToggle } from './SettingsToggle'
 
 export function SettingsPage() {
+  const { t } = useTranslation('settings')
   const bgmVolume = useSettingsStore((s) => s.bgmVolume)
   const seVolume = useSettingsStore((s) => s.seVolume)
   const language = useSettingsStore((s) => s.language)
@@ -23,13 +25,13 @@ export function SettingsPage() {
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
-      <h1 className="text-lg font-bold text-op-primary pt-2">Settings</h1>
+      <h1 className="text-lg font-bold text-op-primary pt-2">{t('pageTitle')}</h1>
 
       {/* Audio */}
-      <SettingsSection title="Audio">
+      <SettingsSection title={t('audio.title')}>
         <div className="px-4 py-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-sm text-op-text">BGM Volume</span>
+            <span className="text-sm text-op-text">{t('audio.bgmVolume')}</span>
             <span className="text-xs text-op-text/40">{Math.round(bgmVolume * 100)}%</span>
           </div>
           <input
@@ -44,7 +46,7 @@ export function SettingsPage() {
         </div>
         <div className="px-4 py-3">
           <div className="flex items-center justify-between mb-1">
-            <span className="text-sm text-op-text">SE Volume</span>
+            <span className="text-sm text-op-text">{t('audio.seVolume')}</span>
             <span className="text-xs text-op-text/40">{Math.round(seVolume * 100)}%</span>
           </div>
           <input
@@ -60,16 +62,16 @@ export function SettingsPage() {
       </SettingsSection>
 
       {/* Notifications */}
-      <SettingsSection title="Notifications">
+      <SettingsSection title={t('notifications.title')}>
         <SettingsToggle
-          label="Push Notifications"
+          label={t('notifications.push')}
           enabled={notifications}
           onChange={setNotifications}
         />
       </SettingsSection>
 
       {/* Language */}
-      <SettingsSection title="Language">
+      <SettingsSection title={t('language.title')}>
         <div className="px-4 py-3 flex gap-2">
           {(['ja', 'en'] as const).map((lang) => (
             <button
@@ -88,24 +90,24 @@ export function SettingsPage() {
       </SettingsSection>
 
       {/* App Info */}
-      <SettingsSection title="App Info">
+      <SettingsSection title={t('appInfo.title')}>
         <div className="px-4 py-3 flex justify-between text-sm">
-          <span className="text-op-text/60">Version</span>
+          <span className="text-op-text/60">{t('appInfo.version')}</span>
           <span className="text-op-text">{import.meta.env.VITE_APP_VERSION ?? '0.1.0'}</span>
         </div>
         <div className="px-4 py-3 flex justify-between text-sm">
-          <span className="text-op-text/60">Build</span>
+          <span className="text-op-text/60">{t('appInfo.build')}</span>
           <span className="text-op-text/40">MVP</span>
         </div>
       </SettingsSection>
 
       {/* Account */}
-      <SettingsSection title="Account">
+      <SettingsSection title={t('account.title')}>
         <button
           onClick={handleLogout}
           className="w-full text-left px-4 py-3 text-sm text-op-error hover:bg-op-error/5 transition-colors"
         >
-          Logout
+          {t('common:logout')}
         </button>
       </SettingsSection>
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useDeckValidation } from '../hooks/useDeckValidation'
 
 interface DeckValidationProps {
@@ -5,12 +6,13 @@ interface DeckValidationProps {
 }
 
 export function DeckValidation({ cards }: DeckValidationProps) {
+  const { t } = useTranslation('card')
   const { isValid, errors } = useDeckValidation(cards)
 
   if (isValid) {
     return (
       <div className="text-xs text-op-success py-1">
-        Deck is valid
+        {t('deck.deckValid')}
       </div>
     )
   }

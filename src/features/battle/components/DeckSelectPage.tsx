@@ -1,9 +1,11 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { Button } from '@/components'
 import { useDeckSelect } from '../hooks/useDeckSelect'
 
 export function DeckSelectPage() {
+  const { t } = useTranslation('battle')
   const navigate = useNavigate()
   const { selectedMode, selectedDeckId, setSelectedDeckId, validDecks, handleStart } = useDeckSelect()
 
@@ -16,15 +18,15 @@ export function DeckSelectPage() {
         >
           &larr;
         </button>
-        <h1 className="text-lg font-bold text-op-primary">Select Deck</h1>
+        <h1 className="text-lg font-bold text-op-primary">{t('deckSelect.pageTitle')}</h1>
         <span className="text-xs text-op-text/40 ml-auto capitalize">{selectedMode}</span>
       </div>
 
       {validDecks.length === 0 ? (
         <div className="text-center py-12">
-          <p className="text-op-text/50 mb-4">No valid decks available</p>
+          <p className="text-op-text/50 mb-4">{t('deckSelect.noValidDecks')}</p>
           <Button variant="secondary" onClick={() => navigate('/decks')}>
-            Build a Deck
+            {t('deckSelect.buildDeck')}
           </Button>
         </div>
       ) : (
@@ -41,7 +43,7 @@ export function DeckSelectPage() {
               }`}
             >
               <h3 className="text-sm font-semibold text-op-text">{deck.deck_name}</h3>
-              <p className="text-xs text-op-text/50">{deck.card_nos?.length ?? 0} cards</p>
+              <p className="text-xs text-op-text/50">{t('deckSelect.cards', { count: deck.card_nos?.length ?? 0 })}</p>
             </motion.button>
           ))}
         </div>
@@ -53,7 +55,7 @@ export function DeckSelectPage() {
           disabled={!selectedDeckId}
           onClick={handleStart}
         >
-          {selectedMode === 'npc' ? 'Select NPC Faction' : 'Start Battle'}
+          {selectedMode === 'npc' ? t('deckSelect.selectNpcFaction') : t('deckSelect.startBattle')}
         </Button>
       </div>
     </div>

@@ -1,7 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { PageTransition, Button, Input } from '@/components'
 import { useAppStore } from '@/stores/appStore'
 
 export function PasswordResetScreen() {
+  const { t } = useTranslation('auth')
   const setScreen = useAppStore((s) => s.setScreen)
 
   return (
@@ -9,25 +11,25 @@ export function PasswordResetScreen() {
       <div className="min-h-screen bg-op-bg-dark flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-sm">
           <div className="bg-op-warning/10 border border-op-warning/30 rounded-lg p-3 mb-6 text-center">
-            <p className="text-op-warning text-sm">Dev Mode: Firebase Auth is not enabled yet.</p>
+            <p className="text-op-warning text-sm">{t('devModeWarning')}</p>
           </div>
 
-          <h1 className="text-2xl font-bold text-op-primary mb-2">Password Reset</h1>
+          <h1 className="text-2xl font-bold text-op-primary mb-2">{t('passwordReset.title')}</h1>
           <p className="text-op-text/60 text-sm mb-6">
-            Enter your email address to receive a password reset link.
+            {t('passwordReset.description')}
           </p>
 
-          <Input label="Email" type="email" placeholder="email@example.com" disabled />
+          <Input label={t('signup.email')} type="email" placeholder={t('signup.emailPlaceholder')} disabled />
 
           <Button className="w-full mt-6" disabled>
-            Send Reset Email
+            {t('passwordReset.submit')}
           </Button>
 
           <button
             className="w-full mt-4 text-op-text/60 text-sm hover:text-op-text transition-colors"
             onClick={() => setScreen('title')}
           >
-            Back to Title
+            {t('passwordReset.backToTitle')}
           </button>
         </div>
       </div>

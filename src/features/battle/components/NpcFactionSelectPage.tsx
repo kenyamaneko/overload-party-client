@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { useBattleStore } from '@/stores/battleStore'
 import { useGameStore } from '@/stores/gameStore'
 import { api } from '@/lib/api/endpoints'
@@ -9,6 +10,7 @@ import { FactionCard } from '@/features/navigation/components/FactionCard'
 import { Button } from '@/components'
 
 export function NpcFactionSelectPage() {
+  const { t } = useTranslation('battle')
   const navigate = useNavigate()
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
   const selectedNpcFaction = useBattleStore((s) => s.selectedNpcFaction)
@@ -30,7 +32,7 @@ export function NpcFactionSelectPage() {
       setCurrentGameId(res.data.gameId)
       navigate(`/battle/${res.data.gameId}`)
     } else {
-      showToast('error', `Failed to start NPC battle: ${res.error}`)
+      showToast('error', t('npcFactionSelect.startFailed', { error: res.error }))
     }
   }
 
@@ -43,11 +45,11 @@ export function NpcFactionSelectPage() {
         >
           &larr;
         </button>
-        <h1 className="text-lg font-bold text-op-primary">Select NPC Faction</h1>
+        <h1 className="text-lg font-bold text-op-primary">{t('npcFactionSelect.pageTitle')}</h1>
         <span className="text-xs text-op-text/40 ml-auto">NPC</span>
       </div>
 
-      <p className="text-sm text-op-text/50">Choose an opponent faction to battle against.</p>
+      <p className="text-sm text-op-text/50">{t('npcFactionSelect.instruction')}</p>
 
       <div className="grid grid-cols-2 gap-3">
         {SELECTABLE_FACTION_LIST.map((f) => (
@@ -55,7 +57,7 @@ export function NpcFactionSelectPage() {
             key={f.id}
             id={f.id}
             name={f.name}
-            description={f.description}
+            description={t('navigation:factionSelect.factionDescription.' + f.id)}
             color={f.color}
             isSelected={selectedNpcFaction === f.id}
             onClick={() => setSelectedNpcFaction(f.id)}
@@ -70,7 +72,7 @@ export function NpcFactionSelectPage() {
           isLoading={isStarting}
           onClick={handleStart}
         >
-          Start Battle
+          {t('npcFactionSelect.startBattle')}
         </Button>
       </div>
     </div>

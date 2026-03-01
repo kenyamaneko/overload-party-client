@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useNavigationStore } from '@/stores/navigationStore'
 import { Button, Input } from '@/components'
 
 export function StageNameInput() {
+  const { t } = useTranslation('navigation')
   const playerName = useNavigationStore((s) => s.playerName)
   const setPlayerName = useNavigationStore((s) => s.setPlayerName)
   const nextStage = useNavigationStore((s) => s.nextStage)
@@ -14,11 +16,11 @@ export function StageNameInput() {
     e.preventDefault()
     const trimmed = name.trim()
     if (trimmed.length === 0) {
-      setError('Name is required')
+      setError(t('nameInput.errorRequired'))
       return
     }
     if (trimmed.length > 16) {
-      setError('Name must be 16 characters or less')
+      setError(t('nameInput.errorTooLong'))
       return
     }
     setPlayerName(trimmed)
@@ -34,18 +36,18 @@ export function StageNameInput() {
     >
       <div className="text-5xl mb-6">🤖</div>
       <p className="text-op-text mb-6 text-center max-w-sm">
-        What should I call you, traveler?
+        {t('nameInput.question')}
       </p>
 
       <form onSubmit={handleSubmit} className="w-full max-w-xs">
         <Input
-          label="Player Name"
+          label={t('nameInput.label')}
           value={name}
           onChange={(e) => {
             setName(e.target.value)
             setError('')
           }}
-          placeholder="Enter your name"
+          placeholder={t('nameInput.placeholder')}
           maxLength={16}
           error={error}
           autoFocus
@@ -54,7 +56,7 @@ export function StageNameInput() {
           {name.length}/16
         </div>
         <Button type="submit" className="w-full mt-4" disabled={!name.trim()}>
-          Decide
+          {t('nameInput.submit')}
         </Button>
       </form>
     </motion.div>

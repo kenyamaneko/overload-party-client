@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
 import { api } from '@/lib/api'
 import type { BattleLimitResponse } from '@/types/api'
 
 export function DailyBattleCard() {
+  const { t } = useTranslation('home')
   const player = usePlayerStore((s) => s.player)
   const [battleLimit, setBattleLimit] = useState<BattleLimitResponse | null>(null)
 
@@ -26,10 +28,10 @@ export function DailyBattleCard() {
   return (
     <div className="bg-op-bg-darker rounded-xl p-4">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-sm font-semibold text-op-text/70">Today's Battles</span>
+        <span className="text-sm font-semibold text-op-text/70">{t('dailyBattle.title')}</span>
         {isPremium ? (
           <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-op-accent/20 text-op-accent">
-            PREMIUM
+            {t('dailyBattle.premium')}
           </span>
         ) : (
           <span className="text-xs text-op-text/40">
@@ -39,7 +41,7 @@ export function DailyBattleCard() {
       </div>
 
       {isPremium ? (
-        <p className="text-sm text-op-accent">Unlimited</p>
+        <p className="text-sm text-op-accent">{t('dailyBattle.unlimited')}</p>
       ) : (
         <>
           {/* Progress bar */}
@@ -56,8 +58,8 @@ export function DailyBattleCard() {
             !can_battle ? 'text-op-error' : remaining <= 2 ? 'text-op-warning' : 'text-op-text'
           }`}>
             {!can_battle
-              ? 'No battles remaining today'
-              : `${remaining} battles remaining`}
+              ? t('dailyBattle.noBattlesRemaining')
+              : t('dailyBattle.battlesRemaining', { remaining })}
           </p>
         </>
       )}

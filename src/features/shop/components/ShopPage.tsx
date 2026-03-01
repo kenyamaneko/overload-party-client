@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useShopStore } from '@/stores/shopStore'
 import type { ShopCategory } from '@/types/shop'
 import { LoadingSpinner } from '@/components'
 import { ShopItemCard } from './ShopItemCard'
 import { PurchaseModal } from './PurchaseModal'
 
-const categories: { key: ShopCategory | 'all'; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'card_pack', label: 'Packs' },
-  { key: 'stamp', label: 'Stamps' },
-  { key: 'premium', label: 'Premium' },
-]
-
 export function ShopPage() {
+  const { t } = useTranslation('shop')
+
+  const categoryKeys: { key: ShopCategory | 'all'; labelKey: string }[] = [
+    { key: 'all', labelKey: 'categories.all' },
+    { key: 'card_pack', labelKey: 'categories.packs' },
+    { key: 'stamp', labelKey: 'categories.stamps' },
+    { key: 'premium', labelKey: 'categories.premium' },
+  ]
   const items = useShopStore((s) => s.items)
   const selectedCategory = useShopStore((s) => s.selectedCategory)
   const isLoading = useShopStore((s) => s.isLoading)
@@ -40,11 +42,11 @@ export function ShopPage() {
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
-      <h1 className="text-lg font-bold text-op-primary pt-2">Shop</h1>
+      <h1 className="text-lg font-bold text-op-primary pt-2">{t('pageTitle')}</h1>
 
       {/* Category tabs */}
       <div className="flex gap-2">
-        {categories.map((cat) => (
+        {categoryKeys.map((cat) => (
           <button
             key={cat.key}
             onClick={() => setCategory(cat.key)}
@@ -54,7 +56,7 @@ export function ShopPage() {
                 : 'bg-op-bg-darker text-op-text/50 hover:text-op-text'
             }`}
           >
-            {cat.label}
+            {t(cat.labelKey)}
           </button>
         ))}
       </div>

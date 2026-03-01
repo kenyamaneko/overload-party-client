@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCardStore } from '@/stores/cardStore'
 import { INITIAL_VALUES, restrictionCopyCount, type Restriction } from '@/generated/constants'
 
@@ -8,7 +9,8 @@ interface ValidationResult {
 }
 
 export function useDeckValidation(cards: number[]): ValidationResult {
-  const allCards = useCardStore((s) => s.allCards)
+  const { t } = useTranslation('card')
+  const ownedCards = useCardStore((s) => s.ownedCards)
   const ownedCount = useCardStore((s) => s.ownedCount)
 
   return useMemo(() => {
@@ -16,7 +18,7 @@ export function useDeckValidation(cards: number[]): ValidationResult {
 
     // Size check
     if (cards.length !== INITIAL_VALUES.deckSize) {
-      errors.push(`Deck must contain ${INITIAL_VALUES.deckSize} cards (currently ${cards.length})`)
+      errors.push(t('validation.sizeError', { required: INITIAL_VALUES.deckSize, current: cards.length }))
     }
 
     // Count per card: based on restriction
@@ -26,25 +28,25 @@ export function useDeckValidation(cards: number[]): ValidationResult {
     }
 
     for (const [cardNo, count] of countMap) {
-      const def = allCards.find((c) => c.card_no === cardNo)
+      const def = ownedCards.find((c) => c.card_no === cardNo)
       if (!def) {
-        errors.push(`Unknown card #${cardNo}`)
+        errors.push(t('validation.unknownCard', { cardNo }))
         continue
       }
 
       // Ownership check
       const owned = ownedCount(cardNo)
       if (count > owned) {
-        errors.push(`${def.card_name}: you own ${owned} but deck has ${count}`)
+        errors.push(t('validation.ownershipError', { cardName: def.card_name, owned, count }))
       }
 
       // Restriction check
       const maxCopies = restrictionCopyCount(def.restriction as Restriction)
       if (count > maxCopies) {
-        errors.push(`${def.card_name}: max ${maxCopies} copies (${def.restriction})`)
+        errors.push(t('validation.restrictionError', { cardName: def.card_name, max: maxCopies, restriction: def.restriction }))
       }
     }
 
     return { isValid: errors.length === 0, errors }
-  }, [cards, allCards, ownedCount])
+  }, [cards, ownedCards, ownedCount, t])
 }

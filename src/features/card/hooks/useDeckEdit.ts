@@ -9,8 +9,7 @@ export function useDeckEdit(deckId: number) {
   const decks = useDeckStore((s) => s.decks)
   const updateDeck = useDeckStore((s) => s.updateDeck)
   const fetchDecks = useDeckStore((s) => s.fetchDecks)
-  const allCards = useCardStore((s) => s.allCards)
-  const fetchAllCards = useCardStore((s) => s.fetchAllCards)
+  const ownedCards = useCardStore((s) => s.ownedCards)
   const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)
 
   const deck = decks.find((d) => d.deck_id === deckId)
@@ -20,11 +19,8 @@ export function useDeckEdit(deckId: number) {
 
   useEffect(() => {
     if (decks.length === 0) fetchDecks()
-    if (allCards.length === 0) {
-      fetchAllCards()
-      fetchOwnedCards()
-    }
-  }, [decks.length, allCards.length, fetchDecks, fetchAllCards, fetchOwnedCards])
+    if (ownedCards.length === 0) fetchOwnedCards()
+  }, [decks.length, ownedCards.length, fetchDecks, fetchOwnedCards])
 
   // Sync local state when deck data arrives from store
   const deckIdFromStore = deck?.deck_id

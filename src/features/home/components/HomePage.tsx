@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/stores/appStore'
 import { devLogout } from '@/lib/auth'
 import { useHomeData } from '../hooks/useHomeData'
@@ -8,6 +9,7 @@ import { DailyTipCard } from './DailyTipCard'
 import { QuickActionBar } from './QuickActionBar'
 
 export function HomePage() {
+  const { t } = useTranslation('home')
   useHomeData()
   const setScreen = useAppStore((s) => s.setScreen)
 
@@ -26,7 +28,7 @@ export function HomePage() {
           onClick={handleLogout}
           className="text-xs text-op-text/40 hover:text-op-text/70 transition-colors"
         >
-          Logout
+          {t('common:logout')}
         </button>
       </div>
 
@@ -41,7 +43,7 @@ export function HomePage() {
 
       {/* Announcements */}
       <section>
-        <h2 className="text-sm font-semibold text-op-text/70 mb-2">Announcements</h2>
+        <h2 className="text-sm font-semibold text-op-text/70 mb-2">{t('announcements')}</h2>
         <AnnouncementBanner />
       </section>
 

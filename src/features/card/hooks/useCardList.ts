@@ -13,7 +13,7 @@ export function useCardList() {
   const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)
   const isLoading = useCardStore((s) => s.isLoading)
 
-  const [factionFilter, setFactionFilter] = useState<FactionId | 'neutral' | 'all'>('all')
+  const [factionFilter, setFactionFilter] = useState<FactionId | 'Neutral' | 'all'>('all')
   const [typeFilter, setTypeFilter] = useState<CardType | 'all'>('all')
   const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all')
   const [sortKey, setSortKey] = useState<SortKey>('card_no')

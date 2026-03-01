@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { Button, LoadingSpinner } from '@/components'
 import { useMatchmaking } from '../hooks/useMatchmaking'
 
 export function MatchmakingPage() {
+  const { t } = useTranslation('matchmaking')
   const { elapsed, formatTime, cancel } = useMatchmaking()
 
   return (
@@ -16,7 +18,7 @@ export function MatchmakingPage() {
 
         <div>
           <h1 className="text-xl font-bold text-op-primary mb-2">
-            Searching for opponent...
+            {t('searching')}
           </h1>
           <p className="text-2xl font-mono text-op-text/80">
             {formatTime(elapsed)}
@@ -24,11 +26,11 @@ export function MatchmakingPage() {
         </div>
 
         <p className="text-sm text-op-text/40">
-          Looking for a match. Please wait.
+          {t('pleaseWait')}
         </p>
 
         <Button variant="ghost" onClick={cancel}>
-          Cancel
+          {t('common:cancel')}
         </Button>
       </motion.div>
     </div>

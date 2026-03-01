@@ -1,4 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components'
 import { INITIAL_VALUES } from '@/generated/constants'
 import { useDeckEdit } from '../hooks/useDeckEdit'
@@ -7,6 +8,7 @@ import { DeckComposition } from './DeckComposition'
 import { DeckValidation } from './DeckValidation'
 
 export function DeckEditPage() {
+  const { t } = useTranslation('card')
   const { id } = useParams()
   const navigate = useNavigate()
 
@@ -15,9 +17,9 @@ export function DeckEditPage() {
   if (!id || isNaN(deckId)) {
     return (
       <div className="min-h-screen p-6 flex flex-col items-center justify-center">
-        <p className="text-op-text/60">No deck ID</p>
+        <p className="text-op-text/60">{t('deck.noDeckId')}</p>
         <button onClick={() => navigate('/decks')} className="text-op-accent text-sm mt-2">
-          Back to Decks
+          {t('deck.backToDecks')}
         </button>
       </div>
     )
@@ -27,6 +29,7 @@ export function DeckEditPage() {
 }
 
 function DeckEditor({ deckId }: { deckId: number }) {
+  const { t } = useTranslation('card')
   const navigate = useNavigate()
   const {
     deck,
@@ -43,9 +46,9 @@ function DeckEditor({ deckId }: { deckId: number }) {
   if (!deck) {
     return (
       <div className="min-h-screen p-6 flex flex-col items-center justify-center">
-        <p className="text-op-text/60">Deck not found</p>
+        <p className="text-op-text/60">{t('deck.deckNotFound')}</p>
         <button onClick={() => navigate('/decks')} className="text-op-accent text-sm mt-2">
-          Back to Decks
+          {t('deck.backToDecks')}
         </button>
       </div>
     )
@@ -66,10 +69,10 @@ function DeckEditor({ deckId }: { deckId: number }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="bg-transparent text-lg font-bold text-op-text border-b border-op-primary/20 focus:border-op-primary/50 outline-none flex-1"
-          placeholder="Deck Name"
+          placeholder={t('deck.deckNamePlaceholder')}
         />
         <Button size="sm" onClick={save} isLoading={isSaving}>
-          Save
+          {t('common:save')}
         </Button>
       </div>
 
@@ -78,7 +81,7 @@ function DeckEditor({ deckId }: { deckId: number }) {
 
       {/* Card Pool */}
       <section>
-        <h2 className="text-xs font-semibold text-op-text/50 mb-2">Card Pool (tap to add)</h2>
+        <h2 className="text-xs font-semibold text-op-text/50 mb-2">{t('deck.cardPool')}</h2>
         <DeckCardPool
           onAdd={addCard}
           cardCountInDeck={cardCountInDeck}

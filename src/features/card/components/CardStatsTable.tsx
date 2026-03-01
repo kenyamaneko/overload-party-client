@@ -1,18 +1,20 @@
+import { useTranslation } from 'react-i18next'
 import type { CardStats } from '@/types/card'
 
 interface CardStatsTableProps {
   stats: CardStats
 }
 
-const rows: { key: keyof CardStats; label: string; color: string }[] = [
-  { key: 'throughput', label: 'Throughput', color: 'text-op-accent' },
-  { key: 'availability', label: 'Availability', color: 'text-op-success' },
-  { key: 'maintenance_cost', label: 'Maintenance Cost', color: 'text-op-warning' },
-  { key: 'deploy_cost', label: 'Deploy Cost', color: 'text-op-primary' },
-  { key: 'sla_penalty', label: 'SLA Penalty', color: 'text-op-error' },
-]
-
 export function CardStatsTable({ stats }: CardStatsTableProps) {
+  const { t } = useTranslation('card')
+
+  const rows: { key: keyof CardStats; label: string; color: string }[] = [
+    { key: 'throughput', label: t('stats.throughput'), color: 'text-op-accent' },
+    { key: 'availability', label: t('stats.availability'), color: 'text-op-success' },
+    { key: 'maintenance_cost', label: t('stats.maintenanceCost'), color: 'text-op-warning' },
+    { key: 'deploy_cost', label: t('stats.deployCost'), color: 'text-op-primary' },
+    { key: 'sla_penalty', label: t('stats.slaPenalty'), color: 'text-op-error' },
+  ]
   return (
     <div className="space-y-2">
       {rows.map((row) => {

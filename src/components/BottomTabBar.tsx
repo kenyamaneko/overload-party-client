@@ -1,14 +1,17 @@
 import { NavLink } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 
 const tabs = [
-  { to: '/home', label: 'Home', icon: '⌂' },
-  { to: '/cards', label: 'Cards', icon: '♠' },
-  { to: '/battle', label: 'Battle', icon: '⚔' },
-  { to: '/shop', label: 'Shop', icon: '🛒' },
-  { to: '/settings', label: 'Settings', icon: '⚙' },
+  { to: '/home', key: 'home', icon: '⌂' },
+  { to: '/cards', key: 'cards', icon: '♠' },
+  { to: '/battle', key: 'battle', icon: '⚔' },
+  { to: '/shop', key: 'shop', icon: '🛒' },
+  { to: '/settings', key: 'settings', icon: '⚙' },
 ] as const
 
 export function BottomTabBar() {
+  const { t } = useTranslation()
+
   return (
     <nav
       className="absolute bottom-0 left-0 right-0 bg-op-bg-darker border-t border-op-primary/20 z-50 shrink-0"
@@ -31,7 +34,7 @@ export function BottomTabBar() {
             }
           >
             <span style={{ fontSize: 'calc(var(--gw) * 0.05)' }} className="leading-none">{tab.icon}</span>
-            <span>{tab.label}</span>
+            <span>{t(`tabs.${tab.key}`)}</span>
           </NavLink>
         ))}
       </div>

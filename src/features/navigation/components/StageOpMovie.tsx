@@ -1,8 +1,10 @@
 import { motion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/stores/appStore'
 import { Button } from '@/components'
 
 export function StageOpMovie() {
+  const { t } = useTranslation('navigation')
   const setOnboardingComplete = useAppStore((s) => s.setOnboardingComplete)
 
   return (
@@ -19,8 +21,8 @@ export function StageOpMovie() {
         className="text-center"
       >
         <div className="text-8xl mb-6">🎬</div>
-        <h2 className="text-3xl font-bold text-op-primary mb-4">OVERLOAD PARTY</h2>
-        <p className="text-op-text/60 mb-8">Opening movie coming soon...</p>
+        <h2 className="text-3xl font-bold text-op-primary mb-4">{t('auth:appTitle')}</h2>
+        <p className="text-op-text/60 mb-8">{t('opMovie.comingSoon')}</p>
       </motion.div>
 
       <motion.div
@@ -29,7 +31,7 @@ export function StageOpMovie() {
         transition={{ delay: 1 }}
       >
         <Button size="lg" onClick={setOnboardingComplete}>
-          Start Adventure
+          {t('opMovie.startAdventure')}
         </Button>
       </motion.div>
     </motion.div>

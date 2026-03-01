@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useCardStore } from '@/stores/cardStore'
 import { INITIAL_VALUES } from '@/generated/constants'
 
@@ -7,7 +8,8 @@ interface DeckCompositionProps {
 }
 
 export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
-  const allCards = useCardStore((s) => s.allCards)
+  const { t } = useTranslation('card')
+  const ownedCards = useCardStore((s) => s.ownedCards)
 
   // Group by card_no with count
   const grouped = new Map<number, number>()
@@ -20,7 +22,7 @@ export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
   // Cost distribution
   const costDistribution = new Map<number, number>()
   for (const no of cards) {
-    const def = allCards.find((c) => c.card_no === no)
+    const def = ownedCards.find((c) => c.card_no === no)
     if (def) {
       const cost = def.stats.deploy_cost
       costDistribution.set(cost, (costDistribution.get(cost) ?? 0) + 1)
@@ -30,7 +32,7 @@ export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-op-text">Deck ({cards.length}/{INITIAL_VALUES.deckSize})</span>
+        <span className="text-sm font-semibold text-op-text">{t('deck.composition', { current: cards.length, max: INITIAL_VALUES.deckSize })}</span>
       </div>
 
       {/* Cost curve */}
@@ -57,11 +59,11 @@ export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
       <div className="space-y-0.5 overflow-y-auto max-h-[30vh]">
         {entries.length === 0 ? (
           <p className="text-xs text-op-text/30 text-center py-4">
-            Add cards from the pool above
+            {t('deck.addCardsHint')}
           </p>
         ) : (
           entries.map(([cardNo, count]) => {
-            const def = allCards.find((c) => c.card_no === cardNo)
+            const def = ownedCards.find((c) => c.card_no === cardNo)
             return (
               <button
                 key={cardNo}

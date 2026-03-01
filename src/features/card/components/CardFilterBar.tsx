@@ -1,12 +1,12 @@
-import type { CardType } from '@/types/card'
-import type { FactionId } from '@/generated/constants'
+import { useTranslation } from 'react-i18next'
+import { CARD_TYPES, type FactionId, type CardType } from '@/generated/constants'
 import { FACTION_DISPLAY } from '@/lib/factions'
 import type { FactionKey } from '@/lib/factions'
 import type { SortKey, OwnershipFilter } from '../hooks/useCardList'
 
 interface CardFilterBarProps {
-  factionFilter: FactionId | 'neutral' | 'all'
-  onFactionChange: (v: FactionId | 'neutral' | 'all') => void
+  factionFilter: FactionId | 'Neutral' | 'all'
+  onFactionChange: (v: FactionId | 'Neutral' | 'all') => void
   typeFilter: CardType | 'all'
   onTypeChange: (v: CardType | 'all') => void
   ownershipFilter: OwnershipFilter
@@ -31,12 +31,13 @@ export function CardFilterBar({
   searchQuery,
   onSearchChange,
 }: CardFilterBarProps) {
+  const { t } = useTranslation('card')
   return (
     <div className="space-y-2">
       {/* Search */}
       <input
         type="text"
-        placeholder="Search cards..."
+        placeholder={t('filter.searchPlaceholder')}
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
         className="w-full bg-op-bg-darker text-op-text text-sm rounded-lg px-3 py-2 border border-op-primary/20 focus:border-op-primary/50 outline-none placeholder:text-op-text/30"
@@ -46,10 +47,10 @@ export function CardFilterBar({
       <div className="flex gap-2 flex-wrap">
         <select
           value={factionFilter}
-          onChange={(e) => onFactionChange(e.target.value as FactionId | 'neutral' | 'all')}
+          onChange={(e) => onFactionChange(e.target.value as FactionId | 'Neutral' | 'all')}
           className={selectClass}
         >
-          <option value="all">All Factions</option>
+          <option value="all">{t('filter.allFactions')}</option>
           {(Object.keys(FACTION_DISPLAY) as FactionKey[]).map((id) => (
             <option key={id} value={id}>{FACTION_DISPLAY[id].name}</option>
           ))}
@@ -60,10 +61,10 @@ export function CardFilterBar({
           onChange={(e) => onTypeChange(e.target.value as CardType | 'all')}
           className={selectClass}
         >
-          <option value="all">All Types</option>
-          <option value="resource">Resource</option>
-          <option value="support">Support</option>
-          <option value="action">Action</option>
+          <option value="all">{t('filter.allTypes')}</option>
+          {CARD_TYPES.map((t) => (
+            <option key={t} value={t}>{t}</option>
+          ))}
         </select>
 
         <select
@@ -71,9 +72,9 @@ export function CardFilterBar({
           onChange={(e) => onOwnershipChange(e.target.value as OwnershipFilter)}
           className={selectClass}
         >
-          <option value="all">All</option>
-          <option value="owned">Owned</option>
-          <option value="not_owned">Not Owned</option>
+          <option value="all">{t('filter.all')}</option>
+          <option value="owned">{t('filter.owned')}</option>
+          <option value="not_owned">{t('filter.notOwned')}</option>
         </select>
 
         <select
@@ -81,10 +82,10 @@ export function CardFilterBar({
           onChange={(e) => onSortChange(e.target.value as SortKey)}
           className={selectClass}
         >
-          <option value="card_no">No.</option>
-          <option value="name">Name</option>
-          <option value="cost">Cost</option>
-          <option value="throughput">TP</option>
+          <option value="card_no">{t('filter.sortNo')}</option>
+          <option value="name">{t('filter.sortName')}</option>
+          <option value="cost">{t('filter.sortCost')}</option>
+          <option value="throughput">{t('filter.sortTp')}</option>
         </select>
       </div>
     </div>
