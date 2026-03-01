@@ -7,12 +7,12 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => {
       const translations: Record<string, string> = {
-        'selecting.title': 'Select Starting Resources',
-        'selecting.selectFrontend': 'Select Frontend Resource',
-        'selecting.selectBackend': 'Select Backend Resource',
+        'selecting.title': 'STARTING RESOURCE',
+        'selecting.selectCard': 'Select a card to place',
+        'selecting.selectSlot': 'Select a slot to place it',
         'selecting.waitingForOpponent': 'Waiting for opponent...',
-        'selecting.frontend': 'Frontend',
-        'selecting.backend': 'Backend',
+        'selecting.frontend': 'FRONTEND',
+        'selecting.backend': 'BACKEND',
         'selecting.cost': 'Cost:',
         'selecting.waiting': 'Waiting...',
         'common:reset': 'Reset',
@@ -69,24 +69,32 @@ vi.mock('@/stores/cardStore', () => ({
     selector({ allCards: mockResourceCards }),
 }))
 
-vi.mock('@/stores/deckStore', () => ({
-  useDeckStore: (selector: (s: { decks: { deck_id: number; card_nos: number[] }[] }) => unknown) =>
-    selector({ decks: [{ deck_id: 1, card_nos: [1, 2, 3] }] }),
-}))
-
-vi.mock('@/stores/battleStore', () => ({
-  useBattleStore: (selector: (s: { selectedDeckId: number }) => unknown) =>
-    selector({ selectedDeckId: 1 }),
-}))
+// Mock gameStore: provide currentGameId and available_actions with select_starter entries
+const mockAvailableActions = [
+  { type: 'select_starter' as const, card_id: 1, valid_zones: ['frontend', 'backend'] },
+  { type: 'select_starter' as const, card_id: 2, valid_zones: ['backend'] },
+  { type: 'select_starter' as const, card_id: 3, valid_zones: ['frontend', 'backend'] },
+]
 
 vi.mock('@/stores/gameStore', () => ({
-  useGameStore: (selector: (s: { currentGameId: string }) => unknown) =>
-    selector({ currentGameId: 'test-game-001' }),
+  useGameStore: (selector: (s: { currentGameId: string; gameState: { available_actions: typeof mockAvailableActions } }) => unknown) =>
+    selector({
+      currentGameId: 'test-game-001',
+      gameState: { available_actions: mockAvailableActions },
+    }),
 }))
 
-vi.mock('@/generated/constants', () => ({
-  isResourceType: (t: string) => ['Compute', 'Container', 'Database'].includes(t),
-}))
+/** Helper: select a card from the grid and place it into a slot (FE or BE). */
+function placeCard(cardName: string, slotLabel: 'FRONTEND' | 'BACKEND') {
+  // Step 1: Click card in the grid
+  fireEvent.click(screen.getByText(cardName))
+  // Step 2: Click the slot button — the slot label is a <span>, and the
+  // slot button is its sibling. When a card is selected, the button shows "▼".
+  // Find the slot by label, then click the sibling button.
+  const label = screen.getByText(slotLabel)
+  const slotButton = label.parentElement!.querySelector('button')!
+  fireEvent.click(slotButton)
+}
 
 describe('SelectingPhase', () => {
   beforeEach(() => {
@@ -95,11 +103,11 @@ describe('SelectingPhase', () => {
 
   it('renders title and instruction', () => {
     render(<SelectingPhase />)
-    expect(screen.getByText('Select Starting Resources')).toBeInTheDocument()
-    expect(screen.getByText('Select Frontend Resource')).toBeInTheDocument()
+    expect(screen.getByText('STARTING RESOURCE')).toBeInTheDocument()
+    expect(screen.getByText('Select a card to place')).toBeInTheDocument()
   })
 
-  it('renders resource cards from deck', () => {
+  it('renders resource cards from available_actions', () => {
     render(<SelectingPhase />)
     expect(screen.getByText('Compute-A')).toBeInTheDocument()
     expect(screen.getByText('Database-A')).toBeInTheDocument()
@@ -112,14 +120,20 @@ describe('SelectingPhase', () => {
     expect(confirmBtn).toBeDisabled()
   })
 
-  it('can select frontend and backend cards', () => {
+  it('can select frontend and backend cards via 2-step flow', () => {
     render(<SelectingPhase />)
-    // Select first card as frontend
+
+    // Step 1: Click card in grid → instruction changes
     fireEvent.click(screen.getByText('Compute-A'))
-    // Instruction should change to backend
-    expect(screen.getByText('Select Backend Resource')).toBeInTheDocument()
-    // Select second card as backend
-    fireEvent.click(screen.getByText('Database-A'))
+    expect(screen.getByText('Select a slot to place it')).toBeInTheDocument()
+
+    // Step 2: Click frontend slot to place it
+    const feLabel = screen.getByText('FRONTEND')
+    fireEvent.click(feLabel.parentElement!.querySelector('button')!)
+
+    // Place Database-A in backend
+    placeCard('Database-A', 'BACKEND')
+
     // Confirm should be enabled now
     const confirmBtn = screen.getByText('Confirm')
     expect(confirmBtn).not.toBeDisabled()
@@ -127,28 +141,27 @@ describe('SelectingPhase', () => {
 
   it('sends select_starters on confirm', () => {
     render(<SelectingPhase />)
-    fireEvent.click(screen.getByText('Compute-A'))
-    fireEvent.click(screen.getByText('Database-A'))
+    placeCard('Compute-A', 'FRONTEND')
+    placeCard('Database-A', 'BACKEND')
     fireEvent.click(screen.getByText('Confirm'))
     expect(mockSendSelectStarters).toHaveBeenCalledWith('test-game-001', 1, 2)
   })
 
   it('shows waiting state after confirm', () => {
     render(<SelectingPhase />)
-    fireEvent.click(screen.getByText('Compute-A'))
-    fireEvent.click(screen.getByText('Database-A'))
+    placeCard('Compute-A', 'FRONTEND')
+    placeCard('Database-A', 'BACKEND')
     fireEvent.click(screen.getByText('Confirm'))
     expect(screen.getByText('Waiting for opponent...')).toBeInTheDocument()
   })
 
   it('reset clears selections', () => {
     render(<SelectingPhase />)
-    fireEvent.click(screen.getByText('Compute-A'))
-    fireEvent.click(screen.getByText('Database-A'))
+    placeCard('Compute-A', 'FRONTEND')
+    placeCard('Database-A', 'BACKEND')
     fireEvent.click(screen.getByText('Reset'))
-    // Should go back to selecting frontend
-    expect(screen.getByText('Select Frontend Resource')).toBeInTheDocument()
-    // Confirm should be disabled again
+    // Should go back to initial state
+    expect(screen.getByText('Select a card to place')).toBeInTheDocument()
     expect(screen.getByText('Confirm')).toBeDisabled()
   })
 })

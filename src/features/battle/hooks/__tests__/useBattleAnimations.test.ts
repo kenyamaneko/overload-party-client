@@ -1,0 +1,164 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { renderHook, act } from '@testing-library/react'
+import { useGameStore } from '@/stores/gameStore'
+import { mockStates } from '@/test/mocks/mockGameState'
+
+// Mock cardStore
+vi.mock('@/stores/cardStore', () => ({
+  useCardStore: (selector: (s: { allCards: unknown[] }) => unknown) =>
+    selector({ allCards: [] }),
+}))
+
+// Mock factions
+vi.mock('@/lib/factions', () => ({
+  getFactionDisplay: () => ({
+    gradient: '',
+    border: 'rgba(100,100,100,0.4)',
+    theme: { primary: '#999', secondary: '#bbb', bg: '#111', border: '#222', glow: '', surface: '#000', tint: '' },
+  }),
+}))
+
+// Import after mocks
+import { useBattleAnimations } from '../useBattleAnimations'
+
+describe('useBattleAnimations', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    useGameStore.setState({
+      currentGameId: null,
+      gameState: mockStates.mainPhaseMyTurn(),
+      gameOver: null,
+      lastRejection: null,
+      isInQueue: false,
+      actionQueue: [],
+      pendingFinalState: null,
+    })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('starts with isAnimating=false', () => {
+    const { result } = renderHook(() => useBattleAnimations())
+    expect(result.current.isAnimating).toBe(false)
+    expect(result.current.currentAction).toBeNull()
+  })
+
+  it('sets isAnimating=true when action is enqueued', async () => {
+    const { result } = renderHook(() => useBattleAnimations())
+
+    const action = {
+      action_type: 'play_card',
+      action_data: { cardInstanceId: 'h1' },
+      state: mockStates.mainPhaseMyTurn(),
+    }
+
+    act(() => {
+      useGameStore.getState().enqueueAction(action)
+    })
+
+    // Wait for processNext to start
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(result.current.isAnimating).toBe(true)
+    expect(result.current.currentAction).not.toBeNull()
+  })
+
+  it('processes action and clears isAnimating after delay', async () => {
+    const { result } = renderHook(() => useBattleAnimations())
+
+    const action = {
+      action_type: 'play_card',
+      action_data: { cardInstanceId: 'h1' },
+      state: mockStates.mainPhaseMyTurn(),
+    }
+
+    act(() => {
+      useGameStore.getState().enqueueAction(action)
+    })
+
+    // Wait for processNext and the play_card delay (1200ms)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1300)
+    })
+
+    expect(result.current.isAnimating).toBe(false)
+    expect(result.current.currentAction).toBeNull()
+    expect(useGameStore.getState().actionQueue).toHaveLength(0)
+  })
+
+  it('processes multiple actions sequentially', async () => {
+    const { result } = renderHook(() => useBattleAnimations())
+
+    const action1 = {
+      action_type: 'play_card',
+      action_data: { cardInstanceId: 'h1' },
+      state: mockStates.mainPhaseMyTurn(),
+    }
+    const action2 = {
+      action_type: 'scale_up',
+      action_data: { componentInstanceId: 'f0' },
+      state: mockStates.mainPhaseMyTurn(),
+    }
+
+    act(() => {
+      useGameStore.getState().enqueueAction(action1)
+      useGameStore.getState().enqueueAction(action2)
+    })
+
+    // Start processing
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(result.current.isAnimating).toBe(true)
+
+    // After first action's delay (play_card = 1200ms), action1 is dequeued
+    // but action2 is still in the queue being processed by recursive processNext
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1300)
+    })
+
+    // Should still be animating (processing second action)
+    expect(result.current.isAnimating).toBe(true)
+    // action1 dequeued, action2 still in queue (being processed)
+    expect(useGameStore.getState().actionQueue).toHaveLength(1)
+
+    // After second action's delay (scale_up = 1000ms)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1100)
+    })
+
+    expect(result.current.isAnimating).toBe(false)
+    expect(useGameStore.getState().actionQueue).toHaveLength(0)
+  })
+
+  it('applies pending state after all actions are processed', async () => {
+    renderHook(() => useBattleAnimations())
+
+    const pendingState = mockStates.battlePhaseMyTurn()
+
+    const action = {
+      action_type: 'end_phase',
+      action_data: {},
+      state: mockStates.mainPhaseMyTurn(),
+    }
+
+    act(() => {
+      useGameStore.getState().enqueueAction(action)
+      useGameStore.getState().setPendingFinalState(pendingState)
+    })
+
+    // Process action (end_phase = 500ms)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(600)
+    })
+
+    // Pending state should be applied
+    expect(useGameStore.getState().gameState).toEqual(pendingState)
+    expect(useGameStore.getState().pendingFinalState).toBeNull()
+  })
+})
