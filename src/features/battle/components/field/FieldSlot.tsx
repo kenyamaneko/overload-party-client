@@ -22,11 +22,12 @@ interface FieldSlotProps {
   hit?: boolean
   dying?: boolean
   canAttack?: boolean
+  isSelected?: boolean
   flipping?: boolean
   onSlotClick?: (zone: string, index: number) => void
 }
 
-export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, canAttack, flipping, onSlotClick }: FieldSlotProps) {
+export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, canAttack, isSelected, flipping, onSlotClick }: FieldSlotProps) {
   const instance = zone === 'support' ? support : resource
 
   // Empty slot
@@ -203,16 +204,17 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
   }
 
   // Resource card
-  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} canAttack={canAttack} onSlotClick={onSlotClick} zone={zone} index={index} />
+  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} canAttack={canAttack} isSelected={isSelected} onSlotClick={onSlotClick} zone={zone} index={index} />
 }
 
-function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, onSlotClick, zone, index }: {
+function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelected, onSlotClick, zone, index }: {
   res: ResourceInstance
   isOpponent?: boolean
   placed?: boolean
   hit?: boolean
   dying?: boolean
   canAttack?: boolean
+  isSelected?: boolean
   onSlotClick?: (zone: string, index: number) => void
   zone: string
   index: number
@@ -269,8 +271,20 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, onSlotCl
         </>
       )}
 
-      {/* Attackable glow */}
-      {canAttack && (
+      {/* Selected attacker glow (blue) */}
+      {isSelected && (
+        <div
+          className="absolute inset-0 pointer-events-none animate-[select-glow_1s_ease-in-out_infinite]"
+          style={{
+            borderRadius: 'calc(var(--gw) * 0.013)',
+            border: '2px solid rgba(100, 180, 255, 0.8)',
+            boxShadow: '0 0 12px rgba(100, 180, 255, 0.5), inset 0 0 8px rgba(100, 180, 255, 0.2)',
+          }}
+        />
+      )}
+
+      {/* Attackable glow (red) */}
+      {canAttack && !isSelected && (
         <div
           className="absolute inset-0 pointer-events-none animate-[attack-ready_1.2s_ease-in-out_infinite]"
           style={{

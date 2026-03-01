@@ -28,7 +28,8 @@
     "you": "YOU",
     "endPhase": "フェーズ終了",
     "toBattle": "バトル",
-    "endTurn": "ターン終了"
+    "endTurn": "ターン終了",
+    "skipBattleConfirm": "バトルフェーズをスキップしてターンを終了しますか？"
   },
   "phase": {
     "draw": "Draw",
@@ -38,9 +39,18 @@
     "end": "End",
     "selecting": "Selecting"
   },
+  "turnBanner": {
+    "yourTurn": "あなたのターン",
+    "yourLabel": "YOUR TURN",
+    "opponentTurn": "相手のターン",
+    "opponentLabel": "OPPONENT TURN",
+    "turn": "TURN {{turn}}"
+  },
   "selecting": {
     "title": "STARTING RESOURCE",
     "waitingForOpponent": "対戦相手を待っています...",
+    "selectCard": "配置するカードを選択",
+    "selectSlot": "スロットを選択してください",
     "selectFrontend": "フロントエンドのリソースを選択",
     "selectBackend": "バックエンドのリソースを選択",
     "frontend": "FRONTEND",

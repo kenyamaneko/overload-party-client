@@ -28,7 +28,8 @@
     "you": "YOU",
     "endPhase": "End Phase",
     "toBattle": "Battle",
-    "endTurn": "End Turn"
+    "endTurn": "End Turn",
+    "skipBattleConfirm": "Skip the battle phase and end your turn?"
   },
   "phase": {
     "draw": "Draw",
@@ -38,9 +39,18 @@
     "end": "End",
     "selecting": "Selecting"
   },
+  "turnBanner": {
+    "yourTurn": "Your Turn",
+    "yourLabel": "YOUR TURN",
+    "opponentTurn": "Opponent Turn",
+    "opponentLabel": "OPPONENT TURN",
+    "turn": "TURN {{turn}}"
+  },
   "selecting": {
     "title": "STARTING RESOURCE",
     "waitingForOpponent": "Waiting for opponent...",
+    "selectCard": "Select a card to place",
+    "selectSlot": "Select a slot to place it",
     "selectFrontend": "Select a resource for FRONTEND",
     "selectBackend": "Select a resource for BACKEND",
     "frontend": "FRONTEND",

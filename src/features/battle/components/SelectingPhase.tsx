@@ -1,24 +1,22 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useRef, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCardStore } from '@/stores/cardStore'
-import { useDeckStore } from '@/stores/deckStore'
-import { useBattleStore } from '@/stores/battleStore'
 import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
-import { isResourceType } from '@/generated/constants'
 import { Button } from '@/components'
 import { ListCard } from '@/components/card'
+import { PlaceParticles } from './field/PlaceParticles'
 import type { CardDefinition } from '@/types/card'
-
-type SelectionStep = 'frontend' | 'backend'
+import type { AvailableAction } from '@/types/game'
 
 interface SelectableCardProps {
   card: CardDefinition
   selected: 'frontend' | 'backend' | null
+  highlighted: boolean
   onSelect: () => void
 }
 
-function SelectableCard({ card, selected, onSelect }: SelectableCardProps) {
+function SelectableCard({ card, selected, highlighted, onSelect }: SelectableCardProps) {
   const labelColor = selected === 'frontend' ? '#ff6b6b' : '#69db7c'
   const labelText = selected === 'frontend' ? 'FE' : 'BE'
 
@@ -27,13 +25,13 @@ function SelectableCard({ card, selected, onSelect }: SelectableCardProps) {
       onClick={onSelect}
       className="relative transition-[filter,box-shadow,transform] duration-200 active:scale-95"
       style={{
-        width: 'calc(var(--gw) * 0.2)',
-        height: 'calc(var(--gw) * 0.2 * 1.4)',
-        borderRadius: 'calc(var(--gw) * 0.015)',
+        borderRadius: 5,
         filter: selected ? 'brightness(1.2)' : undefined,
         boxShadow: selected
           ? `0 0 20px ${labelColor}80, 0 5px 20px rgba(0,0,0,0.5)`
-          : undefined,
+          : highlighted
+            ? '0 0 12px rgba(0,200,255,0.4), 0 0 4px rgba(0,200,255,0.2)'
+            : undefined,
       }}
     >
       {/* Selection ring */}
@@ -41,9 +39,21 @@ function SelectableCard({ card, selected, onSelect }: SelectableCardProps) {
         <span
           className="absolute pointer-events-none animate-[select-glow_1s_ease-in-out_infinite]"
           style={{
-            inset: 'calc(var(--gw) * -0.006)',
-            borderRadius: 'calc(var(--gw) * 0.018)',
+            inset: -3,
+            borderRadius: 8,
             border: `2px solid ${labelColor}`,
+          }}
+        />
+      )}
+
+      {/* Highlight ring for "select this" state */}
+      {highlighted && !selected && (
+        <span
+          className="absolute pointer-events-none animate-pulse"
+          style={{
+            inset: -2,
+            borderRadius: 7,
+            border: '2px solid rgba(0,200,255,0.5)',
           }}
         />
       )}
@@ -53,15 +63,14 @@ function SelectableCard({ card, selected, onSelect }: SelectableCardProps) {
         <div
           className="absolute font-black flex items-center justify-center z-10"
           style={{
-            top: 'calc(var(--gw) * 0.006)',
-            right: 'calc(var(--gw) * 0.006)',
-            padding: '0 calc(var(--gw) * 0.008)',
-            height: 'calc(var(--gw) * 0.035)',
-            borderRadius: 'calc(var(--gw) * 0.006)',
+            top: 4,
+            right: 4,
+            padding: '1px 6px',
+            borderRadius: 4,
             background: `${labelColor}30`,
             border: `1px solid ${labelColor}`,
             color: labelColor,
-            fontSize: 'calc(var(--gw) * 0.018)',
+            fontSize: 10,
           }}
         >
           {labelText}
@@ -76,43 +85,63 @@ function SelectableCard({ card, selected, onSelect }: SelectableCardProps) {
 export function SelectingPhase() {
   const { t } = useTranslation('battle')
   const allCards = useCardStore((s) => s.allCards)
-  const decks = useDeckStore((s) => s.decks)
-  const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
   const currentGameId = useGameStore((s) => s.currentGameId)
+  const availableActions = useGameStore((s) => s.gameState?.available_actions) ?? []
 
+  // Selected card (from grid) awaiting slot assignment
+  const [selectedCardNo, setSelectedCardNo] = useState<number | null>(null)
   const [frontendCardNo, setFrontendCardNo] = useState<number | null>(null)
   const [backendCardNo, setBackendCardNo] = useState<number | null>(null)
-  const [step, setStep] = useState<SelectionStep>('frontend')
   const [submitted, setSubmitted] = useState(false)
+  const [placedSlot, setPlacedSlot] = useState<'frontend' | 'backend' | null>(null)
+  const placedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  // Get resource cards from selected deck
+  const triggerPlaceAnim = useCallback((slot: 'frontend' | 'backend') => {
+    setPlacedSlot(slot)
+    clearTimeout(placedTimerRef.current)
+    placedTimerRef.current = setTimeout(() => setPlacedSlot(null), 600)
+  }, [])
+
+  // Get selectable cards from server's available_actions (select_starter)
   const resourceCards = useMemo(() => {
-    const deck = decks.find((d) => d.deck_id === selectedDeckId)
-    if (!deck || !deck.card_nos) return []
+    const starterActions = availableActions.filter(
+      (a): a is Extract<AvailableAction, { type: 'select_starter' }> =>
+        a.type === 'select_starter',
+    )
+    // Deduplicate by card_id and resolve to CardDefinition
+    const seen = new Set<number>()
+    const cards: CardDefinition[] = []
+    for (const action of starterActions) {
+      if (seen.has(action.card_id)) continue
+      seen.add(action.card_id)
+      const def = allCards.find((c) => c.card_no === action.card_id)
+      if (def) cards.push(def)
+    }
+    return cards
+  }, [availableActions, allCards])
 
-    const uniqueCardNos = [...new Set(deck.card_nos)]
-    return uniqueCardNos
-      .map((cardNo) => allCards.find((c) => c.card_no === cardNo))
-      .filter((c): c is CardDefinition => c != null && isResourceType(c.card_type))
-  }, [decks, selectedDeckId, allCards])
-
+  // Step 1: Select a card from the grid
   function handleCardSelect(cardNo: number) {
     if (submitted) return
+    setSelectedCardNo((prev) => (prev === cardNo ? null : cardNo))
+  }
 
-    if (step === 'frontend') {
-      if (cardNo === backendCardNo) setBackendCardNo(null)
-      setFrontendCardNo(cardNo)
-      setStep('backend')
+  // Step 2: Select a slot (frontend or backend) to place the selected card
+  function handleSlotClick(slot: 'frontend' | 'backend') {
+    if (submitted || selectedCardNo == null) return
+
+    if (slot === 'frontend') {
+      // If this card was already in backend, clear it
+      if (selectedCardNo === backendCardNo) setBackendCardNo(null)
+      setFrontendCardNo(selectedCardNo)
+      triggerPlaceAnim('frontend')
     } else {
-      if (cardNo === frontendCardNo) {
-        // Same card tapped — swap: put this in backend, clear frontend
-        setBackendCardNo(cardNo)
-        setFrontendCardNo(null)
-        setStep('frontend')
-        return
-      }
-      setBackendCardNo(cardNo)
+      // If this card was already in frontend, clear it
+      if (selectedCardNo === frontendCardNo) setFrontendCardNo(null)
+      setBackendCardNo(selectedCardNo)
+      triggerPlaceAnim('backend')
     }
+    setSelectedCardNo(null)
   }
 
   function handleConfirm() {
@@ -125,13 +154,18 @@ export function SelectingPhase() {
     if (submitted) return
     setFrontendCardNo(null)
     setBackendCardNo(null)
-    setStep('frontend')
+    setSelectedCardNo(null)
   }
 
   const frontendDef = allCards.find((c) => c.card_no === frontendCardNo)
   const backendDef = allCards.find((c) => c.card_no === backendCardNo)
   const totalCost = (frontendDef?.stats.deploy_cost ?? 0) + (backendDef?.stats.deploy_cost ?? 0)
   const canConfirm = frontendCardNo != null && backendCardNo != null && !submitted
+  const hasSelection = selectedCardNo != null
+
+  // Slot size matches card grid: 3 cols, gap-2 (8px), padding 4% each side
+  const slotW = 'calc((var(--gw) * 0.92 - 16px) / 3)'
+  const slotH = `calc((var(--gw) * 0.92 - 16px) / 3 * 1.4)`
 
   return (
     <div className="h-full flex flex-col overflow-hidden relative" style={{ background: '#141824' }}>
@@ -158,76 +192,127 @@ export function SelectingPhase() {
         <p className="font-mono" style={{ color: 'rgba(0,200,255,0.4)', fontSize: 'calc(var(--gw) * 0.025)', marginTop: 'calc(var(--gw) * 0.01)' }}>
           {submitted
             ? t('selecting.waitingForOpponent')
-            : step === 'frontend'
-              ? t('selecting.selectFrontend')
-              : t('selecting.selectBackend')
+            : hasSelection
+              ? t('selecting.selectSlot')
+              : t('selecting.selectCard')
           }
         </p>
       </div>
 
-      {/* Selected cards preview */}
+      {/* Selected cards preview — clickable slots */}
       <div
         className="relative z-10 flex items-center justify-center"
-        style={{ gap: 'calc(var(--gw) * 0.06)', padding: 'calc(var(--gw) * 0.015) 0' }}
+        style={{ gap: 'calc(var(--gw) * 0.04)', padding: 'calc(var(--gw) * 0.015) calc(var(--gw) * 0.04)' }}
       >
         {/* Frontend slot */}
         <div className="flex flex-col items-center" style={{ gap: 'calc(var(--gw) * 0.008)' }}>
           <span className="font-bold" style={{ color: '#ff6b6b', fontSize: 'calc(var(--gw) * 0.022)' }}>{t('selecting.frontend')}</span>
-          <div
-            className="rounded flex items-center justify-center"
+          <button
+            onClick={() => handleSlotClick('frontend')}
+            disabled={!hasSelection || submitted}
+            className="relative flex items-center justify-center border border-dashed transition-[border-color,box-shadow] duration-200"
             style={{
-              width: 'calc(var(--gw) * 0.16)',
-              height: 'calc(var(--gw) * 0.05)',
-              background: frontendCardNo != null ? 'rgba(255,107,107,0.15)' : 'rgba(255,255,255,0.05)',
-              border: `1px dashed ${frontendCardNo != null ? '#ff6b6b' : 'rgba(255,255,255,0.15)'}`,
-              color: frontendCardNo != null ? '#ff6b6b' : 'rgba(255,255,255,0.3)',
-              fontSize: 'calc(var(--gw) * 0.02)',
+              width: slotW,
+              height: slotH,
+              borderRadius: 5,
+              background: frontendCardNo != null ? 'rgba(255,107,107,0.08)' : 'rgba(0,200,255,0.03)',
+              borderColor: hasSelection ? '#ff6b6b' : frontendCardNo != null ? '#ff6b6b' : 'rgba(0,200,255,0.25)',
+              boxShadow: hasSelection ? '0 0 12px rgba(255,107,107,0.3)' : undefined,
+              cursor: hasSelection ? 'pointer' : 'default',
             }}
           >
-            {frontendDef ? frontendDef.card_name : '---'}
-          </div>
+            {frontendDef ? (
+              <div
+                key={frontendCardNo}
+                className="w-full h-full relative"
+                style={{
+                  animation: placedSlot === 'frontend' ? 'card-place 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' : undefined,
+                }}
+              >
+                <ListCard card={frontendDef} />
+                {placedSlot === 'frontend' && (
+                  <>
+                    <span
+                      className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
+                      style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
+                    />
+                    <PlaceParticles />
+                  </>
+                )}
+              </div>
+            ) : (
+              <span className="font-mono" style={{ color: hasSelection ? '#ff6b6b' : 'rgba(255,255,255,0.2)', fontSize: 'calc(var(--gw) * 0.035)' }}>
+                {hasSelection ? '▼' : 'F'}
+              </span>
+            )}
+          </button>
         </div>
 
         {/* Backend slot */}
         <div className="flex flex-col items-center" style={{ gap: 'calc(var(--gw) * 0.008)' }}>
           <span className="font-bold" style={{ color: '#69db7c', fontSize: 'calc(var(--gw) * 0.022)' }}>{t('selecting.backend')}</span>
-          <div
-            className="rounded flex items-center justify-center"
+          <button
+            onClick={() => handleSlotClick('backend')}
+            disabled={!hasSelection || submitted}
+            className="relative flex items-center justify-center border border-dashed transition-[border-color,box-shadow] duration-200"
             style={{
-              width: 'calc(var(--gw) * 0.16)',
-              height: 'calc(var(--gw) * 0.05)',
-              background: backendCardNo != null ? 'rgba(105,219,124,0.15)' : 'rgba(255,255,255,0.05)',
-              border: `1px dashed ${backendCardNo != null ? '#69db7c' : 'rgba(255,255,255,0.15)'}`,
-              color: backendCardNo != null ? '#69db7c' : 'rgba(255,255,255,0.3)',
-              fontSize: 'calc(var(--gw) * 0.02)',
+              width: slotW,
+              height: slotH,
+              borderRadius: 5,
+              background: backendCardNo != null ? 'rgba(105,219,124,0.08)' : 'rgba(0,200,255,0.03)',
+              borderColor: hasSelection ? '#69db7c' : backendCardNo != null ? '#69db7c' : 'rgba(0,200,255,0.25)',
+              boxShadow: hasSelection ? '0 0 12px rgba(105,219,124,0.3)' : undefined,
+              cursor: hasSelection ? 'pointer' : 'default',
             }}
           >
-            {backendDef ? backendDef.card_name : '---'}
-          </div>
+            {backendDef ? (
+              <div
+                key={backendCardNo}
+                className="w-full h-full relative"
+                style={{
+                  animation: placedSlot === 'backend' ? 'card-place 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' : undefined,
+                }}
+              >
+                <ListCard card={backendDef} />
+                {placedSlot === 'backend' && (
+                  <>
+                    <span
+                      className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
+                      style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
+                    />
+                    <PlaceParticles />
+                  </>
+                )}
+              </div>
+            ) : (
+              <span className="font-mono" style={{ color: hasSelection ? '#69db7c' : 'rgba(255,255,255,0.2)', fontSize: 'calc(var(--gw) * 0.035)' }}>
+                {hasSelection ? '▼' : 'B'}
+              </span>
+            )}
+          </button>
         </div>
       </div>
 
-      {/* Card grid */}
+      {/* Card grid — 3 columns like card list screen */}
       <div
         className="flex-1 relative z-10 overflow-y-auto"
         style={{ padding: 'calc(var(--gw) * 0.02) calc(var(--gw) * 0.04)' }}
       >
-        <div
-          className="flex flex-wrap justify-center"
-          style={{ gap: 'calc(var(--gw) * 0.015)' }}
-        >
+        <div className="grid grid-cols-3 gap-2 max-w-lg mx-auto">
           {resourceCards.map((card) => {
             const selected = card.card_no === frontendCardNo
               ? 'frontend' as const
               : card.card_no === backendCardNo
                 ? 'backend' as const
                 : null
+            const highlighted = card.card_no === selectedCardNo
 
             return (
               <SelectableCard
                 key={card.card_no}
                 card={card}
                 selected={selected}
+                highlighted={highlighted}
                 onSelect={() => handleCardSelect(card.card_no)}
               />
             )
