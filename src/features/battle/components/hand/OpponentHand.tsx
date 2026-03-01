@@ -1,4 +1,5 @@
 import { useGW } from '@/hooks/useGW'
+import { CardBack } from '@/components/card'
 
 /** Card width as ratio of game width */
 const CARD_W_RATIO = 0.162
@@ -47,38 +48,14 @@ export function OpponentHand({ count }: OpponentHandProps) {
               transformOrigin: 'bottom center',
             }}
           >
-            {/* Face-down card */}
-            <div
-              className="overflow-hidden"
+            <CardBack
+              size="sm"
               style={{
                 width: cardW,
                 height: cardH,
                 borderRadius: gw * 0.013,
-                background: 'linear-gradient(135deg, #1a1e2e 0%, #252a3a 50%, #1a1e2e 100%)',
-                border: '1px solid rgba(0,200,255,0.2)',
-                boxShadow: 'inset 0 0 15px rgba(0,200,255,0.05)',
               }}
-            >
-              <div className="w-full h-full flex items-center justify-center">
-                <div
-                  className="rounded-sm border"
-                  style={{
-                    width: cardW * 0.58,
-                    height: cardH * 0.62,
-                    borderColor: 'rgba(0,200,255,0.15)',
-                    background: `
-                      repeating-linear-gradient(
-                        45deg,
-                        transparent,
-                        transparent 3px,
-                        rgba(0,200,255,0.04) 3px,
-                        rgba(0,200,255,0.04) 6px
-                      )
-                    `,
-                  }}
-                />
-              </div>
-            </div>
+            />
           </div>
         )
       })}

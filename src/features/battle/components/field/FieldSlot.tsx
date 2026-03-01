@@ -2,7 +2,8 @@ import type { CSSProperties } from 'react'
 import type { ResourceInstance, SupportInstance, HiddenSupportInstance } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
-import { isResourceType } from '@/generated/constants'
+import { FieldCard, CardBack } from '@/components/card'
+import { mixHexColor, mixBorderColor } from '@/components/card/colorUtils'
 import { PlaceParticles } from './PlaceParticles'
 
 const cardSize: CSSProperties = {
@@ -20,10 +21,12 @@ interface FieldSlotProps {
   placed?: boolean
   hit?: boolean
   dying?: boolean
+  canAttack?: boolean
+  flipping?: boolean
   onSlotClick?: (zone: string, index: number) => void
 }
 
-export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, onSlotClick }: FieldSlotProps) {
+export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, canAttack, flipping, onSlotClick }: FieldSlotProps) {
   const instance = zone === 'support' ? support : resource
 
   // Empty slot
@@ -53,34 +56,138 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
   if (zone === 'support') {
     const sup = instance as SupportInstance | HiddenSupportInstance
     const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
-    return (
+
+    // Face-down: show CardBack
+    if (sup.faceDown) {
+      return (
+        <div
+          className="relative cursor-pointer active:scale-95 transition-transform"
+          style={{
+            ...cardSize,
+            transform: isOpponent ? 'rotate(180deg)' : undefined,
+            animation: placed ? `${placeAnim} 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
+          }}
+          onClick={() => onSlotClick?.(zone, index)}
+        >
+          <CardBack size="sm" className="w-full h-full" />
+          {placed && (
+            <>
+              <span
+                className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
+                style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
+              />
+              <PlaceParticles />
+            </>
+          )}
+        </div>
+      )
+    }
+
+    // Face-up support card (with optional flip animation)
+    const neutralTheme = getFactionDisplay('Neutral').theme
+    const borderColor = mixBorderColor(neutralTheme.primary, 0.25)
+    const titlebarBg = mixHexColor(neutralTheme.primary, neutralTheme.surface, 0.08)
+
+    const faceUpContent = (
       <div
-        className="overflow-hidden flex flex-col cursor-pointer active:scale-95 transition-transform relative"
+        className="overflow-hidden flex flex-col w-full h-full"
         style={{
-          ...cardSize,
           borderRadius: 'calc(var(--gw) * 0.013)',
-          background: 'linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%)',
-          border: '1px solid rgba(100, 116, 139, 0.4)',
-          boxShadow: 'inset 0 0 10px rgba(255,255,255,0.05)',
-          transform: isOpponent ? 'rotate(180deg)' : undefined,
-          animation: placed ? `${placeAnim} 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
+          background: neutralTheme.bg,
+          border: `1px solid ${borderColor}`,
+          backfaceVisibility: flipping ? 'hidden' : undefined,
         }}
-        onClick={() => onSlotClick?.(zone, index)}
       >
+        {/* Titlebar */}
+        <div
+          className="flex items-center justify-between shrink-0"
+          style={{
+            padding: '0 calc(var(--gw) * 0.012)',
+            height: 'calc(var(--gw) * 0.028)',
+            background: titlebarBg,
+            borderBottom: `1px solid ${neutralTheme.border}`,
+          }}
+        >
+          <div className="flex" style={{ gap: 'calc(var(--gw) * 0.004)' }}>
+            <span style={{ width: 'calc(var(--gw) * 0.008)', height: 'calc(var(--gw) * 0.008)', borderRadius: '50%', background: '#ff5f57', display: 'block' }} />
+            <span style={{ width: 'calc(var(--gw) * 0.008)', height: 'calc(var(--gw) * 0.008)', borderRadius: '50%', background: '#ffbd2e', display: 'block' }} />
+            <span style={{ width: 'calc(var(--gw) * 0.008)', height: 'calc(var(--gw) * 0.008)', borderRadius: '50%', background: '#28c840', display: 'block' }} />
+          </div>
+          <span className="font-mono" style={{ fontSize: 'calc(var(--gw) * 0.012)', color: neutralTheme.secondary, opacity: 0.5 }}>
+            S{index + 1}
+          </span>
+        </div>
+
         <div
           className="flex-1 flex items-center justify-center"
           style={{ fontSize: 'calc(var(--gw) * 0.04)', filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.3))' }}
         >
-          {sup.faceDown ? '❓' : '🛡️'}
+          🛡️
         </div>
         <div className="text-center" style={{ padding: '0 calc(var(--gw) * 0.005) calc(var(--gw) * 0.005)' }}>
           <div
             className="font-bold tracking-wider text-white"
             style={{ fontSize: 'calc(var(--gw) * 0.015)', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}
           >
-            {sup.faceDown ? 'SET' : `S#${sup.cardId}`}
+            S#{sup.cardId}
           </div>
         </div>
+      </div>
+    )
+
+    // Flip animation: 3D perspective container with back and front faces
+    if (flipping) {
+      return (
+        <div
+          className="relative cursor-pointer active:scale-95 transition-transform"
+          style={{
+            ...cardSize,
+            perspective: 800,
+            transform: isOpponent ? 'rotate(180deg)' : undefined,
+          }}
+          onClick={() => onSlotClick?.(zone, index)}
+        >
+          <div
+            className="relative w-full h-full"
+            style={{ transformStyle: 'preserve-3d' }}
+          >
+            {/* Back face (CardBack) — flips away */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backfaceVisibility: 'hidden',
+                animation: 'card-flip-back 0.6s ease-in-out forwards',
+              }}
+            >
+              <CardBack size="sm" className="w-full h-full" />
+            </div>
+            {/* Front face (support card) — flips in */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backfaceVisibility: 'hidden',
+                transform: 'rotateY(180deg)',
+                animation: 'card-flip-front 0.6s ease-in-out forwards',
+              }}
+            >
+              {faceUpContent}
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div
+        className="cursor-pointer active:scale-95 transition-transform relative"
+        style={{
+          ...cardSize,
+          transform: isOpponent ? 'rotate(180deg)' : undefined,
+          animation: placed ? `${placeAnim} 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
+        }}
+        onClick={() => onSlotClick?.(zone, index)}
+      >
+        {faceUpContent}
         {/* Placement ring + particles effect */}
         {placed && (
           <>
@@ -96,15 +203,16 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
   }
 
   // Resource card
-  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} onSlotClick={onSlotClick} zone={zone} index={index} />
+  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} canAttack={canAttack} onSlotClick={onSlotClick} zone={zone} index={index} />
 }
 
-function ResourceSlot({ res, isOpponent, placed, hit, dying, onSlotClick, zone, index }: {
+function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, onSlotClick, zone, index }: {
   res: ResourceInstance
   isOpponent?: boolean
   placed?: boolean
   hit?: boolean
   dying?: boolean
+  canAttack?: boolean
   onSlotClick?: (zone: string, index: number) => void
   zone: string
   index: number
@@ -112,7 +220,8 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, onSlotClick, zone, 
   const allCards = useCardStore((s) => s.allCards)
   const def = allCards.find((c) => c.card_no === res.cardId)
   const factionInfo = getFactionDisplay(def?.faction ?? 'Neutral')
-  const avPercent = res.maxAV > 0 ? (res.currentAV / res.maxAV) * 100 : 0
+  const { theme } = factionInfo
+  const borderColor = mixBorderColor(theme.primary, 0.25)
 
   const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
   const hitAnim = isOpponent ? 'card-hit-opponent' : 'card-hit'
@@ -134,69 +243,20 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, onSlotClick, zone, 
       style={{
         ...cardSize,
         borderRadius: 'calc(var(--gw) * 0.013)',
-        background: factionInfo.gradient,
-        border: `1px solid ${factionInfo.border}`,
-        boxShadow: `inset 0 0 10px rgba(255,255,255,0.08)`,
+        background: theme.bg,
+        border: `1px solid ${borderColor}`,
         transform: !animation && isOpponent ? 'rotate(180deg)' : undefined,
         animation,
         filter: hit ? 'brightness(2) saturate(0.5)' : undefined,
       }}
       onClick={() => onSlotClick?.(zone, index)}
     >
-      {/* Cost badge */}
-      <div
-        className="absolute rounded-full bg-black/50 border border-white/30 flex items-center justify-center"
-        style={{
-          top: 'calc(var(--gw) * 0.005)',
-          left: 'calc(var(--gw) * 0.005)',
-          width: 'calc(var(--gw) * 0.035)',
-          height: 'calc(var(--gw) * 0.035)',
-        }}
-      >
-        <span className="font-black text-white" style={{ fontSize: 'calc(var(--gw) * 0.018)' }}>
-          {def?.stats.deploy_cost ?? '?'}
-        </span>
-      </div>
-
-      {/* Rank badge */}
-      <div className="absolute" style={{ top: 'calc(var(--gw) * 0.005)', right: 'calc(var(--gw) * 0.01)' }}>
-        <span className="font-bold text-white/60 uppercase" style={{ fontSize: 'calc(var(--gw) * 0.018)' }}>
-          {res.rank[0]}
-        </span>
-      </div>
-
-      {/* Icon area */}
-      <div
-        className="flex-1 flex items-center justify-center"
-        style={{ fontSize: 'calc(var(--gw) * 0.04)', filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.3))' }}
-      >
-        {def && isResourceType(def.card_type) ? '🖥️' : '⚡'}
-      </div>
-
-      {/* Card name */}
-      <div className="text-center" style={{ padding: '0 calc(var(--gw) * 0.005)' }}>
-        <div
-          className="font-bold tracking-wider text-white truncate"
-          style={{ fontSize: 'calc(var(--gw) * 0.013)', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}
-        >
-          {def?.card_name ?? `#${res.cardId}`}
-        </div>
-      </div>
-
-      {/* Stats area */}
-      <div style={{ padding: 'calc(var(--gw) * 0.005) calc(var(--gw) * 0.01)' }}>
-        <div className="flex justify-between font-bold" style={{ fontSize: 'calc(var(--gw) * 0.015)' }}>
-          <span style={{ color: '#ff6b6b' }}>TP{res.currentTP}</span>
-          <span style={{ color: '#69db7c' }}>{res.currentAV}/{res.maxAV}</span>
-        </div>
-        {/* AV bar */}
-        <div className="bg-black/30 rounded-full overflow-hidden" style={{ height: 'calc(var(--gw) * 0.005)', marginTop: '1px' }}>
-          <div
-            className="h-full rounded-full transition-all"
-            style={{ width: `${avPercent}%`, background: '#69db7c' }}
-          />
-        </div>
-      </div>
+      <FieldCard
+        cardDef={def}
+        resource={res}
+        faction={def?.faction ?? 'Neutral'}
+        theme={theme}
+      />
 
       {/* Placement ring + particles effect */}
       {placed && (
@@ -207,6 +267,18 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, onSlotClick, zone, 
           />
           <PlaceParticles />
         </>
+      )}
+
+      {/* Attackable glow */}
+      {canAttack && (
+        <div
+          className="absolute inset-0 pointer-events-none animate-[attack-ready_1.2s_ease-in-out_infinite]"
+          style={{
+            borderRadius: 'calc(var(--gw) * 0.013)',
+            border: '2px solid rgba(255, 80, 80, 0.7)',
+            boxShadow: '0 0 8px rgba(255, 80, 80, 0.4), inset 0 0 8px rgba(255, 80, 80, 0.15)',
+          }}
+        />
       )}
 
       {/* Opponent overlay tint */}

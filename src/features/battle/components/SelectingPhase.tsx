@@ -1,11 +1,13 @@
 import { useState, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useCardStore } from '@/stores/cardStore'
 import { useDeckStore } from '@/stores/deckStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
-import { getFactionDisplay } from '@/lib/factions'
+import { isResourceType } from '@/generated/constants'
 import { Button } from '@/components'
+import { ListCard } from '@/components/card'
 import type { CardDefinition } from '@/types/card'
 
 type SelectionStep = 'frontend' | 'backend'
@@ -17,7 +19,6 @@ interface SelectableCardProps {
 }
 
 function SelectableCard({ card, selected, onSelect }: SelectableCardProps) {
-  const factionInfo = getFactionDisplay(card.faction ?? 'neutral')
   const labelColor = selected === 'frontend' ? '#ff6b6b' : '#69db7c'
   const labelText = selected === 'frontend' ? 'FE' : 'BE'
 
@@ -47,79 +48,33 @@ function SelectableCard({ card, selected, onSelect }: SelectableCardProps) {
         />
       )}
 
-      {/* Card inner */}
-      <div
-        className="w-full h-full overflow-hidden flex flex-col items-center justify-between relative"
-        style={{
-          borderRadius: 'calc(var(--gw) * 0.015)',
-          padding: 'calc(var(--gw) * 0.008)',
-          background: factionInfo.gradient,
-          border: `1px solid ${factionInfo.border}`,
-          boxShadow: 'inset 0 0 10px rgba(255,255,255,0.08)',
-        }}
-      >
-        {/* Cost badge */}
+      {/* Selected zone label */}
+      {selected && (
         <div
-          className="absolute rounded-full bg-black/50 border border-white/30 flex items-center justify-center"
+          className="absolute font-black flex items-center justify-center z-10"
           style={{
             top: 'calc(var(--gw) * 0.006)',
-            left: 'calc(var(--gw) * 0.006)',
-            width: 'calc(var(--gw) * 0.04)',
-            height: 'calc(var(--gw) * 0.04)',
+            right: 'calc(var(--gw) * 0.006)',
+            padding: '0 calc(var(--gw) * 0.008)',
+            height: 'calc(var(--gw) * 0.035)',
+            borderRadius: 'calc(var(--gw) * 0.006)',
+            background: `${labelColor}30`,
+            border: `1px solid ${labelColor}`,
+            color: labelColor,
+            fontSize: 'calc(var(--gw) * 0.018)',
           }}
         >
-          <span className="font-black text-white" style={{ fontSize: 'calc(var(--gw) * 0.02)' }}>
-            {card.stats.deploy_cost}
-          </span>
+          {labelText}
         </div>
+      )}
 
-        {/* Selected zone label */}
-        {selected && (
-          <div
-            className="absolute font-black flex items-center justify-center"
-            style={{
-              top: 'calc(var(--gw) * 0.006)',
-              right: 'calc(var(--gw) * 0.006)',
-              padding: '0 calc(var(--gw) * 0.008)',
-              height: 'calc(var(--gw) * 0.035)',
-              borderRadius: 'calc(var(--gw) * 0.006)',
-              background: `${labelColor}30`,
-              border: `1px solid ${labelColor}`,
-              color: labelColor,
-              fontSize: 'calc(var(--gw) * 0.018)',
-            }}
-          >
-            {labelText}
-          </div>
-        )}
-
-        {/* Icon */}
-        <div
-          className="flex-1 flex items-center justify-center"
-          style={{ fontSize: 'calc(var(--gw) * 0.06)', filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.3))' }}
-        >
-          🖥️
-        </div>
-
-        {/* Card name */}
-        <div
-          className="font-bold tracking-wider text-center text-white leading-tight truncate w-full"
-          style={{ fontSize: 'calc(var(--gw) * 0.017)', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}
-        >
-          {card.card_name}
-        </div>
-
-        {/* Stats */}
-        <div className="flex font-bold text-white" style={{ gap: 'calc(var(--gw) * 0.015)', fontSize: 'calc(var(--gw) * 0.018)' }}>
-          <span style={{ color: '#ff6b6b' }}>TP{card.stats.throughput}</span>
-          <span style={{ color: '#69db7c' }}>AV{card.stats.availability}</span>
-        </div>
-      </div>
+      <ListCard card={card} />
     </button>
   )
 }
 
 export function SelectingPhase() {
+  const { t } = useTranslation('battle')
   const allCards = useCardStore((s) => s.allCards)
   const decks = useDeckStore((s) => s.decks)
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
@@ -135,11 +90,10 @@ export function SelectingPhase() {
     const deck = decks.find((d) => d.deck_id === selectedDeckId)
     if (!deck || !deck.card_nos) return []
 
-    // Deduplicate card numbers (deck may have multiples of same card)
     const uniqueCardNos = [...new Set(deck.card_nos)]
     return uniqueCardNos
       .map((cardNo) => allCards.find((c) => c.card_no === cardNo))
-      .filter((c): c is CardDefinition => c != null && c.card_type === 'resource')
+      .filter((c): c is CardDefinition => c != null && isResourceType(c.card_type))
   }, [decks, selectedDeckId, allCards])
 
   function handleCardSelect(cardNo: number) {
@@ -199,14 +153,14 @@ export function SelectingPhase() {
           className="font-bold tracking-widest"
           style={{ color: 'rgba(0,200,255,0.9)', fontSize: 'calc(var(--gw) * 0.045)', textShadow: '0 0 20px rgba(0,200,255,0.3)' }}
         >
-          STARTING RESOURCE
+          {t('selecting.title')}
         </h1>
         <p className="font-mono" style={{ color: 'rgba(0,200,255,0.4)', fontSize: 'calc(var(--gw) * 0.025)', marginTop: 'calc(var(--gw) * 0.01)' }}>
           {submitted
-            ? 'Waiting for opponent...'
+            ? t('selecting.waitingForOpponent')
             : step === 'frontend'
-              ? 'Select a resource for FRONTEND'
-              : 'Select a resource for BACKEND'
+              ? t('selecting.selectFrontend')
+              : t('selecting.selectBackend')
           }
         </p>
       </div>
@@ -218,7 +172,7 @@ export function SelectingPhase() {
       >
         {/* Frontend slot */}
         <div className="flex flex-col items-center" style={{ gap: 'calc(var(--gw) * 0.008)' }}>
-          <span className="font-bold" style={{ color: '#ff6b6b', fontSize: 'calc(var(--gw) * 0.022)' }}>FRONTEND</span>
+          <span className="font-bold" style={{ color: '#ff6b6b', fontSize: 'calc(var(--gw) * 0.022)' }}>{t('selecting.frontend')}</span>
           <div
             className="rounded flex items-center justify-center"
             style={{
@@ -236,7 +190,7 @@ export function SelectingPhase() {
 
         {/* Backend slot */}
         <div className="flex flex-col items-center" style={{ gap: 'calc(var(--gw) * 0.008)' }}>
-          <span className="font-bold" style={{ color: '#69db7c', fontSize: 'calc(var(--gw) * 0.022)' }}>BACKEND</span>
+          <span className="font-bold" style={{ color: '#69db7c', fontSize: 'calc(var(--gw) * 0.022)' }}>{t('selecting.backend')}</span>
           <div
             className="rounded flex items-center justify-center"
             style={{
@@ -291,15 +245,15 @@ export function SelectingPhase() {
         }}
       >
         <div className="font-mono" style={{ color: 'rgba(0,200,255,0.5)', fontSize: 'calc(var(--gw) * 0.022)' }}>
-          Cost: <span style={{ color: canConfirm ? '#ffa94d' : 'rgba(255,255,255,0.3)' }}>{totalCost}</span>
+          {t('selecting.cost')} <span style={{ color: canConfirm ? '#ffa94d' : 'rgba(255,255,255,0.3)' }}>{totalCost}</span>
         </div>
 
         <div className="flex" style={{ gap: 'calc(var(--gw) * 0.02)' }}>
           <Button variant="ghost" size="sm" onClick={handleReset} disabled={submitted}>
-            Reset
+            {t('common:reset')}
           </Button>
           <Button size="sm" onClick={handleConfirm} disabled={!canConfirm}>
-            {submitted ? 'Waiting...' : 'Confirm'}
+            {submitted ? t('selecting.waiting') : t('common:confirm')}
           </Button>
         </div>
       </div>

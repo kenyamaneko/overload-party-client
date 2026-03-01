@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { Field, OpponentField, Zone } from '@/types/game'
 import { FieldSlot } from './FieldSlot'
+import { CardBack } from '@/components/card'
 
 const gapStyle = { gap: 'calc(var(--gw) * 0.02)' }
 
@@ -18,6 +19,8 @@ interface FieldLayoutProps {
   placedIds?: Set<string>
   hitIds?: Set<string>
   dyingIds?: Set<string>
+  attackableIds?: Set<string>
+  flippingIds?: Set<string>
   onSlotClick?: (zone: string, index: number) => void
 }
 
@@ -34,7 +37,7 @@ interface FieldLayoutProps {
  *   [Trash] | [BE3]  [BE2] [BE1] | [SUP2]
  *   [Deck]  | [FE3]  [FE2] [FE1] | [SUP1]
  */
-export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, budget, dv, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, onSlotClick }: FieldLayoutProps) {
+export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, budget, dv, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, attackableIds, flippingIds, onSlotClick }: FieldLayoutProps) {
   const feSlots = field.frontend
   const beSlots = field.backend
   const supSlots = field.support
@@ -49,18 +52,22 @@ export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, b
     id != null && (hitIds?.has(id) ?? false)
   const isDying = (id: string | undefined) =>
     id != null && (dyingIds?.has(id) ?? false)
+  const isAttackable = (id: string | undefined) =>
+    id != null && (attackableIds?.has(id) ?? false)
+  const isFlipping = (id: string | undefined) =>
+    id != null && (flippingIds?.has(id) ?? false)
 
   const feRow = feSlots.map((slot, i) => (
-    <FieldSlot key={`fe-${i}`} resource={slot} zone="frontend" index={i} isOpponent={isOpponent} highlight={hlFe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} onSlotClick={onSlotClick} />
+    <FieldSlot key={`fe-${i}`} resource={slot} zone="frontend" index={i} isOpponent={isOpponent} highlight={hlFe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} canAttack={isAttackable(slot?.instanceId)} onSlotClick={onSlotClick} />
   ))
   const beRow = beSlots.map((slot, i) => (
-    <FieldSlot key={`be-${i}`} resource={slot} zone="backend" index={i} isOpponent={isOpponent} highlight={hlBe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} onSlotClick={onSlotClick} />
+    <FieldSlot key={`be-${i}`} resource={slot} zone="backend" index={i} isOpponent={isOpponent} highlight={hlBe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} canAttack={isAttackable(slot?.instanceId)} onSlotClick={onSlotClick} />
   ))
   const supCells = supSlots.map((slot, i) => (
-    <FieldSlot key={`sup-${i}`} support={slot} zone="support" index={i} isOpponent={isOpponent} highlight={hlSup && !slot} placed={isPlaced(slot?.instanceId)} onSlotClick={onSlotClick} />
+    <FieldSlot key={`sup-${i}`} support={slot} zone="support" index={i} isOpponent={isOpponent} highlight={hlSup && !slot} placed={isPlaced(slot?.instanceId)} flipping={isFlipping(slot?.instanceId)} onSlotClick={onSlotClick} />
   ))
 
-  const deckCell = <UtilitySlot key="deck" label="DECK" count={repoCount} />
+  const deckCell = <DeckPile key="deck" count={repoCount} />
   const trashCell = <UtilitySlot key="trash" label="TRASH" count={trashCount} />
   const infoCell = <PlayerInfoCell key="info" label={label} budget={budget} dv={dv} />
   const stampCell = stampContent
@@ -159,6 +166,50 @@ function PlayerInfoCell({ label, budget, dv }: { label: string; budget: number; 
         <span className="font-bold" style={{ color: '#21c8f6', fontSize: 'calc(var(--gw) * 0.026)' }}>
           DV: {dv}
         </span>
+      </div>
+    </div>
+  )
+}
+
+function DeckPile({ count }: { count: number }) {
+  if (count === 0) {
+    return <UtilitySlot label="DECK" count={0} />
+  }
+
+  const layers = Math.min(count, 3)
+
+  return (
+    <div
+      className="relative"
+      style={{ width: 'var(--card-w)', height: 'var(--card-h)' }}
+    >
+      {/* Stacked card backs */}
+      {Array.from({ length: layers }, (_, i) => (
+        <div
+          key={i}
+          className="absolute"
+          style={{
+            top: -(layers - 1 - i) * 2,
+            left: (layers - 1 - i) * 2,
+            zIndex: i,
+          }}
+        >
+          <CardBack size="sm" />
+        </div>
+      ))}
+      {/* Count badge */}
+      <div
+        className="absolute font-mono font-bold text-center"
+        style={{
+          bottom: 'calc(var(--gw) * -0.015)',
+          left: 0,
+          right: 0,
+          fontSize: 'calc(var(--gw) * 0.022)',
+          color: 'rgba(0,200,255,0.4)',
+          zIndex: layers + 1,
+        }}
+      >
+        {count}
       </div>
     </div>
   )

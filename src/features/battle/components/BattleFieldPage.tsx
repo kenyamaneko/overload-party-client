@@ -4,12 +4,15 @@ import { useBattleField } from '../hooks/useBattleField'
 import { useBattleActions } from '../hooks/useBattleActions'
 import { useBattleAnimations } from '../hooks/useBattleAnimations'
 import { usePlacedCards } from '../hooks/usePlacedCards'
+import { useFlippedCards } from '../hooks/useFlippedCards'
+import { useDrawAnimation } from '../hooks/useDrawAnimation'
 import { FieldLayout } from './field/FieldLayout'
 import { HandArea } from './hand/HandArea'
 import { OpponentHand } from './hand/OpponentHand'
 import { StampPalette } from './stamps/StampPalette'
 import { SelectingPhase } from './SelectingPhase'
 import { AnimationLayer } from './animations/AnimationLayer'
+import { DrawOverlay } from './animations/DrawOverlay'
 import { ScreenShake } from './animations/ScreenShake'
 import { Button } from '@/components'
 import { useCardStore } from '@/stores/cardStore'
@@ -76,6 +79,23 @@ export function BattleFieldPage() {
   // Detect newly placed cards for both fields
   const opponentPlacedIds = usePlacedCards(opponentField)
   const myAutoPlacedIds = usePlacedCards(myField)
+
+  // Detect support cards flipped from face-down to face-up
+  const opponentFlippedIds = useFlippedCards(opponentField)
+  const myFlippedIds = useFlippedCards(myField)
+
+  // Detect card draws
+  const { isDrawing, drawCount } = useDrawAnimation(myHand.length)
+
+  // Compute attackable card IDs: battle phase, my turn, hasAttacked === false
+  const attackableIds = useMemo<Set<string>>(() => {
+    if (currentPhase !== 'battle' || !isMyTurn || isAnimating || !myField) return new Set()
+    const ids = new Set<string>()
+    for (const slot of [...myField.frontend, ...myField.backend]) {
+      if (slot && !slot.hasAttacked) ids.add(slot.instanceId)
+    }
+    return ids
+  }, [currentPhase, isMyTurn, isAnimating, myField])
 
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [placedInstanceId, setPlacedInstanceId] = useState<string | null>(null)
@@ -175,6 +195,7 @@ export function BattleFieldPage() {
               placedIds={opponentPlacedIds}
               hitIds={hitIds}
               dyingIds={dyingIds}
+              flippingIds={opponentFlippedIds}
               trashCount={opponentTrashCount}
               repoCount={opponentRepoCount}
               label={t('field.opponent')}
@@ -216,7 +237,11 @@ export function BattleFieldPage() {
               onClick={endPhase}
               className="!px-[calc(var(--gw)*0.03)] !py-[calc(var(--gw)*0.012)] !text-[calc(var(--gw)*0.032)]"
             >
-              {t('field.endPhase')}
+              {currentPhase === 'main'
+                ? t('field.toBattle')
+                : currentPhase === 'battle'
+                  ? t('field.endTurn')
+                  : t('field.endPhase')}
             </Button>
           )}
         </div>
@@ -241,6 +266,8 @@ export function BattleFieldPage() {
               placedIds={myAutoPlacedIds}
               hitIds={hitIds}
               dyingIds={dyingIds}
+              attackableIds={attackableIds}
+              flippingIds={myFlippedIds}
               onSlotClick={handleSlotClick}
             />
           )}
@@ -255,8 +282,9 @@ export function BattleFieldPage() {
           />
         </div>
 
-        {/* Animation overlay */}
+        {/* Animation overlays */}
         {events.length > 0 && <AnimationLayer events={events} />}
+        {isDrawing && <DrawOverlay drawCount={drawCount} />}
       </div>
     </ScreenShake>
   )
