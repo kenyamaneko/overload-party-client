@@ -1,0 +1,13 @@
+{
+  "pageTitle": "ショップ",
+  "categories": {
+    "all": "すべて",
+    "packs": "パック",
+    "stamps": "スタンプ",
+    "premium": "プレミアム"
+  },
+  "purchase": {
+    "title": "購入",
+    "buy": "購入する"
+  }
+}

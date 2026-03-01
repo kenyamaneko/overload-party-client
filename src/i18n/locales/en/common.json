@@ -1,0 +1,17 @@
+{
+  "tabs": {
+    "home": "Home",
+    "cards": "Cards",
+    "battle": "Battle",
+    "shop": "Shop",
+    "settings": "Settings"
+  },
+  "loading": "Loading...",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "delete": "Delete",
+  "save": "Save",
+  "back": "Back",
+  "logout": "Logout",
+  "reset": "Reset"
+}

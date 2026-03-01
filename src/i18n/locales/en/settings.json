@@ -1,0 +1,60 @@
+{
+  "pageTitle": "Settings",
+  "audio": {
+    "title": "Audio",
+    "bgmVolume": "BGM Volume",
+    "seVolume": "SE Volume"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "push": "Push Notifications"
+  },
+  "language": {
+    "title": "Language"
+  },
+  "appInfo": {
+    "title": "App Info",
+    "version": "Version",
+    "build": "Build"
+  },
+  "account": {
+    "title": "Account"
+  },
+  "rulebook": {
+    "pageTitle": "Rulebook",
+    "sections": {
+      "gameOverview": {
+        "title": "Game Overview",
+        "content": "Overload Party is a 2-player digital card game themed around cloud infrastructure. Each player builds a server infrastructure using resource, support, and action cards to accumulate Deployment Value (DV) and achieve victory."
+      },
+      "winConditions": {
+        "title": "Win Conditions",
+        "content": "The game ends when either player accumulates enough DV (default: 10) or when a player's resources are completely destroyed. The player with more DV wins."
+      },
+      "fieldLayout": {
+        "title": "Field Layout",
+        "content": "Each player's field has 3 zones:\n• Frontend (3 slots) — Handles incoming traffic\n• Backend (3 slots) — Processes requests\n• Support (3 slots) — Provides buffs to other resources"
+      },
+      "cardTypes": {
+        "title": "Card Types",
+        "content": "• Resource — Deployable infrastructure with TP/AV stats\n• Support — Attachable cards that buff resources\n• Action — One-time use cards with immediate effects"
+      },
+      "turnPhases": {
+        "title": "Turn Phases",
+        "content": "Each turn has these phases:\n1. Draw — Draw cards from repo\n2. DV Generation — Resources generate DV\n3. Main — Deploy cards, scale up, use effects\n4. Battle — Attack opponent's resources\n5. End — Cleanup and turn passes"
+      },
+      "resourceStats": {
+        "title": "Resource Stats",
+        "content": "• Throughput (TP) — Attack power\n• Availability (AV) — Health points\n• Deploy Cost — Budget required to deploy\n• Request Cost — Budget consumed per action\n• SLA Penalty — DV lost when destroyed"
+      },
+      "scaling": {
+        "title": "Scaling",
+        "content": "Scalable resources can be upgraded from Small → Medium → Large, increasing their stats. Each scale-up costs additional budget."
+      },
+      "deckBuilding": {
+        "title": "Deck Building",
+        "content": "• Decks must contain exactly 30 cards\n• Limited cards: max 1 copy\n• Semi-Limited cards: max 2 copies\n• Unlimited cards: max 3 copies\n• You can only use cards you own"
+      }
+    }
+  }
+}

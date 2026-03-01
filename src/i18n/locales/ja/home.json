@@ -1,0 +1,24 @@
+{
+  "announcements": "お知らせ",
+  "dailyBattle": {
+    "title": "今日のバトル",
+    "premium": "PREMIUM",
+    "unlimited": "無制限",
+    "noBattlesRemaining": "今日のバトル回数を使い切りました",
+    "battlesRemaining": "残り{{remaining}}回"
+  },
+  "quickActions": {
+    "battle": "バトル",
+    "deckEdit": "デッキ編集",
+    "shop": "ショップ"
+  },
+  "tip": {
+    "label": "TIP",
+    "subtitle": "今日のヒント"
+  },
+  "announcementBadge": {
+    "info": "INFO",
+    "event": "EVENT",
+    "maintenance": "MAINT"
+  }
+}

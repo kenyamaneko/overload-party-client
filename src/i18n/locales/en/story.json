@@ -1,0 +1,25 @@
+{
+  "characters": {
+    "uni": "Uni-kun"
+  },
+  "ui": {
+    "auto": "AUTO",
+    "skip": "SKIP",
+    "tapToContinue": "Tap to continue"
+  },
+  "uniIntro": {
+    "title": "Meet Uni-kun",
+    "narration1": "The Digital World — a place where all data flows. Something strange was happening.",
+    "step1": "Hey there, welcome! I'm Uni, your guide to the Digital World.",
+    "step2": "Lately, AI noise has been corrupting the cloud infrastructure. System stability is at risk.",
+    "choice1": {
+      "prompt": "Will you help me protect the infrastructure?",
+      "optionA": "Of course!",
+      "optionB": "What do you mean?",
+      "responseA": "That's the spirit! Let's use the power of cards to defend the infrastructure!",
+      "responseB": "We deploy resources using cards to defend the systems."
+    },
+    "step3": "Now then, let's learn the basics of cards. You'll get the hang of it in no time!",
+    "narration2": "And so, a new engineer's journey began..."
+  }
+}

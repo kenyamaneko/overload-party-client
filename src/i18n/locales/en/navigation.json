@@ -1,0 +1,35 @@
+{
+  "intro": {
+    "characterName": "Uni-kun",
+    "storyText": "Welcome, traveler. The digital world is in crisis. AI noise has corrupted the cloud infrastructure, and only the bravest engineers can restore balance. I am Uni-kun, your guide through this journey. Together, we will build, defend, and conquer.",
+    "tapToContinue": "Tap to continue"
+  },
+  "nameInput": {
+    "question": "What should I call you, traveler?",
+    "label": "Player Name",
+    "placeholder": "Enter your name",
+    "errorRequired": "Name is required",
+    "errorTooLong": "Name must be 16 characters or less",
+    "submit": "Decide"
+  },
+  "nameConfirm": {
+    "yourNameIs": "Your name is",
+    "isCorrect": "Is that correct?",
+    "change": "Change"
+  },
+  "factionSelect": {
+    "instruction": "Choose your faction. Each faction has unique cards and playstyles.",
+    "confirmTitle": "Confirm Faction",
+    "confirmMessage": "Choose <bold>{{faction}}</bold>? This cannot be changed later.",
+    "factionDescription": {
+      "SD": "Those connecting the world through the heat of logistics.",
+      "Tenki": "Those protecting peace through weather barriers.",
+      "Sugar": "Those replacing despair with creative playfulness.",
+      "Tuners": "Those moving souls through perfect harmony."
+    }
+  },
+  "opMovie": {
+    "comingSoon": "Opening movie coming soon...",
+    "startAdventure": "Start Adventure"
+  }
+}

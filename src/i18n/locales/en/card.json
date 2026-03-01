@@ -1,0 +1,58 @@
+{
+  "pageTitle": "Cards",
+  "noCardsFound": "No cards found",
+  "cardCount": "{{count}} cards",
+  "cardNotFound": "Card not found",
+  "backToCards": "Back to Cards",
+  "filter": {
+    "searchPlaceholder": "Search cards...",
+    "allFactions": "All Factions",
+    "allTypes": "All Types",
+    "all": "All",
+    "owned": "Owned",
+    "notOwned": "Not Owned",
+    "sortNo": "No.",
+    "sortName": "Name",
+    "sortCost": "Cost",
+    "sortTp": "TP"
+  },
+  "resizable": "Resizable",
+  "elastic": "Elastic",
+  "restriction": {
+    "unlimited": "Unlimited",
+    "semi_limited": "Semi-Limited",
+    "limited": "Limited"
+  },
+  "stats": {
+    "throughput": "Throughput",
+    "availability": "Availability",
+    "maintenanceCost": "Maintenance Cost",
+    "deployCost": "Deploy Cost",
+    "slaPenalty": "SLA Penalty"
+  },
+  "deck": {
+    "pageTitle": "Decks",
+    "new": "+ New",
+    "emptyState": "No decks yet. Create your first deck!",
+    "deckCount": "{{count}}/10 decks",
+    "deleteTitle": "Delete Deck",
+    "deleteConfirm": "Are you sure? This cannot be undone.",
+    "cardsCount": "{{count}}/30 cards",
+    "valid": "Valid",
+    "invalid": "Invalid",
+    "noDeckId": "No deck ID",
+    "backToDecks": "Back to Decks",
+    "deckNotFound": "Deck not found",
+    "cardPool": "Card Pool (tap to add)",
+    "deckNamePlaceholder": "Deck Name",
+    "composition": "Deck ({{current}}/{{max}})",
+    "addCardsHint": "Add cards from the pool above",
+    "deckValid": "Deck is valid"
+  },
+  "validation": {
+    "sizeError": "Deck must contain {{required}} cards (currently {{current}})",
+    "unknownCard": "Unknown card #{{cardNo}}",
+    "ownershipError": "{{cardName}}: you own {{owned}} but deck has {{count}}",
+    "restrictionError": "{{cardName}}: max {{max}} copies ({{restriction}})"
+  }
+}

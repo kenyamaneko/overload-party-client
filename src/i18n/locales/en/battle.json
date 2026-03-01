@@ -1,0 +1,51 @@
+{
+  "pageTitle": "Battle",
+  "selectMode": "Select your battle mode",
+  "modes": {
+    "pvp": { "title": "PvP Match", "description": "Battle against another player online" },
+    "npc": { "title": "NPC Battle", "description": "Practice against AI opponent" },
+    "spectate": { "title": "Spectate", "description": "Watch ongoing matches" }
+  },
+  "watchMatch": "Watch Match",
+  "selectDeck": "Select Deck",
+  "deckSelect": {
+    "pageTitle": "Select Deck",
+    "noValidDecks": "No valid decks available",
+    "buildDeck": "Build a Deck",
+    "cards": "{{count}} cards",
+    "selectNpcFaction": "Select NPC Faction",
+    "startBattle": "Start Battle"
+  },
+  "npcFactionSelect": {
+    "pageTitle": "Select NPC Faction",
+    "instruction": "Choose an opponent faction to battle against.",
+    "startBattle": "Start Battle",
+    "startFailed": "Failed to start NPC battle: {{error}}"
+  },
+  "field": {
+    "loading": "LOADING...",
+    "opponent": "OPPONENT",
+    "you": "YOU",
+    "endPhase": "End Phase",
+    "toBattle": "Battle",
+    "endTurn": "End Turn"
+  },
+  "phase": {
+    "draw": "Draw",
+    "dv_gen": "DV Gen",
+    "main": "Main",
+    "battle": "Battle",
+    "end": "End",
+    "selecting": "Selecting"
+  },
+  "selecting": {
+    "title": "STARTING RESOURCE",
+    "waitingForOpponent": "Waiting for opponent...",
+    "selectFrontend": "Select a resource for FRONTEND",
+    "selectBackend": "Select a resource for BACKEND",
+    "frontend": "FRONTEND",
+    "backend": "BACKEND",
+    "cost": "Cost:",
+    "waiting": "Waiting..."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "pageTitle": "Shop",
+  "categories": {
+    "all": "All",
+    "packs": "Packs",
+    "stamps": "Stamps",
+    "premium": "Premium"
+  },
+  "purchase": {
+    "title": "Purchase",
+    "buy": "Buy"
+  }
+}

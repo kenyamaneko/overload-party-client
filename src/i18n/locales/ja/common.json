@@ -1,0 +1,17 @@
+{
+  "tabs": {
+    "home": "ホーム",
+    "cards": "カード",
+    "battle": "バトル",
+    "shop": "ショップ",
+    "settings": "設定"
+  },
+  "loading": "読み込み中...",
+  "cancel": "キャンセル",
+  "confirm": "確定",
+  "delete": "削除",
+  "save": "保存",
+  "back": "戻る",
+  "logout": "ログアウト",
+  "reset": "リセット"
+}

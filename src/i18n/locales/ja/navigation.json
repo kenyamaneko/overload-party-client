@@ -1,0 +1,35 @@
+{
+  "intro": {
+    "characterName": "ユニくん",
+    "storyText": "ようこそ、旅人よ。デジタルワールドは危機に瀕している。AIノイズがクラウドインフラを蝕み、最も勇敢なエンジニアだけがバランスを取り戻せる。私はユニくん、この旅のガイドだ。共に作り、守り、征服しよう。",
+    "tapToContinue": "タップして続ける"
+  },
+  "nameInput": {
+    "question": "旅人よ、何と呼べばいい？",
+    "label": "プレイヤー名",
+    "placeholder": "名前を入力",
+    "errorRequired": "名前を入力してください",
+    "errorTooLong": "名前は16文字以下にしてください",
+    "submit": "決定"
+  },
+  "nameConfirm": {
+    "yourNameIs": "あなたの名前は",
+    "isCorrect": "これでよろしいですか？",
+    "change": "変更する"
+  },
+  "factionSelect": {
+    "instruction": "陣営を選んでください。各陣営には固有のカードとプレイスタイルがあります。",
+    "confirmTitle": "陣営の確定",
+    "confirmMessage": "<bold>{{faction}}</bold>を選びますか？あとから変更できません。",
+    "factionDescription": {
+      "SD": "物流の熱で世界を繋ぐ者たち。",
+      "Tenki": "天候の壁で平和を守る者たち。",
+      "Sugar": "絶望を創造的な遊び心に変える者たち。",
+      "Tuners": "完璧なハーモニーで魂を動かす者たち。"
+    }
+  },
+  "opMovie": {
+    "comingSoon": "オープニングムービーは近日公開...",
+    "startAdventure": "冒険を始める"
+  }
+}

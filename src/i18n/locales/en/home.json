@@ -1,0 +1,24 @@
+{
+  "announcements": "Announcements",
+  "dailyBattle": {
+    "title": "Today's Battles",
+    "premium": "PREMIUM",
+    "unlimited": "Unlimited",
+    "noBattlesRemaining": "No battles remaining today",
+    "battlesRemaining": "{{remaining}} battles remaining"
+  },
+  "quickActions": {
+    "battle": "Battle",
+    "deckEdit": "Deck Edit",
+    "shop": "Shop"
+  },
+  "tip": {
+    "label": "TIP",
+    "subtitle": "Today's Tip"
+  },
+  "announcementBadge": {
+    "info": "INFO",
+    "event": "EVENT",
+    "maintenance": "MAINT"
+  }
+}

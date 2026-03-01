@@ -1,0 +1,58 @@
+{
+  "pageTitle": "カード",
+  "noCardsFound": "カードが見つかりません",
+  "cardCount": "{{count}}枚",
+  "cardNotFound": "カードが見つかりません",
+  "backToCards": "カード一覧に戻る",
+  "filter": {
+    "searchPlaceholder": "カードを検索...",
+    "allFactions": "全陣営",
+    "allTypes": "全タイプ",
+    "all": "すべて",
+    "owned": "所持",
+    "notOwned": "未所持",
+    "sortNo": "No.",
+    "sortName": "名前",
+    "sortCost": "コスト",
+    "sortTp": "TP"
+  },
+  "resizable": "リサイザブル",
+  "elastic": "エラスティック",
+  "restriction": {
+    "unlimited": "無制限",
+    "semi_limited": "準制限",
+    "limited": "制限"
+  },
+  "stats": {
+    "throughput": "スループット",
+    "availability": "可用性",
+    "maintenanceCost": "メンテナンスコスト",
+    "deployCost": "デプロイコスト",
+    "slaPenalty": "SLAペナルティ"
+  },
+  "deck": {
+    "pageTitle": "デッキ",
+    "new": "+ 新規",
+    "emptyState": "デッキがまだありません。最初のデッキを作りましょう！",
+    "deckCount": "{{count}}/10 デッキ",
+    "deleteTitle": "デッキ削除",
+    "deleteConfirm": "本当に削除しますか？この操作は取り消せません。",
+    "cardsCount": "{{count}}/30枚",
+    "valid": "有効",
+    "invalid": "無効",
+    "noDeckId": "デッキIDがありません",
+    "backToDecks": "デッキ一覧に戻る",
+    "deckNotFound": "デッキが見つかりません",
+    "cardPool": "カードプール（タップで追加）",
+    "deckNamePlaceholder": "デッキ名",
+    "composition": "デッキ ({{current}}/{{max}})",
+    "addCardsHint": "上のプールからカードを追加",
+    "deckValid": "デッキは有効です"
+  },
+  "validation": {
+    "sizeError": "デッキは{{required}}枚である必要があります（現在{{current}}枚）",
+    "unknownCard": "不明なカード #{{cardNo}}",
+    "ownershipError": "{{cardName}}: 所持{{owned}}枚ですがデッキに{{count}}枚あります",
+    "restrictionError": "{{cardName}}: 最大{{max}}枚 ({{restriction}})"
+  }
+}
