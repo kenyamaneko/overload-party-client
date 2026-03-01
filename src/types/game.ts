@@ -15,7 +15,18 @@ export interface ClientGameState {
   isMyTurn: boolean
   my: PlayerView
   opponent: OpponentView
+  available_actions?: AvailableAction[]
 }
+
+export type AvailableAction =
+  | { type: 'play_card'; hand_instance_id: string; card_id: number; valid_zones?: string[]; valid_targets?: string[]; cost?: number }
+  | { type: 'attack'; source_instance_id: string; valid_targets: string[] }
+  | { type: 'scale_up'; source_instance_id: string; cost: number; target_rank: string; needs_family: boolean }
+  | { type: 'distribute_dv'; source_instance_id: string; remaining_capacity: number }
+  | { type: 'activate_effect'; source_instance_id: string; valid_targets?: string[]; effect_target_type: string }
+  | { type: 'set_reactive'; source_instance_id: string }
+  | { type: 'discard_hand'; required_count: number }
+  | { type: 'end_phase' }
 
 export interface PlayerView {
   playerNum: number

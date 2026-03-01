@@ -9,10 +9,10 @@
   --color-op-success: #9ece6a;
   --color-op-warning: #e0af68;
   --color-op-error: #f7768e;
-  --color-faction-sws: #3b82f6;
-  --color-faction-aozora: #38bdf8;
-  --color-faction-guruguru: #a78bfa;
-  --color-faction-miracle: #f472b6;
+  --color-faction-sd: #3b82f6;
+  --color-faction-tenki: #38bdf8;
+  --color-faction-sugar: #a78bfa;
+  --color-faction-tuners: #f472b6;
 }
 
 * {
@@ -68,6 +68,30 @@ body {
 @keyframes particle-fly {
   0% { transform: translate(0, 0) scale(1); opacity: 1; }
   100% { transform: translate(var(--px), var(--py)) scale(0); opacity: 0; }
+}
+
+/* Terminal effect cursor blink */
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Terminal scrollbar */
+.terminal-scrollbar::-webkit-scrollbar {
+  width: 3px;
+}
+.terminal-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.terminal-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(74, 222, 128, 0.25);
+  border-radius: 3px;
+}
+
+/* Attackable card pulse glow */
+@keyframes attack-ready {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
 }
 
 /* ===== Battle Effects ===== */
@@ -166,4 +190,30 @@ body {
   20% { transform: scale(1.1) rotate(180deg); opacity: 1; filter: brightness(3); }
   60% { transform: scale(0.9) rotate(185deg); opacity: 0.7; filter: brightness(1.5); }
   100% { transform: scale(0.3) rotate(195deg); opacity: 0; filter: brightness(0.5); }
+}
+
+/* ===== Card Back Effects ===== */
+
+/* Scanline sweep on card back */
+@keyframes card-scanline {
+  0% { top: -40px; }
+  100% { top: calc(100% + 40px); }
+}
+
+/* Card flip (face-down → face-up) */
+@keyframes card-flip-front {
+  0% { transform: rotateY(180deg); }
+  100% { transform: rotateY(0deg); }
+}
+
+@keyframes card-flip-back {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(-180deg); }
+}
+
+/* Draw from deck animation */
+@keyframes card-draw {
+  0% { transform: translateY(-100%) scale(0.6); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
 }

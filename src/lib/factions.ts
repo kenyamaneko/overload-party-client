@@ -1,7 +1,17 @@
 import { SELECTABLE_FACTIONS } from '@/generated/constants'
 import type { FactionId } from '@/generated/constants'
 
-export type FactionKey = FactionId | 'neutral'
+export type FactionKey = FactionId | 'Neutral'
+
+export interface FactionTheme {
+  primary: string
+  secondary: string
+  bg: string
+  border: string
+  glow: string
+  surface: string
+  tint: string
+}
 
 export interface FactionDisplay {
   name: string
@@ -10,48 +20,79 @@ export interface FactionDisplay {
   gradient: string
   border: string
   description: string
+  theme: FactionTheme
 }
 
 export const FACTION_DISPLAY: Record<FactionKey, FactionDisplay> = {
-  sws: {
-    name: 'SWS',
-    color: 'var(--color-faction-sws)',
-    bgClass: 'bg-faction-sws',
+  SD: {
+    name: 'SD',
+    color: 'var(--color-faction-sd)',
+    bgClass: 'bg-faction-sd',
     gradient: 'linear-gradient(135deg, #1a5276 0%, #0e86d4 50%, #21c8f6 100%)',
     border: 'rgba(33, 200, 246, 0.5)',
     description: 'Those connecting the world through the heat of logistics.',
+    theme: {
+      primary: '#ff9100', secondary: '#ffb74d',
+      bg: '#1a1208', border: '#3d2e0a',
+      glow: 'rgba(255,145,0,0.15)', surface: '#151005',
+      tint: 'rgba(255,145,0,0.06)',
+    },
   },
-  aozora: {
-    name: 'Aozora',
-    color: 'var(--color-faction-aozora)',
-    bgClass: 'bg-faction-aozora',
+  Tenki: {
+    name: '天気使い',
+    color: 'var(--color-faction-tenki)',
+    bgClass: 'bg-faction-tenki',
     gradient: 'linear-gradient(135deg, #064e3b 0%, #059669 50%, #34d399 100%)',
     border: 'rgba(52, 211, 153, 0.5)',
     description: 'Those protecting peace through weather barriers.',
+    theme: {
+      primary: '#2196f3', secondary: '#64b5f6',
+      bg: '#0a1220', border: '#0e2a4d',
+      glow: 'rgba(33,150,243,0.12)', surface: '#080e1a',
+      tint: 'rgba(33,150,243,0.06)',
+    },
   },
-  guruguru: {
-    name: 'GuruGuru',
-    color: 'var(--color-faction-guruguru)',
-    bgClass: 'bg-faction-guruguru',
+  Sugar: {
+    name: 'しゅがーLab',
+    color: 'var(--color-faction-sugar)',
+    bgClass: 'bg-faction-sugar',
     gradient: 'linear-gradient(135deg, #5b21b6 0%, #8b5cf6 50%, #c084fc 100%)',
     border: 'rgba(192, 132, 252, 0.5)',
     description: 'Those replacing despair with creative playfulness.',
+    theme: {
+      primary: '#4caf50', secondary: '#81c784',
+      bg: '#0c1a0e', border: '#1b3d1e',
+      glow: 'rgba(76,175,80,0.12)', surface: '#081009',
+      tint: 'rgba(76,175,80,0.06)',
+    },
   },
-  miracle: {
-    name: 'Miracle',
-    color: 'var(--color-faction-miracle)',
-    bgClass: 'bg-faction-miracle',
+  Tuners: {
+    name: '調律部',
+    color: 'var(--color-faction-tuners)',
+    bgClass: 'bg-faction-tuners',
     gradient: 'linear-gradient(135deg, #7b341e 0%, #e8590c 50%, #ffa94d 100%)',
     border: 'rgba(255, 169, 77, 0.5)',
     description: 'Those moving souls through perfect harmony.',
+    theme: {
+      primary: '#ad1457', secondary: '#e06090',
+      bg: '#1a080e', border: '#3d0a1e',
+      glow: 'rgba(173,20,87,0.15)', surface: '#15050a',
+      tint: 'rgba(173,20,87,0.06)',
+    },
   },
-  neutral: {
+  Neutral: {
     name: 'Neutral',
     color: 'var(--color-faction-neutral)',
     bgClass: 'bg-op-text/30',
     gradient: 'linear-gradient(135deg, #1e293b 0%, #334155 50%, #64748b 100%)',
     border: 'rgba(100, 116, 139, 0.4)',
     description: '',
+    theme: {
+      primary: '#9e9e9e', secondary: '#bdbdbd',
+      bg: '#141414', border: '#2e2e2e',
+      glow: 'rgba(158,158,158,0.08)', surface: '#111111',
+      tint: 'rgba(158,158,158,0.04)',
+    },
   },
 }
 
@@ -62,5 +103,5 @@ export const SELECTABLE_FACTION_LIST = SELECTABLE_FACTIONS.map((id) => ({
 }))
 
 export function getFactionDisplay(faction: string): FactionDisplay {
-  return FACTION_DISPLAY[faction as FactionKey] ?? FACTION_DISPLAY.neutral
+  return FACTION_DISPLAY[faction as FactionKey] ?? FACTION_DISPLAY.Neutral
 }

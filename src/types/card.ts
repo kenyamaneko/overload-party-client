@@ -1,7 +1,5 @@
-import type { FactionId, Restriction } from '../generated/constants'
-
-export type CardType = 'resource' | 'support' | 'action'
-export type Scalability = 'scalable' | 'non_scalable' | 'none'
+import type { FactionId, Restriction, CardType } from '../generated/constants'
+export type { CardType }
 
 export interface CardStats {
   throughput: number
@@ -16,7 +14,8 @@ export interface CardDefinition {
   card_name: string
   faction: FactionId | 'Neutral'
   card_type: CardType
-  scalability: Scalability
+  resizable: boolean
+  elastic: boolean
   stats: CardStats
   effect_text: string
   effect_id: string
@@ -31,7 +30,8 @@ export interface OwnedCard {
   card_name: string
   faction: FactionId | 'Neutral'
   card_type: CardType
-  scalability: Scalability
+  resizable: boolean
+  elastic: boolean
   stats: CardStats
   effect_text?: string
   restriction: Restriction

@@ -21,6 +21,7 @@ export type WSEnvelope =
   | { type: 'matchmaking_cancelled' }
   | { type: 'game_entered'; data: GameEnteredMessage }
   | { type: 'game_state_restore'; data: ClientGameState }
+  | { type: 'action_performed'; data: ActionPerformedMessage }
   | { type: 'pong' }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
@@ -79,6 +80,7 @@ export type ServerMessageType =
   | 'matchmaking_started'
   | 'matchmaking_cancelled'
   | 'game_entered'
+  | 'action_performed'
   | 'pong'
 
 export interface GameEnteredMessage {
@@ -113,6 +115,12 @@ export interface ErrorMessage {
   error_code: string
   message: string
   retryable: boolean
+}
+
+export interface ActionPerformedMessage {
+  action_type: string
+  action_data: Record<string, unknown>
+  state: ClientGameState
 }
 
 // --- Action Request Types ---
