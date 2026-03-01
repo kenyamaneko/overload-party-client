@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { useWSConnection } from '@/hooks/useWSConnection'
+import { useAuthStore } from '@/stores/authStore'
 import { useAppStore } from '@/stores/appStore'
 import { AppShell, GameScreenContainer, LoadingSpinner, ToastContainer } from '@/components'
 import {
@@ -30,6 +31,7 @@ const BattleResultPage = lazy(() => import('@/features/result/components/BattleR
 const ShopPage = lazy(() => import('@/features/shop/components/ShopPage').then((m) => ({ default: m.ShopPage })))
 const SettingsPage = lazy(() => import('@/features/settings/components/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const RulebookPage = lazy(() => import('@/features/settings/components/RulebookPage').then((m) => ({ default: m.RulebookPage })))
+const StoryPage = lazy(() => import('@/features/story/components/StoryPage').then((m) => ({ default: m.StoryPage })))
 
 function LazyFallback() {
   return (
@@ -58,6 +60,7 @@ function OnboardingFlow() {
 
 function AppContent() {
   useWSConnection()
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding)
   const screen = useAppStore((s) => s.screen)
 
@@ -68,35 +71,44 @@ function AppContent() {
         <Route
           path="/"
           element={
-            hasCompletedOnboarding && screen === 'home'
+            isAuthenticated && hasCompletedOnboarding && screen === 'home'
               ? <Navigate to="/home" replace />
               : <OnboardingFlow />
           }
         />
 
-        {/* Main app with tab bar */}
-        <Route element={<AppShell />}>
-          <Route path="/home" element={<HomePage />} />
-          <Route path="/cards" element={<CardListPage />} />
-          <Route path="/cards/:cardNo" element={<CardDetailPage />} />
-          <Route path="/decks" element={<DeckListPage />} />
-          <Route path="/decks/:id/edit" element={<DeckEditPage />} />
-          <Route path="/battle" element={<BattleTopPage />} />
-          <Route path="/shop" element={<ShopPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/rules" element={<RulebookPage />} />
-        </Route>
+        {/* Authenticated routes — only registered when logged in.
+            When not authenticated, these don't exist so the catch-all
+            redirects to "/" which shows the onboarding flow. */}
+        {isAuthenticated ? (
+          <>
+            {/* Main app with tab bar */}
+            <Route element={<AppShell />}>
+              <Route path="/home" element={<HomePage />} />
+              <Route path="/cards" element={<CardListPage />}>
+                <Route path=":cardNo" element={<CardDetailPage />} />
+              </Route>
+              <Route path="/decks" element={<DeckListPage />} />
+              <Route path="/decks/:id/edit" element={<DeckEditPage />} />
+              <Route path="/battle" element={<BattleTopPage />} />
+              <Route path="/shop" element={<ShopPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/rules" element={<RulebookPage />} />
+            </Route>
 
-        {/* Battle flow routes with tab bar */}
-        <Route element={<AppShell />}>
-          <Route path="/battle/deck-select" element={<DeckSelectPage />} />
-          <Route path="/battle/npc-faction" element={<NpcFactionSelectPage />} />
-        </Route>
+            {/* Battle flow routes with tab bar */}
+            <Route element={<AppShell />}>
+              <Route path="/battle/deck-select" element={<DeckSelectPage />} />
+              <Route path="/battle/npc-faction" element={<NpcFactionSelectPage />} />
+            </Route>
 
-        {/* Fullscreen routes (no tab bar) */}
-        <Route path="/matchmaking" element={<MatchmakingPage />} />
-        <Route path="/battle/:gameId" element={<BattleFieldPage />} />
-        <Route path="/battle/result" element={<BattleResultPage />} />
+            {/* Fullscreen routes (no tab bar) */}
+            <Route path="/matchmaking" element={<MatchmakingPage />} />
+            <Route path="/battle/:gameId" element={<BattleFieldPage />} />
+            <Route path="/battle/result" element={<BattleResultPage />} />
+            <Route path="/story/:scenarioId" element={<StoryPage />} />
+          </>
+        ) : null}
 
         {/* Dev tools */}
         <Route path="/dev" element={<DevPage />} />

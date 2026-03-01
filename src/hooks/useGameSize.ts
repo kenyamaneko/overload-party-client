@@ -4,7 +4,7 @@ const ASPECT_W = 9
 const ASPECT_H = 19.5
 const TARGET_RATIO = ASPECT_W / ASPECT_H // ≈ 0.4615
 
-function calcGameSize(containerW: number, containerH: number) {
+export function calcGameSize(containerW: number, containerH: number) {
   if (containerW <= 0 || containerH <= 0) return { width: 0, height: 0 }
 
   const containerRatio = containerW / containerH

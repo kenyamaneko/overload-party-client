@@ -15,6 +15,7 @@ export function useSplashCheck() {
     let cancelled = false
 
     async function runChecks() {
+      console.log('[SplashCheck] runChecks started')
       const minDelay = new Promise((r) => setTimeout(r, 1500))
 
       const [healthRes, versionRes] = await Promise.all([
@@ -22,6 +23,8 @@ export function useSplashCheck() {
         api.version(),
         minDelay,
       ])
+
+      console.log('[SplashCheck] health:', healthRes, 'version:', versionRes)
 
       if (cancelled) return
 

@@ -9,27 +9,22 @@ interface DeckCardPoolProps {
 }
 
 const factionStripe: Record<string, string> = {
-  sws: 'border-l-faction-sws',
-  aozora: 'border-l-faction-aozora',
-  guruguru: 'border-l-faction-guruguru',
-  miracle: 'border-l-faction-miracle',
-  neutral: 'border-l-op-text/30',
+  SD: 'border-l-faction-sd',
+  Tenki: 'border-l-faction-tenki',
+  Sugar: 'border-l-faction-sugar',
+  Tuners: 'border-l-faction-tuners',
+  Neutral: 'border-l-op-text/30',
 }
 
 export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolProps) {
-  const allCards = useCardStore((s) => s.allCards)
-  const ownedCount = useCardStore((s) => s.ownedCount)
-
-  // Only show owned cards
-  const ownedCards = allCards.filter((c) => ownedCount(c.card_no) > 0)
+  const ownedCards = useCardStore((s) => s.ownedCards)
 
   return (
     <div className="space-y-1 overflow-y-auto max-h-[40vh]">
       {ownedCards.map((card) => {
-        const owned = ownedCount(card.card_no)
         const inDeck = cardCountInDeck(card.card_no)
         const maxCopies = restrictionCopyCount(card.restriction as Restriction)
-        const canAdd = !deckFull && inDeck < owned && inDeck < maxCopies
+        const canAdd = !deckFull && inDeck < card.count && inDeck < maxCopies
 
         return (
           <motion.button
@@ -44,7 +39,7 @@ export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolP
             <span className="text-xs text-op-text/40 w-6">#{card.card_no}</span>
             <span className="text-xs text-op-text flex-1 truncate">{card.card_name}</span>
             <span className="text-[10px] text-op-text/50">C{card.stats.deploy_cost}</span>
-            <span className="text-[10px] text-op-accent">{inDeck}/{owned}</span>
+            <span className="text-[10px] text-op-accent">{inDeck}/{card.count}</span>
           </motion.button>
         )
       })}

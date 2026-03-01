@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import type { Deck } from '@/types/card'
 import { useCardStore } from '@/stores/cardStore'
@@ -9,14 +10,15 @@ interface DeckListItemProps {
 }
 
 export function DeckListItem({ deck, onDelete }: DeckListItemProps) {
+  const { t } = useTranslation('card')
   const navigate = useNavigate()
-  const allCards = useCardStore((s) => s.allCards)
+  const ownedCards = useCardStore((s) => s.ownedCards)
 
   // Compute faction distribution
   const factionCounts: Record<string, number> = {}
   if (deck.card_nos) {
     for (const no of deck.card_nos) {
-      const def = allCards.find((c) => c.card_no === no)
+      const def = ownedCards.find((c) => c.card_no === no)
       if (def) {
         factionCounts[def.faction] = (factionCounts[def.faction] ?? 0) + 1
       }
@@ -26,11 +28,11 @@ export function DeckListItem({ deck, onDelete }: DeckListItemProps) {
   const total = deck.card_nos?.length ?? 0
 
   const factionBarColors: Record<string, string> = {
-    sws: 'bg-faction-sws',
-    aozora: 'bg-faction-aozora',
-    guruguru: 'bg-faction-guruguru',
-    miracle: 'bg-faction-miracle',
-    neutral: 'bg-op-text/30',
+    SD: 'bg-faction-sd',
+    Tenki: 'bg-faction-tenki',
+    Sugar: 'bg-faction-sugar',
+    Tuners: 'bg-faction-tuners',
+    Neutral: 'bg-op-text/30',
   }
 
   return (
@@ -45,11 +47,11 @@ export function DeckListItem({ deck, onDelete }: DeckListItemProps) {
         >
           <h3 className="text-sm font-semibold text-op-text">{deck.deck_name}</h3>
           <div className="flex items-center gap-2 text-xs text-op-text/50 mt-0.5">
-            <span>{total}/30 cards</span>
+            <span>{t('deck.cardsCount', { count: total })}</span>
             {deck.is_valid ? (
-              <span className="text-op-success">Valid</span>
+              <span className="text-op-success">{t('deck.valid')}</span>
             ) : (
-              <span className="text-op-error">Invalid</span>
+              <span className="text-op-error">{t('deck.invalid')}</span>
             )}
           </div>
         </button>
@@ -57,7 +59,7 @@ export function DeckListItem({ deck, onDelete }: DeckListItemProps) {
           onClick={() => onDelete(deck.deck_id)}
           className="text-op-error/60 hover:text-op-error text-xs px-2 py-1 transition-colors"
         >
-          Delete
+          {t('common:delete')}
         </button>
       </div>
 

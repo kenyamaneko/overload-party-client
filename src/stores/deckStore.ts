@@ -3,6 +3,16 @@ import { devtools } from 'zustand/middleware'
 import type { Deck, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import { api } from '@/lib/api'
 
+/** Expand card_entries into card_nos if not already present */
+function expandCardNos(deck: Deck): Deck {
+  if (deck.card_nos) return deck
+  if (!deck.card_entries) return deck
+  return {
+    ...deck,
+    card_nos: deck.card_entries.flatMap((e) => Array(e.count).fill(e.card_no) as number[]),
+  }
+}
+
 export interface DeckState {
   decks: Deck[]
   isLoading: boolean
@@ -22,8 +32,8 @@ export const useDeckStore = create<DeckState>()(
       fetchDecks: async () => {
         set({ isLoading: true }, undefined, 'deck/fetchDecks:start')
         const res = await api.getDecks()
-        if (res.ok && res.data) {
-          set({ decks: res.data, isLoading: false }, undefined, 'deck/fetchDecks:ok')
+        if (res.ok) {
+          set({ decks: (res.data ?? []).map(expandCardNos), isLoading: false }, undefined, 'deck/fetchDecks:ok')
         } else {
           console.error('[DeckStore] fetchDecks failed:', res.error)
           set({ isLoading: false }, undefined, 'deck/fetchDecks:error')
@@ -33,12 +43,13 @@ export const useDeckStore = create<DeckState>()(
       createDeck: async (req) => {
         const res = await api.createDeck(req)
         if (res.ok && res.data) {
+          const deck = expandCardNos(res.data)
           set(
-            { decks: [...get().decks, res.data] },
+            { decks: [...get().decks, deck] },
             undefined,
             'deck/createDeck:ok',
           )
-          return res.data
+          return deck
         }
         console.error('[DeckStore] createDeck failed:', res.error)
         return null
@@ -47,12 +58,13 @@ export const useDeckStore = create<DeckState>()(
       updateDeck: async (id, req) => {
         const res = await api.updateDeck(id, req)
         if (res.ok && res.data) {
+          const deck = expandCardNos(res.data)
           set(
-            { decks: get().decks.map((d) => (d.deck_id === id ? res.data! : d)) },
+            { decks: get().decks.map((d) => (d.deck_id === id ? deck : d)) },
             undefined,
             'deck/updateDeck:ok',
           )
-          return res.data
+          return deck
         }
         console.error('[DeckStore] updateDeck failed:', res.error)
         return null

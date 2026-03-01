@@ -13,6 +13,7 @@ export interface CardState {
   fetchOwnedCards: () => Promise<void>
   isOwned: (cardNo: number) => boolean
   ownedCount: (cardNo: number) => number
+  getOwnedCard: (cardNo: number) => OwnedCard | undefined
 }
 
 export const useCardStore = create<CardState>()(
@@ -25,8 +26,8 @@ export const useCardStore = create<CardState>()(
       fetchAllCards: async () => {
         set({ isLoading: true }, undefined, 'card/fetchAllCards:start')
         const res = await api.getAllCards()
-        if (res.ok && res.data) {
-          set({ allCards: res.data, isLoading: false }, undefined, 'card/fetchAllCards:ok')
+        if (res.ok) {
+          set({ allCards: res.data ?? [], isLoading: false }, undefined, 'card/fetchAllCards:ok')
         } else {
           console.error('[CardStore] fetchAllCards failed:', res.error)
           set({ isLoading: false }, undefined, 'card/fetchAllCards:error')
@@ -35,8 +36,8 @@ export const useCardStore = create<CardState>()(
 
       fetchOwnedCards: async () => {
         const res = await api.getOwnedCards()
-        if (res.ok && res.data) {
-          set({ ownedCards: res.data }, undefined, 'card/fetchOwnedCards:ok')
+        if (res.ok) {
+          set({ ownedCards: res.data ?? [] }, undefined, 'card/fetchOwnedCards:ok')
         } else {
           console.error('[CardStore] fetchOwnedCards failed:', res.error)
         }
@@ -51,6 +52,10 @@ export const useCardStore = create<CardState>()(
         return get().ownedCards
           .filter((c) => c.card_no === cardNo)
           .reduce((sum, c) => sum + c.count, 0)
+      },
+
+      getOwnedCard: (cardNo) => {
+        return get().ownedCards.find((c) => c.card_no === cardNo)
       },
     }),
     { name: 'CardStore' },
