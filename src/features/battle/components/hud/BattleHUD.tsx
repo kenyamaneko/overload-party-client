@@ -5,27 +5,27 @@ interface BattleHUDProps {
   phase: GamePhase | null
   isMyTurn: boolean
   myBudget: number
-  myDV: number
+  myInsight: number
   opponentBudget: number
-  opponentDV: number
+  opponentInsight: number
 }
 
 const phaseLabels: Record<string, string> = {
   draw: 'Draw',
-  dv_gen: 'DV Gen',
+  yield: 'Yield',
   main: 'Main',
   battle: 'Battle',
   end: 'End',
   selecting: 'Selecting',
 }
 
-export function BattleHUD({ turn, phase, isMyTurn, myBudget, myDV, opponentBudget, opponentDV }: BattleHUDProps) {
+export function BattleHUD({ turn, phase, isMyTurn, myBudget, myInsight, opponentBudget, opponentInsight }: BattleHUDProps) {
   return (
     <div className="flex items-center justify-between px-3 py-2 bg-op-bg-darker/80 backdrop-blur-sm border-b border-op-primary/10">
       {/* Opponent resources */}
       <div className="flex gap-3 text-xs">
         <span className="text-op-warning">B:{opponentBudget}</span>
-        <span className="text-op-error">DV:{opponentDV}</span>
+        <span className="text-op-error">Insight:{opponentInsight}</span>
       </div>
 
       {/* Center: phase + turn */}
@@ -40,7 +40,7 @@ export function BattleHUD({ turn, phase, isMyTurn, myBudget, myDV, opponentBudge
       {/* My resources */}
       <div className="flex gap-3 text-xs">
         <span className="text-op-warning">B:{myBudget}</span>
-        <span className="text-op-accent">DV:{myDV}</span>
+        <span className="text-op-accent">Insight:{myInsight}</span>
       </div>
     </div>
   )

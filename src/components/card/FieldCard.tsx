@@ -62,7 +62,7 @@ export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps)
 
       {/* Name — 12% */}
       <div
-        className="flex items-center justify-center"
+        className="flex flex-col items-center justify-center"
         style={{ height: '12%', minHeight: 0, padding: '0 calc(var(--gw) * 0.01)' }}
       >
         <div
@@ -74,6 +74,14 @@ export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps)
         >
           {cardDef?.card_name ?? `#${resource.cardId}`}
         </div>
+        {cardDef?.resource_label && (
+          <div
+            className="text-center truncate w-full"
+            style={{ fontSize: 'calc(var(--gw) * 0.011)', color: '#999' }}
+          >
+            {cardDef.resource_label}
+          </div>
+        )}
       </div>
 
       {/* Gauge area — 32% */}

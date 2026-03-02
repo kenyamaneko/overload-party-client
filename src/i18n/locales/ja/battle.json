@@ -29,11 +29,13 @@
     "endPhase": "フェーズ終了",
     "toBattle": "バトル",
     "endTurn": "ターン終了",
-    "skipBattleConfirm": "バトルフェーズをスキップしてターンを終了しますか？"
+    "skipBattleConfirm": "バトルフェーズをスキップしてターンを終了しますか？",
+    "skipBattleTitle": "ターン終了",
+    "confirmEndTurn": "終了する"
   },
   "phase": {
     "draw": "Draw",
-    "dv_gen": "DV Gen",
+    "yield": "Yield",
     "main": "Main",
     "battle": "Battle",
     "end": "End",
@@ -45,6 +47,10 @@
     "opponentTurn": "相手のターン",
     "opponentLabel": "OPPONENT TURN",
     "turn": "TURN {{turn}}"
+  },
+  "battleStart": {
+    "npcBattle": "NPC BATTLE",
+    "pvpMatch": "PVP MATCH"
   },
   "selecting": {
     "title": "STARTING RESOURCE",

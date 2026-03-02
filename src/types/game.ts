@@ -15,35 +15,38 @@ export interface ClientGameState {
   isMyTurn: boolean
   my: PlayerView
   opponent: OpponentView
-  available_actions?: AvailableAction[]
 }
 
 export type AvailableAction =
   | { type: 'play_card'; hand_instance_id: string; card_id: number; valid_zones?: string[]; valid_targets?: string[]; cost?: number }
   | { type: 'attack'; source_instance_id: string; valid_targets: string[] }
   | { type: 'scale_up'; source_instance_id: string; cost: number; target_rank: string; needs_family: boolean }
-  | { type: 'distribute_dv'; source_instance_id: string; remaining_capacity: number }
+  | { type: 'distribute_yield'; source_instance_id: string; remaining_capacity: number }
   | { type: 'activate_effect'; source_instance_id: string; valid_targets?: string[]; effect_target_type: string }
   | { type: 'set_reactive'; source_instance_id: string }
-  | { type: 'discard_hand'; required_count: number }
-  | { type: 'end_phase' }
   | { type: 'select_starter'; card_id: number; valid_zones: string[] }
+
+export interface TurnControls {
+  can_end_phase: boolean
+  discard_required: number
+}
 
 export interface PlayerView {
   playerNum: number
   budget: number
-  dvPool: number
+  insightPool: number
   timeBank: number
   field: Field
   hand: HandCard[]
   repoCount: number
   trashCount: number
+  available_actions?: AvailableAction[]
 }
 
 export interface OpponentView {
   playerNum: number
   budget: number
-  dvPool: number
+  insightPool: number
   timeBank: number
   field: OpponentField
   handCount: number
@@ -72,8 +75,8 @@ export interface ResourceInstance {
   maxAV: number
   currentTP: number
   maxTP: number
-  currentDVGen: number
-  maxDVGen: number
+  currentYield: number
+  maxYield: number
   damage: number
   attachments: AttachmentRef[]
   temporaryEffects: TemporaryEffect[]

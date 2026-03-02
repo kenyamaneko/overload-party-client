@@ -52,7 +52,9 @@ export function handleWSMessage(envelope: WSEnvelope): void {
     case 'error': {
       const err = envelope.data
       console.error(`[Server Error] ${err.error_code}: ${err.message}`)
-      useConnectionStore.getState().setError(`${err.error_code}: ${err.message}`)
+      if (!err.retryable) {
+        useConnectionStore.getState().setError(`${err.error_code}: ${err.message}`)
+      }
       showToast('error', `Server error: ${err.message}`)
       break
     }
@@ -82,6 +84,13 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       const msg = envelope.data
       console.log(`[WS] Action performed: ${msg.action_type}`)
       useGameStore.getState().enqueueAction(msg)
+      break
+    }
+
+    case 'turn_controls': {
+      const tc = envelope.data
+      console.log(`[WS] Turn controls: canEndPhase=${tc.can_end_phase} discardRequired=${tc.discard_required}`)
+      useGameStore.getState().setTurnControls(tc)
       break
     }
 

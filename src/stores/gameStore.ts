@@ -1,11 +1,12 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { ClientGameState } from '@/types/game'
+import type { ClientGameState, TurnControls } from '@/types/game'
 import type { GameOverMessage, ActionRejectedMessage, ActionPerformedMessage } from '@/types/ws'
 
 export interface GameState {
   currentGameId: string | null
   gameState: ClientGameState | null
+  turnControls: TurnControls | null
   gameOver: GameOverMessage | null
   lastRejection: ActionRejectedMessage | null
   isInQueue: boolean
@@ -14,6 +15,7 @@ export interface GameState {
 
   setCurrentGameId: (gameId: string) => void
   updateGameState: (state: ClientGameState) => void
+  setTurnControls: (tc: TurnControls) => void
   setGameOver: (msg: GameOverMessage) => void
   setActionRejected: (msg: ActionRejectedMessage) => void
   clearRejection: () => void
@@ -30,6 +32,7 @@ export const useGameStore = create<GameState>()(
     (set, get) => ({
       currentGameId: null,
       gameState: null,
+      turnControls: null,
       gameOver: null,
       lastRejection: null,
       isInQueue: false,
@@ -41,6 +44,9 @@ export const useGameStore = create<GameState>()(
 
       updateGameState: (state) =>
         set({ gameState: state }, undefined, 'game/updateState'),
+
+      setTurnControls: (tc) =>
+        set({ turnControls: tc }, undefined, 'game/setTurnControls'),
 
       setGameOver: (msg) =>
         set({ gameOver: msg }, undefined, 'game/gameOver'),
@@ -73,7 +79,7 @@ export const useGameStore = create<GameState>()(
       resetGame: () =>
         set(
           {
-            currentGameId: null, gameState: null, gameOver: null,
+            currentGameId: null, gameState: null, turnControls: null, gameOver: null,
             lastRejection: null, isInQueue: false,
             actionQueue: [], pendingFinalState: null,
           },

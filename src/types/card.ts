@@ -12,6 +12,7 @@ export interface CardStats {
 export interface CardDefinition {
   card_no: number
   card_name: string
+  resource_label: string
   faction: FactionId | 'Neutral'
   card_type: CardType
   resizable: boolean
@@ -28,6 +29,7 @@ export interface OwnedCard {
   illustration_variant: number
   count: number
   card_name: string
+  resource_label: string
   faction: FactionId | 'Neutral'
   card_type: CardType
   resizable: boolean

@@ -56,7 +56,7 @@ export function DevPage() {
               turn: game.gameState?.currentTurn ?? null,
               isMyTurn: game.gameState?.isMyTurn ?? null,
               myBudget: game.gameState?.my.budget ?? null,
-              myDV: game.gameState?.my.dvPool ?? null,
+              myInsight: game.gameState?.my.insightPool ?? null,
               gameOver: game.gameOver,
               lastRejection: game.lastRejection,
             },

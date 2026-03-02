@@ -72,6 +72,7 @@ export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
               >
                 <span className="text-xs text-op-text flex-1 truncate">
                   {def?.card_name ?? `#${cardNo}`}
+                  {def?.resource_label && <span className="text-op-text/40 ml-1">{def.resource_label}</span>}
                 </span>
                 <span className="text-xs text-op-accent">x{count}</span>
                 <span className="text-[10px] text-op-error/0 group-hover:text-op-error/60 transition-colors">

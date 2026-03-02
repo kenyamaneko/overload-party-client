@@ -4,7 +4,7 @@
 // ================================================================
 
 import type { Zone, GameActionType, InstanceFamily } from '../generated/constants'
-import type { ClientGameState } from './game'
+import type { ClientGameState, TurnControls } from './game'
 
 export type { GameActionType } from '../generated/constants'
 
@@ -22,6 +22,7 @@ export type WSEnvelope =
   | { type: 'game_entered'; data: GameEnteredMessage }
   | { type: 'game_state_restore'; data: ClientGameState }
   | { type: 'action_performed'; data: ActionPerformedMessage }
+  | { type: 'turn_controls'; data: TurnControls }
   | { type: 'pong' }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
@@ -81,6 +82,7 @@ export type ServerMessageType =
   | 'matchmaking_cancelled'
   | 'game_entered'
   | 'action_performed'
+  | 'turn_controls'
   | 'pong'
 
 export interface GameEnteredMessage {

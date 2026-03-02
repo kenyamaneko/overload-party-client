@@ -41,7 +41,7 @@
       },
       "turnPhases": {
         "title": "Turn Phases",
-        "content": "Each turn has these phases:\n1. Draw — Draw cards from repo\n2. DV Generation — Resources generate DV\n3. Main — Deploy cards, scale up, use effects\n4. Battle — Attack opponent's resources\n5. End — Cleanup and turn passes"
+        "content": "Each turn has these phases:\n1. Draw — Draw cards from repo\n2. Yield — Resources generate Insight\n3. Main — Deploy cards, scale up, use effects\n4. Battle — Attack opponent's resources\n5. End — Cleanup and turn passes"
       },
       "resourceStats": {
         "title": "Resource Stats",

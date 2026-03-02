@@ -5,7 +5,8 @@ import type { AvailableAction } from '@/types/game'
 const EMPTY: AvailableAction[] = []
 
 export function useAvailableActions() {
-  const actions = useGameStore((s) => s.gameState?.available_actions) ?? EMPTY
+  const actions = useGameStore((s) => s.gameState?.my.available_actions) ?? EMPTY
+  const turnControls = useGameStore((s) => s.turnControls)
 
   return useMemo(() => ({
     actions,
@@ -44,23 +45,17 @@ export function useAvailableActions() {
         : null
     },
 
-    canDistributeDV: (sourceInstanceId: string): number => {
+    canDistributeYield: (sourceInstanceId: string): number => {
       const a = actions.find(
-        (a): a is Extract<AvailableAction, { type: 'distribute_dv' }> =>
-          a.type === 'distribute_dv' && a.source_instance_id === sourceInstanceId,
+        (a): a is Extract<AvailableAction, { type: 'distribute_yield' }> =>
+          a.type === 'distribute_yield' && a.source_instance_id === sourceInstanceId,
       )
       return a?.remaining_capacity ?? 0
     },
 
-    canEndPhase: actions.some((a) => a.type === 'end_phase'),
+    canEndPhase: turnControls?.can_end_phase ?? false,
 
-    discardRequired:
-      (
-        actions.find(
-          (a): a is Extract<AvailableAction, { type: 'discard_hand' }> =>
-            a.type === 'discard_hand',
-        ) as Extract<AvailableAction, { type: 'discard_hand' }> | undefined
-      )?.required_count ?? 0,
+    discardRequired: turnControls?.discard_required ?? 0,
 
     isActionable: (instanceId: string): boolean =>
       actions.some(
@@ -68,5 +63,5 @@ export function useAvailableActions() {
           ('hand_instance_id' in a && a.hand_instance_id === instanceId) ||
           ('source_instance_id' in a && a.source_instance_id === instanceId),
       ),
-  }), [actions])
+  }), [actions, turnControls])
 }

@@ -32,8 +32,8 @@ function makeResource(
     maxAV,
     currentTP: curTP,
     maxTP,
-    currentDVGen: curDV,
-    maxDVGen: maxDV,
+    currentYield: curDV,
+    maxYield: maxDV,
     damage,
     attachments: [],
     temporaryEffects: [],
@@ -61,7 +61,7 @@ function makeOpponent(hasField: boolean): OpponentView {
   return {
     playerNum: 2,
     budget: 8000,
-    dvPool: 600,
+    insightPool: 600,
     timeBank: 270,
     field,
     handCount: 3,
@@ -81,7 +81,7 @@ export const mockStates = {
       my: {
         playerNum: 1,
         budget: 5000,
-        dvPool: 0,
+        insightPool: 0,
         timeBank: 480,
         field: { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] },
         hand: [
@@ -108,7 +108,7 @@ export const mockStates = {
       my: {
         playerNum: 1,
         budget: 7500,
-        dvPool: 1200,
+        insightPool: 1200,
         timeBank: 245,
         field: {
           frontend: [
@@ -142,7 +142,7 @@ export const mockStates = {
       my: {
         playerNum: 1,
         budget: 7500,
-        dvPool: 800,
+        insightPool: 800,
         timeBank: 200,
         field: {
           frontend: [

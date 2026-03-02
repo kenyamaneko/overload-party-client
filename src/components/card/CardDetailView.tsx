@@ -108,7 +108,9 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
               {card.card_name}
             </div>
             <div style={{ fontSize: 9, color: '#ccc', letterSpacing: 0.5 }}>
-              {faction} {card.card_type}
+              {card.resource_label
+                ? `${faction} ${card.resource_label}`
+                : `${faction} ${card.card_type}`}
             </div>
           </div>
         </div>

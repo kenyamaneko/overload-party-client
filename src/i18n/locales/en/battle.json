@@ -29,11 +29,13 @@
     "endPhase": "End Phase",
     "toBattle": "Battle",
     "endTurn": "End Turn",
-    "skipBattleConfirm": "Skip the battle phase and end your turn?"
+    "skipBattleConfirm": "Skip the battle phase and end your turn?",
+    "skipBattleTitle": "End Turn",
+    "confirmEndTurn": "End Turn"
   },
   "phase": {
     "draw": "Draw",
-    "dv_gen": "DV Gen",
+    "yield": "Yield",
     "main": "Main",
     "battle": "Battle",
     "end": "End",
@@ -45,6 +47,10 @@
     "opponentTurn": "Opponent Turn",
     "opponentLabel": "OPPONENT TURN",
     "turn": "TURN {{turn}}"
+  },
+  "battleStart": {
+    "npcBattle": "NPC BATTLE",
+    "pvpMatch": "PVP MATCH"
   },
   "selecting": {
     "title": "STARTING RESOURCE",

@@ -37,7 +37,10 @@ export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolP
             } ${canAdd ? 'opacity-100 hover:bg-op-bg-dark' : 'opacity-30'}`}
           >
             <span className="text-xs text-op-text/40 w-6">#{card.card_no}</span>
-            <span className="text-xs text-op-text flex-1 truncate">{card.card_name}</span>
+            <span className="text-xs text-op-text flex-1 truncate">
+              {card.card_name}
+              {card.resource_label && <span className="text-op-text/40 ml-1">{card.resource_label}</span>}
+            </span>
             <span className="text-[10px] text-op-text/50">C{card.stats.deploy_cost}</span>
             <span className="text-[10px] text-op-accent">{inDeck}/{card.count}</span>
           </motion.button>

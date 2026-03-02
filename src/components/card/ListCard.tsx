@@ -75,10 +75,18 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
         {/* Name */}
         <div
           className="font-bold text-white text-center truncate"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif", fontSize: 8, marginBottom: 2 }}
+          style={{ fontFamily: "'Noto Sans JP', sans-serif", fontSize: 8, marginBottom: card.resource_label ? 0 : 2 }}
         >
           {card.card_name}
         </div>
+        {card.resource_label && (
+          <div
+            className="text-center truncate"
+            style={{ fontSize: 6, color: '#999', marginBottom: 1 }}
+          >
+            {card.resource_label}
+          </div>
+        )}
 
         {isResource ? (
           <>
