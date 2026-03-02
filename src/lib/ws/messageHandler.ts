@@ -8,10 +8,19 @@ import { showToast } from '@/stores/toastStore'
  * Unity の GameManager.HandleMessage() に相当。
  */
 export function handleWSMessage(envelope: WSEnvelope): void {
+  // Log all incoming WS messages
+  if (envelope.type === 'pong') {
+    // pong is too noisy — skip
+  } else if (envelope.type === 'action_performed') {
+    const msg = envelope.data
+    console.log(`[WS] << ${envelope.type}: ${msg.action_type}`, msg.action_data)
+  } else {
+    console.log(`[WS] << ${envelope.type}`, 'data' in envelope ? envelope.data : '')
+  }
+
   switch (envelope.type) {
     case 'match_found': {
       const msg = envelope.data
-      console.log(`[WS] Match found! GameID=${msg.game_id}`)
       useGameStore.getState().setCurrentGameId(msg.game_id)
       useGameStore.getState().setInQueue(false)
       break
@@ -21,25 +30,19 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       const state = envelope.data
       const store = useGameStore.getState()
       if (store.actionQueue.length > 0) {
-        console.log('[WS] Game state received (queued — animations pending).')
         store.setPendingFinalState(state)
       } else {
-        console.log('[WS] Game state received.')
         store.updateGameState(state)
       }
       break
     }
 
-    case 'game_over': {
-      const msg = envelope.data
-      console.log(`[WS] Game over. WinnerNum=${msg.winner_num} Reason=${msg.win_reason}`)
-      useGameStore.getState().setGameOver(msg)
+    case 'game_over':
+      useGameStore.getState().setGameOver(envelope.data)
       break
-    }
 
     case 'action_rejected': {
       const msg = envelope.data
-      console.warn(`[WS] Action rejected: ${msg.action_type} - ${msg.reason}`)
       useGameStore.getState().setActionRejected(msg)
       showToast('error', `Action rejected: ${msg.reason}`)
       break
@@ -51,7 +54,6 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'error': {
       const err = envelope.data
-      console.error(`[Server Error] ${err.error_code}: ${err.message}`)
       if (!err.retryable) {
         useConnectionStore.getState().setError(`${err.error_code}: ${err.message}`)
       }
@@ -60,42 +62,29 @@ export function handleWSMessage(envelope: WSEnvelope): void {
     }
 
     case 'matchmaking_started':
-      console.log('[WS] Matchmaking started.')
       useGameStore.getState().setInQueue(true)
       break
 
     case 'matchmaking_cancelled':
-      console.log('[WS] Matchmaking cancelled.')
       useGameStore.getState().setInQueue(false)
       break
 
     case 'game_entered':
-      console.log(`[WS] Entered game room: ${envelope.data.game_id}`)
       break
 
-    case 'game_state_restore': {
-      const state = envelope.data
-      console.log('[WS] Game state restored.')
-      useGameStore.getState().updateGameState(state)
+    case 'game_state_restore':
+      useGameStore.getState().updateGameState(envelope.data)
       break
-    }
 
-    case 'action_performed': {
-      const msg = envelope.data
-      console.log(`[WS] Action performed: ${msg.action_type}`)
-      useGameStore.getState().enqueueAction(msg)
+    case 'action_performed':
+      useGameStore.getState().enqueueAction(envelope.data)
       break
-    }
 
-    case 'turn_controls': {
-      const tc = envelope.data
-      console.log(`[WS] Turn controls: canEndPhase=${tc.can_end_phase} discardRequired=${tc.discard_required}`)
-      useGameStore.getState().setTurnControls(tc)
+    case 'turn_controls':
+      useGameStore.getState().setTurnControls(envelope.data)
       break
-    }
 
     case 'pong':
-      // No-op
       break
   }
 }

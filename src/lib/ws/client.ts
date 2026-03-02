@@ -48,7 +48,7 @@ export interface WSClient {
   sendMatchmakingStart: (deckId: number) => void
   sendMatchmakingCancel: () => void
   sendGameEnter: (gameId: string, deckId: number) => void
-  sendSelectStarters: (gameId: string, frontendCardNo: number, backendCardNo: number) => void
+  sendSelectStarters: (gameId: string, frontendCardNo: number, backendCardNo: number, frontendChoiceData?: { option: string }, backendChoiceData?: { option: string }) => void
   sendGameAction: (gameId: string, actionType: string, data?: unknown) => void
   sendStamp: (gameId: string, stampNo: number) => void
   sendPing: () => void
@@ -255,8 +255,14 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     sendMatchmakingStart: (deckId) => send('matchmaking_start', { deck_id: deckId }),
     sendMatchmakingCancel: () => send('matchmaking_cancel'),
     sendGameEnter: (gameId, deckId) => send('game_enter', { game_id: gameId, deck_id: deckId }),
-    sendSelectStarters: (gameId, frontendCardNo, backendCardNo) =>
-      send('select_starters', { game_id: gameId, frontend_card_no: frontendCardNo, backend_card_no: backendCardNo }),
+    sendSelectStarters: (gameId, frontendCardNo, backendCardNo, frontendChoiceData, backendChoiceData) =>
+      send('select_starters', {
+        game_id: gameId,
+        frontend_card_no: frontendCardNo,
+        backend_card_no: backendCardNo,
+        ...(frontendChoiceData && { frontend_choice_data: frontendChoiceData }),
+        ...(backendChoiceData && { backend_choice_data: backendChoiceData }),
+      }),
     sendGameAction: (gameId, actionType, data) =>
       send('game_action', { game_id: gameId, action_type: actionType, data: data ?? {} }),
     sendStamp: (gameId, stampNo) =>
