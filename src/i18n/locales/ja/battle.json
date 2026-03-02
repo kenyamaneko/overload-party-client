@@ -31,7 +31,9 @@
     "endTurn": "ターン終了",
     "skipBattleConfirm": "バトルフェーズをスキップしてターンを終了しますか？",
     "skipBattleTitle": "ターン終了",
-    "confirmEndTurn": "終了する"
+    "confirmEndTurn": "終了する",
+    "chooseEffect": "効果を選択",
+    "chooseEffectDesc": "デプロイ時の効果を選んでください。"
   },
   "phase": {
     "draw": "Draw",

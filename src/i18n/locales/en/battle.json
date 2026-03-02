@@ -31,7 +31,9 @@
     "endTurn": "End Turn",
     "skipBattleConfirm": "Skip the battle phase and end your turn?",
     "skipBattleTitle": "End Turn",
-    "confirmEndTurn": "End Turn"
+    "confirmEndTurn": "End Turn",
+    "chooseEffect": "Choose Effect",
+    "chooseEffectDesc": "Select the effect to activate on deploy."
   },
   "phase": {
     "draw": "Draw",
