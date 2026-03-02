@@ -18,13 +18,13 @@ export interface ClientGameState {
 }
 
 export type AvailableAction =
-  | { type: 'play_card'; hand_instance_id: string; card_id: number; valid_zones?: string[]; valid_targets?: string[]; cost?: number }
+  | { type: 'play_card'; hand_instance_id: string; card_id: number; valid_zones?: string[]; valid_targets?: string[]; cost?: number; choice_options?: string[] }
   | { type: 'attack'; source_instance_id: string; valid_targets: string[] }
   | { type: 'scale_up'; source_instance_id: string; cost: number; target_rank: string; needs_family: boolean }
   | { type: 'distribute_yield'; source_instance_id: string; remaining_capacity: number }
   | { type: 'activate_effect'; source_instance_id: string; valid_targets?: string[]; effect_target_type: string }
   | { type: 'set_reactive'; source_instance_id: string }
-  | { type: 'select_starter'; card_id: number; valid_zones: string[] }
+  | { type: 'select_starter'; card_id: number; valid_zones: string[]; choice_options?: string[] }
 
 export interface TurnControls {
   can_end_phase: boolean

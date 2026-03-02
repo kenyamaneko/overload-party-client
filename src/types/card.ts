@@ -5,7 +5,7 @@ export interface CardStats {
   throughput: number
   availability: number
   maintenance_cost: number
-  deploy_cost: number
+  deploy_turn: number
   sla_penalty: number
 }
 

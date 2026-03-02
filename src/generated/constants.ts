@@ -17,16 +17,16 @@ export const SELECTABLE_FACTIONS = ["SD", "Tenki", "Sugar", "Tuners"] as const;
 export type FactionId = (typeof SELECTABLE_FACTIONS)[number];
 export const FACTION_DISPLAY_NAMES: Record<string, string> = { "SD": "SD（Smile Delivery）", "Tenki": "天気使い", "Sugar": "しゅがーLab", "Tuners": "調律部（チューナーズ）", "Neutral": "Neutral" };
 
-export const GAME_STATUS = ["waiting", "selecting", "playing", "finished"] as const;
+export const GAME_STATUS = ["waiting", "playing", "finished"] as const;
 export type GameStatus = (typeof GAME_STATUS)[number];
 
-export const WIN_REASONS = ["budget_zero", "system_down", "repository_out", "timeout", "disconnect", "turn_limit", "draw"] as const;
+export const WIN_REASONS = ["budget_zero", "system_down", "repository_out", "timeout", "disconnect", "turn_limit", "draw", "launch_failure"] as const;
 export type WinReason = (typeof WIN_REASONS)[number];
 
-export const ACTION_TYPES = ["play_card", "attack", "scale_up", "distribute_yield", "discard_hand", "activate_effect", "set_reactive", "end_phase", "select_starter"] as const;
+export const ACTION_TYPES = ["play_card", "attack", "scale_up", "distribute_yield", "discard_hand", "activate_effect", "set_reactive", "migrate", "end_phase"] as const;
 export type GameActionType = (typeof ACTION_TYPES)[number];
 
-export const EVENT_TYPES = ["play_card", "attach_card", "attack", "scale_up", "distribute_yield", "discard_hand", "activate_effect", "trap_revealed", "phase_change", "phase_end", "turn_end", "game_over"] as const;
+export const EVENT_TYPES = ["play_card", "attach_card", "attack", "scale_up", "distribute_yield", "discard_hand", "activate_effect", "trap_revealed", "migrate", "migration_complete", "phase_change", "phase_end", "turn_end", "game_over"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
 export const CARD_TYPES = ["Compute", "Container", "Orchestrator", "Serverless", "AI/ML", "Database", "NoSQL", "ObjectStorage", "CacheDB", "Datawarehouse", "Platform", "Attachment", "Strategy", "Reactive", "Incident"] as const;
@@ -62,7 +62,7 @@ export function isAttachmentType(cardType: string): boolean {
 
 export const WS_SERVER_MSG_TYPES = ["game_state", "game_over", "error", "game_entered", "matchmaking_started", "matchmaking_cancelled", "action_rejected", "stamp_used", "pong", "match_found", "game_state_restore", "action_performed", "turn_controls"] as const;
 export type WSServerMsgType = (typeof WS_SERVER_MSG_TYPES)[number];
-export const WS_CLIENT_MSG_TYPES = ["game_enter", "matchmaking_start", "matchmaking_cancel", "select_starters", "game_action", "use_stamp", "ping"] as const;
+export const WS_CLIENT_MSG_TYPES = ["game_enter", "matchmaking_start", "matchmaking_cancel", "game_action", "use_stamp", "ping"] as const;
 export type WSClientMsgType = (typeof WS_CLIENT_MSG_TYPES)[number];
 
 export const EFFECT_DURATIONS = ["this_turn", "until_next_turn_end"] as const;

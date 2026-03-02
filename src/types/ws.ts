@@ -55,6 +55,8 @@ export interface SelectStartersPayload {
   game_id: string
   frontend_card_no: number
   backend_card_no: number
+  frontend_choice_data?: { option: string }
+  backend_choice_data?: { option: string }
 }
 
 export interface GameActionPayload {
