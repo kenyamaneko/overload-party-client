@@ -149,9 +149,9 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
           <SectionLabel label="STATS" theme={theme} />
           {isResource ? (
             <div className="flex-1 flex flex-col justify-center overflow-hidden" style={{ padding: '0 14px', gap: 5, background: theme.tint, borderRadius: '0 0 6px 6px' }}>
-              {/* Row 1: TP/YD gauge(50%) + 維持費(30%) + デプロイターン(20%) */}
+              {/* Row 1: TP/YD gauge(45%) + 維持費(35%) + デプロイターン(20%) */}
               <div className="flex items-center" style={{ gap: 0 }}>
-                <div style={{ width: '50%' }}>
+                <div style={{ width: '45%' }}>
                   <StatGaugeTP
                     value={card.stats.throughput}
                     scalable={card.elastic}
@@ -159,19 +159,19 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
                     size="md"
                   />
                 </div>
-                <div className="flex flex-col items-center justify-center" style={{ width: '30%', gap: 2 }}>
-                  <span style={{ fontSize: 8, color: '#aaa' }}>維持費</span>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: '#42a5f5', lineHeight: 1 }}>{card.stats.maintenance_cost}</span>
+                <div className="flex flex-col items-center justify-center" style={{ width: '35%', gap: 2 }}>
+                  <span style={{ fontSize: 9, color: '#aaa' }}>維持費</span>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: '#42a5f5', lineHeight: 1 }}>{card.stats.maintenance_cost}</span>
                 </div>
-                <div className="flex flex-col items-center justify-center" style={{ width: '20%', gap: 2, borderLeft: '1px solid rgba(255,255,255,0.08)' }}>
-                  <span style={{ fontSize: 7, color: '#aaa' }}>デプロイ</span>
-                  <span style={{ fontSize: 7, color: '#aaa' }}>ターン</span>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: '#ffa726', lineHeight: 1 }}>{card.stats.deploy_turn}</span>
+                <div className="flex flex-col items-center justify-center" style={{ width: '20%', gap: 1, borderLeft: '1px solid rgba(255,255,255,0.08)' }}>
+                  <span style={{ fontSize: 8, color: '#aaa' }}>デプロイ</span>
+                  <span style={{ fontSize: 8, color: '#aaa' }}>ターン</span>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: '#ffa726', lineHeight: 1 }}>{card.stats.deploy_turn}</span>
                 </div>
               </div>
-              {/* Row 2: AV gauge(50%) + SLAペナルティ(30%) */}
+              {/* Row 2: AV gauge(45%) + SLAペナルティ(35%) */}
               <div className="flex items-center" style={{ gap: 0 }}>
-                <div style={{ width: '50%' }}>
+                <div style={{ width: '45%' }}>
                   <StatGaugeAV
                     current={card.stats.availability}
                     max={card.stats.availability}
@@ -179,9 +179,9 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
                     size="md"
                   />
                 </div>
-                <div className="flex flex-col items-center justify-center" style={{ width: '30%', gap: 2 }}>
-                  <span style={{ fontSize: 8, color: '#aaa' }}>SLAペナルティ</span>
-                  <span style={{ fontSize: 12, fontWeight: 800, color: '#b388ff', lineHeight: 1 }}>{card.stats.sla_penalty}</span>
+                <div className="flex flex-col items-center justify-center" style={{ width: '35%', gap: 2 }}>
+                  <span style={{ fontSize: 9, color: '#aaa' }}>SLAペナルティ</span>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: '#b388ff', lineHeight: 1 }}>{card.stats.sla_penalty}</span>
                 </div>
                 <div style={{ width: '20%' }} />
               </div>

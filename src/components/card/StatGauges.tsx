@@ -10,7 +10,8 @@ interface StatGaugeTPProps {
 
 export function StatGaugeTP({ value, maxValue, scalable, size = 'md', label = 'TP' }: StatGaugeTPProps) {
   const isSm = size === 'sm'
-  const labelFs = isSm ? 5 : 7
+  const labelFs = isSm ? 5 : 9
+  const labelColor = isSm ? '#ccc' : '#aaa'
   const valFs = isSm ? isSm ? 7 : 9 : 10
   const barH = isSm ? 3 : 4
 
@@ -20,7 +21,7 @@ export function StatGaugeTP({ value, maxValue, scalable, size = 'md', label = 'T
     return (
       <div className="flex flex-col gap-[2px]" style={{ flex: 1 }}>
         <div className="flex items-baseline justify-between">
-          <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>{label}</span>
+          <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: labelColor, fontWeight: 600 }}>{label}</span>
           <div className="flex items-baseline gap-[2px]">
             <span style={{ fontSize: valFs - 1, fontWeight: 700, color: '#999' }}>{value}</span>
             <span style={{ fontSize: valFs - 4, color: '#ffd740' }}>▶</span>
@@ -39,7 +40,7 @@ export function StatGaugeTP({ value, maxValue, scalable, size = 'md', label = 'T
   return (
     <div className="flex flex-col gap-[2px]" style={{ flex: 1 }}>
       <div className="flex items-baseline justify-between">
-        <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>{label}</span>
+        <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: labelColor, fontWeight: 600 }}>{label}</span>
         <span style={{ fontSize: valFs, fontWeight: 800, color: '#ffd740' }}>{value}</span>
       </div>
       <div style={{ width: '100%', height: barH, background: 'rgba(255,255,255,0.05)', borderRadius: 1, overflow: 'hidden', position: 'relative' }}>
@@ -58,7 +59,8 @@ interface StatGaugeAVProps {
 
 export function StatGaugeAV({ current, max, size = 'md', label = 'AV' }: StatGaugeAVProps) {
   const isSm = size === 'sm'
-  const labelFs = isSm ? 5 : 7
+  const labelFs = isSm ? 5 : 9
+  const labelColor = isSm ? '#ccc' : '#aaa'
   const valFs = isSm ? 7 : 10
   const barH = isSm ? 3 : 4
   const pct = max > 0 ? Math.min((current / max) * 100, 100) : 0
@@ -66,7 +68,7 @@ export function StatGaugeAV({ current, max, size = 'md', label = 'AV' }: StatGau
   return (
     <div className="flex flex-col gap-[2px]" style={{ flex: 1 }}>
       <div className="flex items-baseline justify-between">
-        <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>{label}</span>
+        <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: labelColor, fontWeight: 600 }}>{label}</span>
         <span style={{ fontSize: valFs, fontWeight: 800, color: '#69f0ae' }}>
           {current}<span style={{ fontSize: valFs - 2, color: '#ccc', margin: '0 1px' }}>/</span>{max}
         </span>
