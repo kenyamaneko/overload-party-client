@@ -16,7 +16,7 @@ export function useAvailableActions() {
         (a): a is Extract<AvailableAction, { type: 'play_card' }> =>
           a.type === 'play_card' && a.hand_instance_id === handInstanceId,
       )
-      return a ? { zones: a.valid_zones ?? [], targets: a.valid_targets ?? [] } : null
+      return a ? { zones: a.valid_zones ?? [], targets: a.valid_targets ?? [], choiceOptions: a.choice_options } : null
     },
 
     canAttackWith: (sourceInstanceId: string): string[] => {

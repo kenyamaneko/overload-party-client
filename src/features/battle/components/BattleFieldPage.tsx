@@ -19,12 +19,10 @@ import { ScreenShake } from './animations/ScreenShake'
 import { BattleStartBanner } from './animations/BattleStartBanner'
 import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
 import { CardDetailView } from '@/components/card/CardDetailView'
-import { usePlayerStore } from '@/stores/playerStore'
 import { useCardStore } from '@/stores/cardStore'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
-import { getFactionDisplay } from '@/lib/factions'
 import type { GamePhase } from '@/generated/constants'
 import type { Zone } from '@/types/game'
 
@@ -74,7 +72,7 @@ export function BattleFieldPage() {
 
   const { playCard, attack, endPhase } = useBattleActions()
   const { actions, canAttackWith, canPlayCard, isActionable } = useAvailableActions()
-  const { isAnimating, currentAction, events, shaking, hitIds, dyingIds } = useBattleAnimations()
+  const { isAnimating, currentAction, events, shaking, hitIds, dyingIds, battleStart, turnBanner } = useBattleAnimations()
   const allCards = useCardStore((s) => s.allCards)
 
   // Actionable hand card IDs (cards that have at least one available action)
@@ -100,9 +98,6 @@ export function BattleFieldPage() {
   }, [])
   const currentGameId = useGameStore((s) => s.currentGameId)
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
-  const battleMode = useBattleStore((s) => s.selectedMode)
-  const npcFaction = useBattleStore((s) => s.selectedNpcFaction)
-  const myPlayer = usePlayerStore((s) => s.player)
 
   // Send game_enter when entering battle
   useEffect(() => {
@@ -152,40 +147,8 @@ export function BattleFieldPage() {
     }
   }, [skipBattle, currentPhase, isMyTurn, endPhase])
 
-  // Battle start banner + turn banner
-  const [showBattleStart, setShowBattleStart] = useState(false)
-  const [turnBanner, setTurnBanner] = useState<{ isMyTurn: boolean; turn: number } | null>(null)
-  const battleStartShownRef = useRef(false)
-  const pendingTurnRef = useRef<{ isMyTurn: boolean; turn: number } | null>(null)
-  const hasGameState = !!gameState
-
-  useEffect(() => {
-    if (!hasGameState || currentPhase === 'selecting') return
-    const data = { isMyTurn, turn: currentTurn }
-
-    if (!battleStartShownRef.current) {
-      // First time leaving selecting → show battle start, defer turn banner
-      battleStartShownRef.current = true
-      setShowBattleStart(true)
-      pendingTurnRef.current = data
-      return
-    }
-
-    setTurnBanner(data)
-  }, [currentTurn, isMyTurn, hasGameState, currentPhase])
-
-  const opponentName = useMemo(() => {
-    if (battleMode === 'npc' && npcFaction) return getFactionDisplay(npcFaction).name
-    return '???'
-  }, [battleMode, npcFaction])
-
-  const handleBattleStartDone = useCallback(() => {
-    setShowBattleStart(false)
-    if (pendingTurnRef.current) {
-      setTurnBanner(pendingTurnRef.current)
-      pendingTurnRef.current = null
-    }
-  }, [])
+  // Banner display is now driven entirely by the action queue
+  // (battle_start / turn_start from useBattleAnimations)
 
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [placedInstanceId, setPlacedInstanceId] = useState<string | null>(null)
@@ -210,12 +173,31 @@ export function BattleFieldPage() {
     return [...zones]
   }, [validSlots])
 
+  // Attachment target selection
+  const [attachTargetIds, setAttachTargetIds] = useState<Set<string>>(new Set())
+
   const handleCardSelect = useCallback((instanceId: string) => {
-    setSelectedCardId((prev) => (prev === instanceId ? null : instanceId))
+    const next = selectedCardId === instanceId ? null : instanceId
+    setSelectedCardId(next)
     // Clear attack selection when selecting a hand card
     setSelectedAttackerId(null)
     setAttackTargetIds(new Set())
-  }, [])
+
+    // If selecting an Attachment card, show valid targets on own field
+    if (next) {
+      const action = canPlayCard(next)
+      if (action && action.targets.length > 0 && action.zones.length === 0) {
+        setAttachTargetIds(new Set(action.targets))
+        return
+      }
+    }
+    setAttachTargetIds(new Set())
+  }, [selectedCardId, canPlayCard])
+
+  // Deploy choice dialog state (for cards with choice_options like cache cards)
+  const [pendingDeploy, setPendingDeploy] = useState<{
+    cardInstanceId: string; zone: Zone; index: number; options: string[]
+  } | null>(null)
 
   // Deploy: place a card from hand onto the field
   // Server's valid_zones already ensures the zone is valid and has empty slots
@@ -223,6 +205,19 @@ export function BattleFieldPage() {
     (zone: string, index: number) => {
       if (!selectedCardId || !gameState || !myField) return
       if (!validSlots.has(`${zone}_${index}`)) return
+
+      // Check if this card requires a deploy choice
+      const playAction = canPlayCard(selectedCardId)
+      if (playAction?.choiceOptions && playAction.choiceOptions.length > 0) {
+        // Show choice dialog before deploying
+        setPendingDeploy({
+          cardInstanceId: selectedCardId,
+          zone: zone as Zone,
+          index,
+          options: playAction.choiceOptions,
+        })
+        return
+      }
 
       // Send action to server
       playCard(selectedCardId, { zone: zone as Zone, index })
@@ -234,7 +229,28 @@ export function BattleFieldPage() {
 
       setSelectedCardId(null)
     },
-    [selectedCardId, validSlots, gameState, myField, playCard],
+    [selectedCardId, validSlots, gameState, myField, playCard, canPlayCard],
+  )
+
+  const handleChoiceSelect = useCallback(
+    (option: string) => {
+      if (!pendingDeploy) return
+
+      playCard(
+        pendingDeploy.cardInstanceId,
+        { zone: pendingDeploy.zone, index: pendingDeploy.index },
+        undefined,
+        { option },
+      )
+
+      setPlacedInstanceId(pendingDeploy.cardInstanceId)
+      clearTimeout(placedTimerRef.current)
+      placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 250)
+
+      setSelectedCardId(null)
+      setPendingDeploy(null)
+    },
+    [pendingDeploy, playCard],
   )
 
   // Bug 3: Handle clicking own field card during battle phase (select attacker)
@@ -281,16 +297,34 @@ export function BattleFieldPage() {
     [selectedAttackerId, attackTargetIds, opponentField, attack],
   )
 
+  // Attachment: click a valid target resource to attach the selected card
+  const handleAttachTarget = useCallback(
+    (zone: string, index: number) => {
+      if (!selectedCardId || !myField) return
+      const zoneSlots = zone === 'frontend' ? myField.frontend : zone === 'backend' ? myField.backend : null
+      if (!zoneSlots) return
+      const slot = zoneSlots[index]
+      if (!slot || !attachTargetIds.has(slot.instanceId)) return
+
+      playCard(selectedCardId, { zone: zone as Zone, index }, slot.instanceId)
+      setSelectedCardId(null)
+      setAttachTargetIds(new Set())
+    },
+    [selectedCardId, myField, attachTargetIds, playCard],
+  )
+
   // Combined click handler for my field: deploy (main phase) or attack selection (battle phase)
   const handleMyFieldSlotClick = useCallback(
     (zone: string, index: number) => {
       if (currentPhase === 'battle') {
         handleMyFieldClick(zone, index)
+      } else if (attachTargetIds.size > 0) {
+        handleAttachTarget(zone, index)
       } else {
         handleSlotClick(zone, index)
       }
     },
-    [currentPhase, handleMyFieldClick, handleSlotClick],
+    [currentPhase, handleMyFieldClick, handleSlotClick, handleAttachTarget, attachTargetIds],
   )
 
   // Bug 1: "End Turn" with confirmation dialog and skipBattle flag
@@ -311,6 +345,7 @@ export function BattleFieldPage() {
     setSelectedCardId(null)
     setSelectedAttackerId(null)
     setAttackTargetIds(new Set())
+    setAttachTargetIds(new Set())
   }, [])
 
   if (!gameState) {
@@ -518,7 +553,7 @@ export function BattleFieldPage() {
               placedIds={myAutoPlacedIds}
               hitIds={hitIds}
               dyingIds={dyingIds}
-              attackableIds={attackableIds}
+              attackableIds={attachTargetIds.size > 0 ? attachTargetIds : attackableIds}
               selectedIds={myFieldSelectedIds}
               flippingIds={myFlippedIds}
               onSlotClick={handleMyFieldSlotClick}
@@ -541,14 +576,13 @@ export function BattleFieldPage() {
         {/* Animation overlays */}
         {events.length > 0 && <AnimationLayer events={events} />}
         {isDrawing && <DrawOverlay drawCount={drawCount} />}
-        {showBattleStart && (
+        {battleStart && (
           <BattleStartBanner
-            myName={myPlayer?.username ?? 'You'}
-            myLevel={myPlayer?.level ?? 1}
-            opponentName={opponentName}
-            opponentLevel={null}
-            matchLabel={battleMode === 'npc' ? t('battleStart.npcBattle') : t('battleStart.pvpMatch')}
-            onDone={handleBattleStartDone}
+            myName={battleStart.myName}
+            myLevel={battleStart.myLevel}
+            opponentName={battleStart.opponentName}
+            opponentLevel={battleStart.opponentLevel}
+            matchLabel={battleStart.matchType === 'npc' ? t('battleStart.npcBattle') : t('battleStart.pvpMatch')}
           />
         )}
         {turnBanner && (
@@ -570,6 +604,21 @@ export function BattleFieldPage() {
           ]}
         >
           <GlassDialogText>{t('field.skipBattleConfirm')}</GlassDialogText>
+        </GlassDialog>
+
+        {/* Deploy choice dialog (for cache-type cards) */}
+        <GlassDialog
+          open={!!pendingDeploy}
+          onClose={() => setPendingDeploy(null)}
+          accent="blue"
+          title={t('field.chooseEffect')}
+          actions={pendingDeploy?.options.map((opt) => ({
+            label: opt,
+            variant: 'confirm' as const,
+            onClick: () => handleChoiceSelect(opt),
+          })) ?? []}
+        >
+          <GlassDialogText>{t('field.chooseEffectDesc')}</GlassDialogText>
         </GlassDialog>
 
         {/* Card detail modal (long-press) */}

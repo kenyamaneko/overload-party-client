@@ -1,12 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-
 interface BattleStartBannerProps {
   myName: string
   myLevel: number
   opponentName: string
   opponentLevel: number | null
   matchLabel: string
-  onDone?: () => void
 }
 
 /**
@@ -20,21 +17,7 @@ export function BattleStartBanner({
   opponentName,
   opponentLevel,
   matchLabel,
-  onDone,
 }: BattleStartBannerProps) {
-  const [visible, setVisible] = useState(true)
-  const onDoneRef = useRef(onDone)
-  onDoneRef.current = onDone
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setVisible(false)
-      onDoneRef.current?.()
-    }, 3400)
-    return () => clearTimeout(timer)
-  }, [])
-
-  if (!visible) return null
 
   return (
     <div

@@ -103,7 +103,8 @@ describe('FieldSlot isSelected prop', () => {
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} isSelected onSlotClick={onClick} />,
     )
-    const card = container.firstElementChild as HTMLElement
+    // Main card is inside the wrapper div
+    const card = container.querySelector('.overflow-hidden.flex.flex-col.cursor-pointer') as HTMLElement
     card.click()
     expect(onClick).toHaveBeenCalledWith('frontend', 0)
   })

@@ -17,6 +17,8 @@ const ACTION_DELAYS: Record<string, number> = {
   distribute_yield: 300,
   end_phase: 200,
   discard_hand: 300,
+  battle_start: 3400,
+  turn_start: 2100,
 }
 
 let _eventCounter = 0
@@ -40,6 +42,16 @@ export function useBattleAnimations() {
   const [currentAction, setCurrentAction] = useState<ActionPerformedMessage | null>(null)
   const [shaking, setShaking] = useState(false)
   const processingRef = useRef(false)
+
+  // Banner state driven by action queue
+  const [battleStart, setBattleStart] = useState<{
+    myName: string; myLevel: number
+    opponentName: string; opponentLevel: number | null
+    matchType: string
+  } | null>(null)
+  const [turnBanner, setTurnBanner] = useState<{
+    isMyTurn: boolean; turn: number
+  } | null>(null)
 
   // Visual animation events (for AnimationLayer)
   const [events, setEvents] = useState<AnimationEvent[]>([])
@@ -85,11 +97,36 @@ export function useBattleAnimations() {
     if (q.length === 0 || processingRef.current) return
 
     processingRef.current = true
-    const action = q[0]
+    const action = q[0]!
     setIsAnimating(true)
     setCurrentAction(action)
 
     const delay = ACTION_DELAYS[action.action_type] ?? 500
+
+    // ─── Banner events ───
+    // Apply state update immediately for banners so the page transitions
+    // out of SelectingPhase before the banner renders.
+    if (action.action_type === 'battle_start' || action.action_type === 'turn_start') {
+      updateGameState(action.state)
+    }
+
+    if (action.action_type === 'battle_start') {
+      const d = action.action_data as {
+        my_name?: string; my_level?: number
+        opponent_name?: string; opponent_level?: number | null
+        match_type?: string
+      }
+      setBattleStart({
+        myName: d.my_name ?? 'You',
+        myLevel: d.my_level ?? 1,
+        opponentName: d.opponent_name ?? '???',
+        opponentLevel: d.opponent_level ?? null,
+        matchType: d.match_type ?? 'npc',
+      })
+    } else if (action.action_type === 'turn_start') {
+      const d = action.action_data as { turn?: number; is_my_turn?: boolean }
+      setTurnBanner({ isMyTurn: d.is_my_turn ?? false, turn: d.turn ?? 1 })
+    }
 
     // ─── Enqueue visual effects based on action type ───
     if (action.action_type === 'attack') {
@@ -169,6 +206,10 @@ export function useBattleAnimations() {
 
     await new Promise((r) => setTimeout(r, delay))
 
+    // Clear banners after their display duration
+    if (action.action_type === 'battle_start') setBattleStart(null)
+    if (action.action_type === 'turn_start') setTurnBanner(null)
+
     updateGameState(action.state)
     dequeue()
     setCurrentAction(null)
@@ -190,5 +231,5 @@ export function useBattleAnimations() {
     }
   }, [queue.length, processNext])
 
-  return { isAnimating, currentAction, events, enqueue, onComplete, shaking, hitIds, dyingIds }
+  return { isAnimating, currentAction, events, enqueue, onComplete, shaking, hitIds, dyingIds, battleStart, turnBanner }
 }

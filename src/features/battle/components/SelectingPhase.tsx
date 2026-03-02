@@ -4,6 +4,7 @@ import { useCardStore } from '@/stores/cardStore'
 import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
 import { Button } from '@/components'
+import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
 import { ListCard } from '@/components/card'
 import { PlaceParticles } from './field/PlaceParticles'
 import type { CardDefinition } from '@/types/card'
@@ -92,9 +93,16 @@ export function SelectingPhase() {
   const [selectedCardNo, setSelectedCardNo] = useState<number | null>(null)
   const [frontendCardNo, setFrontendCardNo] = useState<number | null>(null)
   const [backendCardNo, setBackendCardNo] = useState<number | null>(null)
+  const [frontendChoice, setFrontendChoice] = useState<{ option: string } | undefined>()
+  const [backendChoice, setBackendChoice] = useState<{ option: string } | undefined>()
   const [submitted, setSubmitted] = useState(false)
   const [placedSlot, setPlacedSlot] = useState<'frontend' | 'backend' | null>(null)
   const placedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+
+  // Choice dialog state: shown when a card with choice_options is placed
+  const [pendingChoice, setPendingChoice] = useState<{
+    cardNo: number; slot: 'frontend' | 'backend'; options: string[]
+  } | null>(null)
 
   const triggerPlaceAnim = useCallback((slot: 'frontend' | 'backend') => {
     setPlacedSlot(slot)
@@ -112,12 +120,12 @@ export function SelectingPhase() {
     [availableActions],
   )
 
-  // Map card_id → valid_zones for zone constraint checks
-  const validZonesMap = useMemo(() => {
-    const map = new Map<number, string[]>()
+  // Map card_id → action info for zone constraints and choice_options
+  const starterInfoMap = useMemo(() => {
+    const map = new Map<number, { valid_zones: string[]; choice_options?: string[] }>()
     for (const action of starterActions) {
       if (!map.has(action.card_id)) {
-        map.set(action.card_id, action.valid_zones)
+        map.set(action.card_id, { valid_zones: action.valid_zones, choice_options: action.choice_options })
       }
     }
     return map
@@ -152,8 +160,8 @@ export function SelectingPhase() {
   // Check if the selected card can be placed in a given zone
   function canPlaceInZone(cardNo: number | null, zone: 'frontend' | 'backend'): boolean {
     if (cardNo == null) return false
-    const zones = validZonesMap.get(cardNo)
-    return zones != null && zones.includes(zone)
+    const info = starterInfoMap.get(cardNo)
+    return info != null && info.valid_zones.includes(zone)
   }
 
   // Step 2: Select a slot (frontend or backend) to place the selected card
@@ -161,30 +169,51 @@ export function SelectingPhase() {
     if (submitted || selectedCardNo == null) return
     if (!canPlaceInZone(selectedCardNo, slot)) return
 
+    const info = starterInfoMap.get(selectedCardNo)
+    const choiceOpts = info?.choice_options
+
+    // If card has choice_options, show choice dialog before placing
+    if (choiceOpts && choiceOpts.length > 0) {
+      setPendingChoice({ cardNo: selectedCardNo, slot, options: choiceOpts })
+      return
+    }
+
+    placeCard(selectedCardNo, slot, undefined)
+  }
+
+  function placeCard(cardNo: number, slot: 'frontend' | 'backend', choiceData: { option: string } | undefined) {
     if (slot === 'frontend') {
-      // If this card was already in backend, clear it
-      if (selectedCardNo === backendCardNo) setBackendCardNo(null)
-      setFrontendCardNo(selectedCardNo)
+      if (cardNo === backendCardNo) { setBackendCardNo(null); setBackendChoice(undefined) }
+      setFrontendCardNo(cardNo)
+      setFrontendChoice(choiceData)
       triggerPlaceAnim('frontend')
     } else {
-      // If this card was already in frontend, clear it
-      if (selectedCardNo === frontendCardNo) setFrontendCardNo(null)
-      setBackendCardNo(selectedCardNo)
+      if (cardNo === frontendCardNo) { setFrontendCardNo(null); setFrontendChoice(undefined) }
+      setBackendCardNo(cardNo)
+      setBackendChoice(choiceData)
       triggerPlaceAnim('backend')
     }
     setSelectedCardNo(null)
   }
 
+  function handleChoiceSelect(option: string) {
+    if (!pendingChoice) return
+    placeCard(pendingChoice.cardNo, pendingChoice.slot, { option })
+    setPendingChoice(null)
+  }
+
   function handleConfirm() {
     if (!currentGameId || frontendCardNo == null || backendCardNo == null) return
     setSubmitted(true)
-    wsClient.sendSelectStarters(currentGameId, frontendCardNo, backendCardNo)
+    wsClient.sendSelectStarters(currentGameId, frontendCardNo, backendCardNo, frontendChoice, backendChoice)
   }
 
   function handleReset() {
     if (submitted) return
     setFrontendCardNo(null)
     setBackendCardNo(null)
+    setFrontendChoice(undefined)
+    setBackendChoice(undefined)
     setSelectedCardNo(null)
   }
 
@@ -354,6 +383,20 @@ export function SelectingPhase() {
           })}
         </div>
       </div>
+
+      {/* Deploy choice dialog */}
+      <GlassDialog
+        open={pendingChoice != null}
+        onClose={() => setPendingChoice(null)}
+        title={t('field.chooseEffect')}
+        actions={pendingChoice?.options.map((opt) => ({
+          label: opt,
+          variant: 'confirm' as const,
+          onClick: () => handleChoiceSelect(opt),
+        })) ?? []}
+      >
+        <GlassDialogText>{t('field.chooseEffectDesc')}</GlassDialogText>
+      </GlassDialog>
 
       {/* Bottom action bar */}
       <div

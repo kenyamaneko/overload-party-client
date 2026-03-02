@@ -3,10 +3,16 @@ import { render, screen } from '@testing-library/react'
 import { FieldSlot } from '../FieldSlot'
 import type { ResourceInstance, SupportInstance } from '@/types/game'
 
+// Mock card data (includes attachment cards for attachment display tests)
+const mockCards = [
+  { card_no: 200, card_name: 'テストアタッチA', faction: 'SD' },
+  { card_no: 201, card_name: 'テストアタッチB', faction: 'Tenki' },
+]
+
 // Mock cardStore
 vi.mock('@/stores/cardStore', () => ({
-  useCardStore: (selector: (s: { allCards: unknown[] }) => unknown) =>
-    selector({ allCards: [] }),
+  useCardStore: (selector: (s: { allCards: typeof mockCards }) => unknown) =>
+    selector({ allCards: mockCards }),
 }))
 
 // Mock factions
@@ -56,6 +62,12 @@ function makeResource(instanceId: string): ResourceInstance {
   }
 }
 
+/** Find the main card element (z-index 3) inside ResourceSlot's wrapper div. */
+function getResourceCard(container: HTMLElement): HTMLElement {
+  return (container.querySelector('.overflow-hidden.flex.flex-col.cursor-pointer')
+    ?? container.firstElementChild) as HTMLElement
+}
+
 function makeSupport(instanceId: string): SupportInstance {
   return {
     instanceId,
@@ -86,7 +98,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toBeFalsy()
     })
 
@@ -95,7 +107,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} placed />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-place')
     })
 
@@ -175,7 +187,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isOpponent />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.transform).toBe('rotate(180deg)')
     })
 
@@ -193,7 +205,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.transform).toBeFalsy()
     })
 
@@ -202,7 +214,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isOpponent placed />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-place-opponent')
     })
 
@@ -211,7 +223,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} placed />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-place')
       expect(card.style.animation).not.toContain('card-place-opponent')
     })
@@ -232,7 +244,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} hit />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-hit')
       expect(card.style.filter).toContain('brightness(2)')
     })
@@ -242,7 +254,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isOpponent hit />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-hit-opponent')
     })
 
@@ -251,7 +263,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} dying />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-die')
     })
 
@@ -260,7 +272,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isOpponent dying />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-die-opponent')
     })
 
@@ -269,7 +281,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} dying hit placed />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-die')
       expect(card.style.animation).not.toContain('card-hit')
       expect(card.style.animation).not.toContain('card-place')
@@ -280,7 +292,7 @@ describe('FieldSlot', () => {
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} hit placed />,
       )
-      const card = container.firstElementChild as HTMLElement
+      const card = getResourceCard(container)
       expect(card.style.animation).toContain('card-hit')
       expect(card.style.animation).not.toContain('card-place')
     })
@@ -359,6 +371,104 @@ describe('FieldSlot', () => {
 
       render(<FieldSlot zone="support" index={0} />)
       expect(screen.getByText('S1')).toBeInTheDocument()
+    })
+  })
+
+  describe('attachment display', () => {
+    it('does not show badge when no attachments', () => {
+      const res = makeResource('res-1')
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      expect(container.querySelector('[data-testid="attach-badge"]')).toBeNull()
+    })
+
+    it('shows blue badge with count 1 when one attachment', () => {
+      const res = makeResource('res-1')
+      res.attachments = [{ instanceId: 'att-1', cardId: 200 }]
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      const badge = container.querySelector('[data-testid="attach-badge"]') as HTMLElement
+      expect(badge).toBeInTheDocument()
+      expect(badge.textContent).toBe('1')
+      // Blue color for partial (< MAX_ATTACHMENTS)
+      expect(badge.style.color).toBe('rgb(100, 181, 246)')
+    })
+
+    it('shows orange badge with count 2 when fully attached', () => {
+      const res = makeResource('res-1')
+      res.attachments = [
+        { instanceId: 'att-1', cardId: 200 },
+        { instanceId: 'att-2', cardId: 201 },
+      ]
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      const badge = container.querySelector('[data-testid="attach-badge"]') as HTMLElement
+      expect(badge).toBeInTheDocument()
+      expect(badge.textContent).toBe('2')
+      // Orange color when at max
+      expect(badge.style.color).toBe('rgb(255, 145, 0)')
+    })
+
+    it('renders peek label with card name for attached card', () => {
+      const res = makeResource('res-1')
+      res.attachments = [{ instanceId: 'att-1', cardId: 200 }]
+      render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      expect(screen.getByText('テストアタッチA')).toBeInTheDocument()
+    })
+
+    it('renders 📎 icon for attached card', () => {
+      const res = makeResource('res-1')
+      res.attachments = [{ instanceId: 'att-1', cardId: 200 }]
+      render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      expect(screen.getByText('📎')).toBeInTheDocument()
+    })
+
+    it('renders dashed ghost slots for empty attachment positions', () => {
+      const res = makeResource('res-1')
+      // 0 attachments → both slots are dashed ghosts
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      const ghostSlots = container.querySelectorAll('div[style*="dashed"]')
+      expect(ghostSlots.length).toBe(2)
+    })
+
+    it('renders one filled slot and one ghost slot with 1 attachment', () => {
+      const res = makeResource('res-1')
+      res.attachments = [{ instanceId: 'att-1', cardId: 200 }]
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      // The filled slot has a faction-colored border (not dashed)
+      // The empty slot has a dashed border
+      const ghostSlots = container.querySelectorAll('div[style*="dashed"]')
+      expect(ghostSlots.length).toBe(1)
+    })
+
+    it('adds bottom padding when attachments exist', () => {
+      const res = makeResource('res-1')
+      res.attachments = [{ instanceId: 'att-1', cardId: 200 }]
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      const outerDiv = container.firstElementChild as HTMLElement
+      expect(outerDiv.style.paddingBottom).toBeTruthy()
+    })
+
+    it('does not add bottom padding when no attachments', () => {
+      const res = makeResource('res-1')
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      const outerDiv = container.firstElementChild as HTMLElement
+      expect(outerDiv.style.paddingBottom).toBeFalsy()
     })
   })
 })

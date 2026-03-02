@@ -213,6 +213,12 @@ const mockAllCards = [
     stats: { throughput: 600, availability: 600, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 250 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
+  {
+    card_no: 300, card_name: 'Attach-Card', faction: 'SD' as const, card_type: 'Attachment_TP' as const,
+    resizable: false, elastic: false,
+    stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 200, sla_penalty: 0 },
+    effect_text: 'TP+200', effect_id: 'attach_tp_boost', restriction: 'unlimited' as const, is_active: true,
+  },
 ]
 
 vi.mock('@/stores/cardStore', () => ({
@@ -386,7 +392,7 @@ function setAvailableActions(
         (a): a is Extract<AvailableAction, { type: 'play_card' }> =>
           a.type === 'play_card' && a.hand_instance_id === handInstanceId,
       )
-      return a ? { zones: a.valid_zones ?? [], targets: a.valid_targets ?? [] } : null
+      return a ? { zones: a.valid_zones ?? [], targets: a.valid_targets ?? [], choiceOptions: a.choice_options } : null
     },
     canAttackWith: (sourceInstanceId: string): string[] => {
       const a = actions.find(
@@ -649,5 +655,112 @@ describe('BattleFieldPage', () => {
     expect(screen.getByText('End Turn')).toBeInTheDocument()
     // "To Battle" should NOT be present in battle phase
     expect(screen.queryByText('To Battle')).not.toBeInTheDocument()
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 6: highlights valid attachment targets on own field
+  // -------------------------------------------------------------------------
+  it('highlights valid attachment targets when an Attachment card is selected', () => {
+    // My field has a resource at frontend[0] that can receive attachments
+    const myField: Field = {
+      frontend: [makeResource('f0', 101), null, null],
+      backend: [makeResource('b0', 210), null, null],
+      support: [null, null, null],
+    }
+    const gs = makeMainPhaseState({
+      myField,
+      opponentField: fullOpponentField(),
+      hand: [makeHandCard('h1', 300)], // Attachment card
+    })
+    setBattleFieldReturn(gs)
+    // Attachment: valid_targets has instanceIds, valid_zones is empty
+    setAvailableActions([
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 300, valid_zones: [], valid_targets: ['f0', 'b0'] },
+    ])
+
+    const { container } = render(<BattleFieldPage />)
+
+    // Select the Attachment card from hand
+    fireEvent.click(screen.getByText('Attach-Card'))
+
+    // After selecting the attachment card, my field resources f0 and b0 should
+    // have the attack-ready glow (reused for attach targets).
+    const myFieldEl = getMyFieldContainer(container)
+    const attackReadyOverlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
+    expect(attackReadyOverlays.length).toBe(2)
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 7: calls playCard with targetInstanceId when clicking attachment target
+  // -------------------------------------------------------------------------
+  it('calls playCard with targetInstanceId when clicking a valid attachment target', () => {
+    const myField: Field = {
+      frontend: [makeResource('f0', 101), null, null],
+      backend: [null, null, null],
+      support: [null, null, null],
+    }
+    const gs = makeMainPhaseState({
+      myField,
+      opponentField: fullOpponentField(),
+      hand: [makeHandCard('h1', 300)],
+    })
+    setBattleFieldReturn(gs)
+    setAvailableActions([
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 300, valid_zones: [], valid_targets: ['f0'] },
+    ])
+
+    const { container } = render(<BattleFieldPage />)
+
+    // Select the Attachment card
+    fireEvent.click(screen.getByText('Attach-Card'))
+
+    // Click the target resource f0 in my field
+    const myFieldEl = getMyFieldContainer(container)
+    const resourceSlots = myFieldEl.querySelectorAll<HTMLElement>(
+      'div.overflow-hidden.flex.flex-col.cursor-pointer',
+    )
+    expect(resourceSlots.length).toBe(1) // Only f0
+    fireEvent.click(resourceSlots[0])
+
+    // playCard should be called with the target instanceId
+    expect(mockPlayCard).toHaveBeenCalledTimes(1)
+    expect(mockPlayCard).toHaveBeenCalledWith('h1', { zone: 'frontend', index: 0 }, 'f0')
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 8: deselecting attachment card clears target highlights
+  // -------------------------------------------------------------------------
+  it('clears attachment targets when card is deselected', () => {
+    const myField: Field = {
+      frontend: [makeResource('f0', 101), null, null],
+      backend: [null, null, null],
+      support: [null, null, null],
+    }
+    const gs = makeMainPhaseState({
+      myField,
+      opponentField: fullOpponentField(),
+      hand: [makeHandCard('h1', 300)],
+    })
+    setBattleFieldReturn(gs)
+    setAvailableActions([
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 300, valid_zones: [], valid_targets: ['f0'] },
+    ])
+
+    const { container } = render(<BattleFieldPage />)
+
+    // Select the Attachment card
+    fireEvent.click(screen.getByText('Attach-Card'))
+
+    // Verify target is highlighted
+    const myFieldEl = getMyFieldContainer(container)
+    let overlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
+    expect(overlays.length).toBe(1)
+
+    // Click the same card again to deselect
+    fireEvent.click(screen.getByText('Attach-Card'))
+
+    // Targets should be cleared
+    overlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
+    expect(overlays.length).toBe(0)
   })
 })

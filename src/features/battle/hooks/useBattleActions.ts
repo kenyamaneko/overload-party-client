@@ -17,8 +17,8 @@ export function useBattleActions() {
   )
 
   const playCard = useCallback(
-    (cardInstanceId: string, position: CardPosition, targetInstanceId?: string) => {
-      sendAction('play_card', { cardInstanceId, position, targetInstanceId })
+    (cardInstanceId: string, position: CardPosition, targetInstanceId?: string, choiceData?: { option: string }) => {
+      sendAction('play_card', { cardInstanceId, position, targetInstanceId, choiceData })
     },
     [sendAction],
   )
