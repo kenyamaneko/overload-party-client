@@ -27,8 +27,7 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
 
   return (
     <div
-      className="relative cursor-pointer select-none"
-      onClick={() => setDetailOpen(!detailOpen)}
+      className="relative select-none"
       style={{ width: '100%' }}
     >
       <div
@@ -121,7 +120,11 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
         <div className="relative z-[1] flex flex-col" style={{ height: '10%', minHeight: 0 }}>
           <SectionLabel label="EFFECT" theme={theme} />
           {hasEffect ? (
-            <div className="flex-1 flex items-center overflow-hidden" style={{ padding: '0 10px', gap: 5 }}>
+            <div
+              className="flex-1 flex items-center overflow-hidden cursor-pointer"
+              style={{ padding: '0 10px', gap: 5 }}
+              onClick={() => setDetailOpen(!detailOpen)}
+            >
               <span style={{ fontSize: 8, color: '#28c840', flexShrink: 0 }}>$</span>
               <span
                 className="truncate"
