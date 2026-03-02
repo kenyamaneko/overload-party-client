@@ -16,10 +16,15 @@ import { AnimationLayer } from './animations/AnimationLayer'
 import { DrawOverlay } from './animations/DrawOverlay'
 import { TurnBanner } from './animations/TurnBanner'
 import { ScreenShake } from './animations/ScreenShake'
+import { BattleStartBanner } from './animations/BattleStartBanner'
+import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
+import { CardDetailView } from '@/components/card/CardDetailView'
+import { usePlayerStore } from '@/stores/playerStore'
 import { useCardStore } from '@/stores/cardStore'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
+import { getFactionDisplay } from '@/lib/factions'
 import type { GamePhase } from '@/generated/constants'
 import type { Zone } from '@/types/game'
 
@@ -43,9 +48,9 @@ export function BattleFieldPage() {
     opponentField,
     myHand,
     myBudget,
-    myDV,
+    myInsight,
     opponentBudget,
-    opponentDV,
+    opponentInsight,
     currentTurn,
     myRepoCount,
     myTrashCount,
@@ -56,7 +61,7 @@ export function BattleFieldPage() {
 
   const phaseLabels: Record<string, string> = {
     draw: t('phase.draw'),
-    dv_gen: t('phase.dv_gen'),
+    yield: t('phase.yield'),
     main: t('phase.main'),
     battle: t('phase.battle'),
     end: t('phase.end'),
@@ -68,11 +73,36 @@ export function BattleFieldPage() {
   const currentPhaseIdx = PHASE_ORDER.indexOf(currentPhase as GamePhase)
 
   const { playCard, attack, endPhase } = useBattleActions()
-  const { actions, canAttackWith, canPlayCard } = useAvailableActions()
+  const { actions, canAttackWith, canPlayCard, isActionable } = useAvailableActions()
   const { isAnimating, currentAction, events, shaking, hitIds, dyingIds } = useBattleAnimations()
   const allCards = useCardStore((s) => s.allCards)
+
+  // Actionable hand card IDs (cards that have at least one available action)
+  const actionableHandIds = useMemo<Set<string>>(() => {
+    if (!isMyTurn || isAnimating) return new Set()
+    const ids = new Set<string>()
+    for (const card of myHand) {
+      if (isActionable(card.instanceId)) ids.add(card.instanceId)
+    }
+    return ids
+  }, [isMyTurn, isAnimating, myHand, isActionable])
+
+  // Card detail modal state (shown on long-press)
+  const [detailCardId, setDetailCardId] = useState<number | null>(null)
+
+  const handleCardLongPress = useCallback((instanceId: string) => {
+    const card = myHand.find((c) => c.instanceId === instanceId)
+    if (card) setDetailCardId(card.cardId)
+  }, [myHand])
+
+  const handleFieldCardLongPress = useCallback((cardId: number) => {
+    setDetailCardId(cardId)
+  }, [])
   const currentGameId = useGameStore((s) => s.currentGameId)
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
+  const battleMode = useBattleStore((s) => s.selectedMode)
+  const npcFaction = useBattleStore((s) => s.selectedNpcFaction)
+  const myPlayer = usePlayerStore((s) => s.player)
 
   // Send game_enter when entering battle
   useEffect(() => {
@@ -122,30 +152,63 @@ export function BattleFieldPage() {
     }
   }, [skipBattle, currentPhase, isMyTurn, endPhase])
 
-  // Turn banner: detect turn changes (skip the initial mount)
+  // Battle start banner + turn banner
+  const [showBattleStart, setShowBattleStart] = useState(false)
   const [turnBanner, setTurnBanner] = useState<{ isMyTurn: boolean; turn: number } | null>(null)
-  const prevTurnRef = useRef<{ turn: number; isMyTurn: boolean } | null>(null)
+  const battleStartShownRef = useRef(false)
+  const pendingTurnRef = useRef<{ isMyTurn: boolean; turn: number } | null>(null)
+  const hasGameState = !!gameState
 
   useEffect(() => {
-    if (!gameState || currentPhase === 'selecting') return
-    const prev = prevTurnRef.current
-    if (prev && (prev.turn !== currentTurn || prev.isMyTurn !== isMyTurn)) {
-      setTurnBanner({ isMyTurn, turn: currentTurn })
+    if (!hasGameState || currentPhase === 'selecting') return
+    const data = { isMyTurn, turn: currentTurn }
+
+    if (!battleStartShownRef.current) {
+      // First time leaving selecting → show battle start, defer turn banner
+      battleStartShownRef.current = true
+      setShowBattleStart(true)
+      pendingTurnRef.current = data
+      return
     }
-    prevTurnRef.current = { turn: currentTurn, isMyTurn }
-  }, [currentTurn, isMyTurn, gameState, currentPhase])
+
+    setTurnBanner(data)
+  }, [currentTurn, isMyTurn, hasGameState, currentPhase])
+
+  const opponentName = useMemo(() => {
+    if (battleMode === 'npc' && npcFaction) return getFactionDisplay(npcFaction).name
+    return '???'
+  }, [battleMode, npcFaction])
+
+  const handleBattleStartDone = useCallback(() => {
+    setShowBattleStart(false)
+    if (pendingTurnRef.current) {
+      setTurnBanner(pendingTurnRef.current)
+      pendingTurnRef.current = null
+    }
+  }, [])
 
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
   const [placedInstanceId, setPlacedInstanceId] = useState<string | null>(null)
   const placedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  // Determine valid deploy zones from server's available_actions
-  const highlightZones = useMemo<Zone[]>(() => {
-    if (!selectedCardId) return []
+  // Determine valid deploy slots from server's available_actions
+  // Server sends valid_zones as "frontend_0", "backend_1", etc.
+  const validSlots = useMemo<Set<string>>(() => {
+    if (!selectedCardId) return new Set()
     const playAction = canPlayCard(selectedCardId)
-    if (!playAction) return []
-    return playAction.zones as Zone[]
+    if (!playAction) return new Set()
+    return new Set(playAction.zones)
   }, [selectedCardId, canPlayCard])
+
+  // Extract zone names for FieldLayout highlight (e.g. "frontend_0" → "frontend")
+  const highlightZones = useMemo<Zone[]>(() => {
+    const zones = new Set<Zone>()
+    for (const slot of validSlots) {
+      const zone = slot.replace(/_\d+$/, '') as Zone
+      zones.add(zone)
+    }
+    return [...zones]
+  }, [validSlots])
 
   const handleCardSelect = useCallback((instanceId: string) => {
     setSelectedCardId((prev) => (prev === instanceId ? null : instanceId))
@@ -159,12 +222,7 @@ export function BattleFieldPage() {
   const handleSlotClick = useCallback(
     (zone: string, index: number) => {
       if (!selectedCardId || !gameState || !myField) return
-      if (!highlightZones.includes(zone as Zone)) return
-
-      // Verify slot is visually empty (server guarantees valid_zones have space,
-      // but we check the specific slot index)
-      const zoneSlots = zone === 'frontend' ? myField.frontend : zone === 'backend' ? myField.backend : myField.support
-      if (zoneSlots[index] != null) return
+      if (!validSlots.has(`${zone}_${index}`)) return
 
       // Send action to server
       playCard(selectedCardId, { zone: zone as Zone, index })
@@ -172,11 +230,11 @@ export function BattleFieldPage() {
       // Trigger placement animation
       setPlacedInstanceId(selectedCardId)
       clearTimeout(placedTimerRef.current)
-      placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 600)
+      placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 250)
 
       setSelectedCardId(null)
     },
-    [selectedCardId, highlightZones, gameState, myField, playCard],
+    [selectedCardId, validSlots, gameState, myField, playCard],
   )
 
   // Bug 3: Handle clicking own field card during battle phase (select attacker)
@@ -236,11 +294,17 @@ export function BattleFieldPage() {
   )
 
   // Bug 1: "End Turn" with confirmation dialog and skipBattle flag
+  const [showSkipDialog, setShowSkipDialog] = useState(false)
+
   const handleEndTurn = useCallback(() => {
-    if (!window.confirm(t('field.skipBattleConfirm'))) return
+    setShowSkipDialog(true)
+  }, [])
+
+  const handleConfirmSkip = useCallback(() => {
+    setShowSkipDialog(false)
     setSkipBattle(true)
     endPhase()
-  }, [endPhase, t])
+  }, [endPhase])
 
   // Deselect on background tap
   const handleBackgroundClick = useCallback(() => {
@@ -316,9 +380,10 @@ export function BattleFieldPage() {
               repoCount={opponentRepoCount}
               label={t('field.opponent')}
               budget={opponentBudget}
-              dv={opponentDV}
+              dv={opponentInsight}
               attackableIds={attackTargetIds}
               onSlotClick={handleOpponentFieldClick}
+              onCardLongPress={handleFieldCardLongPress}
             />
           )}
         </div>
@@ -446,7 +511,7 @@ export function BattleFieldPage() {
               repoCount={myRepoCount}
               label={t('field.you')}
               budget={myBudget}
-              dv={myDV}
+              dv={myInsight}
               stampContent={<StampPalette onSend={(no) => console.log(`Stamp: ${no}`)} />}
               highlightZones={highlightZones}
               placedInstanceId={placedInstanceId}
@@ -457,6 +522,7 @@ export function BattleFieldPage() {
               selectedIds={myFieldSelectedIds}
               flippingIds={myFlippedIds}
               onSlotClick={handleMyFieldSlotClick}
+              onCardLongPress={handleFieldCardLongPress}
             />
           )}
         </div>
@@ -466,13 +532,25 @@ export function BattleFieldPage() {
           <HandArea
             cards={myHand}
             selectedId={selectedCardId}
+            actionableIds={actionableHandIds}
             onCardSelect={handleCardSelect}
+            onCardLongPress={handleCardLongPress}
           />
         </div>
 
         {/* Animation overlays */}
         {events.length > 0 && <AnimationLayer events={events} />}
         {isDrawing && <DrawOverlay drawCount={drawCount} />}
+        {showBattleStart && (
+          <BattleStartBanner
+            myName={myPlayer?.username ?? 'You'}
+            myLevel={myPlayer?.level ?? 1}
+            opponentName={opponentName}
+            opponentLevel={null}
+            matchLabel={battleMode === 'npc' ? t('battleStart.npcBattle') : t('battleStart.pvpMatch')}
+            onDone={handleBattleStartDone}
+          />
+        )}
         {turnBanner && (
           <TurnBanner
             key={`${turnBanner.turn}-${turnBanner.isMyTurn}`}
@@ -480,6 +558,60 @@ export function BattleFieldPage() {
             turnNumber={turnBanner.turn}
           />
         )}
+        {/* Skip battle confirmation dialog */}
+        <GlassDialog
+          open={showSkipDialog}
+          onClose={() => setShowSkipDialog(false)}
+          accent="blue"
+          title={t('field.skipBattleTitle')}
+          actions={[
+            { label: t('common:cancel'), variant: 'cancel', onClick: () => setShowSkipDialog(false) },
+            { label: t('field.confirmEndTurn'), variant: 'confirm', onClick: handleConfirmSkip },
+          ]}
+        >
+          <GlassDialogText>{t('field.skipBattleConfirm')}</GlassDialogText>
+        </GlassDialog>
+
+        {/* Card detail modal (long-press) */}
+        {detailCardId != null && (() => {
+          const cardDef = allCards.find((c) => c.card_no === detailCardId)
+          if (!cardDef) return null
+          return (
+            <div
+              className="fixed inset-0 z-[90] flex items-center justify-center"
+              onClick={() => setDetailCardId(null)}
+            >
+              <div className="absolute inset-0 bg-black/60" />
+              <div
+                className="relative z-10"
+                style={{ width: 'calc(var(--gw) * 0.55)' }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <CardDetailView card={cardDef} />
+                <button
+                  onClick={() => setDetailCardId(null)}
+                  className="absolute font-mono font-bold"
+                  style={{
+                    top: 'calc(var(--gw) * -0.04)',
+                    right: 'calc(var(--gw) * -0.02)',
+                    fontSize: 'calc(var(--gw) * 0.03)',
+                    color: 'rgba(255,255,255,0.5)',
+                    background: 'rgba(0,0,0,0.5)',
+                    border: '1px solid rgba(255,255,255,0.15)',
+                    borderRadius: '50%',
+                    width: 'calc(var(--gw) * 0.06)',
+                    height: 'calc(var(--gw) * 0.06)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+          )
+        })()}
       </div>
     </ScreenShake>
   )

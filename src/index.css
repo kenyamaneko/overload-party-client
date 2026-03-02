@@ -263,3 +263,49 @@ body {
   75% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* Battle Start Banner */
+@keyframes bs-overlay {
+  0% { opacity: 0; }
+  6% { opacity: 1; }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes bs-sweep {
+  0% { left: -150px; opacity: 0; }
+  8% { opacity: 0.8; }
+  40% { opacity: 0.2; }
+  100% { left: calc(100% + 150px); opacity: 0; }
+}
+
+@keyframes bs-slide-left {
+  0% { opacity: 0; transform: translateX(-40px); }
+  12% { opacity: 1; transform: translateX(0); }
+  78% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(-20px); }
+}
+
+@keyframes bs-slide-right {
+  0% { opacity: 0; transform: translateX(40px); }
+  12% { opacity: 1; transform: translateX(0); }
+  78% { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(20px); }
+}
+
+@keyframes bs-vs-in {
+  0% { opacity: 0; transform: scale(0.5); }
+  10% { opacity: 0; transform: scale(0.5); }
+  18% { opacity: 1; transform: scale(1.15); }
+  24% { transform: scale(1); }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes bs-info-in {
+  0% { opacity: 0; transform: translateX(-50%) translateY(6px); }
+  18% { opacity: 0; }
+  28% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  78% { opacity: 1; }
+  100% { opacity: 0; }
+}

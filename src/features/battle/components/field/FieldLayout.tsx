@@ -23,6 +23,7 @@ interface FieldLayoutProps {
   selectedIds?: Set<string>
   flippingIds?: Set<string>
   onSlotClick?: (zone: string, index: number) => void
+  onCardLongPress?: (cardId: number) => void
 }
 
 /**
@@ -38,7 +39,7 @@ interface FieldLayoutProps {
  *   [Trash] | [BE3]  [BE2] [BE1] | [SUP2]
  *   [Deck]  | [FE3]  [FE2] [FE1] | [SUP1]
  */
-export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, budget, dv, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, attackableIds, selectedIds, flippingIds, onSlotClick }: FieldLayoutProps) {
+export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, budget, dv, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, attackableIds, selectedIds, flippingIds, onSlotClick, onCardLongPress }: FieldLayoutProps) {
   const feSlots = field.frontend
   const beSlots = field.backend
   const supSlots = field.support
@@ -61,13 +62,13 @@ export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, b
     id != null && (selectedIds?.has(id) ?? false)
 
   const feRow = feSlots.map((slot, i) => (
-    <FieldSlot key={`fe-${i}`} resource={slot} zone="frontend" index={i} isOpponent={isOpponent} highlight={hlFe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} canAttack={isAttackable(slot?.instanceId)} isSelected={isSelected(slot?.instanceId)} onSlotClick={onSlotClick} />
+    <FieldSlot key={`fe-${i}`} resource={slot} zone="frontend" index={i} isOpponent={isOpponent} highlight={hlFe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} canAttack={isAttackable(slot?.instanceId)} isSelected={isSelected(slot?.instanceId)} onSlotClick={onSlotClick} onLongPress={onCardLongPress} />
   ))
   const beRow = beSlots.map((slot, i) => (
-    <FieldSlot key={`be-${i}`} resource={slot} zone="backend" index={i} isOpponent={isOpponent} highlight={hlBe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} canAttack={isAttackable(slot?.instanceId)} isSelected={isSelected(slot?.instanceId)} onSlotClick={onSlotClick} />
+    <FieldSlot key={`be-${i}`} resource={slot} zone="backend" index={i} isOpponent={isOpponent} highlight={hlBe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} canAttack={isAttackable(slot?.instanceId)} isSelected={isSelected(slot?.instanceId)} onSlotClick={onSlotClick} onLongPress={onCardLongPress} />
   ))
   const supCells = supSlots.map((slot, i) => (
-    <FieldSlot key={`sup-${i}`} support={slot} zone="support" index={i} isOpponent={isOpponent} highlight={hlSup && !slot} placed={isPlaced(slot?.instanceId)} flipping={isFlipping(slot?.instanceId)} onSlotClick={onSlotClick} />
+    <FieldSlot key={`sup-${i}`} support={slot} zone="support" index={i} isOpponent={isOpponent} highlight={hlSup && !slot} placed={isPlaced(slot?.instanceId)} flipping={isFlipping(slot?.instanceId)} onSlotClick={onSlotClick} onLongPress={onCardLongPress} />
   ))
 
   const deckCell = <DeckPile key="deck" count={repoCount} />

@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { HandCard as HandCardType } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
 import { ListCard } from '@/components/card'
@@ -5,30 +6,60 @@ import { ListCard } from '@/components/card'
 interface HandCardProps {
   card: HandCardType
   isSelected: boolean
+  isActionable: boolean
   onSelect: (instanceId: string) => void
+  onLongPress?: (instanceId: string) => void
 }
 
-export function HandCard({ card, isSelected, onSelect }: HandCardProps) {
+export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress }: HandCardProps) {
   const allCards = useCardStore((s) => s.allCards)
   const def = allCards.find((c) => c.card_no === card.cardId)
+  const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const didLongPress = useRef(false)
 
   if (!def) return null
 
+  const handlePointerDown = () => {
+    didLongPress.current = false
+    longPressRef.current = setTimeout(() => {
+      didLongPress.current = true
+      onLongPress?.(card.instanceId)
+    }, 500)
+  }
+
+  const handlePointerUp = () => {
+    if (longPressRef.current) {
+      clearTimeout(longPressRef.current)
+      longPressRef.current = null
+    }
+  }
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (didLongPress.current) return
+    onSelect(card.instanceId)
+  }
+
+  // Glow: selected (bright cyan) > actionable (dim green)
+  const glowShadow = isSelected
+    ? '0 0 15px rgba(0, 200, 255, 0.6), 0 5px 20px rgba(0,0,0,0.5)'
+    : isActionable
+      ? '0 0 8px rgba(100, 255, 180, 0.3), 0 3px 12px rgba(0,0,0,0.4)'
+      : undefined
+
   return (
     <button
-      onClick={(e) => {
-        e.stopPropagation()
-        onSelect(card.instanceId)
-      }}
+      onClick={handleClick}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       className="relative transition-[filter,box-shadow] duration-300"
       style={{
         width: 'var(--card-w)',
         height: 'var(--card-h)',
         borderRadius: 'calc(var(--gw) * 0.013)',
         filter: isSelected ? 'brightness(1.2)' : undefined,
-        boxShadow: isSelected
-          ? '0 0 15px rgba(0, 200, 255, 0.6), 0 5px 20px rgba(0,0,0,0.5)'
-          : undefined,
+        boxShadow: glowShadow,
       }}
     >
       {/* Selection glow ring */}
@@ -39,6 +70,18 @@ export function HandCard({ card, isSelected, onSelect }: HandCardProps) {
             inset: 'calc(var(--gw) * -0.005)',
             borderRadius: 'calc(var(--gw) * 0.015)',
             border: '1px solid rgba(0,200,255,0.8)',
+          }}
+        />
+      )}
+
+      {/* Actionable border (subtle green) — only when not selected */}
+      {isActionable && !isSelected && (
+        <span
+          className="absolute pointer-events-none"
+          style={{
+            inset: 'calc(var(--gw) * -0.003)',
+            borderRadius: 'calc(var(--gw) * 0.015)',
+            border: '1px solid rgba(100, 255, 180, 0.4)',
           }}
         />
       )}

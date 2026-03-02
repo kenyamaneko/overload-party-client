@@ -10,13 +10,13 @@ import type { ResourceInstance } from '@/types/game'
 
 /** Animation delay (ms) per action type. */
 const ACTION_DELAYS: Record<string, number> = {
-  play_card: 1200,
-  attack: 1800,
-  scale_up: 1000,
-  activate_effect: 1200,
-  distribute_dv: 800,
-  end_phase: 500,
-  discard_hand: 800,
+  play_card: 400,
+  attack: 600,
+  scale_up: 350,
+  activate_effect: 400,
+  distribute_yield: 300,
+  end_phase: 200,
+  discard_hand: 300,
 }
 
 let _eventCounter = 0
@@ -122,11 +122,11 @@ export function useBattleAnimations() {
       // Mark target as hit
       if (targetId) {
         setHitIds(new Set([targetId]))
-        setTimeout(() => setHitIds(new Set()), 500)
+        setTimeout(() => setHitIds(new Set()), 180)
       }
 
       // Screen shake on hit
-      triggerShake(400)
+      triggerShake(150)
 
       // Attack slash + damage number
       const atkEventId = `atk-${++_eventCounter}`
@@ -143,7 +143,7 @@ export function useBattleAnimations() {
       if (destroyed && targetId) {
         setTimeout(() => {
           setDyingIds(new Set([targetId]))
-          triggerShake(500)
+          triggerShake(180)
 
           const cardDef = preTarget
             ? allCards.find((c) => c.card_no === preTarget.cardId)
@@ -163,7 +163,7 @@ export function useBattleAnimations() {
               },
             }),
           })
-        }, 500)
+        }, 180)
       }
     }
 

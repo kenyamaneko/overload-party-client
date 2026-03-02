@@ -11,7 +11,7 @@ interface DestroyEffectProps {
  */
 export function DestroyEffect({ color, onDone }: DestroyEffectProps) {
   useEffect(() => {
-    const t = setTimeout(onDone, 1200)
+    const t = setTimeout(onDone, 400)
     return () => clearTimeout(t)
   }, [onDone])
 
@@ -47,7 +47,7 @@ export function DestroyEffect({ color, onDone }: DestroyEffectProps) {
             left: -60,
             top: -60,
             background: `radial-gradient(circle, rgba(255,255,255,0.95) 0%, ${color} 30%, transparent 70%)`,
-            animation: 'destroy-flash 0.5s ease-out forwards',
+            animation: 'destroy-flash 0.18s ease-out forwards',
           }}
         />
 
@@ -60,7 +60,7 @@ export function DestroyEffect({ color, onDone }: DestroyEffectProps) {
             left: -20,
             top: -20,
             border: `3px solid ${color}`,
-            animation: 'shockwave 0.7s ease-out forwards',
+            animation: 'shockwave 0.25s ease-out forwards',
             opacity: 0.8,
           }}
         />
@@ -74,7 +74,7 @@ export function DestroyEffect({ color, onDone }: DestroyEffectProps) {
             left: -20,
             top: -20,
             border: '2px solid rgba(255,255,255,0.6)',
-            animation: 'shockwave 0.7s ease-out 0.1s forwards',
+            animation: 'shockwave 0.25s ease-out 0.03s forwards',
             opacity: 0,
           }}
         />
@@ -92,7 +92,7 @@ export function DestroyEffect({ color, onDone }: DestroyEffectProps) {
               background: p.isWhite ? '#fff' : color,
               borderRadius: p.isRound ? '50%' : 2,
               boxShadow: `0 0 ${p.size * 2}px ${color}`,
-              animation: `debris-fly 0.8s ease-out ${p.delay}s forwards`,
+              animation: `debris-fly 0.3s ease-out ${p.delay * 0.33}s forwards`,
               opacity: 0,
               '--tx': `${p.tx}px`,
               '--ty': `${p.ty}px`,

@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useCallback } from 'react'
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCardStore } from '@/stores/cardStore'
 import { useGameStore } from '@/stores/gameStore'
@@ -86,7 +86,7 @@ export function SelectingPhase() {
   const { t } = useTranslation('battle')
   const allCards = useCardStore((s) => s.allCards)
   const currentGameId = useGameStore((s) => s.currentGameId)
-  const availableActions = useGameStore((s) => s.gameState?.available_actions) ?? []
+  const availableActions = useGameStore((s) => s.gameState?.my.available_actions) ?? []
 
   // Selected card (from grid) awaiting slot assignment
   const [selectedCardNo, setSelectedCardNo] = useState<number | null>(null)
@@ -103,12 +103,27 @@ export function SelectingPhase() {
   }, [])
 
   // Get selectable cards from server's available_actions (select_starter)
+  const starterActions = useMemo(
+    () =>
+      availableActions.filter(
+        (a): a is Extract<AvailableAction, { type: 'select_starter' }> =>
+          a.type === 'select_starter',
+      ),
+    [availableActions],
+  )
+
+  // Map card_id → valid_zones for zone constraint checks
+  const validZonesMap = useMemo(() => {
+    const map = new Map<number, string[]>()
+    for (const action of starterActions) {
+      if (!map.has(action.card_id)) {
+        map.set(action.card_id, action.valid_zones)
+      }
+    }
+    return map
+  }, [starterActions])
+
   const resourceCards = useMemo(() => {
-    const starterActions = availableActions.filter(
-      (a): a is Extract<AvailableAction, { type: 'select_starter' }> =>
-        a.type === 'select_starter',
-    )
-    // Deduplicate by card_id and resolve to CardDefinition
     const seen = new Set<number>()
     const cards: CardDefinition[] = []
     for (const action of starterActions) {
@@ -118,7 +133,15 @@ export function SelectingPhase() {
       if (def) cards.push(def)
     }
     return cards
-  }, [availableActions, allCards])
+  }, [starterActions, allCards])
+
+  // Reset submitted state if server rejected the selection
+  // (available_actions still contain select_starter → server did not accept)
+  useEffect(() => {
+    if (submitted && starterActions.length > 0) {
+      setSubmitted(false)
+    }
+  }, [submitted, starterActions])
 
   // Step 1: Select a card from the grid
   function handleCardSelect(cardNo: number) {
@@ -126,9 +149,17 @@ export function SelectingPhase() {
     setSelectedCardNo((prev) => (prev === cardNo ? null : cardNo))
   }
 
+  // Check if the selected card can be placed in a given zone
+  function canPlaceInZone(cardNo: number | null, zone: 'frontend' | 'backend'): boolean {
+    if (cardNo == null) return false
+    const zones = validZonesMap.get(cardNo)
+    return zones != null && zones.includes(zone)
+  }
+
   // Step 2: Select a slot (frontend or backend) to place the selected card
   function handleSlotClick(slot: 'frontend' | 'backend') {
     if (submitted || selectedCardNo == null) return
+    if (!canPlaceInZone(selectedCardNo, slot)) return
 
     if (slot === 'frontend') {
       // If this card was already in backend, clear it
@@ -162,6 +193,8 @@ export function SelectingPhase() {
   const totalCost = (frontendDef?.stats.deploy_cost ?? 0) + (backendDef?.stats.deploy_cost ?? 0)
   const canConfirm = frontendCardNo != null && backendCardNo != null && !submitted
   const hasSelection = selectedCardNo != null
+  const canPlaceFE = canPlaceInZone(selectedCardNo, 'frontend')
+  const canPlaceBE = canPlaceInZone(selectedCardNo, 'backend')
 
   // Slot size matches card grid: 3 cols, gap-2 (8px), padding 4% each side
   const slotW = 'calc((var(--gw) * 0.92 - 16px) / 3)'
@@ -209,16 +242,17 @@ export function SelectingPhase() {
           <span className="font-bold" style={{ color: '#ff6b6b', fontSize: 'calc(var(--gw) * 0.022)' }}>{t('selecting.frontend')}</span>
           <button
             onClick={() => handleSlotClick('frontend')}
-            disabled={!hasSelection || submitted}
-            className="relative flex items-center justify-center border border-dashed transition-[border-color,box-shadow] duration-200"
+            disabled={!hasSelection || submitted || !canPlaceFE}
+            className="relative flex items-center justify-center border border-dashed transition-[border-color,box-shadow,opacity] duration-200"
             style={{
               width: slotW,
               height: slotH,
               borderRadius: 5,
               background: frontendCardNo != null ? 'rgba(255,107,107,0.08)' : 'rgba(0,200,255,0.03)',
-              borderColor: hasSelection ? '#ff6b6b' : frontendCardNo != null ? '#ff6b6b' : 'rgba(0,200,255,0.25)',
-              boxShadow: hasSelection ? '0 0 12px rgba(255,107,107,0.3)' : undefined,
-              cursor: hasSelection ? 'pointer' : 'default',
+              borderColor: hasSelection && canPlaceFE ? '#ff6b6b' : frontendCardNo != null ? '#ff6b6b' : 'rgba(0,200,255,0.25)',
+              boxShadow: hasSelection && canPlaceFE ? '0 0 12px rgba(255,107,107,0.3)' : undefined,
+              cursor: hasSelection && canPlaceFE ? 'pointer' : 'default',
+              opacity: hasSelection && !canPlaceFE ? 0.35 : 1,
             }}
           >
             {frontendDef ? (
@@ -241,8 +275,8 @@ export function SelectingPhase() {
                 )}
               </div>
             ) : (
-              <span className="font-mono" style={{ color: hasSelection ? '#ff6b6b' : 'rgba(255,255,255,0.2)', fontSize: 'calc(var(--gw) * 0.035)' }}>
-                {hasSelection ? '▼' : 'F'}
+              <span className="font-mono" style={{ color: hasSelection && canPlaceFE ? '#ff6b6b' : 'rgba(255,255,255,0.2)', fontSize: 'calc(var(--gw) * 0.035)' }}>
+                {hasSelection && canPlaceFE ? '▼' : 'F'}
               </span>
             )}
           </button>
@@ -253,16 +287,17 @@ export function SelectingPhase() {
           <span className="font-bold" style={{ color: '#69db7c', fontSize: 'calc(var(--gw) * 0.022)' }}>{t('selecting.backend')}</span>
           <button
             onClick={() => handleSlotClick('backend')}
-            disabled={!hasSelection || submitted}
-            className="relative flex items-center justify-center border border-dashed transition-[border-color,box-shadow] duration-200"
+            disabled={!hasSelection || submitted || !canPlaceBE}
+            className="relative flex items-center justify-center border border-dashed transition-[border-color,box-shadow,opacity] duration-200"
             style={{
               width: slotW,
               height: slotH,
               borderRadius: 5,
               background: backendCardNo != null ? 'rgba(105,219,124,0.08)' : 'rgba(0,200,255,0.03)',
-              borderColor: hasSelection ? '#69db7c' : backendCardNo != null ? '#69db7c' : 'rgba(0,200,255,0.25)',
-              boxShadow: hasSelection ? '0 0 12px rgba(105,219,124,0.3)' : undefined,
-              cursor: hasSelection ? 'pointer' : 'default',
+              borderColor: hasSelection && canPlaceBE ? '#69db7c' : backendCardNo != null ? '#69db7c' : 'rgba(0,200,255,0.25)',
+              boxShadow: hasSelection && canPlaceBE ? '0 0 12px rgba(105,219,124,0.3)' : undefined,
+              cursor: hasSelection && canPlaceBE ? 'pointer' : 'default',
+              opacity: hasSelection && !canPlaceBE ? 0.35 : 1,
             }}
           >
             {backendDef ? (
@@ -285,8 +320,8 @@ export function SelectingPhase() {
                 )}
               </div>
             ) : (
-              <span className="font-mono" style={{ color: hasSelection ? '#69db7c' : 'rgba(255,255,255,0.2)', fontSize: 'calc(var(--gw) * 0.035)' }}>
-                {hasSelection ? '▼' : 'B'}
+              <span className="font-mono" style={{ color: hasSelection && canPlaceBE ? '#69db7c' : 'rgba(255,255,255,0.2)', fontSize: 'calc(var(--gw) * 0.035)' }}>
+                {hasSelection && canPlaceBE ? '▼' : 'B'}
               </span>
             )}
           </button>

@@ -8,10 +8,12 @@ const CARD_W_RATIO = 0.162
 interface HandAreaProps {
   cards: HandCardType[]
   selectedId: string | null
+  actionableIds?: Set<string>
   onCardSelect: (instanceId: string) => void
+  onCardLongPress?: (instanceId: string) => void
 }
 
-export function HandArea({ cards, selectedId, onCardSelect }: HandAreaProps) {
+export function HandArea({ cards, selectedId, actionableIds, onCardSelect, onCardLongPress }: HandAreaProps) {
   const gw = useGW()
 
   const count = cards.length
@@ -78,7 +80,9 @@ export function HandArea({ cards, selectedId, onCardSelect }: HandAreaProps) {
                 <HandCard
                   card={card}
                   isSelected={isSelected}
+                  isActionable={actionableIds?.has(card.instanceId) ?? false}
                   onSelect={onCardSelect}
+                  onLongPress={onCardLongPress}
                 />
               </div>
             )

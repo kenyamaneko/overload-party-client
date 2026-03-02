@@ -27,7 +27,7 @@ export function DestroyAnimation({ cardName, color, onDone }: DestroyAnimationPr
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           className="text-center"
-          style={{ animation: 'destroy-label 1s ease-out forwards' }}
+          style={{ animation: 'destroy-label 0.35s ease-out forwards' }}
         >
           <div
             className="font-black text-op-error"

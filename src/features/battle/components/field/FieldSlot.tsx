@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useRef, type CSSProperties } from 'react'
 import type { ResourceInstance, SupportInstance, HiddenSupportInstance } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
@@ -25,9 +25,10 @@ interface FieldSlotProps {
   isSelected?: boolean
   flipping?: boolean
   onSlotClick?: (zone: string, index: number) => void
+  onLongPress?: (cardId: number) => void
 }
 
-export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, canAttack, isSelected, flipping, onSlotClick }: FieldSlotProps) {
+export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, canAttack, isSelected, flipping, onSlotClick, onLongPress }: FieldSlotProps) {
   const instance = zone === 'support' ? support : resource
 
   // Empty slot
@@ -66,7 +67,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
           style={{
             ...cardSize,
             transform: isOpponent ? 'rotate(180deg)' : undefined,
-            animation: placed ? `${placeAnim} 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
+            animation: placed ? `${placeAnim} 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
           }}
           onClick={() => onSlotClick?.(zone, index)}
         >
@@ -75,7 +76,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
             <>
               <span
                 className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
-                style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
+                style={{ inset: '-10%', animation: 'place-ring 0.3s ease-out forwards' }}
               />
               <PlaceParticles />
             </>
@@ -157,7 +158,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
               className="absolute inset-0"
               style={{
                 backfaceVisibility: 'hidden',
-                animation: 'card-flip-back 0.6s ease-in-out forwards',
+                animation: 'card-flip-back 0.2s ease-in-out forwards',
               }}
             >
               <CardBack size="sm" className="w-full h-full" />
@@ -168,7 +169,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
               style={{
                 backfaceVisibility: 'hidden',
                 transform: 'rotateY(180deg)',
-                animation: 'card-flip-front 0.6s ease-in-out forwards',
+                animation: 'card-flip-front 0.2s ease-in-out forwards',
               }}
             >
               {faceUpContent}
@@ -184,7 +185,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
         style={{
           ...cardSize,
           transform: isOpponent ? 'rotate(180deg)' : undefined,
-          animation: placed ? `${placeAnim} 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
+          animation: placed ? `${placeAnim} 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
         }}
         onClick={() => onSlotClick?.(zone, index)}
       >
@@ -194,7 +195,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
           <>
             <span
               className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
-              style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
+              style={{ inset: '-10%', animation: 'place-ring 0.3s ease-out forwards' }}
             />
             <PlaceParticles />
           </>
@@ -204,10 +205,10 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
   }
 
   // Resource card
-  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} canAttack={canAttack} isSelected={isSelected} onSlotClick={onSlotClick} zone={zone} index={index} />
+  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} canAttack={canAttack} isSelected={isSelected} onSlotClick={onSlotClick} onLongPress={onLongPress} zone={zone} index={index} />
 }
 
-function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelected, onSlotClick, zone, index }: {
+function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelected, onSlotClick, onLongPress, zone, index }: {
   res: ResourceInstance
   isOpponent?: boolean
   placed?: boolean
@@ -216,6 +217,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   canAttack?: boolean
   isSelected?: boolean
   onSlotClick?: (zone: string, index: number) => void
+  onLongPress?: (cardId: number) => void
   zone: string
   index: number
 }) {
@@ -225,6 +227,27 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   const { theme } = factionInfo
   const borderColor = mixBorderColor(theme.primary, 0.25)
 
+  const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const didLongPress = useRef(false)
+
+  const handlePointerDown = () => {
+    didLongPress.current = false
+    longPressRef.current = setTimeout(() => {
+      didLongPress.current = true
+      onLongPress?.(res.cardId)
+    }, 500)
+  }
+  const handlePointerUp = () => {
+    if (longPressRef.current) {
+      clearTimeout(longPressRef.current)
+      longPressRef.current = null
+    }
+  }
+  const handleClick = () => {
+    if (didLongPress.current) return
+    onSlotClick?.(zone, index)
+  }
+
   const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
   const hitAnim = isOpponent ? 'card-hit-opponent' : 'card-hit'
   const dieAnim = isOpponent ? 'card-die-opponent' : 'card-die'
@@ -232,11 +255,11 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   // Determine which animation takes priority: dying > hit > placed
   let animation: string | undefined
   if (dying) {
-    animation = `${dieAnim} 0.8s ease-in forwards`
+    animation = `${dieAnim} 0.3s ease-in forwards`
   } else if (hit) {
-    animation = `${hitAnim} 0.4s ease-out`
+    animation = `${hitAnim} 0.15s ease-out`
   } else if (placed) {
-    animation = `${placeAnim} 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards`
+    animation = `${placeAnim} 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards`
   }
 
   return (
@@ -247,11 +270,14 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
         borderRadius: 'calc(var(--gw) * 0.013)',
         background: theme.bg,
         border: `1px solid ${borderColor}`,
-        transform: !animation && isOpponent ? 'rotate(180deg)' : undefined,
+        transform: isOpponent ? 'rotate(180deg)' : undefined,
         animation,
         filter: hit ? 'brightness(2) saturate(0.5)' : undefined,
       }}
-      onClick={() => onSlotClick?.(zone, index)}
+      onClick={handleClick}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
     >
       <FieldCard
         cardDef={def}
@@ -265,7 +291,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
         <>
           <span
             className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
-            style={{ inset: '-10%', animation: 'place-ring 0.8s ease-out forwards' }}
+            style={{ inset: '-10%', animation: 'place-ring 0.3s ease-out forwards' }}
           />
           <PlaceParticles />
         </>

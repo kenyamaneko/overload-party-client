@@ -6,11 +6,11 @@ interface SlashEffectProps {
 
 /**
  * Three diagonal slash lines with a central impact flash.
- * Pure CSS animation — auto-removes after 600ms.
+ * Pure CSS animation — auto-removes after 200ms.
  */
 export function SlashEffect({ onDone }: SlashEffectProps) {
   useEffect(() => {
-    const t = setTimeout(onDone, 600)
+    const t = setTimeout(onDone, 200)
     return () => clearTimeout(t)
   }, [onDone])
 
@@ -36,7 +36,7 @@ export function SlashEffect({ onDone }: SlashEffectProps) {
             background:
               'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.9) 30%, rgba(0,200,255,0.9) 70%, transparent 100%)',
             transform: `rotate(${l.angle}deg)`,
-            animation: `slash-line 0.4s ease-out ${l.delay}s forwards`,
+            animation: `slash-line 0.15s ease-out ${l.delay * 0.33}s forwards`,
             opacity: 0,
             filter: 'blur(0.5px)',
           }}
@@ -51,7 +51,7 @@ export function SlashEffect({ onDone }: SlashEffectProps) {
           height: 60,
           background:
             'radial-gradient(circle, rgba(255,255,255,0.9) 0%, rgba(0,200,255,0.4) 50%, transparent 70%)',
-          animation: 'impact-flash 0.3s ease-out forwards',
+          animation: 'impact-flash 0.1s ease-out forwards',
         }}
       />
     </div>
