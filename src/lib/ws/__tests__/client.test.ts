@@ -8,6 +8,9 @@ class MockWebSocket {
   static CLOSING = 2
   static CLOSED = 3
 
+  /** Track the last created instance so tests can access its spies */
+  static lastInstance: MockWebSocket | null = null
+
   readyState = MockWebSocket.CONNECTING
   url: string
   onopen: (() => void) | null = null
@@ -17,6 +20,7 @@ class MockWebSocket {
 
   constructor(url: string) {
     this.url = url
+    MockWebSocket.lastInstance = this
     // Simulate async connection
     setTimeout(() => {
       this.readyState = MockWebSocket.OPEN
@@ -103,11 +107,14 @@ describe('send payload verification', () => {
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
 
     client.sendMatchmakingStart(42)
-    // Get the MockWebSocket's send spy
-    // @ts-expect-error accessing internal for test
-    const sendCalls = (globalThis as any).__lastWsSend ?? []
-    // We need to verify the ws.send was called with the right payload
-    // Since MockWebSocket.send is a vi.fn(), we can check it was called
+
+    const wsInstance = MockWebSocket.lastInstance!
+    expect(wsInstance.send).toHaveBeenCalledOnce()
+    const sentPayload = JSON.parse(wsInstance.send.mock.calls[0][0])
+    expect(sentPayload).toEqual({
+      type: 'matchmaking_start',
+      data: { deck_id: 42 },
+    })
   })
 
   it('should emit error when sending while disconnected', () => {
@@ -127,12 +134,18 @@ describe('reconnection', () => {
     client.on('reconnecting', onReconnecting)
     client.connect('localhost:8080', 'test-token')
 
-    // Wait for connection
+    // Wait for connection (setTimeout(0) in MockWebSocket constructor)
     await vi.advanceTimersByTimeAsync(0)
 
-    // Simulate unexpected close (not intentional disconnect)
-    // The MockWebSocket's onclose is called, which triggers reconnect
-    // Since we can't easily simulate this with the current mock, test the error event
+    // Simulate unexpected close (server-side disconnect, code 1006)
+    const wsInstance = MockWebSocket.lastInstance!
+    wsInstance.readyState = MockWebSocket.CLOSED
+    wsInstance.onclose?.({ code: 1006, reason: 'Abnormal closure' })
+
+    // reconnecting event should have been emitted synchronously
+    expect(onReconnecting).toHaveBeenCalledOnce()
+    expect(onReconnecting).toHaveBeenCalledWith(1, 3)
+
     vi.useRealTimers()
   })
 
@@ -173,5 +186,29 @@ describe('message handling', () => {
     client.on('message', onMessage)
     client.connect('localhost:8080', 'test-token')
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
+
+    // Simulate receiving a server message
+    const envelope = { type: 'match_found', data: { game_id: 'g1', player1_id: 'p1', player2_id: 'p2' } }
+    const wsInstance = MockWebSocket.lastInstance!
+    wsInstance.onmessage?.({ data: JSON.stringify(envelope) })
+
+    expect(onMessage).toHaveBeenCalledOnce()
+    expect(onMessage).toHaveBeenCalledWith(envelope)
+  })
+
+  it('should not emit message event on invalid JSON', async () => {
+    const client = createWSClient()
+    const onMessage = vi.fn()
+    const onConnected = vi.fn()
+    client.on('connected', onConnected)
+    client.on('message', onMessage)
+    client.connect('localhost:8080', 'test-token')
+    await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
+
+    // Simulate receiving invalid JSON
+    const wsInstance = MockWebSocket.lastInstance!
+    wsInstance.onmessage?.({ data: 'not-valid-json{{{' })
+
+    expect(onMessage).not.toHaveBeenCalled()
   })
 })

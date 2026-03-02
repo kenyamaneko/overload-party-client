@@ -23,7 +23,7 @@ const mockGameState: ClientGameState = {
   my: {
     playerNum: 1,
     budget: 5000,
-    dvPool: 0,
+    insightPool: 0,
     timeBank: 480,
     field: {
       frontend: [null, null, null],
@@ -37,7 +37,7 @@ const mockGameState: ClientGameState = {
   opponent: {
     playerNum: 2,
     budget: 5000,
-    dvPool: 0,
+    insightPool: 0,
     timeBank: 480,
     field: {
       frontend: [null, null, null],
@@ -279,6 +279,35 @@ describe('handleWSMessage', () => {
       const queue = useGameStore.getState().actionQueue
       expect(queue).toHaveLength(1)
       expect(queue[0]).toEqual(actionMsg)
+    })
+  })
+
+  describe('turn_controls', () => {
+    it('should set turnControls in the store', () => {
+      const envelope: WSEnvelope = {
+        type: 'turn_controls',
+        data: { can_end_phase: true, discard_required: 0 },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().turnControls).toEqual({
+        can_end_phase: true,
+        discard_required: 0,
+      })
+    })
+
+    it('should update with discard_required when set', () => {
+      const envelope: WSEnvelope = {
+        type: 'turn_controls',
+        data: { can_end_phase: false, discard_required: 2 },
+      }
+
+      handleWSMessage(envelope)
+
+      const tc = useGameStore.getState().turnControls
+      expect(tc?.can_end_phase).toBe(false)
+      expect(tc?.discard_required).toBe(2)
     })
   })
 

@@ -40,5 +40,8 @@
     "activityBarBadge.background": "#a3d6ff",
     "editorCursor.foreground": "#a3d6ff",
     "tab.activeBorder": "#a3d6ff"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "vscode.json-language-features"
   }
 }

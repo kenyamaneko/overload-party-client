@@ -3,13 +3,25 @@ import { renderHook } from '@testing-library/react'
 import { useGameStore } from '@/stores/gameStore'
 import { useAvailableActions } from '../useAvailableActions'
 import { mockStates } from '@/test/mocks/mockGameState'
-import type { AvailableAction } from '@/types/game'
+import type { AvailableAction, ClientGameState, TurnControls } from '@/types/game'
+
+/** Helper: set game state with available_actions inside my */
+function setStateWithActions(base: ClientGameState, actions: AvailableAction[]) {
+  const state = { ...base, my: { ...base.my, available_actions: actions } }
+  useGameStore.getState().updateGameState(state)
+}
+
+/** Helper: set turn controls */
+function setTurnControls(tc: TurnControls) {
+  useGameStore.getState().setTurnControls(tc)
+}
 
 describe('useAvailableActions', () => {
   beforeEach(() => {
     useGameStore.setState({
       currentGameId: null,
       gameState: null,
+      turnControls: null,
       gameOver: null,
       lastRejection: null,
       isInQueue: false,
@@ -32,23 +44,18 @@ describe('useAvailableActions', () => {
 
   describe('canAttackWith', () => {
     it('returns valid targets for an attacker', () => {
-      const actions: AvailableAction[] = [
+      setStateWithActions(mockStates.battlePhaseMyTurn(), [
         { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0', 'of1'] },
-        { type: 'end_phase' },
-      ]
-      const state = { ...mockStates.battlePhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canAttackWith('f0')).toEqual(['of0', 'of1'])
     })
 
     it('returns empty array for non-attacker', () => {
-      const actions: AvailableAction[] = [
+      setStateWithActions(mockStates.battlePhaseMyTurn(), [
         { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0'] },
-      ]
-      const state = { ...mockStates.battlePhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canAttackWith('b0')).toEqual([])
@@ -57,46 +64,62 @@ describe('useAvailableActions', () => {
 
   describe('canPlayCard', () => {
     it('returns zones and targets for a playable card', () => {
-      const actions: AvailableAction[] = [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend', 'backend'], cost: 500 },
-      ]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend_0', 'backend_0'], cost: 500 },
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       const playInfo = result.current.canPlayCard('h1')
       expect(playInfo).not.toBeNull()
-      expect(playInfo!.zones).toEqual(['frontend', 'backend'])
+      expect(playInfo!.zones).toEqual(['frontend_0', 'backend_0'])
     })
 
     it('returns null for a non-playable card', () => {
-      const actions: AvailableAction[] = [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend'] },
-      ]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend_0'] },
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canPlayCard('h99')).toBeNull()
     })
+
+    it('returns exact zone_index format from server for slot matching', () => {
+      // Server sends "zone_index" format (e.g. frontend_0, backend_1, support_2).
+      // BattleFieldPage.tsx relies on this format to match slots.
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend_0', 'frontend_2', 'backend_1'], cost: 500 },
+      ])
+
+      const { result } = renderHook(() => useAvailableActions())
+      const playInfo = result.current.canPlayCard('h1')
+      expect(playInfo).not.toBeNull()
+      expect(playInfo!.zones).toEqual(['frontend_0', 'frontend_2', 'backend_1'])
+      // Each entry must contain an underscore followed by a slot index
+      for (const z of playInfo!.zones) {
+        expect(z).toMatch(/^(frontend|backend|support)_\d+$/)
+      }
+    })
   })
 
-  describe('canEndPhase', () => {
-    it('returns true when end_phase action is available', () => {
-      const actions: AvailableAction[] = [{ type: 'end_phase' }]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+  describe('canEndPhase (from turnControls)', () => {
+    it('returns true when turn_controls.can_end_phase is true', () => {
+      useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
+      setTurnControls({ can_end_phase: true, discard_required: 0 })
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canEndPhase).toBe(true)
     })
 
-    it('returns false when end_phase is not available', () => {
-      const actions: AvailableAction[] = [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 101 },
-      ]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+    it('returns false when no turn controls set', () => {
+      useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
+
+      const { result } = renderHook(() => useAvailableActions())
+      expect(result.current.canEndPhase).toBe(false)
+    })
+
+    it('returns false when turn_controls.can_end_phase is false', () => {
+      useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
+      setTurnControls({ can_end_phase: false, discard_required: 0 })
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canEndPhase).toBe(false)
@@ -105,11 +128,9 @@ describe('useAvailableActions', () => {
 
   describe('canScaleUp', () => {
     it('returns scale up info for a scaleable card', () => {
-      const actions: AvailableAction[] = [
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'scale_up', source_instance_id: 'f0', cost: 300, target_rank: 'medium', needs_family: true },
-      ]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       const scaleInfo = result.current.canScaleUp('f0')
@@ -117,9 +138,7 @@ describe('useAvailableActions', () => {
     })
 
     it('returns null for a non-scaleable card', () => {
-      const actions: AvailableAction[] = [{ type: 'end_phase' }]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canScaleUp('f0')).toBeNull()
@@ -128,53 +147,42 @@ describe('useAvailableActions', () => {
 
   describe('isActionable', () => {
     it('returns true for a card with available action (hand)', () => {
-      const actions: AvailableAction[] = [
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'play_card', hand_instance_id: 'h1', card_id: 101 },
-      ]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.isActionable('h1')).toBe(true)
     })
 
     it('returns true for a card with available action (field)', () => {
-      const actions: AvailableAction[] = [
+      setStateWithActions(mockStates.battlePhaseMyTurn(), [
         { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0'] },
-      ]
-      const state = { ...mockStates.battlePhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.isActionable('f0')).toBe(true)
     })
 
     it('returns false for a card without available action', () => {
-      const actions: AvailableAction[] = [{ type: 'end_phase' }]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.isActionable('f99')).toBe(false)
     })
   })
 
-  describe('discardRequired', () => {
-    it('returns required count when discard_hand action exists', () => {
-      const actions: AvailableAction[] = [
-        { type: 'discard_hand', required_count: 2 },
-      ]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+  describe('discardRequired (from turnControls)', () => {
+    it('returns required count from turn_controls', () => {
+      useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
+      setTurnControls({ can_end_phase: false, discard_required: 2 })
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.discardRequired).toBe(2)
     })
 
-    it('returns 0 when no discard_hand action', () => {
-      const actions: AvailableAction[] = [{ type: 'end_phase' }]
-      const state = { ...mockStates.mainPhaseMyTurn(), available_actions: actions }
-      useGameStore.getState().updateGameState(state)
+    it('returns 0 when no turn controls', () => {
+      useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.discardRequired).toBe(0)

@@ -70,17 +70,20 @@ vi.mock('@/stores/cardStore', () => ({
 }))
 
 // Mock gameStore: provide currentGameId and available_actions with select_starter entries
-const mockAvailableActions = [
+const defaultActions = [
   { type: 'select_starter' as const, card_id: 1, valid_zones: ['frontend', 'backend'] },
   { type: 'select_starter' as const, card_id: 2, valid_zones: ['backend'] },
   { type: 'select_starter' as const, card_id: 3, valid_zones: ['frontend', 'backend'] },
 ]
 
+// Mutable ref so tests can simulate server clearing actions after confirm
+let mockAvailableActions = [...defaultActions]
+
 vi.mock('@/stores/gameStore', () => ({
-  useGameStore: (selector: (s: { currentGameId: string; gameState: { available_actions: typeof mockAvailableActions } }) => unknown) =>
+  useGameStore: (selector: (s: { currentGameId: string; gameState: { my: { available_actions: typeof defaultActions } } }) => unknown) =>
     selector({
       currentGameId: 'test-game-001',
-      gameState: { available_actions: mockAvailableActions },
+      gameState: { my: { available_actions: mockAvailableActions } },
     }),
 }))
 
@@ -99,6 +102,7 @@ function placeCard(cardName: string, slotLabel: 'FRONTEND' | 'BACKEND') {
 describe('SelectingPhase', () => {
   beforeEach(() => {
     mockSendSelectStarters.mockClear()
+    mockAvailableActions = [...defaultActions]
   })
 
   it('renders title and instruction', () => {
@@ -151,6 +155,8 @@ describe('SelectingPhase', () => {
     render(<SelectingPhase />)
     placeCard('Compute-A', 'FRONTEND')
     placeCard('Database-A', 'BACKEND')
+    // Simulate server accepting selection (clears available_actions)
+    mockAvailableActions = []
     fireEvent.click(screen.getByText('Confirm'))
     expect(screen.getByText('Waiting for opponent...')).toBeInTheDocument()
   })

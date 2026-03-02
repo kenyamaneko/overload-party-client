@@ -116,10 +116,10 @@ describe('useBattleAnimations', () => {
 
     expect(result.current.isAnimating).toBe(true)
 
-    // After first action's delay (play_card = 1200ms), action1 is dequeued
+    // After first action's delay (play_card = 400ms), action1 is dequeued
     // but action2 is still in the queue being processed by recursive processNext
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1300)
+      await vi.advanceTimersByTimeAsync(500)
     })
 
     // Should still be animating (processing second action)
@@ -127,9 +127,9 @@ describe('useBattleAnimations', () => {
     // action1 dequeued, action2 still in queue (being processed)
     expect(useGameStore.getState().actionQueue).toHaveLength(1)
 
-    // After second action's delay (scale_up = 1000ms)
+    // After second action's delay (scale_up = 350ms)
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(1100)
+      await vi.advanceTimersByTimeAsync(450)
     })
 
     expect(result.current.isAnimating).toBe(false)
