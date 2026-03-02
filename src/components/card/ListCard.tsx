@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { CardDefinition } from '@/types/card'
 import { getFactionDisplay } from '@/lib/factions'
-import { getCardTypeIcon } from '@/lib/cardTypes'
+import { getCardTypeIcon, isDataType } from '@/lib/cardTypes'
 import { isResourceType } from '@/generated/constants'
 import { FactionStripe } from './FactionStripe'
 import { mixHexColor, mixBorderColor } from './colorUtils'
@@ -16,6 +16,7 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
   const faction = card.faction ?? 'Neutral'
   const { theme } = getFactionDisplay(faction)
   const isResource = isResourceType(card.card_type)
+  const isDB = isDataType(card.card_type)
   const borderColor = mixBorderColor(theme.primary, 0.25)
   const titlebarBg = mixHexColor(theme.primary, theme.surface, 0.08)
 
@@ -90,10 +91,10 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
 
         {isResource ? (
           <>
-            {/* Stats row 1: TP + AV */}
+            {/* Stats row 1: TP(Compute) or YD(DB) + AV */}
             <div className="flex justify-between items-baseline" style={{ marginTop: 2 }}>
               <div className="flex items-baseline" style={{ gap: 1 }}>
-                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>TP</span>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>{isDB ? 'YD' : 'TP'}</span>
                 {card.elastic ? (
                   <div className="flex items-baseline" style={{ gap: 1 }}>
                     <span style={{ fontSize: 6, fontWeight: 700, color: '#999' }}>{card.stats.throughput}</span>
@@ -110,15 +111,15 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
               </div>
             </div>
 
-            {/* Stats row 2: MC DC SLA */}
+            {/* Stats row 2: MC DT SLA */}
             <div className="flex justify-between" style={{ marginTop: 2 }}>
               <div className="flex items-baseline" style={{ gap: 1 }}>
                 <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>MC</span>
                 <span style={{ fontSize: 7, fontWeight: 800, color: '#42a5f5' }}>{card.stats.maintenance_cost}</span>
               </div>
               <div className="flex items-baseline" style={{ gap: 1 }}>
-                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>DC</span>
-                <span style={{ fontSize: 7, fontWeight: 800, color: '#ffa726' }}>{card.stats.deploy_cost}</span>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>DT</span>
+                <span style={{ fontSize: 7, fontWeight: 800, color: '#ffa726' }}>{card.stats.deploy_turn}</span>
               </div>
               <div className="flex items-baseline" style={{ gap: 1 }}>
                 <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>SLA</span>

@@ -24,16 +24,21 @@ vi.mock('@/generated/constants', () => ({
     ['Compute', 'Container', 'Database'].includes(t),
 }))
 
-// Mock cardTypes
-vi.mock('@/lib/cardTypes', () => ({
-  getCardTypeIcon: () => '🖥️',
-  getCardTypeBadgeColor: () => '#42a5f5',
-}))
+// Mock cardTypes (pass through isDataType from real impl)
+vi.mock('@/lib/cardTypes', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/cardTypes')>()
+  return {
+    ...actual,
+    getCardTypeIcon: () => '🖥️',
+    getCardTypeBadgeColor: () => '#42a5f5',
+  }
+})
 
 function makeCard(overrides?: Partial<CardDefinition>): CardDefinition {
   return {
     card_no: 42,
     card_name: 'TestServer',
+    resource_label: '',
     faction: 'SD',
     card_type: 'Compute',
     resizable: false, elastic: true,
@@ -41,7 +46,7 @@ function makeCard(overrides?: Partial<CardDefinition>): CardDefinition {
       throughput: 700,
       availability: 1400,
       maintenance_cost: 150,
-      deploy_cost: 400,
+      deploy_turn: 2,
       sla_penalty: 400,
     },
     effect_text: 'Boost throughput by 200',

@@ -1,7 +1,7 @@
 import type { ResourceInstance } from '@/types/game'
 import type { CardDefinition } from '@/types/card'
 import type { FactionTheme } from '@/lib/factions'
-import { getCardTypeIcon } from '@/lib/cardTypes'
+import { getCardTypeIcon, isDataType } from '@/lib/cardTypes'
 import { FactionStripe } from './FactionStripe'
 import { mixHexColor } from './colorUtils'
 
@@ -15,7 +15,9 @@ interface FieldCardProps {
 const TP_MAX = 1600
 
 export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps) {
-  const tpPct = Math.min((resource.currentTP / TP_MAX) * 100, 100)
+  const isDB = isDataType(cardDef?.card_type ?? '')
+  const primaryValue = isDB ? (resource.currentYield ?? 0) : resource.currentTP
+  const primaryPct = Math.min((primaryValue / TP_MAX) * 100, 100)
   const avPct = resource.maxAV > 0 ? (resource.currentAV / resource.maxAV) * 100 : 0
   const titlebarBg = mixHexColor(theme.primary, theme.surface, 0.08)
 
@@ -89,13 +91,13 @@ export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps)
         className="flex flex-col justify-center"
         style={{ height: '32%', minHeight: 0, padding: '0 calc(var(--gw) * 0.01) calc(var(--gw) * 0.005)' }}
       >
-        {/* TP gauge */}
+        {/* TP or YD gauge */}
         <div className="flex items-center" style={{ gap: 'calc(var(--gw) * 0.006)', marginBottom: 'calc(var(--gw) * 0.003)' }}>
-          <span style={{ fontSize: 'calc(var(--gw) * 0.01)', letterSpacing: 1, color: '#b8960a', fontWeight: 600, width: 'calc(var(--gw) * 0.025)', textAlign: 'right' }}>TP</span>
+          <span style={{ fontSize: 'calc(var(--gw) * 0.01)', letterSpacing: 1, color: '#b8960a', fontWeight: 600, width: 'calc(var(--gw) * 0.025)', textAlign: 'right' }}>{isDB ? 'YD' : 'TP'}</span>
           <div style={{ flex: 1, height: 'calc(var(--gw) * 0.006)', background: 'rgba(255,255,255,0.05)', borderRadius: 1, overflow: 'hidden' }}>
-            <div style={{ height: '100%', width: `${tpPct}%`, background: 'linear-gradient(90deg, #f57f17, #ffd740)', borderRadius: 1 }} />
+            <div style={{ height: '100%', width: `${primaryPct}%`, background: 'linear-gradient(90deg, #f57f17, #ffd740)', borderRadius: 1 }} />
           </div>
-          <span style={{ fontSize: 'calc(var(--gw) * 0.012)', fontWeight: 800, color: '#ffd740', width: 'calc(var(--gw) * 0.04)', textAlign: 'left' }}>{resource.currentTP}</span>
+          <span style={{ fontSize: 'calc(var(--gw) * 0.012)', fontWeight: 800, color: '#ffd740', width: 'calc(var(--gw) * 0.04)', textAlign: 'left' }}>{primaryValue}</span>
         </div>
 
         {/* AV gauge */}

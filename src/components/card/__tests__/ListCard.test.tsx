@@ -24,15 +24,20 @@ vi.mock('@/generated/constants', () => ({
     ['Compute', 'Container', 'Database'].includes(t),
 }))
 
-// Mock cardTypes
-vi.mock('@/lib/cardTypes', () => ({
-  getCardTypeIcon: () => '🖥️',
-}))
+// Mock cardTypes (pass through isDataType from real impl)
+vi.mock('@/lib/cardTypes', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/cardTypes')>()
+  return {
+    ...actual,
+    getCardTypeIcon: () => '🖥️',
+  }
+})
 
 function makeCard(overrides?: Partial<CardDefinition>): CardDefinition {
   return {
     card_no: 42,
     card_name: 'TestServer',
+    resource_label: '',
     faction: 'SD',
     card_type: 'Compute',
     resizable: false, elastic: true,
@@ -40,7 +45,7 @@ function makeCard(overrides?: Partial<CardDefinition>): CardDefinition {
       throughput: 700,
       availability: 1400,
       maintenance_cost: 150,
-      deploy_cost: 400,
+      deploy_turn: 2,
       sla_penalty: 400,
     },
     effect_text: 'Boost throughput',
@@ -69,20 +74,23 @@ describe('ListCard', () => {
 
   it('renders stat values for resource type cards', () => {
     render(<ListCard card={makeCard({ elastic: false })} />)
-    // TP label
+    // TP label (Compute type)
     expect(screen.getByText('TP')).toBeInTheDocument()
-    // TP value (non-scalable renders once)
     expect(screen.getByText('700')).toBeInTheDocument()
     // AV
     expect(screen.getByText('AV')).toBeInTheDocument()
     expect(screen.getByText('1400')).toBeInTheDocument()
-    // Secondary stats
+    // Secondary stats — DT replaces DC
     expect(screen.getByText('MC')).toBeInTheDocument()
     expect(screen.getByText('150')).toBeInTheDocument()
-    expect(screen.getByText('DC')).toBeInTheDocument()
-    // DC and SLA share same value 400 — use getAllByText
-    const vals400 = screen.getAllByText('400')
-    expect(vals400.length).toBe(2) // DC=400 and SLA=400
+    expect(screen.getByText('DT')).toBeInTheDocument()
+    expect(screen.getByText('2')).toBeInTheDocument()
+  })
+
+  it('renders YD label for DB type cards', () => {
+    render(<ListCard card={makeCard({ card_type: 'Database' as CardDefinition['card_type'], elastic: false })} />)
+    expect(screen.getByText('YD')).toBeInTheDocument()
+    expect(screen.queryByText('TP')).toBeNull()
   })
 
   it('renders scalable TP with arrow for scalable cards', () => {

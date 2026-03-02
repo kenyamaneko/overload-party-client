@@ -5,10 +5,14 @@ import type { ResourceInstance } from '@/types/game'
 import type { CardDefinition } from '@/types/card'
 import type { FactionTheme } from '@/lib/factions'
 
-// Mock cardTypes
-vi.mock('@/lib/cardTypes', () => ({
-  getCardTypeIcon: (t: string) => (t === 'Compute' ? '🖥️' : '📦'),
-}))
+// Mock cardTypes (pass through isDataType from real impl)
+vi.mock('@/lib/cardTypes', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/cardTypes')>()
+  return {
+    ...actual,
+    getCardTypeIcon: (t: string) => (t === 'Compute' ? '🖥️' : '📦'),
+  }
+})
 
 const theme: FactionTheme = {
   primary: '#ff9100',
@@ -48,6 +52,7 @@ function makeCardDef(overrides?: Partial<CardDefinition>): CardDefinition {
   return {
     card_no: 42,
     card_name: 'TestServer',
+    resource_label: '',
     faction: 'SD',
     card_type: 'Compute',
     resizable: false, elastic: true,
@@ -55,7 +60,7 @@ function makeCardDef(overrides?: Partial<CardDefinition>): CardDefinition {
       throughput: 700,
       availability: 1400,
       maintenance_cost: 150,
-      deploy_cost: 400,
+      deploy_turn: 2,
       sla_penalty: 400,
     },
     effect_text: '',

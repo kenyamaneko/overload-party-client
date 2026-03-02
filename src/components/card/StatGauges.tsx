@@ -5,9 +5,10 @@ interface StatGaugeTPProps {
   maxValue?: number
   scalable?: boolean
   size?: 'sm' | 'md'
+  label?: string
 }
 
-export function StatGaugeTP({ value, maxValue, scalable, size = 'md' }: StatGaugeTPProps) {
+export function StatGaugeTP({ value, maxValue, scalable, size = 'md', label = 'TP' }: StatGaugeTPProps) {
   const isSm = size === 'sm'
   const labelFs = isSm ? 5 : 7
   const valFs = isSm ? isSm ? 7 : 9 : 10
@@ -19,7 +20,7 @@ export function StatGaugeTP({ value, maxValue, scalable, size = 'md' }: StatGaug
     return (
       <div className="flex flex-col gap-[2px]" style={{ flex: 1 }}>
         <div className="flex items-baseline justify-between">
-          <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>TP</span>
+          <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>{label}</span>
           <div className="flex items-baseline gap-[2px]">
             <span style={{ fontSize: valFs - 1, fontWeight: 700, color: '#999' }}>{value}</span>
             <span style={{ fontSize: valFs - 4, color: '#ffd740' }}>▶</span>
@@ -38,7 +39,7 @@ export function StatGaugeTP({ value, maxValue, scalable, size = 'md' }: StatGaug
   return (
     <div className="flex flex-col gap-[2px]" style={{ flex: 1 }}>
       <div className="flex items-baseline justify-between">
-        <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>TP</span>
+        <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>{label}</span>
         <span style={{ fontSize: valFs, fontWeight: 800, color: '#ffd740' }}>{value}</span>
       </div>
       <div style={{ width: '100%', height: barH, background: 'rgba(255,255,255,0.05)', borderRadius: 1, overflow: 'hidden', position: 'relative' }}>
@@ -81,12 +82,12 @@ export function StatGaugeAV({ current, max, size = 'md' }: StatGaugeAVProps) {
 
 interface SecondaryStatsProps {
   mc: number
-  dc: number
+  dt: number
   sla: number
   size?: 'sm' | 'md'
 }
 
-export function SecondaryStats({ mc, dc, sla, size = 'md' }: SecondaryStatsProps) {
+export function SecondaryStats({ mc, dt, sla, size = 'md' }: SecondaryStatsProps) {
   const isSm = size === 'sm'
   const labelFs = isSm ? 5 : 7
   const valFs = isSm ? 7 : 10
@@ -98,8 +99,8 @@ export function SecondaryStats({ mc, dc, sla, size = 'md' }: SecondaryStatsProps
         <span style={{ fontSize: valFs, fontWeight: 800, color: '#42a5f5' }}>{mc}</span>
       </div>
       <div className="flex items-baseline" style={{ gap: isSm ? 1 : 3 }}>
-        <span style={{ fontSize: labelFs, letterSpacing: 1, color: '#ccc' }}>DC</span>
-        <span style={{ fontSize: valFs, fontWeight: 800, color: '#ffa726' }}>{dc}</span>
+        <span style={{ fontSize: labelFs, letterSpacing: 1, color: '#ccc' }}>DT</span>
+        <span style={{ fontSize: valFs, fontWeight: 800, color: '#ffa726' }}>{dt}</span>
       </div>
       <div className="flex items-baseline" style={{ gap: isSm ? 1 : 3 }}>
         <span style={{ fontSize: labelFs, letterSpacing: 1, color: '#ccc' }}>SLA</span>

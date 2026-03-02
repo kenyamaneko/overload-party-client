@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { CardDefinition } from '@/types/card'
 import { getFactionDisplay } from '@/lib/factions'
 import { isResourceType } from '@/generated/constants'
+import { isDataType } from '@/lib/cardTypes'
 import { TerminalTitleBar } from './TerminalTitleBar'
 import { FactionStripe } from './FactionStripe'
 import { CardIllustration } from './CardIllustration'
@@ -20,6 +21,7 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
   const faction = card.faction ?? 'Neutral'
   const { theme } = getFactionDisplay(faction)
   const isResource = isResourceType(card.card_type)
+  const isDB = isDataType(card.card_type)
   const hasEffect = card.effect_text && card.effect_text.length > 0
   const borderColor = mixBorderColor(theme.primary, 0.3)
 
@@ -152,6 +154,7 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
                 <StatGaugeTP
                   value={card.stats.throughput}
                   scalable={card.elastic}
+                  label={isDB ? 'YD' : 'TP'}
                   size="md"
                 />
                 <StatGaugeAV
@@ -160,10 +163,10 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
                   size="md"
                 />
               </div>
-              {/* Row 2: MC DC SLA */}
+              {/* Row 2: MC DT SLA */}
               <SecondaryStats
                 mc={card.stats.maintenance_cost}
-                dc={card.stats.deploy_cost}
+                dt={card.stats.deploy_turn}
                 sla={card.stats.sla_penalty}
                 size="md"
               />

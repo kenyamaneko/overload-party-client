@@ -41,3 +41,10 @@ export function getCardTypeIcon(cardType: string): string {
 export function getCardTypeBadgeColor(cardType: string): string {
   return CARD_TYPE_BADGE_COLORS[cardType] ?? '#78909c'
 }
+
+const DATA_TYPES = new Set(['Database', 'NoSQL', 'ObjectStorage', 'CacheDB', 'Datawarehouse'])
+
+/** Returns true if the card type is a DB/storage type (uses Yield instead of Throughput). */
+export function isDataType(cardType: string): boolean {
+  return DATA_TYPES.has(cardType)
+}
