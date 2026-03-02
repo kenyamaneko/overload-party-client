@@ -91,40 +91,41 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
 
         {isResource ? (
           <>
-            {/* Stats row 1: TP(Compute) or YD(DB) + AV */}
-            <div className="flex justify-between items-baseline" style={{ marginTop: 2 }}>
-              <div className="flex items-baseline" style={{ gap: 1 }}>
-                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>{isDB ? 'YD' : 'TP'}</span>
+            {/* Row 1: TP/YD(50%) + MC(30%) + DT(20%) */}
+            <div className="flex items-baseline" style={{ marginTop: 2 }}>
+              <div className="flex items-baseline" style={{ width: '50%', gap: 1, minWidth: 0 }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600, flexShrink: 0 }}>{isDB ? 'YD' : 'TP'}</span>
                 {card.elastic ? (
                   <div className="flex items-baseline" style={{ gap: 1 }}>
-                    <span style={{ fontSize: 6, fontWeight: 700, color: '#999' }}>{card.stats.throughput}</span>
-                    <span style={{ fontSize: 5, color: '#ffd740' }}>→</span>
-                    <span style={{ fontSize: 7, fontWeight: 800, color: '#ffd740' }}>{card.stats.throughput}</span>
+                    <span style={{ fontSize: 5, fontWeight: 700, color: '#999' }}>{card.stats.throughput}</span>
+                    <span style={{ fontSize: 4, color: '#ffd740' }}>→</span>
+                    <span style={{ fontSize: 6, fontWeight: 800, color: '#ffd740' }}>{card.stats.throughput}</span>
                   </div>
                 ) : (
-                  <span style={{ fontSize: 7, fontWeight: 800, color: '#ffd740' }}>{card.stats.throughput}</span>
+                  <span style={{ fontSize: 6, fontWeight: 800, color: '#ffd740' }}>{card.stats.throughput}</span>
                 )}
               </div>
-              <div className="flex items-baseline" style={{ gap: 1 }}>
-                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>AV</span>
-                <span style={{ fontSize: 7, fontWeight: 800, color: '#69f0ae' }}>{card.stats.availability}</span>
+              <div className="flex items-baseline justify-center" style={{ width: '30%', gap: 1 }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>MC</span>
+                <span style={{ fontSize: 6, fontWeight: 800, color: '#42a5f5' }}>{card.stats.maintenance_cost}</span>
+              </div>
+              <div className="flex items-baseline justify-center" style={{ width: '20%', gap: 1, borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#444', fontWeight: 600 }}>DT</span>
+                <span style={{ fontSize: 6, fontWeight: 800, color: '#ffa726' }}>{card.stats.deploy_turn}</span>
               </div>
             </div>
 
-            {/* Stats row 2: MC DT SLA */}
-            <div className="flex justify-between" style={{ marginTop: 2 }}>
-              <div className="flex items-baseline" style={{ gap: 1 }}>
-                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>MC</span>
-                <span style={{ fontSize: 7, fontWeight: 800, color: '#42a5f5' }}>{card.stats.maintenance_cost}</span>
+            {/* Row 2: AV(50%) + SLA(30%) */}
+            <div className="flex items-baseline" style={{ marginTop: 1 }}>
+              <div className="flex items-baseline" style={{ width: '50%', gap: 1 }}>
+                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>AV</span>
+                <span style={{ fontSize: 6, fontWeight: 800, color: '#69f0ae' }}>{card.stats.availability}</span>
               </div>
-              <div className="flex items-baseline" style={{ gap: 1 }}>
-                <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>DT</span>
-                <span style={{ fontSize: 7, fontWeight: 800, color: '#ffa726' }}>{card.stats.deploy_turn}</span>
-              </div>
-              <div className="flex items-baseline" style={{ gap: 1 }}>
+              <div className="flex items-baseline justify-center" style={{ width: '30%', gap: 1 }}>
                 <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#555', fontWeight: 600 }}>SLA</span>
-                <span style={{ fontSize: 7, fontWeight: 800, color: '#b388ff' }}>{card.stats.sla_penalty}</span>
+                <span style={{ fontSize: 6, fontWeight: 800, color: '#b388ff' }}>{card.stats.sla_penalty}</span>
               </div>
+              <div style={{ width: '20%' }} />
             </div>
           </>
         ) : (

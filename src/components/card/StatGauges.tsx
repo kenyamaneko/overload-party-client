@@ -53,9 +53,10 @@ interface StatGaugeAVProps {
   current: number
   max: number
   size?: 'sm' | 'md'
+  label?: string
 }
 
-export function StatGaugeAV({ current, max, size = 'md' }: StatGaugeAVProps) {
+export function StatGaugeAV({ current, max, size = 'md', label = 'AV' }: StatGaugeAVProps) {
   const isSm = size === 'sm'
   const labelFs = isSm ? 5 : 7
   const valFs = isSm ? 7 : 10
@@ -65,7 +66,7 @@ export function StatGaugeAV({ current, max, size = 'md' }: StatGaugeAVProps) {
   return (
     <div className="flex flex-col gap-[2px]" style={{ flex: 1 }}>
       <div className="flex items-baseline justify-between">
-        <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>AV</span>
+        <span style={{ fontSize: labelFs, letterSpacing: 1.5, color: '#ccc', fontWeight: 600 }}>{label}</span>
         <span style={{ fontSize: valFs, fontWeight: 800, color: '#69f0ae' }}>
           {current}<span style={{ fontSize: valFs - 2, color: '#ccc', margin: '0 1px' }}>/</span>{max}
         </span>
