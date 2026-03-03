@@ -100,9 +100,14 @@ describe('CardDetailView', () => {
 
   it('renders stat values for resource cards', () => {
     render(<CardDetailView card={makeCard()} />)
-    expect(screen.getByText('TP')).toBeInTheDocument()
-    expect(screen.getByText('AV')).toBeInTheDocument()
-    expect(screen.getByText('MC')).toBeInTheDocument()
+    // Detail view uses full Japanese names
+    expect(screen.getByText('スループット')).toBeInTheDocument()
+    expect(screen.getByText('可用性')).toBeInTheDocument()
+    expect(screen.getByText('維持費')).toBeInTheDocument()
+    expect(screen.getByText('SLAペナルティ')).toBeInTheDocument()
+    // DT shows abbreviated (small area)
+    expect(screen.getByText('デプロイ')).toBeInTheDocument()
+    expect(screen.getByText('ターン')).toBeInTheDocument()
   })
 
   it('shows "// no stats" for non-resource cards', () => {
@@ -116,29 +121,39 @@ describe('CardDetailView', () => {
 
   it('shows owned count when provided', () => {
     render(<CardDetailView card={makeCard()} ownedCount={3} />)
-    // Open the detail panel first
-    fireEvent.click(screen.getByText('TestServer'))
+    // Open detail panel via ownedCount path (need to open it via EFFECT area click)
+    const effectText = screen.getAllByText('Boost throughput by 200')[0]!
+    fireEvent.click(effectText)
     expect(screen.getByText('所持: 3')).toBeInTheDocument()
   })
 
-  it('opens detail panel on click', () => {
+  it('opens detail panel on click on EFFECT area', () => {
     render(<CardDetailView card={makeCard()} />)
-    const panel = screen.getByText('TestServer').closest('[class*="cursor-pointer"]')!
-    fireEvent.click(panel)
-    // After click, the detail panel should be visible (maxHeight > 0)
+    // Click the first (visible) EFFECT text row
+    const effectText = screen.getAllByText('Boost throughput by 200')[0]!
+    fireEvent.click(effectText)
+    // After click, the detail panel should be visible
     expect(screen.getByText('✕ CLOSE')).toBeInTheDocument()
   })
 
   it('closes detail panel with close button', () => {
     render(<CardDetailView card={makeCard()} />)
-    // Open
-    const card = screen.getByText('TestServer').closest('[class*="cursor-pointer"]')!
-    fireEvent.click(card)
-    // Close
+    // Open via first (visible) EFFECT text row
+    const effectText = screen.getAllByText('Boost throughput by 200')[0]!
+    fireEvent.click(effectText)
     fireEvent.click(screen.getByText('✕ CLOSE'))
     // The close button should still exist but panel should be hidden (opacity 0)
     const panel = screen.getByText('✕ CLOSE').closest('[class*="transition-all"]') as HTMLElement
     expect(panel.style.opacity).toBe('0')
+  })
+
+  it('does NOT open detail panel when clicking outside EFFECT area', () => {
+    render(<CardDetailView card={makeCard()} />)
+    // Clicking the card name (outside EFFECT area) should NOT open the panel
+    fireEvent.click(screen.getByText('TestServer'))
+    // ✕ CLOSE is always in the DOM; panel stays hidden (opacity: 0) when not opened
+    const panel = screen.queryByText('✕ CLOSE')?.closest('[class*="transition-all"]') as HTMLElement | null
+    expect(panel?.style.opacity).toBe('0')
   })
 
   it('renders card type icon', () => {

@@ -148,7 +148,7 @@ describe('SelectingPhase', () => {
     placeCard('Compute-A', 'FRONTEND')
     placeCard('Database-A', 'BACKEND')
     fireEvent.click(screen.getByText('Confirm'))
-    expect(mockSendSelectStarters).toHaveBeenCalledWith('test-game-001', 1, 2)
+    expect(mockSendSelectStarters).toHaveBeenCalledWith('test-game-001', 1, 2, undefined, undefined)
   })
 
   it('shows waiting state after confirm', () => {

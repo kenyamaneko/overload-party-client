@@ -29,11 +29,11 @@ export type GameActionType = (typeof ACTION_TYPES)[number];
 export const EVENT_TYPES = ["play_card", "attach_card", "attack", "scale_up", "distribute_yield", "discard_hand", "activate_effect", "trap_revealed", "migrate", "migration_complete", "phase_change", "phase_end", "turn_end", "game_over"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
-export const CARD_TYPES = ["Compute", "Container", "Orchestrator", "Serverless", "AI/ML", "Database", "NoSQL", "ObjectStorage", "CacheDB", "Datawarehouse", "Platform", "Attachment", "Strategy", "Reactive", "Incident"] as const;
+export const CARD_TYPES = ["Compute", "Container", "Orchestrator", "Serverless", "AI/ML", "Database", "ObjectStorage", "CacheDB", "Datawarehouse", "Platform", "Attachment", "Strategy", "Reactive", "Incident"] as const;
 export type CardType = (typeof CARD_TYPES)[number];
 
 const COMPUTE_TYPES: ReadonlySet<string> = new Set(["Compute", "Container", "Orchestrator", "Serverless", "AI/ML"]);
-const DATA_TYPES: ReadonlySet<string> = new Set(["Database", "NoSQL", "ObjectStorage", "CacheDB", "Datawarehouse"]);
+const DATA_TYPES: ReadonlySet<string> = new Set(["Database", "ObjectStorage", "CacheDB", "Datawarehouse"]);
 
 /** Returns true if the card type is a deployable resource (compute, AI/ML, or data). */
 export function isResourceType(cardType: string): boolean {
@@ -60,9 +60,9 @@ export function isAttachmentType(cardType: string): boolean {
   return cardType === 'Attachment';
 }
 
-export const WS_SERVER_MSG_TYPES = ["game_state", "game_over", "error", "game_entered", "matchmaking_started", "matchmaking_cancelled", "action_rejected", "stamp_used", "pong", "match_found", "game_state_restore", "action_performed", "turn_controls"] as const;
+export const WS_SERVER_MSG_TYPES = ["game_state", "game_over", "error", "game_entered", "matchmaking_started", "matchmaking_cancelled", "action_rejected", "stamp_used", "pong", "match_found", "game_state_restore", "action_performed", "turn_controls", "npc_battle_created"] as const;
 export type WSServerMsgType = (typeof WS_SERVER_MSG_TYPES)[number];
-export const WS_CLIENT_MSG_TYPES = ["game_enter", "matchmaking_start", "matchmaking_cancel", "game_action", "use_stamp", "ping"] as const;
+export const WS_CLIENT_MSG_TYPES = ["game_enter", "matchmaking_start", "matchmaking_cancel", "game_action", "use_stamp", "ping", "npc_battle_start"] as const;
 export type WSClientMsgType = (typeof WS_CLIENT_MSG_TYPES)[number];
 
 export const EFFECT_DURATIONS = ["this_turn", "until_next_turn_end"] as const;

@@ -47,6 +47,7 @@ export interface WSClient {
   // Convenience send helpers
   sendMatchmakingStart: (deckId: number) => void
   sendMatchmakingCancel: () => void
+  sendNPCBattleStart: (deckId: number, npcFaction: string) => void
   sendGameEnter: (gameId: string, deckId: number) => void
   sendSelectStarters: (gameId: string, frontendCardNo: number, backendCardNo: number, frontendChoiceData?: { option: string }, backendChoiceData?: { option: string }) => void
   sendGameAction: (gameId: string, actionType: string, data?: unknown) => void
@@ -254,6 +255,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     // Convenience helpers
     sendMatchmakingStart: (deckId) => send('matchmaking_start', { deck_id: deckId }),
     sendMatchmakingCancel: () => send('matchmaking_cancel'),
+    sendNPCBattleStart: (deckId, npcFaction) => send('npc_battle_start', { deck_id: deckId, npc_faction: npcFaction }),
     sendGameEnter: (gameId, deckId) => send('game_enter', { game_id: gameId, deck_id: deckId }),
     sendSelectStarters: (gameId, frontendCardNo, backendCardNo, frontendChoiceData, backendChoiceData) =>
       send('select_starters', {

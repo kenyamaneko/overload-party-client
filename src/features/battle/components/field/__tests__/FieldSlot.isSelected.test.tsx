@@ -28,10 +28,15 @@ vi.mock('@/generated/constants', () => ({
   isResourceType: () => true,
 }))
 
-// Mock cardTypes
-vi.mock('@/lib/cardTypes', () => ({
-  getCardTypeIcon: () => '🖥️',
-}))
+// Mock cardTypes (importOriginal to include isDataType)
+vi.mock('@/lib/cardTypes', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/cardTypes')>()
+  return {
+    ...actual,
+    getCardTypeIcon: () => '🖥️',
+    isDataType: () => false,
+  }
+})
 
 function makeResource(instanceId: string): ResourceInstance {
   return {

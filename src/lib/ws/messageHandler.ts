@@ -84,6 +84,12 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       useGameStore.getState().setTurnControls(envelope.data)
       break
 
+    case 'npc_battle_created': {
+      const msg = envelope.data
+      useGameStore.getState().setCurrentGameId(msg.game_id)
+      break
+    }
+
     case 'pong':
       break
   }

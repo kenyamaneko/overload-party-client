@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useBattleStore } from '@/stores/battleStore'
 import { useGameStore } from '@/stores/gameStore'
-import { api } from '@/lib/api/endpoints'
-import { showToast } from '@/stores/toastStore'
+import { wsClient } from '@/lib/ws'
+import type { WSEnvelope } from '@/types/ws'
 import { SELECTABLE_FACTION_LIST } from '@/lib/factions'
 import { FactionCard } from '@/features/navigation/components/FactionCard'
 import { Button } from '@/components'
@@ -15,25 +15,37 @@ export function NpcFactionSelectPage() {
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
   const selectedNpcFaction = useBattleStore((s) => s.selectedNpcFaction)
   const setSelectedNpcFaction = useBattleStore((s) => s.setSelectedNpcFaction)
-  const setCurrentGameId = useGameStore((s) => s.setCurrentGameId)
+  const currentGameId = useGameStore((s) => s.currentGameId)
   const [isStarting, setIsStarting] = useState(false)
+  const waitingForGame = useRef(false)
 
-  async function handleStart() {
+  // Navigate when npc_battle_created sets currentGameId
+  useEffect(() => {
+    if (waitingForGame.current && currentGameId) {
+      waitingForGame.current = false
+      setIsStarting(false)
+      navigate(`/battle/${currentGameId}`)
+    }
+  }, [currentGameId, navigate])
+
+  // Reset loading state on WS error
+  useEffect(() => {
+    const handler = (envelope: WSEnvelope) => {
+      if (waitingForGame.current && envelope.type === 'error') {
+        waitingForGame.current = false
+        setIsStarting(false)
+      }
+    }
+    wsClient.on('message', handler)
+    return () => wsClient.off('message', handler)
+  }, [])
+
+  function handleStart() {
     if (!selectedDeckId || !selectedNpcFaction) return
 
+    waitingForGame.current = true
     setIsStarting(true)
-    const res = await api.npcBattleStart({
-      deckId: selectedDeckId,
-      npcFaction: selectedNpcFaction,
-    })
-    setIsStarting(false)
-
-    if (res.ok && res.data) {
-      setCurrentGameId(res.data.gameId)
-      navigate(`/battle/${res.data.gameId}`)
-    } else {
-      showToast('error', t('npcFactionSelect.startFailed', { error: res.error }))
-    }
+    wsClient.sendNPCBattleStart(selectedDeckId, selectedNpcFaction)
   }
 
   return (

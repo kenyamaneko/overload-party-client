@@ -230,9 +230,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('game_entered', () => {
-    it('should log but not update stores', () => {
-      const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {})
-
+    it('should be a no-op (does not update stores)', () => {
       const envelope: WSEnvelope = {
         type: 'game_entered',
         data: { game_id: 'game-xyz' },
@@ -240,11 +238,9 @@ describe('handleWSMessage', () => {
 
       handleWSMessage(envelope)
 
+      // game_entered is handled as a no-op: no store updates expected
       expect(useGameStore.getState().currentGameId).toBeNull()
       expect(useGameStore.getState().gameState).toBeNull()
-      expect(consoleSpy).toHaveBeenCalledWith('[WS] Entered game room: game-xyz')
-
-      consoleSpy.mockRestore()
     })
   })
 

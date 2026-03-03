@@ -23,6 +23,7 @@ export type WSEnvelope =
   | { type: 'game_state_restore'; data: ClientGameState }
   | { type: 'action_performed'; data: ActionPerformedMessage }
   | { type: 'turn_controls'; data: TurnControls }
+  | { type: 'npc_battle_created'; data: NPCBattleCreatedMessage }
   | { type: 'pong' }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
@@ -36,6 +37,7 @@ export interface UnknownEnvelope {
 export type ClientMessageType =
   | 'matchmaking_start'
   | 'matchmaking_cancel'
+  | 'npc_battle_start'
   | 'game_enter'
   | 'select_starters'
   | 'game_action'
@@ -85,6 +87,7 @@ export type ServerMessageType =
   | 'game_entered'
   | 'action_performed'
   | 'turn_controls'
+  | 'npc_battle_created'
   | 'pong'
 
 export interface GameEnteredMessage {
@@ -125,6 +128,12 @@ export interface ActionPerformedMessage {
   action_type: string
   action_data: Record<string, unknown>
   state: ClientGameState
+}
+
+export interface NPCBattleCreatedMessage {
+  game_id: string
+  player1_id: string
+  player2_id: string
 }
 
 // --- Action Request Types ---
