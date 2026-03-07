@@ -127,14 +127,20 @@ describe('useAvailableActions', () => {
   })
 
   describe('canScaleUp', () => {
-    it('returns scale up info for a scaleable card', () => {
+    it('returns all scale up options for a scaleable card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'scale_up', source_instance_id: 'f0', cost: 300, target_rank: 'medium', needs_family: true },
+        { type: 'scale_up', source_instance_id: 'f0', cost: 300, target_rank: 'medium', instance_family: 'M' },
+        { type: 'scale_up', source_instance_id: 'f0', cost: 300, target_rank: 'medium', instance_family: 'C' },
+        { type: 'scale_up', source_instance_id: 'f0', cost: 300, target_rank: 'large', instance_family: 'M' },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
       const scaleInfo = result.current.canScaleUp('f0')
-      expect(scaleInfo).toEqual({ cost: 300, targetRank: 'medium', needsFamily: true })
+      expect(scaleInfo).toEqual([
+        { cost: 300, targetRank: 'medium', instanceFamily: 'M' },
+        { cost: 300, targetRank: 'medium', instanceFamily: 'C' },
+        { cost: 300, targetRank: 'large', instanceFamily: 'M' },
+      ])
     })
 
     it('returns null for a non-scaleable card', () => {

@@ -45,8 +45,8 @@ function makeResource(
   }
 }
 
-function makeSupport(id: string, cardId: number, faceDown: boolean): SupportInstance {
-  return { instanceId: id, cardId, faceDown, deployOrder: 1, effectUsedThisTurn: false }
+function makeSupport(id: string, cardId: number, faceUp: boolean): SupportInstance {
+  return { instanceId: id, cardId, faceUp, deployOrder: 1, effectUsedThisTurn: false }
 }
 
 function makeOpponent(hasField: boolean): OpponentView {
@@ -54,7 +54,7 @@ function makeOpponent(hasField: boolean): OpponentView {
     ? {
         frontend: [makeResource('of0', 150, 'small', 600, 600, 0, 0, 0, 0, 250), null, null],
         backend: [makeResource('ob0', 260, 'small', 350, 350, 180, 180, 120, 120, 0), null, null],
-        support: [{ instanceId: 'os0', cardId: 0, faceDown: true }, null, null],
+        support: [{ instanceId: 'os0', cardId: 0, faceUp: false }, null, null],
       }
     : { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] }
 
@@ -117,7 +117,7 @@ export const mockStates = {
             null,
           ],
           backend: [makeResource('b0', 205, 'small', 300, 300, 200, 200, 100, 100, 0), null, null],
-          support: [makeSupport('s0', 302, false), null, null],
+          support: [makeSupport('s0', 302, true), null, null],
         },
         hand: [
           makeHandCard('h1', 115),
@@ -151,7 +151,7 @@ export const mockStates = {
             null,
           ],
           backend: [makeResource('b0', 205, 'small', 300, 300, 0, 0, 100, 100, 0), null, null],
-          support: [makeSupport('s0', 302, false), null, null],
+          support: [makeSupport('s0', 302, true), null, null],
         },
         hand: [makeHandCard('h1', 115), makeHandCard('h2', 210)],
         repoCount: 21,

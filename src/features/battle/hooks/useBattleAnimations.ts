@@ -3,6 +3,7 @@ import { useGameStore } from '@/stores/gameStore'
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
 import type { ActionPerformedMessage } from '@/types/ws'
+import type { AttackEventData } from '@/generated/eventData'
 import type { AnimationEvent } from '../components/animations/AnimationLayer'
 import { AttackAnimation } from '../components/animations/AttackAnimation'
 import { DestroyAnimation } from '../components/animations/DestroyAnimation'
@@ -14,7 +15,7 @@ const ACTION_DELAYS: Record<string, number> = {
   attack: 600,
   scale_up: 350,
   activate_effect: 400,
-  distribute_yield: 300,
+  monetize: 300,
   end_phase: 200,
   discard_hand: 300,
   battle_start: 3400,
@@ -130,11 +131,8 @@ export function useBattleAnimations() {
 
     // ─── Enqueue visual effects based on action type ───
     if (action.action_type === 'attack') {
-      const data = action.action_data as {
-        attackerInstanceId?: string
-        targetInstanceId?: string
-      }
-      const targetId = data.targetInstanceId
+      const data = action.action_data as AttackEventData
+      const targetId = data.targetId
 
       // Compute damage from state diff
       const preTarget = targetId ? findResource(targetId) : null

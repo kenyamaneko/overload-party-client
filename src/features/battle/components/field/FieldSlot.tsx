@@ -60,7 +60,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
     const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
 
     // Face-down: show CardBack
-    if (sup.faceDown) {
+    if (!sup.faceUp) {
       return (
         <div
           className="relative cursor-pointer active:scale-95 transition-transform"

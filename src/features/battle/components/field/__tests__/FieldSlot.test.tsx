@@ -77,7 +77,7 @@ function makeSupport(instanceId: string): SupportInstance {
   return {
     instanceId,
     cardId: 300,
-    faceDown: true,
+    faceUp: false,
     deployOrder: 1,
     effectUsedThisTurn: false,
   }
@@ -324,8 +324,8 @@ describe('FieldSlot', () => {
   describe('flipping animation', () => {
     it('renders 3D flip container for support card when flipping=true', () => {
       const sup = makeSupport('sup-1')
-      // faceDown = false to see the flip animation
-      sup.faceDown = false
+      // faceUp = true to see the flip animation
+      sup.faceUp = true
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} flipping />,
       )
@@ -336,7 +336,7 @@ describe('FieldSlot', () => {
 
     it('renders card-flip-back and card-flip-front animations when flipping', () => {
       const sup = makeSupport('sup-1')
-      sup.faceDown = false
+      sup.faceUp = true
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} flipping />,
       )
@@ -348,7 +348,7 @@ describe('FieldSlot', () => {
 
     it('does not render flip animation when flipping=false', () => {
       const sup = makeSupport('sup-1')
-      sup.faceDown = false
+      sup.faceUp = true
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} />,
       )

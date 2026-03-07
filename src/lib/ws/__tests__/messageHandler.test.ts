@@ -261,7 +261,7 @@ describe('handleWSMessage', () => {
     it('should enqueue the action into actionQueue', () => {
       const actionMsg = {
         action_type: 'attack',
-        action_data: { attacker_id: 'inst-1', target_id: 'inst-2' },
+        action_data: { attackerId: 'inst-1', targetId: 'inst-2', damage: 0, destroyed: false },
         state: mockGameState,
       }
 

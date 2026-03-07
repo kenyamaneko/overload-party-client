@@ -3,10 +3,12 @@
 // Unity の WSMessage.cs / ActionRequests.cs からの移植
 // ================================================================
 
-import type { Zone, GameActionType, InstanceFamily } from '../generated/constants'
+import type { Zone, GameActionType, InstanceFamily, Rank } from '../generated/constants'
+import type { EventDataMap } from '../generated/eventData'
 import type { ClientGameState, TurnControls } from './game'
 
 export type { GameActionType } from '../generated/constants'
+export type { EventDataMap } from '../generated/eventData'
 
 // --- Envelope ---
 
@@ -124,9 +126,9 @@ export interface ErrorMessage {
   retryable: boolean
 }
 
-export interface ActionPerformedMessage {
-  action_type: string
-  action_data: Record<string, unknown>
+export interface ActionPerformedMessage<T extends string = string> {
+  action_type: T
+  action_data: T extends keyof EventDataMap ? EventDataMap[T] : Record<string, unknown>
   state: ClientGameState
 }
 
@@ -156,7 +158,7 @@ export interface AttackRequest {
 
 export interface ScaleUpRequest {
   componentInstanceId: string
-  targetRank: 'medium' | 'large'
+  targetRank: Rank
   instanceFamily?: InstanceFamily
 }
 

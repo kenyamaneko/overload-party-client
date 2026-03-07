@@ -274,9 +274,9 @@ function fullOpponentField(): OpponentField {
     frontend: [makeResource('opp_f0', 150), makeResource('opp_f1', 150), makeResource('opp_f2', 150)],
     backend: [makeResource('opp_b0', 150), makeResource('opp_b1', 150), makeResource('opp_b2', 150)],
     support: [
-      { instanceId: 'opp_s0', cardId: 0, faceDown: true },
-      { instanceId: 'opp_s1', cardId: 0, faceDown: true },
-      { instanceId: 'opp_s2', cardId: 0, faceDown: true },
+      { instanceId: 'opp_s0', cardId: 0, faceUp: false },
+      { instanceId: 'opp_s1', cardId: 0, faceUp: false },
+      { instanceId: 'opp_s2', cardId: 0, faceUp: false },
     ],
   }
 }
@@ -403,7 +403,7 @@ function setAvailableActions(
     },
     canScaleUp: () => null,
     canActivateEffect: () => null,
-    canDistributeYield: () => 0,
+    canMonetize: () => 0,
     canEndPhase,
     discardRequired: 0,
     isActionable: () => false,

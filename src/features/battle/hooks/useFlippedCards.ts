@@ -7,7 +7,7 @@ import type { Field, OpponentField } from '@/types/game'
  * The IDs are automatically cleared after `duration` ms.
  */
 export function useFlippedCards(field: Field | OpponentField | null, duration = 600): Set<string> {
-  const prevFaceDownRef = useRef<Map<string, boolean>>(new Map())
+  const prevFaceUpRef = useRef<Map<string, boolean>>(new Map())
   const [flippedIds, setFlippedIds] = useState<Set<string>>(new Set())
 
   useEffect(() => {
@@ -18,16 +18,16 @@ export function useFlippedCards(field: Field | OpponentField | null, duration = 
 
     for (const slot of field.support) {
       if (!slot) continue
-      currentMap.set(slot.instanceId, slot.faceDown)
+      currentMap.set(slot.instanceId, slot.faceUp)
 
       // Was face-down before, now face-up → flip detected
-      const prevFaceDown = prevFaceDownRef.current.get(slot.instanceId)
-      if (prevFaceDown === true && !slot.faceDown) {
+      const prevFaceUp = prevFaceUpRef.current.get(slot.instanceId)
+      if (prevFaceUp === false && slot.faceUp) {
         newFlipped.add(slot.instanceId)
       }
     }
 
-    prevFaceDownRef.current = currentMap
+    prevFaceUpRef.current = currentMap
 
     if (newFlipped.size === 0) return
 

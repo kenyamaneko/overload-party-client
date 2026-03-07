@@ -31,7 +31,7 @@ export function useBattleActions() {
   )
 
   const scaleUp = useCallback(
-    (componentInstanceId: string, targetRank: Exclude<Rank, 'small'>, instanceFamily?: string) => {
+    (componentInstanceId: string, targetRank: Rank, instanceFamily?: string) => {
       sendAction('scale_up', { componentInstanceId, targetRank, instanceFamily })
     },
     [sendAction],

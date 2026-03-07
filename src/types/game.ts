@@ -20,8 +20,8 @@ export interface ClientGameState {
 export type AvailableAction =
   | { type: 'play_card'; hand_instance_id: string; card_id: number; valid_zones?: string[]; valid_targets?: string[]; cost?: number; choice_options?: string[] }
   | { type: 'attack'; source_instance_id: string; valid_targets: string[] }
-  | { type: 'scale_up'; source_instance_id: string; cost: number; target_rank: string; needs_family: boolean }
-  | { type: 'distribute_yield'; source_instance_id: string; remaining_capacity: number }
+  | { type: 'scale_up'; source_instance_id: string; cost: number; target_rank: Rank; instance_family?: InstanceFamily }
+  | { type: 'monetize'; source_instance_id: string; remaining_capacity: number }
   | { type: 'activate_effect'; source_instance_id: string; valid_targets?: string[]; effect_target_type: string }
   | { type: 'set_reactive'; source_instance_id: string }
   | { type: 'select_starter'; card_id: number; valid_zones: string[]; choice_options?: string[] }
@@ -40,6 +40,7 @@ export interface PlayerView {
   hand: HandCard[]
   repoCount: number
   trashCount: number
+  trash: HandCard[]
   available_actions?: AvailableAction[]
 }
 
@@ -52,6 +53,7 @@ export interface OpponentView {
   handCount: number
   repoCount: number
   trashCount: number
+  trash: HandCard[]
 }
 
 export interface Field {
@@ -90,7 +92,7 @@ export interface ResourceInstance {
 export interface SupportInstance {
   instanceId: string
   cardId: number
-  faceDown: boolean
+  faceUp: boolean
   deployOrder: number
   effectUsedThisTurn: boolean
 }
@@ -98,7 +100,7 @@ export interface SupportInstance {
 export interface HiddenSupportInstance {
   instanceId: string
   cardId: number // 0 if face-down
-  faceDown: boolean
+  faceUp: boolean
 }
 
 export interface HandCard {

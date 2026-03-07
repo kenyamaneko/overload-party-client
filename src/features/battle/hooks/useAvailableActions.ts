@@ -28,11 +28,13 @@ export function useAvailableActions() {
     },
 
     canScaleUp: (sourceInstanceId: string) => {
-      const a = actions.find(
+      const options = actions.filter(
         (a): a is Extract<AvailableAction, { type: 'scale_up' }> =>
           a.type === 'scale_up' && a.source_instance_id === sourceInstanceId,
       )
-      return a ? { cost: a.cost, targetRank: a.target_rank, needsFamily: a.needs_family } : null
+      return options.length > 0
+        ? options.map((a) => ({ cost: a.cost, targetRank: a.target_rank, instanceFamily: a.instance_family }))
+        : null
     },
 
     canActivateEffect: (sourceInstanceId: string) => {
@@ -45,10 +47,10 @@ export function useAvailableActions() {
         : null
     },
 
-    canDistributeYield: (sourceInstanceId: string): number => {
+    canMonetize: (sourceInstanceId: string): number => {
       const a = actions.find(
-        (a): a is Extract<AvailableAction, { type: 'distribute_yield' }> =>
-          a.type === 'distribute_yield' && a.source_instance_id === sourceInstanceId,
+        (a): a is Extract<AvailableAction, { type: 'monetize' }> =>
+          a.type === 'monetize' && a.source_instance_id === sourceInstanceId,
       )
       return a?.remaining_capacity ?? 0
     },
