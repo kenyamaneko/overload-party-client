@@ -236,4 +236,240 @@ describe('ClientGameState structural validation', () => {
     // Should report errors for all missing top-level fields
     expect(result.errors.length).toBeGreaterThanOrEqual(5)
   })
+
+  // --------------------------------------------------------
+  // Phase validation
+  // --------------------------------------------------------
+  describe('phase validation', () => {
+    const VALID_PHASES = ['draw', 'yield', 'main', 'battle', 'end']
+
+    for (const phase of VALID_PHASES) {
+      it(`accepts '${phase}' as valid phase`, () => {
+        const payload = { ...VALID_PAYLOAD, currentPhase: phase }
+        const result = validateClientGameState(payload)
+        expect(result.ok).toBe(true)
+      })
+    }
+
+    it('accepts unknown phase strings (validation is structural, not semantic)', () => {
+      const payload = { ...VALID_PAYLOAD, currentPhase: 'unknown_phase' }
+      const result = validateClientGameState(payload)
+      // Structural validator only checks type=string, not enum
+      expect(result.ok).toBe(true)
+    })
+  })
+
+  // --------------------------------------------------------
+  // Turn boundary values
+  // --------------------------------------------------------
+  describe('turn boundary values', () => {
+    it('accepts currentTurn=1 (first turn)', () => {
+      const payload = { ...VALID_PAYLOAD, currentTurn: 1 }
+      expect(validateClientGameState(payload).ok).toBe(true)
+    })
+
+    it('accepts currentTurn=30 (max turn)', () => {
+      const payload = { ...VALID_PAYLOAD, currentTurn: 30 }
+      expect(validateClientGameState(payload).ok).toBe(true)
+    })
+
+    it('rejects currentTurn as string', () => {
+      const payload = { ...VALID_PAYLOAD, currentTurn: '3' }
+      const result = validateClientGameState(payload)
+      expect(result.ok).toBe(false)
+      expect(result.errors).toContain('currentTurn: expected number')
+    })
+  })
+
+  // --------------------------------------------------------
+  // activePlayer values
+  // --------------------------------------------------------
+  describe('activePlayer boundary', () => {
+    it('accepts activePlayer=1', () => {
+      expect(validateClientGameState({ ...VALID_PAYLOAD, activePlayer: 1 }).ok).toBe(true)
+    })
+
+    it('accepts activePlayer=2', () => {
+      expect(validateClientGameState({ ...VALID_PAYLOAD, activePlayer: 2 }).ok).toBe(true)
+    })
+
+    it('rejects activePlayer as string', () => {
+      const result = validateClientGameState({ ...VALID_PAYLOAD, activePlayer: '1' })
+      expect(result.ok).toBe(false)
+    })
+  })
+
+  // --------------------------------------------------------
+  // Budget boundary values
+  // --------------------------------------------------------
+  describe('budget boundary values', () => {
+    it('accepts budget=0 (bankrupt)', () => {
+      const payload = {
+        ...VALID_PAYLOAD,
+        my: { ...VALID_PAYLOAD.my, budget: 0 },
+      }
+      expect(validateClientGameState(payload).ok).toBe(true)
+    })
+
+    it('accepts initial budget=5000', () => {
+      expect(validateClientGameState(VALID_PAYLOAD).ok).toBe(true) // already 5000
+    })
+
+    it('accepts large budget values', () => {
+      const payload = {
+        ...VALID_PAYLOAD,
+        my: { ...VALID_PAYLOAD.my, budget: 99999 },
+      }
+      expect(validateClientGameState(payload).ok).toBe(true)
+    })
+  })
+
+  // --------------------------------------------------------
+  // Field structure: slots count
+  // --------------------------------------------------------
+  describe('field slot structure', () => {
+    it('accepts exactly 3 slots per zone', () => {
+      expect(validateClientGameState(VALID_PAYLOAD).ok).toBe(true)
+    })
+
+    it('accepts field with occupied resource slots', () => {
+      const resource = {
+        instanceId: 'f0',
+        cardId: 101,
+        rank: 'small',
+        instanceFamily: '',
+        currentAV: 500,
+        maxAV: 500,
+        currentTP: 700,
+        maxTP: 700,
+        currentYield: 0,
+        maxYield: 0,
+        damage: 0,
+        attachments: [],
+        temporaryEffects: [],
+        monetizedAmount: 0,
+        hasAttacked: false,
+        effectUsedThisTurn: false,
+        deployedOnTurn: 1,
+        deployOrder: 1,
+        faceDown: false,
+        elasticBonus: 0,
+      }
+      const payload = {
+        ...VALID_PAYLOAD,
+        my: {
+          ...VALID_PAYLOAD.my,
+          field: {
+            frontend: [resource, null, null],
+            backend: [null, null, null],
+            support: [null, null, null],
+          },
+        },
+      }
+      expect(validateClientGameState(payload).ok).toBe(true)
+    })
+
+    it('rejects field with missing frontend', () => {
+      const payload = {
+        ...VALID_PAYLOAD,
+        my: {
+          ...VALID_PAYLOAD.my,
+          field: {
+            backend: [null, null, null],
+            support: [null, null, null],
+          },
+        },
+      }
+      const result = validateClientGameState(payload)
+      expect(result.ok).toBe(false)
+      expect(result.errors.some((e) => e.includes('frontend'))).toBe(true)
+    })
+  })
+
+  // --------------------------------------------------------
+  // available_actions type variants
+  // --------------------------------------------------------
+  describe('available_actions type variants', () => {
+    const ALL_ACTION_TYPES = [
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 1 },
+      { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0'] },
+      { type: 'scale_up', source_instance_id: 'f0', cost: 0, target_rank: 'medium' },
+      { type: 'monetize', source_instance_id: 'b0', remaining_capacity: 500 },
+      { type: 'activate_effect', source_instance_id: 's0', effect_target_type: 'none' },
+      { type: 'set_reactive', source_instance_id: 's1' },
+      { type: 'migrate', source_instance_id: 'f0', valid_targets: ['f1'] },
+      { type: 'discard_hand', hand_instance_id: 'h7' },
+    ]
+
+    it('accepts all action types together', () => {
+      const payload = {
+        ...VALID_PAYLOAD,
+        my: { ...VALID_PAYLOAD.my, available_actions: ALL_ACTION_TYPES },
+      }
+      expect(validateClientGameState(payload).ok).toBe(true)
+    })
+
+    for (const action of ALL_ACTION_TYPES) {
+      it(`accepts single ${action.type} action`, () => {
+        const payload = {
+          ...VALID_PAYLOAD,
+          my: { ...VALID_PAYLOAD.my, available_actions: [action] },
+        }
+        expect(validateClientGameState(payload).ok).toBe(true)
+      })
+    }
+
+    it('rejects action without type field', () => {
+      const payload = {
+        ...VALID_PAYLOAD,
+        my: {
+          ...VALID_PAYLOAD.my,
+          available_actions: [{ hand_instance_id: 'h1' }],
+        },
+      }
+      const result = validateClientGameState(payload)
+      expect(result.ok).toBe(false)
+      expect(result.errors.some((e) => e.includes('type'))).toBe(true)
+    })
+
+    it('accepts empty available_actions array', () => {
+      const payload = {
+        ...VALID_PAYLOAD,
+        my: { ...VALID_PAYLOAD.my, available_actions: [] },
+      }
+      expect(validateClientGameState(payload).ok).toBe(true)
+    })
+  })
+
+  // --------------------------------------------------------
+  // Opponent view: handCount vs hand
+  // --------------------------------------------------------
+  describe('opponent information hiding', () => {
+    it('opponent has handCount (number), not hand (array)', () => {
+      const result = validateClientGameState(VALID_PAYLOAD)
+      expect(result.ok).toBe(true)
+      // Verify opponent structure uses handCount
+      expect(VALID_PAYLOAD.opponent.handCount).toBe(5)
+      expect((VALID_PAYLOAD.opponent as Record<string, unknown>).hand).toBeUndefined()
+    })
+  })
+
+  // --------------------------------------------------------
+  // isMyTurn boolean
+  // --------------------------------------------------------
+  describe('isMyTurn validation', () => {
+    it('accepts isMyTurn=true', () => {
+      expect(validateClientGameState({ ...VALID_PAYLOAD, isMyTurn: true }).ok).toBe(true)
+    })
+
+    it('accepts isMyTurn=false', () => {
+      expect(validateClientGameState({ ...VALID_PAYLOAD, isMyTurn: false }).ok).toBe(true)
+    })
+
+    it('rejects isMyTurn as number', () => {
+      const result = validateClientGameState({ ...VALID_PAYLOAD, isMyTurn: 1 })
+      expect(result.ok).toBe(false)
+      expect(result.errors).toContain('isMyTurn: expected boolean')
+    })
+  })
 })
