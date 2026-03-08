@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react'
 import type { CardDefinition } from '@/types/card'
 import { getFactionDisplay } from '@/lib/factions'
-import { getCardTypeIcon, isDataType } from '@/lib/cardTypes'
+import { isDataType } from '@/lib/cardTypes'
+import { getCardImageUrl } from '@/lib/assets/cardImage'
 import { isResourceType } from '@/generated/constants'
 import { FactionStripe } from './FactionStripe'
 import { mixHexColor, mixBorderColor } from './colorUtils'
@@ -53,16 +54,20 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
 
       {/* Illustration — 50% */}
       <div
-        className="flex items-center justify-center"
+        className="overflow-hidden"
         style={{
           height: '50%',
           minHeight: 0,
           background: `radial-gradient(ellipse at center, ${theme.glow} 0%, transparent 65%)`,
         }}
       >
-        <span style={{ fontSize: 28, filter: `drop-shadow(0 2px 8px ${theme.glow})` }}>
-          {getCardTypeIcon(card.card_type)}
-        </span>
+        <img
+          src={getCardImageUrl(card.card_no)}
+          alt=""
+          className="w-full h-full object-cover"
+          loading="lazy"
+          draggable={false}
+        />
       </div>
 
       {/* Stripe — 1% */}

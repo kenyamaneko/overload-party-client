@@ -2,8 +2,7 @@ import { createElement, useState, useEffect, useCallback, useRef } from 'react'
 import { useGameStore } from '@/stores/gameStore'
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
-import type { ActionPerformedMessage } from '@/types/ws'
-import type { AttackEventData } from '@/generated/eventData'
+import type { ActionPerformedMessage, BattleStartEventData, TurnStartEventData } from '@/types/ws'
 import type { AnimationEvent } from '../components/animations/AnimationLayer'
 import { AttackAnimation } from '../components/animations/AttackAnimation'
 import { DestroyAnimation } from '../components/animations/DestroyAnimation'
@@ -11,18 +10,16 @@ import type { ResourceInstance } from '@/types/game'
 
 /** Animation delay (ms) per action type. */
 const ACTION_DELAYS: Record<string, number> = {
-  play_card: 400,
-  attack: 600,
-  scale_up: 350,
-  activate_effect: 400,
-  monetize: 300,
-  end_phase: 200,
-  discard_hand: 300,
+  play_card: 2000,
+  attack: 2000,
+  scale_up: 2000,
+  activate_effect: 2000,
+  monetize: 2000,
+  end_phase: 2000,
+  discard_hand: 2000,
   battle_start: 3400,
   turn_start: 2100,
 }
-
-let _eventCounter = 0
 
 /**
  * Processes the action_performed queue from gameStore.
@@ -43,6 +40,8 @@ export function useBattleAnimations() {
   const [currentAction, setCurrentAction] = useState<ActionPerformedMessage | null>(null)
   const [shaking, setShaking] = useState(false)
   const processingRef = useRef(false)
+  // モジュールレベルの変数ではなく useRef で管理することで HMR やテストでリセットされる
+  const eventCounterRef = useRef(0)
 
   // Banner state driven by action queue
   const [battleStart, setBattleStart] = useState<{
@@ -105,18 +104,13 @@ export function useBattleAnimations() {
     const delay = ACTION_DELAYS[action.action_type] ?? 500
 
     // ─── Banner events ───
-    // Apply state update immediately for banners so the page transitions
-    // out of SelectingPhase before the banner renders.
+    // Apply state update immediately for banners so the UI updates before the banner renders.
     if (action.action_type === 'battle_start' || action.action_type === 'turn_start') {
       updateGameState(action.state)
     }
 
     if (action.action_type === 'battle_start') {
-      const d = action.action_data as {
-        my_name?: string; my_level?: number
-        opponent_name?: string; opponent_level?: number | null
-        match_type?: string
-      }
+      const d = action.action_data as BattleStartEventData
       setBattleStart({
         myName: d.my_name ?? 'You',
         myLevel: d.my_level ?? 1,
@@ -125,13 +119,13 @@ export function useBattleAnimations() {
         matchType: d.match_type ?? 'npc',
       })
     } else if (action.action_type === 'turn_start') {
-      const d = action.action_data as { turn?: number; is_my_turn?: boolean }
+      const d = action.action_data as TurnStartEventData
       setTurnBanner({ isMyTurn: d.is_my_turn ?? false, turn: d.turn ?? 1 })
     }
 
     // ─── Enqueue visual effects based on action type ───
     if (action.action_type === 'attack') {
-      const data = action.action_data as AttackEventData
+      const data = (action as ActionPerformedMessage<'attack'>).action_data
       const targetId = data.targetId
 
       // Compute damage from state diff
@@ -164,7 +158,7 @@ export function useBattleAnimations() {
       triggerShake(150)
 
       // Attack slash + damage number
-      const atkEventId = `atk-${++_eventCounter}`
+      const atkEventId = `atk-${++eventCounterRef.current}`
       enqueue({
         id: atkEventId,
         type: 'attack',
@@ -185,7 +179,7 @@ export function useBattleAnimations() {
             : null
           const factionInfo = getFactionDisplay(cardDef?.faction ?? 'Neutral')
 
-          const destroyEventId = `destroy-${++_eventCounter}`
+          const destroyEventId = `destroy-${++eventCounterRef.current}`
           enqueue({
             id: destroyEventId,
             type: 'destroy',

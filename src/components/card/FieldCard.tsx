@@ -1,7 +1,8 @@
 import type { ResourceInstance } from '@/types/game'
 import type { CardDefinition } from '@/types/card'
 import type { FactionTheme } from '@/lib/factions'
-import { getCardTypeIcon, isDataType } from '@/lib/cardTypes'
+import { isDataType } from '@/lib/cardTypes'
+import { getCardImageUrl } from '@/lib/assets/cardImage'
 import { FactionStripe } from './FactionStripe'
 import { mixHexColor } from './colorUtils'
 
@@ -46,17 +47,20 @@ export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps)
 
       {/* Illustration — 50% */}
       <div
-        className="flex items-center justify-center"
+        className="overflow-hidden"
         style={{
           height: '50%',
           minHeight: 0,
           background: `radial-gradient(ellipse at center, ${theme.glow} 0%, transparent 65%)`,
-          fontSize: 'calc(var(--gw) * 0.04)',
         }}
       >
-        <span style={{ filter: `drop-shadow(0 2px 8px ${theme.glow})` }}>
-          {getCardTypeIcon(cardDef?.card_type ?? 'Compute')}
-        </span>
+        <img
+          src={getCardImageUrl(resource.cardId)}
+          alt=""
+          className="w-full h-full object-cover"
+          loading="lazy"
+          draggable={false}
+        />
       </div>
 
       {/* Stripe — 1% */}

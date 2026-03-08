@@ -1,14 +1,8 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState } from 'react'
+import { getStampImageUrl } from '@/lib/assets/cardImage'
 
-const stamps = [
-  { no: 1, label: 'Nice!' },
-  { no: 2, label: 'GG' },
-  { no: 3, label: 'Wait...' },
-  { no: 4, label: 'Wow' },
-  { no: 5, label: 'Thanks' },
-  { no: 6, label: 'Oops' },
-]
+const STAMP_NOS = [1, 2, 3, 4, 5, 6]
 
 interface StampPaletteProps {
   onSend: (stampNo: number) => void
@@ -32,18 +26,24 @@ export function StampPalette({ onSend }: StampPaletteProps) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="absolute bottom-full mb-2 right-0 bg-op-bg-darker border border-op-primary/20 rounded-lg p-2 grid grid-cols-3 gap-1 min-w-[180px]"
+            className="absolute bottom-full mb-2 right-0 bg-op-bg-darker border border-op-primary/20 rounded-lg p-2 grid grid-cols-3 gap-1"
           >
-            {stamps.map((stamp) => (
+            {STAMP_NOS.map((no) => (
               <button
-                key={stamp.no}
+                key={no}
                 onClick={() => {
-                  onSend(stamp.no)
+                  onSend(no)
                   setIsOpen(false)
                 }}
-                className="text-xs text-op-text px-2 py-1.5 rounded hover:bg-op-primary/10 transition-colors"
+                className="rounded hover:bg-op-primary/10 active:scale-95 transition-all"
               >
-                {stamp.label}
+                <img
+                  src={getStampImageUrl(no)}
+                  alt={`stamp ${no}`}
+                  className="w-14 h-14 object-contain"
+                  loading="lazy"
+                  draggable={false}
+                />
               </button>
             ))}
           </motion.div>

@@ -31,6 +31,10 @@ async function request<T>(
     clearTimeout(timer)
 
     if (!res.ok) {
+      // 401 はトークン失効を意味するため、ユーザー情報をクリアしてログアウト状態へ遷移させる
+      if (res.status === 401) {
+        useAuthStore.getState().clearUser()
+      }
       return { ok: false, error: `HTTP ${res.status}`, status: res.status }
     }
     const data = (await res.json()) as T

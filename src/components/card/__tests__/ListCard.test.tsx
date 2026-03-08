@@ -29,7 +29,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/cardTypes')>()
   return {
     ...actual,
-    getCardTypeIcon: () => '🖥️',
+    // getCardTypeIcon no longer used - illustration is now an <img>
   }
 })
 
@@ -67,9 +67,10 @@ describe('ListCard', () => {
     expect(screen.getByText('#7')).toBeInTheDocument()
   })
 
-  it('renders card type icon', () => {
-    render(<ListCard card={makeCard()} />)
-    expect(screen.getByText('🖥️')).toBeInTheDocument()
+  it('renders card illustration image', () => {
+    const { container } = render(<ListCard card={makeCard()} />)
+    const img = container.querySelector('img')
+    expect(img).toBeInTheDocument()
   })
 
   it('renders stat values for resource type cards', () => {

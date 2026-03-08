@@ -29,7 +29,6 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/cardTypes')>()
   return {
     ...actual,
-    getCardTypeIcon: () => '🖥️',
     getCardTypeBadgeColor: () => '#42a5f5',
   }
 })
@@ -156,9 +155,10 @@ describe('CardDetailView', () => {
     expect(panel?.style.opacity).toBe('0')
   })
 
-  it('renders card type icon', () => {
-    render(<CardDetailView card={makeCard()} />)
-    expect(screen.getByText('🖥️')).toBeInTheDocument()
+  it('renders card illustration image', () => {
+    const { container } = render(<CardDetailView card={makeCard()} />)
+    const img = container.querySelector('img')
+    expect(img).toBeInTheDocument()
   })
 
   it('renders card type badge', () => {

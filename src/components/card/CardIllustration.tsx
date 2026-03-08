@@ -1,30 +1,27 @@
 import type { FactionTheme } from '@/lib/factions'
-import { getCardTypeIcon } from '@/lib/cardTypes'
+import { getCardImageUrl } from '@/lib/assets/cardImage'
 
 interface CardIllustrationProps {
-  cardType: string
+  cardNo: number
   theme: FactionTheme
-  size?: 'sm' | 'md'
 }
 
-export function CardIllustration({ cardType, theme, size = 'md' }: CardIllustrationProps) {
-  const iconSize = size === 'sm' ? 28 : 52
-
+export function CardIllustration({ cardNo, theme }: CardIllustrationProps) {
   return (
     <div
-      className="flex items-center justify-center w-full h-full"
+      className="flex items-center justify-center w-full h-full overflow-hidden"
       style={{
         background: `radial-gradient(ellipse at 50% 60%, ${theme.glow} 0%, transparent 65%)`,
       }}
     >
-      <span
-        style={{
-          fontSize: iconSize,
-          filter: `drop-shadow(0 4px 16px ${theme.glow})`,
-        }}
-      >
-        {getCardTypeIcon(cardType)}
-      </span>
+      <img
+        src={getCardImageUrl(cardNo)}
+        alt=""
+        className="w-full h-full object-cover"
+        style={{ filter: `drop-shadow(0 4px 16px ${theme.glow})` }}
+        loading="lazy"
+        draggable={false}
+      />
     </div>
   )
 }

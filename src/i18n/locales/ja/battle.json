@@ -41,7 +41,7 @@
     "main": "Main",
     "battle": "Battle",
     "end": "End",
-    "selecting": "Selecting"
+    "yield": "Yield"
   },
   "turnBanner": {
     "yourTurn": "あなたのターン",
@@ -53,17 +53,5 @@
   "battleStart": {
     "npcBattle": "NPC BATTLE",
     "pvpMatch": "PVP MATCH"
-  },
-  "selecting": {
-    "title": "STARTING RESOURCE",
-    "waitingForOpponent": "対戦相手を待っています...",
-    "selectCard": "配置するカードを選択",
-    "selectSlot": "スロットを選択してください",
-    "selectFrontend": "フロントエンドのリソースを選択",
-    "selectBackend": "バックエンドのリソースを選択",
-    "frontend": "FRONTEND",
-    "backend": "BACKEND",
-    "cost": "Cost:",
-    "waiting": "待機中..."
   }
 }

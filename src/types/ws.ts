@@ -41,7 +41,6 @@ export type ClientMessageType =
   | 'matchmaking_cancel'
   | 'npc_battle_start'
   | 'game_enter'
-  | 'select_starters'
   | 'game_action'
   | 'use_stamp'
   | 'ping'
@@ -53,14 +52,6 @@ export interface MatchmakingStartPayload {
 export interface GameEnterPayload {
   game_id: string
   deck_id: number
-}
-
-export interface SelectStartersPayload {
-  game_id: string
-  frontend_card_no: number
-  backend_card_no: number
-  frontend_choice_data?: { option: string }
-  backend_choice_data?: { option: string }
 }
 
 export interface GameActionPayload {
@@ -130,6 +121,21 @@ export interface ActionPerformedMessage<T extends string = string> {
   action_type: T
   action_data: T extends keyof EventDataMap ? EventDataMap[T] : Record<string, unknown>
   state: ClientGameState
+}
+
+/** battle_start アクションのデータ (EventDataMap に含まれないゲームフロー系イベント) */
+export interface BattleStartEventData {
+  my_name?: string
+  my_level?: number
+  opponent_name?: string
+  opponent_level?: number | null
+  match_type?: string
+}
+
+/** turn_start アクションのデータ */
+export interface TurnStartEventData {
+  turn?: number
+  is_my_turn?: boolean
 }
 
 export interface NPCBattleCreatedMessage {

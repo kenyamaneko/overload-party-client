@@ -24,7 +24,6 @@ vi.mock('react-i18next', () => ({
         'phase.main': 'Main',
         'phase.battle': 'Battle',
         'phase.end': 'End',
-        'phase.selecting': 'Selecting',
         'battleStart.npcBattle': 'NPC Battle',
         'battleStart.pvpMatch': 'PvP Match',
         'common:cancel': 'Cancel',
@@ -47,10 +46,6 @@ vi.mock('@/lib/ws', () => ({
 // ---------------------------------------------------------------------------
 // Mock child components that are not under test
 // ---------------------------------------------------------------------------
-vi.mock('../SelectingPhase', () => ({
-  SelectingPhase: () => <div data-testid="selecting-phase">SelectingPhase</div>,
-}))
-
 vi.mock('../animations/AnimationLayer', () => ({
   AnimationLayer: () => null,
 }))
@@ -258,6 +253,7 @@ function makeResource(
     currentYield: 0, maxYield: 0, damage: 0,
     attachments: [], temporaryEffects: [], monetizedAmount: 0,
     hasAttacked: false, effectUsedThisTurn: false, deployedOnTurn: 1, deployOrder: 1,
+    faceDown: false, elasticBonus: 0,
   }
 }
 
@@ -274,9 +270,9 @@ function fullOpponentField(): OpponentField {
     frontend: [makeResource('opp_f0', 150), makeResource('opp_f1', 150), makeResource('opp_f2', 150)],
     backend: [makeResource('opp_b0', 150), makeResource('opp_b1', 150), makeResource('opp_b2', 150)],
     support: [
-      { instanceId: 'opp_s0', cardId: 0, faceUp: false },
-      { instanceId: 'opp_s1', cardId: 0, faceUp: false },
-      { instanceId: 'opp_s2', cardId: 0, faceUp: false },
+      { instanceId: 'opp_s0', cardId: 0, faceDown: true },
+      { instanceId: 'opp_s1', cardId: 0, faceDown: true },
+      { instanceId: 'opp_s2', cardId: 0, faceDown: true },
     ],
   }
 }

@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
-import type { CardPosition } from '@/types/ws'
+import type { CardPosition, DVDistribution } from '@/types/ws'
 import type { GameActionType, Rank } from '@/generated/constants'
 
 /** Hook providing game action helpers (delegates to WS client) */
@@ -37,9 +37,44 @@ export function useBattleActions() {
     [sendAction],
   )
 
+  const distributeYield = useCallback(
+    (distributions: DVDistribution[]) => {
+      sendAction('distribute_yield', { distributions })
+    },
+    [sendAction],
+  )
+
+  const discardHand = useCallback(
+    (cardInstanceIds: string[]) => {
+      sendAction('discard_hand', { cardInstanceIds })
+    },
+    [sendAction],
+  )
+
+  const activateEffect = useCallback(
+    (instanceId: string, targetInstanceId?: string) => {
+      sendAction('activate_effect', { instanceId, targetInstanceId })
+    },
+    [sendAction],
+  )
+
+  const setReactive = useCallback(
+    (instanceId: string) => {
+      sendAction('set_reactive', { instanceId })
+    },
+    [sendAction],
+  )
+
+  const migrate = useCallback(
+    (sourceInstanceId: string, targetInstanceId: string) => {
+      sendAction('migrate', { sourceInstanceId, targetInstanceId })
+    },
+    [sendAction],
+  )
+
   const endPhase = useCallback(() => {
     sendAction('end_phase', {})
   }, [sendAction])
 
-  return { playCard, attack, scaleUp, endPhase }
+  return { playCard, attack, scaleUp, distributeYield, discardHand, activateEffect, setReactive, migrate, endPhase }
 }

@@ -42,11 +42,13 @@ function makeResource(
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
+    faceDown: false,
+    elasticBonus: 0,
   }
 }
 
-function makeSupport(id: string, cardId: number, faceUp: boolean): SupportInstance {
-  return { instanceId: id, cardId, faceUp, deployOrder: 1, effectUsedThisTurn: false }
+function makeSupport(id: string, cardId: number, faceDown: boolean): SupportInstance {
+  return { instanceId: id, cardId, faceDown, deployOrder: 1, effectUsedThisTurn: false }
 }
 
 function makeOpponent(hasField: boolean): OpponentView {
@@ -54,7 +56,7 @@ function makeOpponent(hasField: boolean): OpponentView {
     ? {
         frontend: [makeResource('of0', 150, 'small', 600, 600, 0, 0, 0, 0, 250), null, null],
         backend: [makeResource('ob0', 260, 'small', 350, 350, 180, 180, 120, 120, 0), null, null],
-        support: [{ instanceId: 'os0', cardId: 0, faceUp: false }, null, null],
+        support: [{ instanceId: 'os0', cardId: 0, faceDown: true }, null, null],
       }
     : { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] }
 
@@ -67,37 +69,11 @@ function makeOpponent(hasField: boolean): OpponentView {
     handCount: 3,
     repoCount: 22,
     trashCount: 1,
+    trash: [],
   }
 }
 
 export const mockStates = {
-  selectingPhase(): ClientGameState {
-    return {
-      gameId: 'mock-game-001',
-      currentTurn: 0,
-      currentPhase: 'selecting',
-      activePlayer: 1,
-      isMyTurn: true,
-      my: {
-        playerNum: 1,
-        budget: 5000,
-        insightPool: 0,
-        timeBank: 480,
-        field: { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] },
-        hand: [
-          makeHandCard('h1', 101),
-          makeHandCard('h2', 205),
-          makeHandCard('h3', 302),
-          makeHandCard('h4', 110),
-          makeHandCard('h5', 220),
-        ],
-        repoCount: 23,
-        trashCount: 0,
-      },
-      opponent: makeOpponent(false),
-    }
-  },
-
   mainPhaseMyTurn(): ClientGameState {
     return {
       gameId: 'mock-game-001',
@@ -127,6 +103,7 @@ export const mockStates = {
         ],
         repoCount: 21,
         trashCount: 2,
+        trash: [],
       },
       opponent: makeOpponent(true),
     }
@@ -156,6 +133,7 @@ export const mockStates = {
         hand: [makeHandCard('h1', 115), makeHandCard('h2', 210)],
         repoCount: 21,
         trashCount: 2,
+        trash: [],
       },
       opponent: makeOpponent(true),
     }

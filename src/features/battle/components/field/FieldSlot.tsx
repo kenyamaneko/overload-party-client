@@ -60,7 +60,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
     const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
 
     // Face-down: show CardBack
-    if (!sup.faceUp) {
+    if (sup.faceDown) {
       return (
         <div
           className="relative cursor-pointer active:scale-95 transition-transform"
@@ -300,7 +300,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
             color: attachCount >= MAX_ATTACHMENTS ? '#ff9100' : '#64b5f6',
           }}
         >
-          {attachCount}
+          {attachCount}/{MAX_ATTACHMENTS}
         </div>
       )}
 

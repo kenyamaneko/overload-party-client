@@ -24,7 +24,8 @@ export type AvailableAction =
   | { type: 'monetize'; source_instance_id: string; remaining_capacity: number }
   | { type: 'activate_effect'; source_instance_id: string; valid_targets?: string[]; effect_target_type: string }
   | { type: 'set_reactive'; source_instance_id: string }
-  | { type: 'select_starter'; card_id: number; valid_zones: string[]; choice_options?: string[] }
+  | { type: 'migrate'; source_instance_id: string; valid_targets: string[] }
+  | { type: 'discard_hand'; hand_instance_id: string }
 
 export interface TurnControls {
   can_end_phase: boolean
@@ -87,12 +88,14 @@ export interface ResourceInstance {
   effectUsedThisTurn: boolean
   deployedOnTurn: number
   deployOrder: number
+  faceDown: boolean
+  elasticBonus: number
 }
 
 export interface SupportInstance {
   instanceId: string
   cardId: number
-  faceUp: boolean
+  faceDown: boolean
   deployOrder: number
   effectUsedThisTurn: boolean
 }
@@ -100,7 +103,7 @@ export interface SupportInstance {
 export interface HiddenSupportInstance {
   instanceId: string
   cardId: number // 0 if face-down
-  faceUp: boolean
+  faceDown: boolean
 }
 
 export interface HandCard {

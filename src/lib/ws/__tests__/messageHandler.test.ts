@@ -33,6 +33,7 @@ const mockGameState: ClientGameState = {
     hand: [],
     repoCount: 23,
     trashCount: 0,
+    trash: [],
   },
   opponent: {
     playerNum: 2,
@@ -47,6 +48,7 @@ const mockGameState: ClientGameState = {
     handCount: 5,
     repoCount: 23,
     trashCount: 0,
+    trash: [],
   },
 }
 

@@ -77,7 +77,7 @@ function makeSupport(instanceId: string): SupportInstance {
   return {
     instanceId,
     cardId: 300,
-    faceUp: false,
+    faceDown: true,
     deployOrder: 1,
     effectUsedThisTurn: false,
   }
@@ -324,8 +324,8 @@ describe('FieldSlot', () => {
   describe('flipping animation', () => {
     it('renders 3D flip container for support card when flipping=true', () => {
       const sup = makeSupport('sup-1')
-      // faceUp = true to see the flip animation
-      sup.faceUp = true
+      // faceDown = false to see the flip animation
+      sup.faceDown = false
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} flipping />,
       )
@@ -336,7 +336,7 @@ describe('FieldSlot', () => {
 
     it('renders card-flip-back and card-flip-front animations when flipping', () => {
       const sup = makeSupport('sup-1')
-      sup.faceUp = true
+      sup.faceDown = false
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} flipping />,
       )
@@ -348,7 +348,7 @@ describe('FieldSlot', () => {
 
     it('does not render flip animation when flipping=false', () => {
       const sup = makeSupport('sup-1')
-      sup.faceUp = true
+      sup.faceDown = false
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} />,
       )
@@ -396,7 +396,7 @@ describe('FieldSlot', () => {
       )
       const badge = container.querySelector('[data-testid="attach-badge"]') as HTMLElement
       expect(badge).toBeInTheDocument()
-      expect(badge.textContent).toBe('1')
+      expect(badge.textContent).toBe('1/2')
       // Blue color for partial (< MAX_ATTACHMENTS)
       expect(badge.style.color).toBe('rgb(100, 181, 246)')
     })
@@ -412,7 +412,7 @@ describe('FieldSlot', () => {
       )
       const badge = container.querySelector('[data-testid="attach-badge"]') as HTMLElement
       expect(badge).toBeInTheDocument()
-      expect(badge.textContent).toBe('2')
+      expect(badge.textContent).toBe('2/2')
       // Orange color when at max
       expect(badge.style.color).toBe('rgb(255, 145, 0)')
     })

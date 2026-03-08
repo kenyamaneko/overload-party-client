@@ -49,7 +49,6 @@ export interface WSClient {
   sendMatchmakingCancel: () => void
   sendNPCBattleStart: (deckId: number, npcFaction: string) => void
   sendGameEnter: (gameId: string, deckId: number) => void
-  sendSelectStarters: (gameId: string, frontendCardNo: number, backendCardNo: number, frontendChoiceData?: { option: string }, backendChoiceData?: { option: string }) => void
   sendGameAction: (gameId: string, actionType: string, data?: unknown) => void
   sendStamp: (gameId: string, stampNo: number) => void
   sendPing: () => void
@@ -81,10 +80,10 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     reconnecting: new Set(),
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function emit<E extends EventName>(event: E, ...args: any[]) {
-    const set = listeners[event] as Set<(...a: unknown[]) => void>
-    set.forEach((fn) => fn(...args))
+  function emit<E extends EventName>(event: E, ...args: Parameters<WSEventMap[E]>) {
+    ;(listeners[event] as Set<WSEventMap[E]>).forEach((fn) =>
+      (fn as (...a: Parameters<WSEventMap[E]>) => void)(...args),
+    )
   }
 
   // --- Connection ---
@@ -257,14 +256,6 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     sendMatchmakingCancel: () => send('matchmaking_cancel'),
     sendNPCBattleStart: (deckId, npcFaction) => send('npc_battle_start', { deck_id: deckId, npc_faction: npcFaction }),
     sendGameEnter: (gameId, deckId) => send('game_enter', { game_id: gameId, deck_id: deckId }),
-    sendSelectStarters: (gameId, frontendCardNo, backendCardNo, frontendChoiceData, backendChoiceData) =>
-      send('select_starters', {
-        game_id: gameId,
-        frontend_card_no: frontendCardNo,
-        backend_card_no: backendCardNo,
-        ...(frontendChoiceData && { frontend_choice_data: frontendChoiceData }),
-        ...(backendChoiceData && { backend_choice_data: backendChoiceData }),
-      }),
     sendGameAction: (gameId, actionType, data) =>
       send('game_action', { game_id: gameId, action_type: actionType, data: data ?? {} }),
     sendStamp: (gameId, stampNo) =>

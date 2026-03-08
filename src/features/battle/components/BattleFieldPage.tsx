@@ -7,11 +7,11 @@ import { useBattleAnimations } from '../hooks/useBattleAnimations'
 import { usePlacedCards } from '../hooks/usePlacedCards'
 import { useFlippedCards } from '../hooks/useFlippedCards'
 import { useDrawAnimation } from '../hooks/useDrawAnimation'
+import { useAttackSelection } from '../hooks/useAttackSelection'
 import { FieldLayout } from './field/FieldLayout'
 import { HandArea } from './hand/HandArea'
 import { OpponentHand } from './hand/OpponentHand'
 import { StampPalette } from './stamps/StampPalette'
-import { SelectingPhase } from './SelectingPhase'
 import { AnimationLayer } from './animations/AnimationLayer'
 import { DrawOverlay } from './animations/DrawOverlay'
 import { TurnBanner } from './animations/TurnBanner'
@@ -20,11 +20,13 @@ import { BattleStartBanner } from './animations/BattleStartBanner'
 import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
 import { CardDetailView } from '@/components/card/CardDetailView'
 import { useCardStore } from '@/stores/cardStore'
+import { getZoneSlots } from '@/lib/battle/fieldUtils'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
 import type { GamePhase } from '@/generated/constants'
 import type { Zone } from '@/types/game'
+import type { CardDefinition } from '@/types/card'
 
 /**
  * Area ratios (total = 100):
@@ -63,11 +65,10 @@ export function BattleFieldPage() {
     main: t('phase.main'),
     battle: t('phase.battle'),
     end: t('phase.end'),
-    selecting: t('phase.selecting'),
   }
 
   /** Phase progression order for the dot indicator */
-  const PHASE_ORDER: GamePhase[] = ['draw', 'main', 'battle', 'end']
+  const PHASE_ORDER: GamePhase[] = ['draw', 'yield', 'main', 'battle', 'end']
   const currentPhaseIdx = PHASE_ORDER.indexOf(currentPhase as GamePhase)
 
   const { playCard, attack, endPhase } = useBattleActions()
@@ -117,7 +118,7 @@ export function BattleFieldPage() {
   // Detect card draws
   const { isDrawing, drawCount } = useDrawAnimation(myHand.length)
 
-  // Bug 2 fix: Use server's available_actions to determine attackable cards
+  // サーバーの available_actions を元に攻撃可能なカードの instanceId セットを算出
   const attackableIds = useMemo<Set<string>>(() => {
     if (currentPhase !== 'battle' || !isMyTurn || isAnimating) return new Set()
     const ids = new Set<string>()
@@ -127,17 +128,26 @@ export function BattleFieldPage() {
     return ids
   }, [currentPhase, isMyTurn, isAnimating, actions])
 
-  // Bug 3: Attack selection state
-  const [selectedAttackerId, setSelectedAttackerId] = useState<string | null>(null)
-  const [attackTargetIds, setAttackTargetIds] = useState<Set<string>>(new Set())
+  const {
+    selectedAttackerId,
+    attackTargetIds,
+    handleMyFieldClick,
+    handleOpponentFieldClick,
+    clearAttackSelection,
+  } = useAttackSelection({
+    currentPhase,
+    currentTurn,
+    isMyTurn,
+    isAnimating,
+    myField,
+    opponentField,
+    attackableIds,
+    canAttackWith,
+    attack,
+  })
 
-  // Clear attack selection when phase changes or turn changes
-  useEffect(() => {
-    setSelectedAttackerId(null)
-    setAttackTargetIds(new Set())
-  }, [currentPhase, currentTurn, isMyTurn])
-
-  // Bug 1: skipBattle flag — auto-send endPhase when entering battle phase
+  // メインフェーズでバトルフェーズをスキップする場合のフラグ。
+  // "ターン終了" を押した際に main → battle → end と2回 endPhase を自動送信するために使用。
   const [skipBattle, setSkipBattle] = useState(false)
 
   useEffect(() => {
@@ -179,9 +189,7 @@ export function BattleFieldPage() {
   const handleCardSelect = useCallback((instanceId: string) => {
     const next = selectedCardId === instanceId ? null : instanceId
     setSelectedCardId(next)
-    // Clear attack selection when selecting a hand card
-    setSelectedAttackerId(null)
-    setAttackTargetIds(new Set())
+    clearAttackSelection()
 
     // If selecting an Attachment card, show valid targets on own field
     if (next) {
@@ -192,7 +200,7 @@ export function BattleFieldPage() {
       }
     }
     setAttachTargetIds(new Set())
-  }, [selectedCardId, canPlayCard])
+  }, [selectedCardId, canPlayCard, clearAttackSelection])
 
   // Deploy choice dialog state (for cards with choice_options like cache cards)
   const [pendingDeploy, setPendingDeploy] = useState<{
@@ -253,57 +261,13 @@ export function BattleFieldPage() {
     [pendingDeploy, playCard],
   )
 
-  // Bug 3: Handle clicking own field card during battle phase (select attacker)
-  const handleMyFieldClick = useCallback(
-    (zone: string, index: number) => {
-      if (currentPhase !== 'battle' || !isMyTurn || isAnimating || !myField) return
-
-      const zoneSlots = zone === 'frontend' ? myField.frontend : zone === 'backend' ? myField.backend : myField.support
-      const slot = zoneSlots[index]
-      if (!slot) return
-
-      const instanceId = slot.instanceId
-      if (!attackableIds.has(instanceId)) return
-
-      // Toggle: deselect if already selected
-      if (selectedAttackerId === instanceId) {
-        setSelectedAttackerId(null)
-        setAttackTargetIds(new Set())
-        return
-      }
-
-      // Select attacker and show valid targets
-      const targets = canAttackWith(instanceId)
-      setSelectedAttackerId(instanceId)
-      setAttackTargetIds(new Set(targets))
-    },
-    [currentPhase, isMyTurn, isAnimating, myField, attackableIds, selectedAttackerId, canAttackWith],
-  )
-
-  // Bug 3: Handle clicking opponent field card (select target & execute attack)
-  const handleOpponentFieldClick = useCallback(
-    (zone: string, index: number) => {
-      if (!selectedAttackerId || !opponentField) return
-
-      const zoneSlots = zone === 'frontend' ? opponentField.frontend : zone === 'backend' ? opponentField.backend : opponentField.support
-      const slot = zoneSlots[index]
-      if (!slot || !attackTargetIds.has(slot.instanceId)) return
-
-      // Execute attack
-      attack(selectedAttackerId, slot.instanceId)
-      setSelectedAttackerId(null)
-      setAttackTargetIds(new Set())
-    },
-    [selectedAttackerId, attackTargetIds, opponentField, attack],
-  )
-
   // Attachment: click a valid target resource to attach the selected card
   const handleAttachTarget = useCallback(
     (zone: string, index: number) => {
       if (!selectedCardId || !myField) return
-      const zoneSlots = zone === 'frontend' ? myField.frontend : zone === 'backend' ? myField.backend : null
-      if (!zoneSlots) return
-      const slot = zoneSlots[index]
+      // Attachment は frontend/backend のみ対象 (support は対象外)
+      if (zone === 'support') return
+      const slot = getZoneSlots(myField, zone)[index]
       if (!slot || !attachTargetIds.has(slot.instanceId)) return
 
       playCard(selectedCardId, { zone: zone as Zone, index }, slot.instanceId)
@@ -327,7 +291,7 @@ export function BattleFieldPage() {
     [currentPhase, handleMyFieldClick, handleSlotClick, handleAttachTarget, attachTargetIds],
   )
 
-  // Bug 1: "End Turn" with confirmation dialog and skipBattle flag
+  // "ターン終了" ボタンは確認ダイアログを経由して skipBattle フラグを立てる
   const [showSkipDialog, setShowSkipDialog] = useState(false)
 
   const handleEndTurn = useCallback(() => {
@@ -340,17 +304,16 @@ export function BattleFieldPage() {
     endPhase()
   }, [endPhase])
 
-  // Deselect on background tap
+  // 背景タップで全選択状態をリセット
   const handleBackgroundClick = useCallback(() => {
     setSelectedCardId(null)
-    setSelectedAttackerId(null)
-    setAttackTargetIds(new Set())
+    clearAttackSelection()
     setAttachTargetIds(new Set())
-  }, [])
+  }, [clearAttackSelection])
 
   if (!gameState) {
     return (
-      <div className="h-full flex items-center justify-center" style={{ background: '#141824' }}>
+      <div className="h-full flex items-center justify-center" style={{ background: 'var(--color-battle-bg-loading)' }}>
         <p style={{ color: 'rgba(0,200,255,0.4)', fontFamily: 'monospace', letterSpacing: '2px', fontSize: 'calc(var(--gw) * 0.035)' }}>
           {t('field.loading')}
         </p>
@@ -358,17 +321,12 @@ export function BattleFieldPage() {
     )
   }
 
-  // Selecting phase: show starting resource selection screen
-  if (currentPhase === 'selecting') {
-    return <SelectingPhase />
-  }
-
   // Compute selected attacker's highlight set for my field
   const myFieldSelectedIds = selectedAttackerId ? new Set([selectedAttackerId]) : undefined
 
   return (
     <ScreenShake active={shaking}>
-      <div className="h-full flex flex-col overflow-hidden relative" style={{ background: '#1a1c28' }} onClick={handleBackgroundClick}>
+      <div className="h-full flex flex-col overflow-hidden relative" style={{ background: 'var(--color-battle-bg)' }} onClick={handleBackgroundClick}>
         {/* Nebula background layer 1 */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -415,7 +373,7 @@ export function BattleFieldPage() {
               repoCount={opponentRepoCount}
               label={t('field.opponent')}
               budget={opponentBudget}
-              dv={opponentInsight}
+              insight={opponentInsight}
               attackableIds={attackTargetIds}
               onSlotClick={handleOpponentFieldClick}
               onCardLongPress={handleFieldCardLongPress}
@@ -430,8 +388,8 @@ export function BattleFieldPage() {
             flex: '7 0 0%',
             margin: '0 calc(var(--gw) * 0.04)',
             padding: '0 calc(var(--gw) * 0.02)',
-            borderTop: '1px solid rgba(53,55,80,0.6)',
-            borderBottom: '1px solid rgba(53,55,80,0.6)',
+            borderTop: '1px solid var(--color-battle-separator)',
+            borderBottom: '1px solid var(--color-battle-separator)',
           }}
           onClick={(e) => e.stopPropagation()}
         >
@@ -480,7 +438,7 @@ export function BattleFieldPage() {
                     style={{
                       gap: 'calc(var(--gw) * 0.012)',
                       padding: 'calc(var(--gw) * 0.01) calc(var(--gw) * 0.025)',
-                      background: '#222432',
+                      background: 'var(--color-battle-button-bg)',
                       border: '1px solid rgba(239,83,80,0.35)',
                       borderRadius: 'calc(var(--gw) * 0.012)',
                       fontSize: 'calc(var(--gw) * 0.025)',
@@ -497,7 +455,7 @@ export function BattleFieldPage() {
                     style={{
                       gap: 'calc(var(--gw) * 0.012)',
                       padding: 'calc(var(--gw) * 0.01) calc(var(--gw) * 0.025)',
-                      background: '#222432',
+                      background: 'var(--color-battle-button-bg)',
                       border: '1px solid rgba(100,181,246,0.25)',
                       borderRadius: 'calc(var(--gw) * 0.012)',
                       fontSize: 'calc(var(--gw) * 0.025)',
@@ -546,7 +504,7 @@ export function BattleFieldPage() {
               repoCount={myRepoCount}
               label={t('field.you')}
               budget={myBudget}
-              dv={myInsight}
+              insight={myInsight}
               stampContent={<StampPalette onSend={(no) => console.log(`Stamp: ${no}`)} />}
               highlightZones={highlightZones}
               placedInstanceId={placedInstanceId}
@@ -622,46 +580,61 @@ export function BattleFieldPage() {
         </GlassDialog>
 
         {/* Card detail modal (long-press) */}
-        {detailCardId != null && (() => {
-          const cardDef = allCards.find((c) => c.card_no === detailCardId)
-          if (!cardDef) return null
-          return (
-            <div
-              className="fixed inset-0 z-[90] flex items-center justify-center"
-              onClick={() => setDetailCardId(null)}
-            >
-              <div className="absolute inset-0 bg-black/60" />
-              <div
-                className="relative z-10"
-                style={{ width: 'calc(var(--gw) * 0.55)' }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <CardDetailView card={cardDef} />
-                <button
-                  onClick={() => setDetailCardId(null)}
-                  className="absolute font-mono font-bold"
-                  style={{
-                    top: 'calc(var(--gw) * -0.04)',
-                    right: 'calc(var(--gw) * -0.02)',
-                    fontSize: 'calc(var(--gw) * 0.03)',
-                    color: 'rgba(255,255,255,0.5)',
-                    background: 'rgba(0,0,0,0.5)',
-                    border: '1px solid rgba(255,255,255,0.15)',
-                    borderRadius: '50%',
-                    width: 'calc(var(--gw) * 0.06)',
-                    height: 'calc(var(--gw) * 0.06)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-            </div>
-          )
-        })()}
+        {detailCardId != null && (
+          <CardDetailModal
+            cardId={detailCardId}
+            allCards={allCards}
+            onClose={() => setDetailCardId(null)}
+          />
+        )}
       </div>
     </ScreenShake>
+  )
+}
+
+interface CardDetailModalProps {
+  cardId: number
+  allCards: CardDefinition[]
+  onClose: () => void
+}
+
+function CardDetailModal({ cardId, allCards, onClose }: CardDetailModalProps) {
+  const cardDef = allCards.find((c) => c.card_no === cardId)
+  if (!cardDef) return null
+
+  return (
+    <div
+      className="fixed inset-0 z-[90] flex items-center justify-center"
+      onClick={onClose}
+    >
+      <div className="absolute inset-0 bg-black/60" />
+      <div
+        className="relative z-10"
+        style={{ width: 'calc(var(--gw) * 0.55)' }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <CardDetailView card={cardDef} />
+        <button
+          onClick={onClose}
+          className="absolute font-mono font-bold"
+          style={{
+            top: 'calc(var(--gw) * -0.04)',
+            right: 'calc(var(--gw) * -0.02)',
+            fontSize: 'calc(var(--gw) * 0.03)',
+            color: 'rgba(255,255,255,0.5)',
+            background: 'rgba(0,0,0,0.5)',
+            border: '1px solid rgba(255,255,255,0.15)',
+            borderRadius: '50%',
+            width: 'calc(var(--gw) * 0.06)',
+            height: 'calc(var(--gw) * 0.06)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          ✕
+        </button>
+      </div>
+    </div>
   )
 }

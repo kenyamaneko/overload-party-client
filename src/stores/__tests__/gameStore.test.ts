@@ -120,7 +120,7 @@ describe('gameStore', () => {
   })
 
   it('should not apply when pendingFinalState is null', () => {
-    const initialState = mockStates.selectingPhase()
+    const initialState = mockStates.mainPhaseMyTurn()
     useGameStore.getState().updateGameState(initialState)
     useGameStore.getState().applyPendingState()
     expect(useGameStore.getState().gameState).toEqual(initialState)

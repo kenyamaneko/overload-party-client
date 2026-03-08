@@ -41,7 +41,7 @@
     "main": "Main",
     "battle": "Battle",
     "end": "End",
-    "selecting": "Selecting"
+    "yield": "Yield"
   },
   "turnBanner": {
     "yourTurn": "Your Turn",
@@ -53,17 +53,5 @@
   "battleStart": {
     "npcBattle": "NPC BATTLE",
     "pvpMatch": "PVP MATCH"
-  },
-  "selecting": {
-    "title": "STARTING RESOURCE",
-    "waitingForOpponent": "Waiting for opponent...",
-    "selectCard": "Select a card to place",
-    "selectSlot": "Select a slot to place it",
-    "selectFrontend": "Select a resource for FRONTEND",
-    "selectBackend": "Select a resource for BACKEND",
-    "frontend": "FRONTEND",
-    "backend": "BACKEND",
-    "cost": "Cost:",
-    "waiting": "Waiting..."
   }
 }

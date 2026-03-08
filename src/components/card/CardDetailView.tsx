@@ -56,7 +56,7 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
 
         {/* Illustration — 50% */}
         <div className="relative z-[1]" style={{ height: '50%', minHeight: 0 }}>
-          <CardIllustration cardType={card.card_type} theme={theme} size="md" />
+          <CardIllustration cardNo={card.card_no} theme={theme} />
           {/* Type badge + scalability */}
           <div className="absolute flex items-center" style={{ top: 8, left: 8, gap: 4 }}>
             <CardTypeBadge cardType={card.card_type} size="md" />

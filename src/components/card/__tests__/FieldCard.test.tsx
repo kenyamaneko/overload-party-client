@@ -10,7 +10,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/cardTypes')>()
   return {
     ...actual,
-    getCardTypeIcon: (t: string) => (t === 'Compute' ? '🖥️' : '📦'),
+    // getCardTypeIcon no longer used - illustration is now an <img>
   }
 })
 
@@ -95,11 +95,12 @@ describe('FieldCard', () => {
     expect(screen.getByText('#42')).toBeInTheDocument()
   })
 
-  it('renders card type icon', () => {
-    render(
+  it('renders card illustration image', () => {
+    const { container } = render(
       <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
     )
-    expect(screen.getByText('🖥️')).toBeInTheDocument()
+    const img = container.querySelector('img')
+    expect(img).toBeInTheDocument()
   })
 
   it('displays currentTP value', () => {

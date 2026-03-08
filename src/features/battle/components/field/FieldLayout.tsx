@@ -12,7 +12,7 @@ interface FieldLayoutProps {
   repoCount: number
   label: string
   budget: number
-  dv: number
+  insight: number
   stampContent?: ReactNode
   highlightZones?: Zone[]
   placedInstanceId?: string | null
@@ -39,7 +39,7 @@ interface FieldLayoutProps {
  *   [Trash] | [BE3]  [BE2] [BE1] | [SUP2]
  *   [Deck]  | [FE3]  [FE2] [FE1] | [SUP1]
  */
-export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, budget, dv, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, attackableIds, selectedIds, flippingIds, onSlotClick, onCardLongPress }: FieldLayoutProps) {
+export function FieldLayout({ field, isOpponent = false, trashCount, repoCount, label, budget, insight, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, attackableIds, selectedIds, flippingIds, onSlotClick, onCardLongPress }: FieldLayoutProps) {
   const feSlots = field.frontend
   const beSlots = field.backend
   const supSlots = field.support
@@ -73,7 +73,7 @@ export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, b
 
   const deckCell = <DeckPile key="deck" count={repoCount} />
   const trashCell = <UtilitySlot key="trash" label="TRASH" count={trashCount} />
-  const infoCell = <PlayerInfoCell key="info" label={label} budget={budget} dv={dv} />
+  const infoCell = <PlayerInfoCell key="info" label={label} isOpponent={isOpponent} budget={budget} insight={insight} />
   const stampCell = stampContent
     ? <div key="stamp" style={{ width: 'var(--card-w)', height: 'var(--card-h)' }}>{stampContent}</div>
     : <div key="stamp-empty" style={{ width: 'var(--card-w)', height: 'var(--card-h)' }} />
@@ -118,12 +118,12 @@ export function FieldLayout({ field, isOpponent, trashCount, repoCount, label, b
   )
 }
 
-function PlayerInfoCell({ label, budget, dv }: { label: string; budget: number; dv: number }) {
+function PlayerInfoCell({ label, isOpponent, budget, insight }: { label: string; isOpponent: boolean; budget: number; insight: number }) {
   const style: CSSProperties = {
     // 3 card widths + 2 gaps
     width: 'calc(var(--card-w) * 3 + var(--gw) * 0.02 * 2)',
     height: 'var(--card-h)',
-    borderColor: 'rgba(0,200,255,0.15)',
+    borderColor: 'color-mix(in srgb, var(--color-battle-cyan) 15%, transparent)',
     borderRadius: 'calc(var(--gw) * 0.013)',
     position: 'relative',
     overflow: 'hidden',
@@ -150,7 +150,7 @@ function PlayerInfoCell({ label, budget, dv }: { label: string; budget: number; 
         }}
       >
         <span style={{ fontSize: 'calc(var(--gw) * 0.042)' }}>
-          {label === 'YOU' ? '👤' : '👾'}
+          {isOpponent ? '👾' : '👤'}
         </span>
       </div>
       {/* Name + stats */}
@@ -168,7 +168,7 @@ function PlayerInfoCell({ label, budget, dv }: { label: string; budget: number; 
           Budget: {budget}
         </span>
         <span className="font-bold" style={{ color: '#21c8f6', fontSize: 'calc(var(--gw) * 0.026)' }}>
-          DV: {dv}
+          Insight: {insight}
         </span>
       </div>
     </div>
@@ -223,8 +223,8 @@ function UtilitySlot({ label, count }: { label: string; count: number }) {
   const style: CSSProperties = {
     width: 'var(--card-w)',
     height: 'var(--card-h)',
-    borderColor: 'rgba(0,200,255,0.2)',
-    background: 'rgba(0,200,255,0.02)',
+    borderColor: 'color-mix(in srgb, var(--color-battle-cyan) 20%, transparent)',
+    background: 'color-mix(in srgb, var(--color-battle-cyan) 2%, transparent)',
     borderRadius: 'calc(var(--gw) * 0.013)',
   }
 

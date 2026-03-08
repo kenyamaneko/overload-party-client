@@ -16,6 +16,13 @@
   --color-faction-tenki: #38bdf8;
   --color-faction-sugar: #a78bfa;
   --color-faction-tuners: #f472b6;
+
+  /* バトルフィールド専用カラー */
+  --color-battle-bg: #1a1c28;
+  --color-battle-bg-loading: #141824;
+  --color-battle-cyan: #00c8ff;
+  --color-battle-separator: rgba(53, 55, 80, 0.6);
+  --color-battle-button-bg: #222432;
 }
 
 * {
