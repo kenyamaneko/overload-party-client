@@ -9,9 +9,18 @@ vi.mock('@/stores/toastStore', () => ({
   showToast: vi.fn(),
 }))
 
+vi.mock('@/lib/audio/audioManager', () => ({
+  playSE: vi.fn(),
+}))
+
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 const { showToast } = vi.mocked(
   await import('@/stores/toastStore'),
+)
+
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+const { playSE } = vi.mocked(
+  await import('@/lib/audio/audioManager'),
 )
 
 const mockGameState: ClientGameState = {
@@ -83,6 +92,17 @@ describe('handleWSMessage', () => {
       expect(state.currentGameId).toBe('game-abc')
       expect(state.isInQueue).toBe(false)
     })
+
+    it('should play match_found SE', () => {
+      const envelope: WSEnvelope = {
+        type: 'match_found',
+        data: { game_id: 'game-abc', player1_id: 'p1', player2_id: 'p2' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(playSE).toHaveBeenCalledWith('match_found')
+    })
   })
 
   describe('game_state (actionQueue empty)', () => {
@@ -143,6 +163,32 @@ describe('handleWSMessage', () => {
         winner_num: 1,
         win_reason: 'budget_zero',
       })
+    })
+
+    it('should play victory SE when player wins', () => {
+      useGameStore.getState().updateGameState(mockGameState)
+
+      const envelope: WSEnvelope = {
+        type: 'game_over',
+        data: { game_id: 'game-abc', winner_num: 1, win_reason: 'budget_zero' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(playSE).toHaveBeenCalledWith('victory')
+    })
+
+    it('should play defeat SE when player loses', () => {
+      useGameStore.getState().updateGameState(mockGameState)
+
+      const envelope: WSEnvelope = {
+        type: 'game_over',
+        data: { game_id: 'game-abc', winner_num: 2, win_reason: 'budget_zero' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(playSE).toHaveBeenCalledWith('defeat')
     })
   })
 

@@ -9,6 +9,16 @@ vi.mock('@/stores/cardStore', () => ({
     selector({ allCards: [] }),
 }))
 
+// Mock audio
+vi.mock('@/lib/audio/audioManager', () => ({
+  playSE: vi.fn(),
+}))
+
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+const { playSE } = vi.mocked(
+  await import('@/lib/audio/audioManager'),
+)
+
 // Mock factions
 vi.mock('@/lib/factions', () => ({
   getFactionDisplay: () => ({
@@ -24,6 +34,7 @@ import { useBattleAnimations } from '../useBattleAnimations'
 describe('useBattleAnimations', () => {
   beforeEach(() => {
     vi.useFakeTimers()
+    vi.clearAllMocks()
     useGameStore.setState({
       currentGameId: null,
       gameState: mockStates.mainPhaseMyTurn(),
@@ -134,6 +145,66 @@ describe('useBattleAnimations', () => {
 
     expect(result.current.isAnimating).toBe(false)
     expect(useGameStore.getState().actionQueue).toHaveLength(0)
+  })
+
+  it('plays SE for play_card action', async () => {
+    renderHook(() => useBattleAnimations())
+
+    const action = {
+      action_type: 'play_card',
+      action_data: { cardInstanceId: 'h1' },
+      state: mockStates.mainPhaseMyTurn(),
+    }
+
+    act(() => {
+      useGameStore.getState().enqueueAction(action)
+    })
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(playSE).toHaveBeenCalledWith('card_play')
+  })
+
+  it('plays SE for attack action', async () => {
+    renderHook(() => useBattleAnimations())
+
+    const action = {
+      action_type: 'attack',
+      action_data: { attackerId: 'f0', targetId: 'opp-f0', damage: 10, destroyed: false },
+      state: mockStates.mainPhaseMyTurn(),
+    }
+
+    act(() => {
+      useGameStore.getState().enqueueAction(action)
+    })
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(playSE).toHaveBeenCalledWith('attack')
+  })
+
+  it('does not play SE for end_phase action', async () => {
+    renderHook(() => useBattleAnimations())
+
+    const action = {
+      action_type: 'end_phase',
+      action_data: {},
+      state: mockStates.mainPhaseMyTurn(),
+    }
+
+    act(() => {
+      useGameStore.getState().enqueueAction(action)
+    })
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(playSE).not.toHaveBeenCalled()
   })
 
   it('applies pending state after all actions are processed', async () => {

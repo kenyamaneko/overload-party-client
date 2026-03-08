@@ -2,11 +2,24 @@ import { createElement, useState, useEffect, useCallback, useRef } from 'react'
 import { useGameStore } from '@/stores/gameStore'
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
+import { playSE } from '@/lib/audio/audioManager'
+import type { SESound } from '@/lib/audio/audioManager'
 import type { ActionPerformedMessage, BattleStartEventData, TurnStartEventData } from '@/types/ws'
 import type { AnimationEvent } from '../components/animations/AnimationLayer'
 import { AttackAnimation } from '../components/animations/AttackAnimation'
 import { DestroyAnimation } from '../components/animations/DestroyAnimation'
 import type { ResourceInstance } from '@/types/game'
+
+/** SE sound per action type (actions not listed here play no SE). */
+const ACTION_SE: Partial<Record<string, SESound>> = {
+  play_card: 'card_play',
+  attack: 'attack',
+  scale_up: 'scale_up',
+  activate_effect: 'activate_effect',
+  monetize: 'monetize',
+  battle_start: 'battle_start',
+  turn_start: 'turn_start',
+}
 
 /** Animation delay (ms) per action type. */
 const ACTION_DELAYS: Record<string, number> = {
@@ -101,6 +114,9 @@ export function useBattleAnimations() {
     setIsAnimating(true)
     setCurrentAction(action)
 
+    const se = ACTION_SE[action.action_type]
+    if (se) playSE(se)
+
     const delay = ACTION_DELAYS[action.action_type] ?? 500
 
     // ─── Banner events ───
@@ -171,6 +187,7 @@ export function useBattleAnimations() {
       // If target was destroyed, queue destroy effect after a small delay
       if (destroyed && targetId) {
         setTimeout(() => {
+          playSE('destroy')
           setDyingIds(new Set([targetId]))
           triggerShake(180)
 

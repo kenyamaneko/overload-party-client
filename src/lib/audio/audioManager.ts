@@ -1,30 +1,28 @@
 import { Howl, Howler } from 'howler'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { getBGMUrl, getSEUrl } from '@/lib/assets/audioUrl'
+import type { BGMTrack, SESound } from '@/lib/assets/audioUrl'
 
-type BGMTrack = 'title' | 'home' | 'battle' | 'result'
-type SESound = 'card_play' | 'attack' | 'destroy' | 'button' | 'level_up' | 'victory' | 'defeat'
-
-// BGM sources (placeholder paths — replace with actual assets)
-const bgmSources: Record<BGMTrack, string> = {
-  title: '/audio/bgm/title.mp3',
-  home: '/audio/bgm/home.mp3',
-  battle: '/audio/bgm/battle.mp3',
-  result: '/audio/bgm/result.mp3',
-}
-
-// SE sources
-const seSources: Record<SESound, string> = {
-  card_play: '/audio/se/card_play.mp3',
-  attack: '/audio/se/attack.mp3',
-  destroy: '/audio/se/destroy.mp3',
-  button: '/audio/se/button.mp3',
-  level_up: '/audio/se/level_up.mp3',
-  victory: '/audio/se/victory.mp3',
-  defeat: '/audio/se/defeat.mp3',
-}
+export type { BGMTrack, SESound }
 
 let currentBGM: Howl | null = null
 let currentBGMTrack: BGMTrack | null = null
+
+// SE のプリロードキャッシュ
+const seCache = new Map<SESound, Howl>()
+
+/** 指定した SE 群を事前にロードする */
+export function preloadSE(sounds: SESound[]) {
+  for (const sound of sounds) {
+    if (seCache.has(sound)) continue
+    const howl = new Howl({
+      src: [getSEUrl(sound)],
+      preload: true,
+      volume: 0, // プリロード用 — 再生時に volume を設定
+    })
+    seCache.set(sound, howl)
+  }
+}
 
 /** Play BGM with crossfade */
 export function playBGM(track: BGMTrack) {
@@ -40,7 +38,7 @@ export function playBGM(track: BGMTrack) {
   }
 
   const bgm = new Howl({
-    src: [bgmSources[track]],
+    src: [getBGMUrl(track)],
     loop: true,
     volume: 0,
     html5: true,
@@ -75,16 +73,20 @@ export function setBGMVolume(volume: number) {
 /** Play a one-shot SE */
 export function playSE(sound: SESound) {
   const volume = useSettingsStore.getState().seVolume
+
+  const cached = seCache.get(sound)
+  if (cached) {
+    cached.volume(volume)
+    cached.play()
+    return
+  }
+
   const se = new Howl({
-    src: [seSources[sound]],
+    src: [getSEUrl(sound)],
     volume,
   })
   se.play()
-}
-
-/** Set global SE volume — no-op: volume is read from settingsStore at play time */
-export function setSEVolume() {
-  // intentionally empty
+  seCache.set(sound, se)
 }
 
 /** Mute/unmute all audio */

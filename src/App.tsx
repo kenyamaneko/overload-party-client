@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { useWSConnection } from '@/hooks/useWSConnection'
+import { useAudio } from '@/hooks/useAudio'
 import { useAuthStore } from '@/stores/authStore'
 import { useAppStore } from '@/stores/appStore'
 import { AppShell, GameScreenContainer, LoadingSpinner, ToastContainer } from '@/components'
@@ -60,6 +61,7 @@ function OnboardingFlow() {
 
 function AppContent() {
   useWSConnection()
+  useAudio()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding)
   const screen = useAppStore((s) => s.screen)

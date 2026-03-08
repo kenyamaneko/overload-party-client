@@ -2,6 +2,7 @@ import type { WSEnvelope } from '@/types/ws'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { showToast } from '@/stores/toastStore'
+import { playSE } from '@/lib/audio/audioManager'
 
 /**
  * WebSocket メッセージを受信して適切な Zustand ストアを更新する。
@@ -21,6 +22,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
   switch (envelope.type) {
     case 'match_found': {
       const msg = envelope.data
+      playSE('match_found')
       useGameStore.getState().setCurrentGameId(msg.game_id)
       useGameStore.getState().setInQueue(false)
       break
@@ -37,9 +39,13 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       break
     }
 
-    case 'game_over':
+    case 'game_over': {
+      const gs = useGameStore.getState().gameState
+      const isWinner = gs && gs.my.playerNum === envelope.data.winner_num
+      playSE(isWinner ? 'victory' : 'defeat')
       useGameStore.getState().setGameOver(envelope.data)
       break
+    }
 
     case 'action_rejected': {
       const msg = envelope.data
