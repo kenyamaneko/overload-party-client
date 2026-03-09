@@ -158,4 +158,6 @@ go run cmd/server/main.go
 - [x] BGM / SE 実装（Howler.js）
 - [x] アセット配信連携（Service Worker キャッシュ）
 - [x] パフォーマンス最適化（React.lazy + コード分割）
+- [ ] チュートリアル
 - [ ] ベータテスト
+- [ ] 本番リリース
