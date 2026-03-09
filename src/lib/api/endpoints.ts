@@ -1,5 +1,6 @@
 import type { HealthResponse, VersionResponse, Player, SelectFactionResponse, BattleLimitResponse, AnnouncementItem, DailyTip, CloudNewsItem } from '@/types/api'
 import type { CardDefinition, OwnedCard, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
+import type { ServerSettings, UpdateSettingsRequest } from '@/types/settings'
 import { apiGet, apiPost, apiPut, apiDelete } from './client'
 
 export const api = {
@@ -21,6 +22,10 @@ export const api = {
   getAnnouncements: () => apiGet<AnnouncementItem[]>('/api/v1/announcements'),
   getDailyTip: () => apiGet<DailyTip>('/api/v1/daily'),
   getCloudNews: () => apiGet<CloudNewsItem[]>('/api/v1/cloud-news'),
+
+  // Settings
+  getSettings: () => apiGet<ServerSettings>('/api/v1/player/settings'),
+  updateSettings: (req: UpdateSettingsRequest) => apiPut<ServerSettings>('/api/v1/player/settings', req),
 
   // Cards
   getAllCards: () => apiGet<CardDefinition[]>('/api/v1/cards'),

@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/stores/authStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 
 const STORAGE_KEY = 'op_dev_auth'
 
@@ -14,6 +15,7 @@ export function devLogin(displayName: string): void {
   const data: DevAuthData = { uid, displayName, token }
   localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   useAuthStore.getState().setUser(uid, token, displayName)
+  useSettingsStore.getState().fetchSettings()
 }
 
 export function devLogout(): void {
@@ -27,6 +29,7 @@ export function restoreDevAuth(): boolean {
   try {
     const data = JSON.parse(raw) as DevAuthData
     useAuthStore.getState().setUser(data.uid, data.token, data.displayName)
+    useSettingsStore.getState().fetchSettings()
     return true
   } catch {
     localStorage.removeItem(STORAGE_KEY)

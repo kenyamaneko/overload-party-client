@@ -28,8 +28,6 @@ import enShop from './locales/en/shop.json'
 import enSettings from './locales/en/settings.json'
 import enStory from './locales/en/story.json'
 
-const storedLang = useSettingsStore.getState().language
-
 i18n.use(initReactI18next).init({
   resources: {
     ja: {
@@ -59,7 +57,9 @@ i18n.use(initReactI18next).init({
       story: enStory,
     },
   },
-  lng: storedLang,
+  // lng はライブラリ初期化用。ユーザー設定のデフォルトではなく、
+  // fetchSettings 完了後に subscribe 経由でサーバーの値に切り替わる。
+  lng: 'ja',
   fallbackLng: 'ja',
   defaultNS: 'common',
   interpolation: {

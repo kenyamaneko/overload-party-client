@@ -1,6 +1,15 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { devLogin, devLogout, restoreDevAuth } from '@/lib/auth/devAuth'
 import { useAuthStore } from '@/stores/authStore'
+import { useSettingsStore } from '@/stores/settingsStore'
+
+// Mock the settings API call so devLogin/restoreDevAuth don't hit the network
+vi.mock('@/lib/api/endpoints', () => ({
+  api: {
+    getSettings: vi.fn().mockResolvedValue({ ok: true, data: null, status: 200 }),
+    updateSettings: vi.fn().mockResolvedValue({ ok: true, data: null, status: 200 }),
+  },
+}))
 
 // Mock localStorage
 const localStorageMock = (() => {
@@ -33,6 +42,13 @@ describe('devAuth', () => {
       'op_dev_auth',
       expect.any(String),
     )
+  })
+
+  it('should trigger fetchSettings on login', () => {
+    const spy = vi.spyOn(useSettingsStore.getState(), 'fetchSettings')
+    devLogin('TestUser')
+    expect(spy).toHaveBeenCalled()
+    spy.mockRestore()
   })
 
   it('should logout and clear authStore', () => {
