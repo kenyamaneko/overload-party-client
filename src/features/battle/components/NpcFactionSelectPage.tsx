@@ -1,52 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useBattleStore } from '@/stores/battleStore'
-import { useGameStore } from '@/stores/gameStore'
-import { wsClient } from '@/lib/ws'
-import type { WSEnvelope } from '@/types/ws'
 import { SELECTABLE_FACTION_LIST } from '@/lib/factions'
 import { FactionCard } from '@/features/navigation/components/FactionCard'
 import { Button } from '@/components'
+import { useNpcBattleStart } from '../hooks/useNpcBattleStart'
 
 export function NpcFactionSelectPage() {
   const { t } = useTranslation('battle')
   const navigate = useNavigate()
-  const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
   const selectedNpcFaction = useBattleStore((s) => s.selectedNpcFaction)
   const setSelectedNpcFaction = useBattleStore((s) => s.setSelectedNpcFaction)
-  const currentGameId = useGameStore((s) => s.currentGameId)
-  const [isStarting, setIsStarting] = useState(false)
-  const waitingForGame = useRef(false)
-
-  // Navigate when npc_battle_created sets currentGameId
-  useEffect(() => {
-    if (waitingForGame.current && currentGameId) {
-      waitingForGame.current = false
-      setIsStarting(false)
-      navigate(`/battle/${currentGameId}`)
-    }
-  }, [currentGameId, navigate])
-
-  // Reset loading state on WS error
-  useEffect(() => {
-    const handler = (envelope: WSEnvelope) => {
-      if (waitingForGame.current && envelope.type === 'error') {
-        waitingForGame.current = false
-        setIsStarting(false)
-      }
-    }
-    wsClient.on('message', handler)
-    return () => wsClient.off('message', handler)
-  }, [])
-
-  function handleStart() {
-    if (!selectedDeckId || !selectedNpcFaction) return
-
-    waitingForGame.current = true
-    setIsStarting(true)
-    wsClient.sendNPCBattleStart(selectedDeckId, selectedNpcFaction)
-  }
+  const { isStarting, start } = useNpcBattleStart()
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
@@ -82,7 +47,7 @@ export function NpcFactionSelectPage() {
           className="w-full"
           disabled={!selectedNpcFaction || isStarting}
           isLoading={isStarting}
-          onClick={handleStart}
+          onClick={start}
         >
           {t('npcFactionSelect.startBattle')}
         </Button>
