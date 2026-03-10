@@ -13,6 +13,7 @@ export interface ClientGameState {
   currentPhase: GamePhase
   activePlayer: number
   isMyTurn: boolean
+  turnStartedAt: string
   my: PlayerView
   opponent: OpponentView
 }
