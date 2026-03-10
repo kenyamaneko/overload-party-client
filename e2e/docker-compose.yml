@@ -1,27 +1,18 @@
 services:
   gateway:
     image: asia-northeast1-docker.pkg.dev/overload-party-shared/overload-party/overload-party-gateway:latest
-    command: ["/local"]
+    platform: linux/amd64
+    entrypoint: ["/app/local"]
     ports:
       - "9001:9001"
     environment:
       BATTLE_SERVER_URL: http://battle:9002
-    healthcheck:
-      test: ["CMD", "wget", "--spider", "-q", "http://localhost:9001/health"]
-      interval: 3s
-      timeout: 3s
-      retries: 10
-
   battle:
     image: asia-northeast1-docker.pkg.dev/overload-party-shared/overload-party/overload-party-battle:latest
+    platform: linux/amd64
     ports:
       - "9002:9002"
     environment:
       BATTLE_MODE: local
       PORT: "9002"
       CARDS_JSON_PATH: /app/data/cards_gen.json
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9002/health"]
-      interval: 3s
-      timeout: 3s
-      retries: 10

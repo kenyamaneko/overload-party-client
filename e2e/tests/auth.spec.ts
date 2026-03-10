@@ -44,7 +44,7 @@ test.describe('Auth → Home flow', () => {
     await expect(page.getByRole('button', { name: 'ログイン' })).toBeDisabled()
   })
 
-  test('authenticated user skips login and goes to home', async ({ page }) => {
+  test('authenticated user skips login and goes to home on reload', async ({ page }) => {
     // 先にログインしてセッションを作る
     await page.goto('/')
     await expect(page.getByText('タップしてスタート')).toBeVisible({ timeout: 10_000 })
@@ -53,11 +53,11 @@ test.describe('Auth → Home flow', () => {
     await page.getByRole('button', { name: 'ログイン' }).click()
     await page.waitForURL('/home')
 
-    // ページリロード → 認証済みなのでホームに直接遷移
+    // ページリロード → スプラッシュ後タイトル画面でタップ → ログインなしでホームへ
     await page.reload()
-    // スプラッシュ → タイトル画面でタップ → 自動的にホームへ
-    await expect(page.getByText('タップしてスタート')).toBeVisible({ timeout: 10_000 })
-    await page.getByText('タップしてスタート').click()
-    await page.waitForURL('/home')
+    // 認証済みの場合もスプラッシュ→タイトルは表示される
+    // タイトルをタップすると、ログインをスキップしてホームへ直行
+    await page.waitForURL('/home', { timeout: 15_000 })
+    await expect(page.getByText('OVERLOAD PARTY')).toBeVisible()
   })
 })

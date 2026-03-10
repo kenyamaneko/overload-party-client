@@ -7,7 +7,7 @@ import { test, expect, type Page } from '@playwright/test'
  * フロー: Home → Battle → Deck Select → NPC Faction → Battle Field
  */
 
-/** Dev Login してホーム画面まで遷移するヘルパー */
+/** Dev Login してホーム画面まで遷移し、WS 接続完了を待つヘルパー */
 async function loginAndGoHome(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem('op_onboarding_complete', 'true')
@@ -17,8 +17,17 @@ async function loginAndGoHome(page: Page) {
   await expect(page.getByText('タップしてスタート')).toBeVisible({ timeout: 10_000 })
   await page.getByText('タップしてスタート').click()
   await page.getByPlaceholder('名前を入力').fill('E2EBattler')
+
+  // WS 接続完了を待つ promise をログインクリック前にセットアップ
+  // （初回 WS は 401 → 自動再接続で数秒かかる場合がある）
+  const wsConnectedPromise = page.waitForEvent('console', {
+    predicate: (msg) => msg.text().includes('[WS] Connected.'),
+    timeout: 15_000,
+  })
+
   await page.getByRole('button', { name: 'ログイン' }).click()
   await page.waitForURL('/home')
+  await wsConnectedPromise
 }
 
 test.describe('NPC Battle flow', () => {
@@ -52,7 +61,7 @@ test.describe('NPC Battle flow', () => {
     await page.getByRole('button', { name: 'バトル開始' }).click()
 
     // バトル画面に遷移: /battle/{gameId} に遷移することを確認
-    await page.waitForURL(/\/battle\/[a-zA-Z0-9-]+/, { timeout: 15_000 })
+    await page.waitForURL(/\/battle\/[0-9a-f]{12,}/, { timeout: 15_000 })
 
     // バトルフィールドが表示される
     await expect(page.getByText('OPPONENT')).toBeVisible({ timeout: 15_000 })
@@ -73,7 +82,7 @@ test.describe('NPC Battle flow', () => {
 
     await page.getByText('SD').first().click()
     await page.getByRole('button', { name: 'バトル開始' }).click()
-    await page.waitForURL(/\/battle\/[a-zA-Z0-9-]+/, { timeout: 15_000 })
+    await page.waitForURL(/\/battle\/[0-9a-f]{12,}/, { timeout: 15_000 })
 
     // フェーズ表示の確認 (Draw, Yield, Main, Battle, End のいずれか)
     await expect(
