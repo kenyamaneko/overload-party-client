@@ -74,14 +74,14 @@ function makeCardDef(overrides?: Partial<CardDefinition>): CardDefinition {
 describe('FieldCard', () => {
   it('renders card name from cardDef', () => {
     render(
-      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SHE" theme={theme} />,
     )
     expect(screen.getByText('TestServer')).toBeInTheDocument()
   })
 
   it('falls back to card ID when cardDef is undefined', () => {
     render(
-      <FieldCard resource={makeResource({ cardId: 99 })} faction="SD" theme={theme} />,
+      <FieldCard resource={makeResource({ cardId: 99 })} faction="SHE" theme={theme} />,
     )
     // #99 appears in both titlebar and name fallback
     const matches = screen.getAllByText('#99')
@@ -90,14 +90,14 @@ describe('FieldCard', () => {
 
   it('renders card number in titlebar', () => {
     render(
-      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SHE" theme={theme} />,
     )
     expect(screen.getByText('#42')).toBeInTheDocument()
   })
 
   it('renders card illustration image', () => {
     const { container } = render(
-      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SHE" theme={theme} />,
     )
     const img = container.querySelector('img')
     expect(img).toBeInTheDocument()
@@ -108,7 +108,7 @@ describe('FieldCard', () => {
       <FieldCard
         cardDef={makeCardDef()}
         resource={makeResource({ currentTP: 350 })}
-        faction="SD"
+        faction="SHE"
         theme={theme}
       />,
     )
@@ -120,7 +120,7 @@ describe('FieldCard', () => {
       <FieldCard
         cardDef={makeCardDef()}
         resource={makeResource({ currentAV: 800 })}
-        faction="SD"
+        faction="SHE"
         theme={theme}
       />,
     )
@@ -129,7 +129,7 @@ describe('FieldCard', () => {
 
   it('renders TP and AV labels', () => {
     render(
-      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SHE" theme={theme} />,
     )
     expect(screen.getByText('TP')).toBeInTheDocument()
     expect(screen.getByText('AV')).toBeInTheDocument()
@@ -140,7 +140,7 @@ describe('FieldCard', () => {
       <FieldCard
         cardDef={makeCardDef()}
         resource={makeResource({ currentAV: 700, maxAV: 1400 })}
-        faction="SD"
+        faction="SHE"
         theme={theme}
       />,
     )
@@ -152,7 +152,7 @@ describe('FieldCard', () => {
 
   it('renders titlebar with window dots', () => {
     const { container } = render(
-      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SD" theme={theme} />,
+      <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SHE" theme={theme} />,
     )
     // 3 macOS dots (red, yellow, green)
     const dots = container.querySelectorAll('span[style*="border-radius: 50%"]')

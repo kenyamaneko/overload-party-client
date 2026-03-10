@@ -31,8 +31,8 @@ describe('FACTION_DISPLAY', () => {
 
 describe('getFactionDisplay', () => {
   it('returns display for known faction', () => {
-    const display = getFactionDisplay('SD')
-    expect(display.name).toBe('SD')
+    const display = getFactionDisplay('SHE')
+    expect(display.name).toBe('SHE')
     expect(display.theme.primary).toBe('#ff9100')
   })
 
@@ -44,7 +44,7 @@ describe('getFactionDisplay', () => {
 
 describe('faction theme colors match spec', () => {
   const SPEC_COLORS: Record<string, { primary: string; bg: string; surface: string }> = {
-    SD: { primary: '#ff9100', bg: '#1a1208', surface: '#151005' },
+    SHE: { primary: '#ff9100', bg: '#1a1208', surface: '#151005' },
     Tenki: { primary: '#2196f3', bg: '#0a1220', surface: '#080e1a' },
     Sugar: { primary: '#4caf50', bg: '#0c1a0e', surface: '#081009' },
     Tuners: { primary: '#ad1457', bg: '#1a080e', surface: '#15050a' },

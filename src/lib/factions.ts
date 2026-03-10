@@ -24,10 +24,10 @@ export interface FactionDisplay {
 }
 
 export const FACTION_DISPLAY: Record<FactionKey, FactionDisplay> = {
-  SD: {
-    name: 'SD',
-    color: 'var(--color-faction-sd)',
-    bgClass: 'bg-faction-sd',
+  SHE: {
+    name: 'SHE',
+    color: 'var(--color-faction-she)',
+    bgClass: 'bg-faction-she',
     gradient: 'linear-gradient(135deg, #1a5276 0%, #0e86d4 50%, #21c8f6 100%)',
     border: 'rgba(33, 200, 246, 0.5)',
     description: 'Those connecting the world through the heat of logistics.',
@@ -53,7 +53,7 @@ export const FACTION_DISPLAY: Record<FactionKey, FactionDisplay> = {
     },
   },
   Sugar: {
-    name: 'しゅがーLab',
+    name: 'しゅがーらぼ',
     color: 'var(--color-faction-sugar)',
     bgClass: 'bg-faction-sugar',
     gradient: 'linear-gradient(135deg, #5b21b6 0%, #8b5cf6 50%, #c084fc 100%)',

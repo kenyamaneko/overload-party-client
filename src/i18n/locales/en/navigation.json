@@ -22,7 +22,7 @@
     "confirmTitle": "Confirm Faction",
     "confirmMessage": "Choose <bold>{{faction}}</bold>? This cannot be changed later.",
     "factionDescription": {
-      "SD": "Those connecting the world through the heat of logistics.",
+      "SHE": "Those connecting the world through the heat of logistics.",
       "Tenki": "Those protecting peace through weather barriers.",
       "Sugar": "Those replacing despair with creative playfulness.",
       "Tuners": "Those moving souls through perfect harmony."

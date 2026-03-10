@@ -22,7 +22,7 @@
     "confirmTitle": "陣営の確定",
     "confirmMessage": "<bold>{{faction}}</bold>を選びますか？あとから変更できません。",
     "factionDescription": {
-      "SD": "物流の熱で世界を繋ぐ者たち。",
+      "SHE": "物流の熱で世界を繋ぐ者たち。",
       "Tenki": "天候の壁で平和を守る者たち。",
       "Sugar": "絶望を創造的な遊び心に変える者たち。",
       "Tuners": "完璧なハーモニーで魂を動かす者たち。"
