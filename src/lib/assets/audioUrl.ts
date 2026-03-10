@@ -14,6 +14,7 @@ export type SESound =
   | 'defeat'
   | 'button'
   | 'match_found'
+  | 'stamp'
 
 export function getBGMUrl(track: BGMTrack): string {
   return `${CDN_BASE}/audio/bgm/${track}.mp3`

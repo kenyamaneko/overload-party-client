@@ -3,6 +3,8 @@ import type { WSEnvelope } from '@/types/ws'
 import type { ClientGameState } from '@/types/game'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
+import { useStampStore } from '@/stores/stampStore'
+import { useAuthStore } from '@/stores/authStore'
 import { handleWSMessage } from '@/lib/ws/messageHandler'
 
 vi.mock('@/stores/toastStore', () => ({
@@ -215,21 +217,69 @@ describe('handleWSMessage', () => {
   })
 
   describe('stamp_used', () => {
-    it('should be a no-op (Phase 4 pending)', () => {
+    beforeEach(() => {
+      useStampStore.getState().clearStamp()
+      useAuthStore.getState().clearUser()
+    })
+
+    it('should show opponent stamp when player_id differs from my uid', () => {
+      useAuthStore.getState().setUser('my-uid', 'token', 'Me')
+
       const envelope: WSEnvelope = {
         type: 'stamp_used',
         data: {
           game_id: 'game-abc',
-          player_id: 'player-1',
+          player_id: 'opponent-uid',
           stamp_no: 3,
         },
       }
 
       handleWSMessage(envelope)
 
-      const gameState = useGameStore.getState()
-      expect(gameState.currentGameId).toBeNull()
-      expect(gameState.gameState).toBeNull()
+      const { activeStamp } = useStampStore.getState()
+      expect(activeStamp).toEqual({
+        stampNo: 3,
+        playerId: 'opponent-uid',
+        isOpponent: true,
+      })
+    })
+
+    it('should show my stamp when player_id matches my uid', () => {
+      useAuthStore.getState().setUser('my-uid', 'token', 'Me')
+
+      const envelope: WSEnvelope = {
+        type: 'stamp_used',
+        data: {
+          game_id: 'game-abc',
+          player_id: 'my-uid',
+          stamp_no: 5,
+        },
+      }
+
+      handleWSMessage(envelope)
+
+      const { activeStamp } = useStampStore.getState()
+      expect(activeStamp).toEqual({
+        stampNo: 5,
+        playerId: 'my-uid',
+        isOpponent: false,
+      })
+    })
+
+    it('should treat stamp as opponent when uid is null', () => {
+      const envelope: WSEnvelope = {
+        type: 'stamp_used',
+        data: {
+          game_id: 'game-abc',
+          player_id: 'someone',
+          stamp_no: 1,
+        },
+      }
+
+      handleWSMessage(envelope)
+
+      const { activeStamp } = useStampStore.getState()
+      expect(activeStamp?.isOpponent).toBe(true)
     })
   })
 

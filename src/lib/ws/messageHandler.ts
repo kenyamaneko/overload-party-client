@@ -1,6 +1,8 @@
 import type { WSEnvelope } from '@/types/ws'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
+import { useStampStore } from '@/stores/stampStore'
+import { useAuthStore } from '@/stores/authStore'
 import { showToast } from '@/stores/toastStore'
 import { playSE } from '@/lib/audio/audioManager'
 
@@ -54,9 +56,16 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       break
     }
 
-    case 'stamp_used':
-      // Phase 4 で実装
+    case 'stamp_used': {
+      const stamp = envelope.data
+      const myUid = useAuthStore.getState().uid
+      useStampStore.getState().showStamp({
+        stampNo: stamp.stamp_no,
+        playerId: stamp.player_id,
+        isOpponent: stamp.player_id !== myUid,
+      })
       break
+    }
 
     case 'error': {
       const err = envelope.data

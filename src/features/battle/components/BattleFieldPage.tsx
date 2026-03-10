@@ -12,6 +12,7 @@ import { FieldLayout } from './field/FieldLayout'
 import { HandArea } from './hand/HandArea'
 import { OpponentHand } from './hand/OpponentHand'
 import { StampPalette } from './stamps/StampPalette'
+import { StampOverlay } from './stamps/StampOverlay'
 import { AnimationLayer } from './animations/AnimationLayer'
 import { DrawOverlay } from './animations/DrawOverlay'
 import { TurnBanner } from './animations/TurnBanner'
@@ -99,6 +100,11 @@ export function BattleFieldPage() {
   }, [])
   const currentGameId = useGameStore((s) => s.currentGameId)
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
+
+  const handleSendStamp = useCallback((stampNo: number) => {
+    if (!currentGameId) return
+    wsClient.sendStamp(currentGameId, stampNo)
+  }, [currentGameId])
 
   // Send game_enter when entering battle
   useEffect(() => {
@@ -505,7 +511,7 @@ export function BattleFieldPage() {
               label={t('field.you')}
               budget={myBudget}
               insight={myInsight}
-              stampContent={<StampPalette onSend={(no) => console.log(`Stamp: ${no}`)} />}
+              stampContent={<StampPalette onSend={handleSendStamp} />}
               highlightZones={highlightZones}
               placedInstanceId={placedInstanceId}
               placedIds={myAutoPlacedIds}
@@ -530,6 +536,9 @@ export function BattleFieldPage() {
             onCardLongPress={handleCardLongPress}
           />
         </div>
+
+        {/* Stamp overlay */}
+        <StampOverlay />
 
         {/* Animation overlays */}
         {events.length > 0 && <AnimationLayer events={events} />}
