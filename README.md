@@ -34,7 +34,7 @@ overload-party-client/
 │   │   ├── card/          # カード一覧・詳細・デッキ編集
 │   │   ├── home/          # ホーム画面
 │   │   ├── matchmaking/   # マッチング待機
-│   │   ├── navigation/    # 初回ナビゲーション（ユニ君ストーリー）
+│   │   ├── navigation/    # 初回ナビゲーション（カフカストーリー）
 │   │   ├── result/        # バトル結果
 │   │   ├── settings/      # 設定
 │   │   ├── shop/          # ショップ

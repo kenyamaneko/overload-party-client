@@ -1,8 +1,8 @@
 import type { ScenarioData } from '../types'
-import { uniIntro } from './uni-intro'
+import { intro } from './intro'
 
 const SCENARIOS: Record<string, ScenarioData> = {
-  'uni-intro': uniIntro,
+  'intro': intro,
 }
 
 export function getScenario(id: string): ScenarioData | null {
