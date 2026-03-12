@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react'
+import type { TextSegment } from '../types'
 
 const LONG_PAUSE_CHARS = new Set(['。', '！', '？', '!', '?', '.'])
 const SHORT_PAUSE_CHARS = new Set(['、', ',', ';', ':'])
@@ -13,71 +14,99 @@ interface UseTypewriterOptions {
 }
 
 interface UseTypewriterReturn {
-  /** Currently visible portion of text */
-  displayedText: string
+  /** Currently visible segments */
+  displayedSegments: TextSegment[]
   /** Whether text is still being revealed */
   isTyping: boolean
-  /** Skip to end — reveal all text instantly */
+  /** Skip to end — reveal all segments instantly */
   skipToEnd: () => void
-  /** Reset with new text and restart typing */
-  reset: (newText: string) => void
+  /** Reset with new segments and restart typing */
+  reset: (newSegments: TextSegment[]) => void
+}
+
+/** Total number of typewriter steps for the given segments.
+ *  Ruby-annotated segments count as 1 step (revealed atomically). */
+function totalSteps(segments: TextSegment[]): number {
+  return segments.reduce((sum, seg) => sum + (seg.ruby ? 1 : seg.text.length), 0)
+}
+
+/** The last character revealed at a given step (for punctuation pause logic). */
+function charAtStep(segments: TextSegment[], step: number): string | undefined {
+  let remaining = step
+  for (const seg of segments) {
+    const steps = seg.ruby ? 1 : seg.text.length
+    if (remaining < steps) {
+      return seg.ruby ? seg.text[seg.text.length - 1] : seg.text[remaining]
+    }
+    remaining -= steps
+  }
+  return undefined
+}
+
+/** Slice segments to reveal only the first `steps` steps. */
+function sliceSegments(segments: TextSegment[], steps: number): TextSegment[] {
+  const result: TextSegment[] = []
+  let remaining = steps
+  for (const seg of segments) {
+    if (remaining <= 0) break
+    if (seg.ruby) {
+      result.push(seg)
+      remaining -= 1
+    } else if (seg.text.length <= remaining) {
+      result.push(seg)
+      remaining -= seg.text.length
+    } else {
+      result.push({ text: seg.text.slice(0, remaining) })
+      remaining = 0
+    }
+  }
+  return result
 }
 
 export function useTypewriter(
-  initialText: string,
+  initialSegments: TextSegment[],
   options: UseTypewriterOptions = {},
 ): UseTypewriterReturn {
   const { speed = 30, punctuationPause = 150, onComplete } = options
-  const [text, setText] = useState(initialText)
-  const [charIndex, setCharIndex] = useState(0)
+  const [segments, setSegments] = useState(initialSegments)
+  const [stepIndex, setStepIndex] = useState(0)
   const onCompleteRef = useRef(onComplete)
   onCompleteRef.current = onComplete
 
-  const isTyping = charIndex < text.length
+  const total = useMemo(() => totalSteps(segments), [segments])
+  const isTyping = stepIndex < total
 
   useEffect(() => {
-    if (charIndex >= text.length) {
-      if (text.length > 0) {
-        onCompleteRef.current?.()
-      }
+    if (stepIndex >= total) {
+      if (total > 0) onCompleteRef.current?.()
       return
     }
 
-    const justTyped = text[charIndex]
+    const char = charAtStep(segments, stepIndex)
     let delay = speed
-    if (justTyped && LONG_PAUSE_CHARS.has(justTyped)) {
+    if (char && LONG_PAUSE_CHARS.has(char)) {
       delay += punctuationPause
-    } else if (justTyped && SHORT_PAUSE_CHARS.has(justTyped)) {
+    } else if (char && SHORT_PAUSE_CHARS.has(char)) {
       delay += punctuationPause * 0.5
     }
 
-    const timer = setTimeout(() => setCharIndex((c) => c + 1), delay)
+    const timer = setTimeout(() => setStepIndex((s) => s + 1), delay)
     return () => clearTimeout(timer)
-  }, [charIndex, text, speed, punctuationPause])
+  }, [stepIndex, total, segments, speed, punctuationPause])
 
   const skipToEnd = useCallback(() => {
-    setCharIndex(text.length)
-  }, [text])
+    setStepIndex(total)
+  }, [total])
 
-  const reset = useCallback((newText: string) => {
-    setText(newText)
-    setCharIndex(0)
+  const reset = useCallback((newSegments: TextSegment[]) => {
+    setSegments(newSegments)
+    setStepIndex(0)
   }, [])
 
-  // Handle external text change (e.g., from prop)
-  useEffect(() => {
-    if (initialText !== text) {
-      setText(initialText)
-      setCharIndex(0)
-    }
-    // Only react to initialText changes, not internal text state
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialText])
+  const displayedSegments = useMemo(
+    () => sliceSegments(segments, stepIndex),
+    [segments, stepIndex],
+  )
 
-  return {
-    displayedText: text.slice(0, charIndex),
-    isTyping,
-    skipToEnd,
-    reset,
-  }
+  return { displayedSegments, isTyping, skipToEnd, reset }
 }

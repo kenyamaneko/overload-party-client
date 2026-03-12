@@ -1,11 +1,11 @@
+import { Fragment } from 'react'
 import { motion } from 'framer-motion'
-import { useTranslation } from 'react-i18next'
-import type { AdvanceMode } from '../types'
+import type { AdvanceMode, TextSegment } from '../types'
 
 interface TextBoxProps {
   speakerName: string | null
   speakerColor: string | null
-  displayedText: string
+  displayedSegments: TextSegment[]
   isTyping: boolean
   advanceMode: AdvanceMode
   onSetAdvanceMode: (mode: AdvanceMode) => void
@@ -15,14 +15,12 @@ interface TextBoxProps {
 export function TextBox({
   speakerName,
   speakerColor,
-  displayedText,
+  displayedSegments,
   isTyping,
   advanceMode,
   onSetAdvanceMode,
   onTap,
 }: TextBoxProps) {
-  const { t } = useTranslation('story')
-
   return (
     <div
       className="absolute bottom-0 left-0 right-0 z-30"
@@ -61,12 +59,12 @@ export function TextBox({
             onClick={(e) => e.stopPropagation()}
           >
             <ModeButton
-              label={t('ui.auto')}
+              label="AUTO"
               isActive={advanceMode === 'auto'}
               onClick={() => onSetAdvanceMode(advanceMode === 'auto' ? 'manual' : 'auto')}
             />
             <ModeButton
-              label={t('ui.skip')}
+              label="SKIP"
               isActive={advanceMode === 'skip'}
               onClick={() => onSetAdvanceMode(advanceMode === 'skip' ? 'manual' : 'skip')}
             />
@@ -79,7 +77,18 @@ export function TextBox({
           style={{ fontSize: 'calc(var(--gw, 360px) * 0.038)' }}
           data-testid="dialogue-text"
         >
-          {displayedText}
+          {displayedSegments.map((seg, i) => {
+            if (seg.text === '\n') return <br key={i} />
+            if (seg.ruby) {
+              return (
+                <ruby key={i} className="ruby-text">
+                  {seg.text}
+                  <rt style={{ fontSize: 'calc(var(--gw, 360px) * 0.02)' }}>{seg.ruby}</rt>
+                </ruby>
+              )
+            }
+            return <Fragment key={i}>{seg.text}</Fragment>
+          })}
           {isTyping && (
             <span className="animate-pulse" data-testid="typing-cursor">
               |
@@ -100,7 +109,7 @@ export function TextBox({
             }}
             data-testid="tap-indicator"
           >
-            {t('ui.tapToContinue')}
+            ▼
           </motion.div>
         )}
       </div>

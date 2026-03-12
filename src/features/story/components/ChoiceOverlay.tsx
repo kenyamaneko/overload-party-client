@@ -1,14 +1,17 @@
 import { motion } from 'framer-motion'
-import { useTranslation } from 'react-i18next'
-import type { ChoiceOption } from '../types'
+
+interface Choice {
+  text: string
+  target: string
+  color?: string
+}
 
 interface ChoiceOverlayProps {
-  choices: ChoiceOption[]
+  choices: Choice[]
   onSelect: (index: number) => void
 }
 
 export function ChoiceOverlay({ choices, onSelect }: ChoiceOverlayProps) {
-  const { t } = useTranslation('story')
 
   return (
     <motion.div
@@ -38,7 +41,7 @@ export function ChoiceOverlay({ choices, onSelect }: ChoiceOverlayProps) {
             style={{ fontSize: 'calc(var(--gw, 360px) * 0.038)' }}
             data-testid={`choice-${i}`}
           >
-            {t(choice.labelKey)}
+            {choice.text}
           </motion.button>
         ))}
       </div>

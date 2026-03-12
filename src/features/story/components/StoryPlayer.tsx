@@ -1,49 +1,51 @@
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef, useCallback, useMemo } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import { useStoryPlayer } from '../hooks/useStoryPlayer'
+import { useStoryEngine } from '../hooks/useStoryEngine'
 import { useTypewriter } from '../hooks/useTypewriter'
 import { BackgroundLayer } from './BackgroundLayer'
 import { CharacterLayer } from './CharacterLayer'
 import { TextBox } from './TextBox'
 import { ChoiceOverlay } from './ChoiceOverlay'
-import type { ScenarioData } from '../types'
+import type { KsCommand } from '../types'
 
 interface StoryPlayerProps {
-  scenario: ScenarioData
+  commands: KsCommand[]
   onComplete: () => void
 }
 
-export function StoryPlayer({ scenario, onComplete }: StoryPlayerProps) {
-  const player = useStoryPlayer(scenario, onComplete)
+export function StoryPlayer({ commands, onComplete }: StoryPlayerProps) {
+  const engine = useStoryEngine(commands, onComplete)
   const {
-    displayText,
+    displaySegments,
     activeBackground,
     activeCharacters,
+    characterDefs,
     characterTransition,
     backgroundTransition,
     speakerName,
     speakerColor,
     isChoicePhase,
-    choiceOptions,
+    choices,
     isComplete,
     advanceMode,
     advance,
     selectChoice,
     setAdvanceMode,
-  } = player
+  } = engine
 
-  const { displayedText, isTyping, skipToEnd, reset } = useTypewriter(displayText, {
+  const { displayedSegments, isTyping, skipToEnd, reset } = useTypewriter(displaySegments, {
     speed: advanceMode === 'skip' ? 0 : 30,
   })
 
-  // When displayText changes (new step), reset typewriter
-  const prevTextRef = useRef(displayText)
+  // When displaySegments changes (new step), reset typewriter
+  const flatText = useMemo(() => displaySegments.map((s) => s.text).join(''), [displaySegments])
+  const prevFlatRef = useRef(flatText)
   useEffect(() => {
-    if (displayText !== prevTextRef.current) {
-      reset(displayText)
-      prevTextRef.current = displayText
+    if (flatText !== prevFlatRef.current) {
+      reset(displaySegments)
+      prevFlatRef.current = flatText
     }
-  }, [displayText, reset])
+  }, [flatText, displaySegments, reset])
 
   // AUTO mode: auto-advance after text completes
   useEffect(() => {
@@ -77,29 +79,24 @@ export function StoryPlayer({ scenario, onComplete }: StoryPlayerProps) {
     }
   }, [isTyping, isChoicePhase, skipToEnd, advance])
 
-  const handleChoiceSelect = useCallback(
-    (index: number) => {
-      selectChoice(index)
-    },
-    [selectChoice],
-  )
-
   if (isComplete) return null
 
   return (
     <div className="h-full w-full relative overflow-hidden select-none" data-testid="story-player">
-      <BackgroundLayer src={activeBackground} transition={backgroundTransition} />
+      {activeBackground && (
+        <BackgroundLayer src={activeBackground} transition={backgroundTransition} />
+      )}
 
       <CharacterLayer
         characters={activeCharacters}
-        characterDefs={scenario.characters}
+        characterDefs={characterDefs}
         transition={characterTransition}
       />
 
       <TextBox
         speakerName={speakerName}
         speakerColor={speakerColor}
-        displayedText={displayedText}
+        displayedSegments={displayedSegments}
         isTyping={isTyping}
         advanceMode={advanceMode}
         onSetAdvanceMode={setAdvanceMode}
@@ -107,8 +104,8 @@ export function StoryPlayer({ scenario, onComplete }: StoryPlayerProps) {
       />
 
       <AnimatePresence>
-        {isChoicePhase && choiceOptions && (
-          <ChoiceOverlay choices={choiceOptions} onSelect={handleChoiceSelect} />
+        {isChoicePhase && choices.length > 0 && (
+          <ChoiceOverlay choices={choices} onSelect={selectChoice} />
         )}
       </AnimatePresence>
     </div>
