@@ -37,11 +37,9 @@
   },
   "phase": {
     "draw": "Draw",
-    "yield": "Yield",
     "main": "Main",
     "battle": "Battle",
-    "end": "End",
-    "yield": "Yield"
+    "end": "End"
   },
   "turnBanner": {
     "yourTurn": "あなたのターン",
@@ -53,5 +51,17 @@
   "battleStart": {
     "npcBattle": "NPC BATTLE",
     "pvpMatch": "PVP MATCH"
+  },
+  "spectate": {
+    "listTitle": "観戦",
+    "loading": "読み込み中...",
+    "noGames": "現在観戦できるゲームがありません",
+    "gameId": "ゲームID",
+    "players": "プレイヤー",
+    "watching": "SPECTATING",
+    "back": "一覧に戻る",
+    "gameEnded": "ゲーム終了",
+    "winner": "勝者",
+    "returningToList": "一覧ページに戻ります..."
   }
 }

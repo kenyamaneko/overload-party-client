@@ -62,14 +62,13 @@ export function BattleFieldPage() {
 
   const phaseLabels: Record<string, string> = {
     draw: t('phase.draw'),
-    yield: t('phase.yield'),
     main: t('phase.main'),
     battle: t('phase.battle'),
     end: t('phase.end'),
   }
 
   /** Phase progression order for the dot indicator */
-  const PHASE_ORDER: GamePhase[] = ['draw', 'yield', 'main', 'battle', 'end']
+  const PHASE_ORDER: GamePhase[] = ['draw', 'main', 'battle', 'end']
   const currentPhaseIdx = PHASE_ORDER.indexOf(currentPhase as GamePhase)
 
   const { playCard, attack, endPhase } = useBattleActions()

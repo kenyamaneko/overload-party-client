@@ -37,11 +37,9 @@
   },
   "phase": {
     "draw": "Draw",
-    "yield": "Yield",
     "main": "Main",
     "battle": "Battle",
-    "end": "End",
-    "yield": "Yield"
+    "end": "End"
   },
   "turnBanner": {
     "yourTurn": "Your Turn",
@@ -53,5 +51,17 @@
   "battleStart": {
     "npcBattle": "NPC BATTLE",
     "pvpMatch": "PVP MATCH"
+  },
+  "spectate": {
+    "listTitle": "Spectate",
+    "loading": "Loading...",
+    "noGames": "No games available to spectate",
+    "gameId": "Game ID",
+    "players": "Players",
+    "watching": "SPECTATING",
+    "back": "Back to List",
+    "gameEnded": "Game Over",
+    "winner": "Winner",
+    "returningToList": "Returning to list..."
   }
 }

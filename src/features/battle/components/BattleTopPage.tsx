@@ -20,7 +20,7 @@ export function BattleTopPage() {
   function handleNext() {
     if (!selectedMode) return
     if (selectedMode === 'spectate') {
-      // TODO: spectate flow
+      navigate('/spectate')
       return
     }
     navigate('/battle/deck-select')
