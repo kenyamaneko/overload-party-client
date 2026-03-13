@@ -1,6 +1,6 @@
 services:
   gateway:
-    image: asia-northeast1-docker.pkg.dev/overload-party-shared/overload-party/overload-party-gateway:latest
+    image: asia-northeast1-docker.pkg.dev/keyandnotes-platform/overload-party/overload-party-gateway:latest
     platform: linux/amd64
     entrypoint: ["/app/local"]
     ports:
@@ -8,7 +8,7 @@ services:
     environment:
       BATTLE_SERVER_URL: http://battle:9002
   battle:
-    image: asia-northeast1-docker.pkg.dev/overload-party-shared/overload-party/overload-party-battle:latest
+    image: asia-northeast1-docker.pkg.dev/keyandnotes-platform/overload-party/overload-party-battle:latest
     platform: linux/amd64
     ports:
       - "9002:9002"
