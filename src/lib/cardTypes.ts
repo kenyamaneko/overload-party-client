@@ -7,7 +7,6 @@ export const CARD_TYPE_ICONS: Record<string, string> = {
   Database: '🗄️',
   ObjectStorage: '💾',
   CacheDB: '🧊',
-  Datawarehouse: '📊',
   Platform: '🏗️',
   Attachment: '🔗',
   Strategy: '📋',
@@ -23,7 +22,6 @@ export const CARD_TYPE_BADGE_COLORS: Record<string, string> = {
   'AI/ML': '#ef5350',
   Database: '#ffa726',
   CacheDB: '#78909c',
-  Datawarehouse: '#5c6bc0',
   ObjectStorage: '#26a69a',
   Platform: '#7e57c2',
   Attachment: '#ec407a',
@@ -40,7 +38,7 @@ export function getCardTypeBadgeColor(cardType: string): string {
   return CARD_TYPE_BADGE_COLORS[cardType] ?? '#78909c'
 }
 
-const DATA_TYPES = new Set(['Database', 'ObjectStorage', 'CacheDB', 'Datawarehouse'])
+const DATA_TYPES = new Set(['Database', 'ObjectStorage', 'CacheDB'])
 
 /** Returns true if the card type is a DB/storage type (uses Yield instead of Throughput). */
 export function isDataType(cardType: string): boolean {

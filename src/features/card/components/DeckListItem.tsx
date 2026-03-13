@@ -28,7 +28,7 @@ export function DeckListItem({ deck, onDelete }: DeckListItemProps) {
   const total = deck.card_nos?.length ?? 0
 
   const factionBarColors: Record<string, string> = {
-    SD: 'bg-faction-sd',
+    SHE: 'bg-faction-she',
     Tenki: 'bg-faction-tenki',
     Sugar: 'bg-faction-sugar',
     Tuners: 'bg-faction-tuners',

@@ -29,11 +29,11 @@ export type GameActionType = (typeof ACTION_TYPES)[number];
 export const EVENT_TYPES = ["play_card", "attach_card", "attack", "scale_up", "distribute_yield", "discard_hand", "activate_effect", "reactive_revealed", "migrate", "migration_complete", "phase_change", "phase_end", "turn_end", "game_over"] as const;
 export type EventType = (typeof EVENT_TYPES)[number];
 
-export const CARD_TYPES = ["Compute", "Container", "Orchestrator", "Serverless", "AI/ML", "Database", "ObjectStorage", "CacheDB", "Datawarehouse", "Platform", "Attachment", "Strategy", "Reactive", "Incident"] as const;
+export const CARD_TYPES = ["Compute", "Container", "Orchestrator", "Serverless", "AI/ML", "Database", "ObjectStorage", "CacheDB", "Platform", "Attachment", "Strategy", "Reactive", "Incident"] as const;
 export type CardType = (typeof CARD_TYPES)[number];
 
 const COMPUTE_TYPES: ReadonlySet<string> = new Set(["Compute", "Container", "Orchestrator", "Serverless", "AI/ML"]);
-const DATA_TYPES: ReadonlySet<string> = new Set(["Database", "ObjectStorage", "CacheDB", "Datawarehouse"]);
+const DATA_TYPES: ReadonlySet<string> = new Set(["Database", "ObjectStorage", "CacheDB"]);
 
 /** Returns true if the card type is a deployable resource (compute, AI/ML, or data). */
 export function isResourceType(cardType: string): boolean {
@@ -65,7 +65,7 @@ export type WSServerMsgType = (typeof WS_SERVER_MSG_TYPES)[number];
 export const WS_CLIENT_MSG_TYPES = ["game_enter", "matchmaking_start", "matchmaking_cancel", "game_action", "use_stamp", "ping", "npc_battle_start"] as const;
 export type WSClientMsgType = (typeof WS_CLIENT_MSG_TYPES)[number];
 
-export const EFFECT_DURATIONS = ["this_turn", "until_next_turn_end"] as const;
+export const EFFECT_DURATIONS = ["this_turn", "until_next_turn_end", "until_next_own_turn_end"] as const;
 export type EffectDuration = (typeof EFFECT_DURATIONS)[number];
 
 export const RESTRICTION_VALUES = ["unlimited", "limited", "semi_limited"] as const;

@@ -9,7 +9,7 @@ interface DeckCardPoolProps {
 }
 
 const factionStripe: Record<string, string> = {
-  SD: 'border-l-faction-sd',
+  SHE: 'border-l-faction-she',
   Tenki: 'border-l-faction-tenki',
   Sugar: 'border-l-faction-sugar',
   Tuners: 'border-l-faction-tuners',

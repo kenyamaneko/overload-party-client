@@ -4,11 +4,11 @@ import type { CardDefinition, Deck } from '@/types/card'
 // ── Mock Cards ────────────────────────────────────
 
 export const mockCards: CardDefinition[] = [
-  // SD faction
+  // SHE faction
   {
     card_no: 1,
     card_name: 'EC2 Instance',
-    faction: 'SD',
+    faction: 'SHE',
     card_type: 'Compute',
     resizable: false, elastic: true,
     stats: { throughput: 3, availability: 4, maintenance_cost: 2, deploy_cost: 3, sla_penalty: 2 },
@@ -20,7 +20,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 2,
     card_name: 'S3 Bucket',
-    faction: 'SD',
+    faction: 'SHE',
     card_type: 'ObjectStorage',
     resizable: true, elastic: false,
     stats: { throughput: 1, availability: 5, maintenance_cost: 1, deploy_cost: 2, sla_penalty: 1 },
@@ -32,7 +32,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 3,
     card_name: 'Lambda Function',
-    faction: 'SD',
+    faction: 'SHE',
     card_type: 'Serverless',
     resizable: false, elastic: true,
     stats: { throughput: 4, availability: 3, maintenance_cost: 1, deploy_cost: 1, sla_penalty: 3 },
@@ -44,7 +44,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 4,
     card_name: 'CloudFront CDN',
-    faction: 'SD',
+    faction: 'SHE',
     card_type: 'Attachment',
     resizable: false, elastic: false,
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 2, sla_penalty: 0 },
@@ -56,7 +56,7 @@ export const mockCards: CardDefinition[] = [
   {
     card_no: 5,
     card_name: 'Auto Scaling',
-    faction: 'SD',
+    faction: 'SHE',
     card_type: 'Strategy',
     resizable: false, elastic: false,
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 1, sla_penalty: 0 },
@@ -319,7 +319,7 @@ export const mockDecks: Deck[] = [
   {
     player_id: 'dev-player-001',
     deck_id: 1,
-    deck_name: 'SD スターターデッキ',
+    deck_name: 'SHE スターターデッキ',
     is_valid: true,
     card_nos: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 21, 21, 21, 22, 22, 22, 24, 24, 24, 25, 25, 1, 2, 3, 4, 5],
     created_at: '2026-01-15T10:00:00Z',
