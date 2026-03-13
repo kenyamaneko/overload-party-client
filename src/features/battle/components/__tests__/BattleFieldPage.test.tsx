@@ -20,7 +20,6 @@ vi.mock('react-i18next', () => ({
         'field.skipBattleConfirm': 'Are you sure?',
         'field.confirmEndTurn': 'Confirm',
         'phase.draw': 'Draw',
-        'phase.yield': 'Yield',
         'phase.main': 'Main',
         'phase.battle': 'Battle',
         'phase.end': 'End',
@@ -179,7 +178,7 @@ vi.mock('../../hooks/useDrawAnimation', () => ({
 
 const mockAllCards = [
   {
-    card_no: 115, card_name: 'Deployable-A', faction: 'SD' as const, card_type: 'Compute' as const,
+    card_no: 115, card_name: 'Deployable-A', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
     stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
@@ -191,13 +190,13 @@ const mockAllCards = [
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
-    card_no: 101, card_name: 'FE-Card', faction: 'SD' as const, card_type: 'Compute' as const,
+    card_no: 101, card_name: 'FE-Card', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
     stats: { throughput: 700, availability: 500, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
-    card_no: 110, card_name: 'FE-Card-2', faction: 'SD' as const, card_type: 'Compute' as const,
+    card_no: 110, card_name: 'FE-Card-2', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
     stats: { throughput: 1400, availability: 1200, maintenance_cost: 200, deploy_cost: 600, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
@@ -209,7 +208,7 @@ const mockAllCards = [
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
-    card_no: 300, card_name: 'Attach-Card', faction: 'SD' as const, card_type: 'Attachment_TP' as const,
+    card_no: 300, card_name: 'Attach-Card', faction: 'SHE' as const, card_type: 'Attachment_TP' as const,
     resizable: false, elastic: false,
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 200, sla_penalty: 0 },
     effect_text: 'TP+200', effect_id: 'attach_tp_boost', restriction: 'unlimited' as const, is_active: true,
@@ -228,7 +227,7 @@ vi.mock('@/stores/gameStore', () => ({
 
 vi.mock('@/stores/battleStore', () => ({
   useBattleStore: (selector: (s: { selectedDeckId: number; selectedMode: string; selectedNpcFaction: string }) => unknown) =>
-    selector({ selectedDeckId: 1, selectedMode: 'npc', selectedNpcFaction: 'SD' }),
+    selector({ selectedDeckId: 1, selectedMode: 'npc', selectedNpcFaction: 'SHE' }),
 }))
 
 vi.mock('@/stores/playerStore', () => ({

@@ -5,7 +5,7 @@ import type { ResourceInstance, SupportInstance } from '@/types/game'
 
 // Mock card data (includes attachment cards for attachment display tests)
 const mockCards = [
-  { card_no: 200, card_name: 'テストアタッチA', faction: 'SD' },
+  { card_no: 200, card_name: 'テストアタッチA', faction: 'SHE' },
   { card_no: 201, card_name: 'テストアタッチB', faction: 'Tenki' },
 ]
 

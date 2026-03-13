@@ -53,7 +53,7 @@ function makeCardDef(overrides?: Partial<CardDefinition>): CardDefinition {
     card_no: 42,
     card_name: 'TestServer',
     resource_label: '',
-    faction: 'SD',
+    faction: 'SHE',
     card_type: 'Compute',
     resizable: false, elastic: true,
     stats: {

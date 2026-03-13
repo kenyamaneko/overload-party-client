@@ -241,7 +241,7 @@ describe('ClientGameState structural validation', () => {
   // Phase validation
   // --------------------------------------------------------
   describe('phase validation', () => {
-    const VALID_PHASES = ['draw', 'yield', 'main', 'battle', 'end']
+    const VALID_PHASES = ['draw', 'main', 'battle', 'end']
 
     for (const phase of VALID_PHASES) {
       it(`accepts '${phase}' as valid phase`, () => {

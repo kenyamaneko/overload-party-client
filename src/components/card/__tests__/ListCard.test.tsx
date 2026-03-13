@@ -7,8 +7,8 @@ import type { CardDefinition } from '@/types/card'
 vi.mock('@/lib/factions', () => ({
   getFactionDisplay: (f: string) => ({
     theme: {
-      primary: f === 'SD' ? '#ff9100' : '#9e9e9e',
-      secondary: f === 'SD' ? '#ffb74d' : '#bdbdbd',
+      primary: f === 'SHE' ? '#ff9100' : '#9e9e9e',
+      secondary: f === 'SHE' ? '#ffb74d' : '#bdbdbd',
       bg: '#1a1208',
       border: '#3d2e0a',
       glow: 'rgba(255,145,0,0.15)',
@@ -38,7 +38,7 @@ function makeCard(overrides?: Partial<CardDefinition>): CardDefinition {
     card_no: 42,
     card_name: 'TestServer',
     resource_label: '',
-    faction: 'SD',
+    faction: 'SHE',
     card_type: 'Compute',
     resizable: false, elastic: true,
     stats: {
@@ -124,7 +124,7 @@ describe('ListCard', () => {
 
 describe('faction variety', () => {
   it.each([
-    ['SD', 'Compute'],
+    ['SHE', 'Compute'],
     ['Tenki', 'Database'],
     ['Sugar', 'Container'],
     ['Tuners', 'Serverless'],

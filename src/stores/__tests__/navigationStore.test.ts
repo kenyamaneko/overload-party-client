@@ -55,7 +55,7 @@ describe('navigationStore', () => {
   it('should reset all state', () => {
     useNavigationStore.getState().setStage(5)
     useNavigationStore.getState().setPlayerName('Player')
-    useNavigationStore.getState().setFaction('SD')
+    useNavigationStore.getState().setFaction('SHE')
 
     useNavigationStore.getState().reset()
 

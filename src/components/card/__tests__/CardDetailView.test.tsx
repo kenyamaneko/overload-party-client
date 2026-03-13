@@ -38,7 +38,7 @@ function makeCard(overrides?: Partial<CardDefinition>): CardDefinition {
     card_no: 42,
     card_name: 'TestServer',
     resource_label: '',
-    faction: 'SD',
+    faction: 'SHE',
     card_type: 'Compute',
     resizable: false, elastic: true,
     stats: {
@@ -70,7 +70,7 @@ describe('CardDetailView', () => {
   it('renders faction and type info', () => {
     render(<CardDetailView card={makeCard()} />)
     // Appears in SYSTEM INFO and in detail panel origin — use getAllByText
-    const matches = screen.getAllByText('SD Compute')
+    const matches = screen.getAllByText('SHE Compute')
     expect(matches.length).toBeGreaterThanOrEqual(1)
   })
 
