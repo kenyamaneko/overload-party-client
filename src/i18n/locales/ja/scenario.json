@@ -1,0 +1,11 @@
+{
+  "title": "シナリオ",
+  "empty": "シナリオはまだありません",
+  "completed": "読了",
+  "locked": "ロック中",
+  "lockReason": {
+    "level": "レベル{{required}}が必要です（現在: {{current}}）",
+    "faction": "{{required}}のカードセットが必要です",
+    "episode": "前のエピソードを完了してください"
+  }
+}

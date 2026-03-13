@@ -1,6 +1,8 @@
 import type { HealthResponse, VersionResponse, Player, SelectFactionResponse, BattleLimitResponse, AnnouncementItem, DailyTip, CloudNewsItem } from '@/types/api'
 import type { CardDefinition, OwnedCard, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import type { ServerSettings, UpdateSettingsRequest } from '@/types/settings'
+import type { EpisodeWithStatus } from '@/types/scenario'
+import type { SpectateGameInfo } from '@/stores/spectateStore'
 import { apiGet, apiPost, apiPut, apiDelete } from './client'
 
 export const api = {
@@ -37,5 +39,15 @@ export const api = {
   createDeck: (req: DeckCreateRequest) => apiPost<Deck>('/api/v1/player/decks', req),
   updateDeck: (id: number, req: DeckUpdateRequest) => apiPut<Deck>(`/api/v1/player/decks/${id}`, req),
   deleteDeck: (id: number) => apiDelete<void>(`/api/v1/player/decks/${id}`),
+
+  // Spectate
+  getSpectateGames: () => apiGet<SpectateGameInfo[]>('/api/v1/spectate/games'),
+
+  // Scenarios
+  getScenarios: () => apiGet<{ episodes: EpisodeWithStatus[] }>('/api/v1/scenarios'),
+  getScenarioScript: (episodeId: string, lang: string) =>
+    apiGet<{ episode_id: string; script: string }>(`/api/v1/scenarios/${episodeId}/script?lang=${lang}`),
+  completeScenario: (episodeId: string) =>
+    apiPost<{ message: string; episode_id: string }>(`/api/v1/scenarios/${episodeId}/complete`),
 
 }

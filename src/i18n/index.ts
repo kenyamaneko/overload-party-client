@@ -13,6 +13,7 @@ import jaMatchmaking from './locales/ja/matchmaking.json'
 import jaResult from './locales/ja/result.json'
 import jaShop from './locales/ja/shop.json'
 import jaSettings from './locales/ja/settings.json'
+import jaScenario from './locales/ja/scenario.json'
 
 // -- English --
 import enCommon from './locales/en/common.json'
@@ -25,6 +26,7 @@ import enMatchmaking from './locales/en/matchmaking.json'
 import enResult from './locales/en/result.json'
 import enShop from './locales/en/shop.json'
 import enSettings from './locales/en/settings.json'
+import enScenario from './locales/en/scenario.json'
 
 i18n.use(initReactI18next).init({
   resources: {
@@ -39,6 +41,7 @@ i18n.use(initReactI18next).init({
       result: jaResult,
       shop: jaShop,
       settings: jaSettings,
+      scenario: jaScenario,
     },
     en: {
       common: enCommon,
@@ -51,6 +54,7 @@ i18n.use(initReactI18next).init({
       result: enResult,
       shop: enShop,
       settings: enSettings,
+      scenario: enScenario,
     },
   },
   // lng はライブラリ初期化用。ユーザー設定のデフォルトではなく、

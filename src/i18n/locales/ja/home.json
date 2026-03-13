@@ -9,6 +9,7 @@
   },
   "quickActions": {
     "battle": "バトル",
+    "scenario": "シナリオ",
     "deckEdit": "デッキ編集",
     "shop": "ショップ"
   },

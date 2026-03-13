@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 
 const actions = [
   { key: 'battle', icon: '⚔', to: '/battle', color: 'from-op-error/20 to-op-error/5' },
+  { key: 'scenario', icon: '📖', to: '/scenarios', color: 'from-op-warning/20 to-op-warning/5' },
   { key: 'deckEdit', icon: '✎', to: '/decks', color: 'from-op-accent/20 to-op-accent/5' },
   { key: 'shop', icon: '🛒', to: '/shop', color: 'from-op-success/20 to-op-success/5' },
 ] as const
@@ -13,7 +14,7 @@ export function QuickActionBar() {
   const navigate = useNavigate()
 
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div className="grid grid-cols-4 gap-3">
       {actions.map((action) => (
         <motion.button
           key={action.to}

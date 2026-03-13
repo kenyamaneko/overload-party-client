@@ -9,6 +9,7 @@
   },
   "quickActions": {
     "battle": "Battle",
+    "scenario": "Scenarios",
     "deckEdit": "Deck Edit",
     "shop": "Shop"
   },

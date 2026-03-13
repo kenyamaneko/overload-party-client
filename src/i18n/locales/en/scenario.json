@@ -1,0 +1,11 @@
+{
+  "title": "Scenarios",
+  "empty": "No scenarios available yet",
+  "completed": "Completed",
+  "locked": "Locked",
+  "lockReason": {
+    "level": "Requires level {{required}} (current: {{current}})",
+    "faction": "Requires {{required}} card set",
+    "episode": "Complete the previous episode first"
+  }
+}
