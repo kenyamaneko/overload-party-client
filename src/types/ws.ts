@@ -27,6 +27,11 @@ export type WSEnvelope =
   | { type: 'turn_controls'; data: TurnControls }
   | { type: 'npc_battle_created'; data: NPCBattleCreatedMessage }
   | { type: 'pong' }
+  | { type: 'spectate_joined'; data: SpectateJoinedMessage }
+  | { type: 'spectate_update'; data: ClientGameState }
+  | { type: 'spectate_ended'; data: SpectateEndedMessage }
+  | { type: 'spectate_stamp_broadcast'; data: SpectateStampBroadcastMessage }
+  | { type: 'spectate_error'; data: SpectateErrorMessage }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
 export interface UnknownEnvelope {
@@ -142,6 +147,32 @@ export interface NPCBattleCreatedMessage {
   game_id: string
   player1_id: string
   player2_id: string
+}
+
+// --- Spectate messages ---
+
+export interface SpectateJoinedMessage {
+  game_id: string
+  player1_id: string
+  player2_id: string
+  state: ClientGameState
+}
+
+export interface SpectateEndedMessage {
+  game_id: string
+  winner_num: number
+  win_reason: string
+}
+
+export interface SpectateStampBroadcastMessage {
+  game_id: string
+  spectator_id: string
+  stamp_no: number
+}
+
+export interface SpectateErrorMessage {
+  error_code: string
+  message: string
 }
 
 // --- Action Request Types ---

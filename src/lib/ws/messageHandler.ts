@@ -3,6 +3,7 @@ import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { useStampStore } from '@/stores/stampStore'
 import { useAuthStore } from '@/stores/authStore'
+import { useSpectateStore } from '@/stores/spectateStore'
 import { showToast } from '@/stores/toastStore'
 import { playSE } from '@/lib/audio/audioManager'
 
@@ -107,5 +108,44 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'pong':
       break
+
+    case 'spectate_joined': {
+      const msg = envelope.data
+      useSpectateStore.getState().startSpectating(msg.game_id, msg.player1_id, msg.player2_id)
+      useSpectateStore.getState().updateGameState(msg.state)
+      break
+    }
+
+    case 'spectate_update':
+      useSpectateStore.getState().updateGameState(envelope.data)
+      break
+
+    case 'spectate_ended': {
+      const msg = envelope.data
+      useSpectateStore.getState().setGameOver(msg.winner_num, msg.win_reason)
+      break
+    }
+
+    case 'spectate_stamp_broadcast': {
+      const msg = envelope.data
+      useSpectateStore.getState().setActiveStamp({
+        gameId: msg.game_id,
+        spectatorId: msg.spectator_id,
+        stampNo: msg.stamp_no,
+      })
+      // Reuse the existing stamp overlay for display (isOpponent=false → bottom position)
+      useStampStore.getState().showStamp({
+        stampNo: msg.stamp_no,
+        playerId: msg.spectator_id,
+        isOpponent: false,
+      })
+      break
+    }
+
+    case 'spectate_error': {
+      const err = envelope.data
+      showToast('error', `Spectate error: ${err.message}`)
+      break
+    }
   }
 }
