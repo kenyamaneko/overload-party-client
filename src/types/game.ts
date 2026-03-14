@@ -3,9 +3,9 @@
 // Type aliases re-exported from generated constants (data/constants.json)
 // ================================================================
 
-export type { GamePhase, Rank, InstanceFamily, EffectDuration, Zone } from '../generated/constants'
+export type { GamePhase, Rank, InstanceFamily, EffectDuration, Zone } from '@overload-party/generated/constants'
 
-import type { GamePhase, Rank, InstanceFamily, EffectDuration } from '../generated/constants'
+import type { GamePhase, Rank, InstanceFamily, EffectDuration } from '@overload-party/generated/constants'
 
 export interface ClientGameState {
   gameId: string

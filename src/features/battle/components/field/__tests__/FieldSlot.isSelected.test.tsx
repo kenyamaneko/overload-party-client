@@ -24,7 +24,7 @@ vi.mock('@/lib/factions', () => ({
 }))
 
 // Mock constants
-vi.mock('@/generated/constants', () => ({
+vi.mock('@overload-party/generated/constants', () => ({
   isResourceType: () => true,
 }))
 

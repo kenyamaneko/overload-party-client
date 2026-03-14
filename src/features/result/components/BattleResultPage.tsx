@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { Button } from '@/components'
-import { LEVEL } from '@/generated/constants'
+import { LEVEL } from '@overload-party/generated/constants'
 import { useBattleResult } from '../hooks/useBattleResult'
 
 export function BattleResultPage() {

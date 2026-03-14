@@ -25,7 +25,7 @@ import { getZoneSlots } from '@/lib/battle/fieldUtils'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
-import type { GamePhase } from '@/generated/constants'
+import type { GamePhase } from '@overload-party/generated/constants'
 import type { Zone } from '@/types/game'
 import type { CardDefinition } from '@/types/card'
 

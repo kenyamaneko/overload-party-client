@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { CARD_TYPES } from '@/generated/constants'
+import { CARD_TYPES } from '@overload-party/generated/constants'
 import {
   getCardTypeIcon,
   getCardTypeBadgeColor,

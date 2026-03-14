@@ -1,4 +1,4 @@
-import type { FactionId, Restriction, CardType } from '../generated/constants'
+import type { FactionId, Restriction, CardType } from '@overload-party/generated/constants'
 export type { CardType }
 
 export interface CardStats {

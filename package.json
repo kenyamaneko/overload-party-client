@@ -27,7 +27,8 @@
     "react-i18next": "^16.5.4",
     "react-router-dom": "^6.30.3",
     "tailwindcss": "^4.2.1",
-    "zustand": "^5.0.11"
+    "zustand": "^5.0.11",
+    "@overload-party/generated": "^0.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",

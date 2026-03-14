@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { useCardStore } from '@/stores/cardStore'
-import { restrictionCopyCount, type Restriction } from '@/generated/constants'
+import { restrictionCopyCount, type Restriction } from '@overload-party/generated/constants'
 
 interface DeckCardPoolProps {
   onAdd: (cardNo: number) => void

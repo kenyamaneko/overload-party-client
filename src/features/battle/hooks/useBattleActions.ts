@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
 import type { CardPosition, DVDistribution } from '@/types/ws'
-import type { GameActionType, Rank } from '@/generated/constants'
+import type { GameActionType, Rank } from '@overload-party/generated/constants'
 
 /** Hook providing game action helpers (delegates to WS client) */
 export function useBattleActions() {

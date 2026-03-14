@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { FactionId } from '@/generated/constants'
+import type { FactionId } from '@overload-party/generated/constants'
 
 export type BattleMode = 'pvp' | 'npc' | 'spectate'
 

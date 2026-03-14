@@ -16,8 +16,11 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
+          registry-url: 'https://npm.pkg.github.com'
 
       - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Lint
         run: npm run lint

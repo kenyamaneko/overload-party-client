@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { FACTIONS } from '@/generated/constants'
+import { FACTIONS } from '@overload-party/generated/constants'
 import { FACTION_DISPLAY, getFactionDisplay } from '../factions'
 import type { FactionTheme } from '../factions'
 
