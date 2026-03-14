@@ -393,7 +393,7 @@ describe('ClientGameState structural validation', () => {
     const ALL_ACTION_TYPES = [
       { type: 'play_card', hand_instance_id: 'h1', card_id: 1 },
       { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0'] },
-      { type: 'scale_up', source_instance_id: 'f0', cost: 0, target_rank: 'medium' },
+      { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium' },
       { type: 'monetize', source_instance_id: 'b0', remaining_capacity: 500 },
       { type: 'activate_effect', source_instance_id: 's0', effect_target_type: 'none' },
       { type: 'set_reactive', source_instance_id: 's1' },

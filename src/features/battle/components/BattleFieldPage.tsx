@@ -71,7 +71,7 @@ export function BattleFieldPage() {
   const PHASE_ORDER: GamePhase[] = ['draw', 'main', 'battle', 'end']
   const currentPhaseIdx = PHASE_ORDER.indexOf(currentPhase as GamePhase)
 
-  const { playCard, attack, endPhase } = useBattleActions()
+  const { playCard, attack, endPhase, forfeit } = useBattleActions()
   const { actions, canAttackWith, canPlayCard, isActionable } = useAvailableActions()
   const { isAnimating, currentAction, events, shaking, hitIds, dyingIds, battleStart, turnBanner } = useBattleAnimations()
   const allCards = useCardStore((s) => s.allCards)
@@ -295,6 +295,16 @@ export function BattleFieldPage() {
     },
     [currentPhase, handleMyFieldClick, handleSlotClick, handleAttachTarget, attachTargetIds],
   )
+
+  // In-battle settings menu & surrender dialog
+  const [showBattleMenu, setShowBattleMenu] = useState(false)
+  const [showSurrenderDialog, setShowSurrenderDialog] = useState(false)
+
+  const handleSurrender = useCallback(() => {
+    setShowSurrenderDialog(false)
+    setShowBattleMenu(false)
+    forfeit()
+  }, [forfeit])
 
   // "ターン終了" ボタンは確認ダイアログを経由して skipBattle フラグを立てる
   const [showSkipDialog, setShowSkipDialog] = useState(false)
@@ -534,6 +544,36 @@ export function BattleFieldPage() {
             onCardSelect={handleCardSelect}
             onCardLongPress={handleCardLongPress}
           />
+          {/* In-battle settings gear button */}
+          <button
+            onClick={(e) => { e.stopPropagation(); setShowBattleMenu(true) }}
+            className="absolute flex items-center justify-center active:scale-90 transition-transform"
+            style={{
+              left: 'calc(var(--gw) * 0.02)',
+              bottom: 'calc(var(--gw) * 0.02)',
+              width: 'calc(var(--gw) * 0.07)',
+              height: 'calc(var(--gw) * 0.07)',
+              borderRadius: '50%',
+              background: 'rgba(20,24,40,0.7)',
+              border: '1px solid rgba(100,181,246,0.2)',
+              backdropFilter: 'blur(4px)',
+              zIndex: 40,
+            }}
+            aria-label={t('field.settings')}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="rgba(180,200,255,0.6)"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ width: 'calc(var(--gw) * 0.035)', height: 'calc(var(--gw) * 0.035)' }}
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
         </div>
 
         {/* Stamp overlay */}
@@ -585,6 +625,48 @@ export function BattleFieldPage() {
           })) ?? []}
         >
           <GlassDialogText>{t('field.chooseEffectDesc')}</GlassDialogText>
+        </GlassDialog>
+
+        {/* In-battle settings menu */}
+        <GlassDialog
+          open={showBattleMenu}
+          onClose={() => setShowBattleMenu(false)}
+          accent="blue"
+          title={t('field.settings')}
+          actions={[
+            { label: t('common:cancel'), variant: 'cancel', onClick: () => setShowBattleMenu(false) },
+          ]}
+        >
+          <button
+            onClick={() => { setShowBattleMenu(false); setShowSurrenderDialog(true) }}
+            className="w-full flex items-center justify-center active:scale-95 transition-transform"
+            style={{
+              padding: 'calc(var(--gw) * 0.02) calc(var(--gw) * 0.04)',
+              background: 'rgba(239,83,80,0.12)',
+              border: '1px solid rgba(239,83,80,0.3)',
+              borderRadius: 'calc(var(--gw) * 0.015)',
+              fontSize: 'calc(var(--gw) * 0.03)',
+              fontWeight: 700,
+              color: '#ef5350',
+              fontFamily: "'Noto Sans JP', sans-serif",
+            }}
+          >
+            {t('field.surrender')}
+          </button>
+        </GlassDialog>
+
+        {/* Surrender confirmation dialog */}
+        <GlassDialog
+          open={showSurrenderDialog}
+          onClose={() => setShowSurrenderDialog(false)}
+          accent="red"
+          title={t('field.surrenderTitle')}
+          actions={[
+            { label: t('common:cancel'), variant: 'cancel', onClick: () => setShowSurrenderDialog(false) },
+            { label: t('field.surrender'), variant: 'confirm', onClick: handleSurrender },
+          ]}
+        >
+          <GlassDialogText>{t('field.surrenderConfirm')}</GlassDialogText>
         </GlassDialog>
 
         {/* Card detail modal (long-press) */}

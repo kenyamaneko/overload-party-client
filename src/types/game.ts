@@ -21,7 +21,7 @@ export interface ClientGameState {
 export type AvailableAction =
   | { type: 'play_card'; hand_instance_id: string; card_id: number; valid_zones?: string[]; valid_targets?: string[]; cost?: number; choice_options?: string[] }
   | { type: 'attack'; source_instance_id: string; valid_targets: string[] }
-  | { type: 'scale_up'; source_instance_id: string; cost: number; target_rank: Rank; instance_family?: InstanceFamily }
+  | { type: 'scale_up'; source_instance_id: string; target_rank: Rank; instance_family?: InstanceFamily }
   | { type: 'monetize'; source_instance_id: string; remaining_capacity: number }
   | { type: 'activate_effect'; source_instance_id: string; valid_targets?: string[]; effect_target_type: string }
   | { type: 'set_reactive'; source_instance_id: string }

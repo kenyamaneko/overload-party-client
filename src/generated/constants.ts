@@ -23,7 +23,7 @@ export type GameStatus = (typeof GAME_STATUS)[number];
 export const WIN_REASONS = ["budget_zero", "system_down", "repository_out", "timeout", "disconnect", "turn_limit", "draw", "launch_failure"] as const;
 export type WinReason = (typeof WIN_REASONS)[number];
 
-export const ACTION_TYPES = ["play_card", "attack", "scale_up", "distribute_yield", "discard_hand", "activate_effect", "set_reactive", "migrate", "end_phase"] as const;
+export const ACTION_TYPES = ["play_card", "attack", "scale_up", "monetize", "discard_hand", "activate_effect", "set_reactive", "migrate", "end_phase", "forfeit"] as const;
 export type GameActionType = (typeof ACTION_TYPES)[number];
 
 export const EVENT_TYPES = ["play_card", "attach_card", "attack", "scale_up", "distribute_yield", "discard_hand", "activate_effect", "reactive_revealed", "migrate", "migration_complete", "phase_change", "phase_end", "turn_end", "game_over"] as const;
@@ -68,12 +68,13 @@ export type WSClientMsgType = (typeof WS_CLIENT_MSG_TYPES)[number];
 export const EFFECT_DURATIONS = ["this_turn", "until_next_turn_end", "until_next_own_turn_end"] as const;
 export type EffectDuration = (typeof EFFECT_DURATIONS)[number];
 
-export const RESTRICTION_VALUES = ["unlimited", "limited", "semi_limited"] as const;
+export const RESTRICTION_VALUES = ["unlimited", "limited", "semi_limited", "forbidden"] as const;
 export type Restriction = (typeof RESTRICTION_VALUES)[number];
 
 /** Returns the maximum number of copies allowed in a deck for a given restriction. */
 export function restrictionCopyCount(restriction: Restriction): number {
   switch (restriction) {
+    case 'forbidden': return 0;
     case 'limited': return 1;
     case 'semi_limited': return 2;
     case 'unlimited': return 3;

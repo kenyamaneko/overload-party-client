@@ -129,17 +129,17 @@ describe('useAvailableActions', () => {
   describe('canScaleUp', () => {
     it('returns all scale up options for a scaleable card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'scale_up', source_instance_id: 'f0', cost: 300, target_rank: 'medium', instance_family: 'M' },
-        { type: 'scale_up', source_instance_id: 'f0', cost: 300, target_rank: 'medium', instance_family: 'C' },
-        { type: 'scale_up', source_instance_id: 'f0', cost: 300, target_rank: 'large', instance_family: 'M' },
+        { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium', instance_family: 'M' },
+        { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium', instance_family: 'C' },
+        { type: 'scale_up', source_instance_id: 'f0', target_rank: 'large', instance_family: 'M' },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
       const scaleInfo = result.current.canScaleUp('f0')
       expect(scaleInfo).toEqual([
-        { cost: 300, targetRank: 'medium', instanceFamily: 'M' },
-        { cost: 300, targetRank: 'medium', instanceFamily: 'C' },
-        { cost: 300, targetRank: 'large', instanceFamily: 'M' },
+        { targetRank: 'medium', instanceFamily: 'M' },
+        { targetRank: 'medium', instanceFamily: 'C' },
+        { targetRank: 'large', instanceFamily: 'M' },
       ])
     })
 
@@ -327,7 +327,7 @@ describe('useAvailableActions', () => {
     it('returns true when multiple action types exist for the same card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0'] },
-        { type: 'scale_up', source_instance_id: 'f0', cost: 0, target_rank: 'medium' },
+        { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium' },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -413,13 +413,13 @@ describe('useAvailableActions', () => {
   describe('canScaleUp — extended', () => {
     it('returns options without instanceFamily (small→medium, first scale)', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'scale_up', source_instance_id: 'f0', cost: 0, target_rank: 'medium' },
+        { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium' },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
       const info = result.current.canScaleUp('f0')
       expect(info).toEqual([
-        { cost: 0, targetRank: 'medium', instanceFamily: undefined },
+        { targetRank: 'medium', instanceFamily: undefined },
       ])
     })
   })

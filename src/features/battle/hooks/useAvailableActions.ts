@@ -33,7 +33,7 @@ export function useAvailableActions() {
           a.type === 'scale_up' && a.source_instance_id === sourceInstanceId,
       )
       return options.length > 0
-        ? options.map((a) => ({ cost: a.cost, targetRank: a.target_rank, instanceFamily: a.instance_family }))
+        ? options.map((a) => ({ targetRank: a.target_rank, instanceFamily: a.instance_family }))
         : null
     },
 

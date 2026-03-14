@@ -191,18 +191,18 @@ describe('useBattleActions', () => {
   // distributeYield
   // --------------------------------------------------------
   describe('distributeYield', () => {
-    it('sends distribute_yield with single distribution', () => {
+    it('sends monetize with single distribution', () => {
       const { result } = renderHook(() => useBattleActions())
       result.current.distributeYield([{ componentInstanceId: 'b0', amount: 100 }])
 
       expect(mockSendGameAction).toHaveBeenCalledWith(
         GAME_ID,
-        'distribute_yield',
+        'monetize',
         { distributions: [{ componentInstanceId: 'b0', amount: 100 }] },
       )
     })
 
-    it('sends distribute_yield with multiple distributions', () => {
+    it('sends monetize with multiple distributions', () => {
       const { result } = renderHook(() => useBattleActions())
       result.current.distributeYield([
         { componentInstanceId: 'b0', amount: 200 },
@@ -211,7 +211,7 @@ describe('useBattleActions', () => {
 
       expect(mockSendGameAction).toHaveBeenCalledWith(
         GAME_ID,
-        'distribute_yield',
+        'monetize',
         {
           distributions: [
             { componentInstanceId: 'b0', amount: 200 },
@@ -221,24 +221,24 @@ describe('useBattleActions', () => {
       )
     })
 
-    it('sends distribute_yield with empty distributions array', () => {
+    it('sends monetize with empty distributions array', () => {
       const { result } = renderHook(() => useBattleActions())
       result.current.distributeYield([])
 
       expect(mockSendGameAction).toHaveBeenCalledWith(
         GAME_ID,
-        'distribute_yield',
+        'monetize',
         { distributions: [] },
       )
     })
 
-    it('sends distribute_yield with amount=0 (boundary)', () => {
+    it('sends monetize with amount=0 (boundary)', () => {
       const { result } = renderHook(() => useBattleActions())
       result.current.distributeYield([{ componentInstanceId: 'b0', amount: 0 }])
 
       expect(mockSendGameAction).toHaveBeenCalledWith(
         GAME_ID,
-        'distribute_yield',
+        'monetize',
         { distributions: [{ componentInstanceId: 'b0', amount: 0 }] },
       )
     })

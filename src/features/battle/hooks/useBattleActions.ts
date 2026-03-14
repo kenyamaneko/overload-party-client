@@ -39,7 +39,7 @@ export function useBattleActions() {
 
   const distributeYield = useCallback(
     (distributions: DVDistribution[]) => {
-      sendAction('distribute_yield', { distributions })
+      sendAction('monetize', { distributions })
     },
     [sendAction],
   )
@@ -76,5 +76,10 @@ export function useBattleActions() {
     sendAction('end_phase', {})
   }, [sendAction])
 
-  return { playCard, attack, scaleUp, distributeYield, discardHand, activateEffect, setReactive, migrate, endPhase }
+  const forfeit = useCallback(() => {
+    if (!currentGameId) return
+    wsClient.sendGameAction(currentGameId, 'forfeit', {})
+  }, [currentGameId])
+
+  return { playCard, attack, scaleUp, distributeYield, discardHand, activateEffect, setReactive, migrate, endPhase, forfeit }
 }

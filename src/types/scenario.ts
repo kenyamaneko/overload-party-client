@@ -11,6 +11,6 @@ export interface EpisodeWithStatus {
 
 export interface LockReason {
   type: 'level' | 'faction' | 'episode'
-  required: number | string
-  current?: number | string
+  required: string
+  current?: string
 }

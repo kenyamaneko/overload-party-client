@@ -33,7 +33,11 @@
     "skipBattleTitle": "End Turn",
     "confirmEndTurn": "End Turn",
     "chooseEffect": "Choose Effect",
-    "chooseEffectDesc": "Select the effect to activate on deploy."
+    "chooseEffectDesc": "Select the effect to activate on deploy.",
+    "settings": "Settings",
+    "surrender": "Surrender",
+    "surrenderTitle": "Surrender",
+    "surrenderConfirm": "Are you sure you want to surrender? This match will be recorded as a loss."
   },
   "phase": {
     "draw": "Draw",

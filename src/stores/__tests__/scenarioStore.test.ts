@@ -7,6 +7,7 @@ vi.mock('@/lib/api/endpoints', () => ({
   api: {
     getScenarios: vi.fn(),
     completeScenario: vi.fn(),
+    getScenarioScript: vi.fn(),
   },
 }))
 
@@ -29,7 +30,7 @@ const mockEpisodes: EpisodeWithStatus[] = [
     thumbnail_url: null,
     is_unlocked: false,
     is_completed: false,
-    lock_reason: { type: 'level', required: 6, current: 2 },
+    lock_reason: { type: 'level', required: '6', current: '2' },
   },
 ]
 
@@ -99,6 +100,57 @@ describe('scenarioStore', () => {
       expect(api.completeScenario).toHaveBeenCalledWith('she_ep1')
       expect(api.getScenarios).toHaveBeenCalled()
       expect(useScenarioStore.getState().episodes[0].is_completed).toBe(true)
+    })
+
+    it('should not update episodes when completeScenario fails', async () => {
+      // Pre-populate store with episodes
+      useScenarioStore.setState({ episodes: mockEpisodes })
+
+      vi.mocked(api.completeScenario).mockResolvedValue({
+        ok: false,
+        error: 'episode is locked',
+        status: 403,
+      })
+      // re-fetch returns unchanged episodes
+      vi.mocked(api.getScenarios).mockResolvedValue({
+        ok: true,
+        data: { episodes: mockEpisodes },
+        status: 200,
+      })
+
+      await useScenarioStore.getState().completeEpisode('she_ep1')
+
+      expect(api.completeScenario).toHaveBeenCalledWith('she_ep1')
+      expect(useScenarioStore.getState().episodes[0].is_completed).toBe(false)
+    })
+  })
+
+  describe('getScenarioScript (API)', () => {
+    it('should call getScenarioScript with episodeId and lang', async () => {
+      vi.mocked(api.getScenarioScript).mockResolvedValue({
+        ok: true,
+        data: { episode_id: 'she_ep1', script: '# Scene 1\nHello world' },
+        status: 200,
+      })
+
+      const res = await api.getScenarioScript('she_ep1', 'ja')
+
+      expect(api.getScenarioScript).toHaveBeenCalledWith('she_ep1', 'ja')
+      expect(res.ok).toBe(true)
+      expect(res.data?.script).toBe('# Scene 1\nHello world')
+    })
+
+    it('should return error for non-existent episode', async () => {
+      vi.mocked(api.getScenarioScript).mockResolvedValue({
+        ok: false,
+        error: 'episode not found',
+        status: 404,
+      })
+
+      const res = await api.getScenarioScript('nonexistent', 'ja')
+
+      expect(res.ok).toBe(false)
+      expect(res.status).toBe(404)
     })
   })
 })
