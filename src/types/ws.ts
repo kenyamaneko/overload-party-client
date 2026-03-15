@@ -123,6 +123,7 @@ export interface ErrorMessage {
 }
 
 export interface ActionPerformedMessage<T extends string = string> {
+  sequence: number
   action_type: T
   action_data: T extends keyof EventDataMap ? EventDataMap[T] : Record<string, unknown>
   state: ClientGameState
