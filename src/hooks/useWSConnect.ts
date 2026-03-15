@@ -1,47 +1,82 @@
-import { useState, useCallback, useRef } from 'react'
-import { wsClient } from '@/lib/ws'
-import { useAuthStore } from '@/stores/authStore'
+import { useState, useCallback, useRef, useEffect } from 'react'
+import { useConnectionStore } from '@/stores/connectionStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import i18n from '@/i18n'
 
 /**
  * WS 接続を確立してからコールバックを実行する hook。
- * 接続中はローディング状態を返し、呼び出し側でダイアログ表示に使う。
+ *
+ * 接続自体は useWSConnection が担う（needsWS が true になると自動接続）。
+ * この hook はストアの状態変更 → 接続完了の watch → アクション実行、を行う。
  * タイムアウト（10秒）時はエラーダイアログを表示する。
  */
+const CONNECT_TIMEOUT_MS = 10000
+
 export function useWSConnect() {
   const [isConnecting, setIsConnecting] = useState(false)
-  const abortRef = useRef(false)
+  const pendingAction = useRef<(() => void) | null>(null)
+  const onFailure = useRef<(() => void) | null>(null)
+  const timeoutTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const connectionStatus = useConnectionStore((s) => s.status)
 
-  const connectAndRun = useCallback(async (action: () => void) => {
-    abortRef.current = false
+  // Watch connection status to resolve pending action
+  useEffect(() => {
+    if (!pendingAction.current) return
+
+    if (connectionStatus === 'connected') {
+      const action = pendingAction.current
+      pendingAction.current = null
+      onFailure.current = null
+      clearTimeout(timeoutTimer.current)
+      timeoutTimer.current = undefined
+      setIsConnecting(false)
+      action()
+    } else if (connectionStatus === 'error') {
+      handleFailure()
+    }
+  }, [connectionStatus]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  function handleFailure() {
+    const rollback = onFailure.current
+    pendingAction.current = null
+    onFailure.current = null
+    clearTimeout(timeoutTimer.current)
+    timeoutTimer.current = undefined
+    setIsConnecting(false)
+    rollback?.()
+    showErrorDialog(
+      i18n.t('common:connectionFailed'),
+      i18n.t('common:connectionFailedDetail'),
+    )
+  }
+
+  const connectAndRun = useCallback((action: () => void, failureRollback?: () => void) => {
+    // 既に接続済みなら即実行
+    if (useConnectionStore.getState().status === 'connected') {
+      action()
+      return
+    }
+
+    pendingAction.current = action
+    onFailure.current = failureRollback ?? null
     setIsConnecting(true)
 
-    try {
-      if (!wsClient.isConnected()) {
-        const host = import.meta.env.VITE_WS_HOST ?? 'localhost:9001'
-        const token = useAuthStore.getState().idToken ?? ''
-        await wsClient.connect(host, token)
+    // タイムアウト
+    timeoutTimer.current = setTimeout(() => {
+      if (pendingAction.current) {
+        handleFailure()
       }
-
-      if (!abortRef.current) {
-        action()
-      }
-    } catch {
-      if (!abortRef.current) {
-        showErrorDialog(
-          i18n.t('common:connectionFailed'),
-          i18n.t('common:connectionFailedDetail'),
-        )
-      }
-    } finally {
-      setIsConnecting(false)
-    }
-  }, [])
+    }, CONNECT_TIMEOUT_MS)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const cancelConnect = useCallback(() => {
-    abortRef.current = true
+    const rollback = onFailure.current
+    pendingAction.current = null
+    onFailure.current = null
+    clearTimeout(timeoutTimer.current)
+    timeoutTimer.current = undefined
     setIsConnecting(false)
+    rollback?.()
   }, [])
 
   return { isConnecting, connectAndRun, cancelConnect }

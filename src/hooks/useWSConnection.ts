@@ -6,6 +6,7 @@ import { useConnectionStore } from '@/stores/connectionStore'
 import { useGameStore } from '@/stores/gameStore'
 import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
+import i18n from '@/i18n'
 
 const DISCONNECT_GRACE_MS = 2000
 const PING_INTERVAL_MS = 30000
@@ -37,7 +38,21 @@ export function useWSConnection() {
     const onReconnecting = (attempt: number, max: number) => setReconnecting(attempt, max)
     const onError = (err: string) => {
       setError(err)
-      showErrorDialog('Connection Error', err)
+      // バトル/観戦中はリトライが走るのでダイアログを出さない。
+      // 全リトライ失敗時は reconnect_failed で通知される。
+      const { isInQueue, currentGameId } = useGameStore.getState()
+      const { isSpectating } = useSpectateStore.getState()
+      const inSession = isInQueue || currentGameId != null || isSpectating
+      if (!inSession) {
+        showErrorDialog('Connection Error', err)
+      }
+    }
+    const onReconnectFailed = () => {
+      setError('reconnect_failed')
+      showErrorDialog(
+        i18n.t('common:connectionFailed'),
+        i18n.t('common:connectionFailedDetail'),
+      )
     }
 
     wsClient.on('connected', onConnected)
@@ -45,6 +60,7 @@ export function useWSConnection() {
     wsClient.on('message', handleWSMessage)
     wsClient.on('reconnecting', onReconnecting)
     wsClient.on('error', onError)
+    wsClient.on('reconnect_failed', onReconnectFailed)
 
     return () => {
       wsClient.off('connected', onConnected)
@@ -52,6 +68,7 @@ export function useWSConnection() {
       wsClient.off('message', handleWSMessage)
       wsClient.off('reconnecting', onReconnecting)
       wsClient.off('error', onError)
+      wsClient.off('reconnect_failed', onReconnectFailed)
     }
   }, [isAuthenticated])
 
@@ -75,7 +92,8 @@ export function useWSConnection() {
         setConnecting()
         const host = import.meta.env.VITE_WS_HOST ?? 'localhost:9001'
         const token = useAuthStore.getState().idToken ?? ''
-        wsClient.connect(host, token)
+        // wsClient の reconnect ロジックがリトライするので、Promise の reject は無視
+        wsClient.connect(host, token).catch(() => {})
       }
 
       // ping 開始

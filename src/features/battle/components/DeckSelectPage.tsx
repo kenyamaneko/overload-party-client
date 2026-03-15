@@ -8,7 +8,7 @@ import { useDeckSelect } from '../hooks/useDeckSelect'
 export function DeckSelectPage() {
   const { t } = useTranslation(['battle', 'common'])
   const navigate = useNavigate()
-  const { selectedMode, selectedDeckId, setSelectedDeckId, decks, handleStart, isConnecting } = useDeckSelect()
+  const { selectedMode, selectedDeckId, setSelectedDeckId, decks, handleStart, isConnecting, cancelConnect } = useDeckSelect()
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
@@ -65,7 +65,7 @@ export function DeckSelectPage() {
         </Button>
       </div>
 
-      <ConnectingDialog open={isConnecting} />
+      <ConnectingDialog open={isConnecting} onCancel={cancelConnect} />
     </div>
   )
 }

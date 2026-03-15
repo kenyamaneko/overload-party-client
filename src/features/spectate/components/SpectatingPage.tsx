@@ -21,8 +21,8 @@ export function SpectatingPage() {
   const gameState = useSpectateStore((s) => s.gameState)
   const gameOver = useSpectateStore((s) => s.gameOver)
   const stopSpectating = useSpectateStore((s) => s.stopSpectating)
-  const startSpectating = useSpectateStore((s) => s.startSpectating)
-  const { isConnecting, connectAndRun } = useWSConnect()
+  const requestSpectating = useSpectateStore((s) => s.requestSpectating)
+  const { isConnecting, connectAndRun, cancelConnect } = useWSConnect()
 
   const PHASE_ORDER: GamePhase[] = ['draw', 'main', 'battle', 'end']
   const currentPhase = gameState?.currentPhase
@@ -39,11 +39,12 @@ export function SpectatingPage() {
   // Connect WS and send spectate_join when the page mounts
   useEffect(() => {
     if (!gameId) return
-    // isSpectating を先にセットして needsWS を true にする（useWSConnection が接続を維持するため）
-    startSpectating(gameId, '', '')
-    connectAndRun(() => {
-      wsClient.sendSpectateJoin(gameId)
-    })
+    // needsWS を true にして useWSConnection に接続させる
+    requestSpectating(gameId)
+    connectAndRun(
+      () => { wsClient.sendSpectateJoin(gameId) },
+      () => { stopSpectating() },
+    )
     return () => {
       if (gameId && wsClient.isConnected()) wsClient.sendSpectateLeave(gameId)
       stopSpectating()
@@ -73,7 +74,7 @@ export function SpectatingPage() {
         className="h-full flex flex-col items-center justify-center gap-4"
         style={{ background: 'var(--color-battle-bg-loading)' }}
       >
-        <ConnectingDialog open={isConnecting} />
+        <ConnectingDialog open={isConnecting} onCancel={() => { cancelConnect(); navigate('/spectate', { replace: true }) }} />
         {!isConnecting && (
           <>
             <p style={{ color: 'rgba(0,200,255,0.4)', fontFamily: 'monospace', letterSpacing: '2px', fontSize: 'calc(var(--gw) * 0.035)' }}>

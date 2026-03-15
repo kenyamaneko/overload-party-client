@@ -4,18 +4,21 @@ import { LoadingSpinner } from './LoadingSpinner'
 
 interface ConnectingDialogProps {
   open: boolean
+  onCancel?: () => void
 }
 
-export function ConnectingDialog({ open }: ConnectingDialogProps) {
+export function ConnectingDialog({ open, onCancel }: ConnectingDialogProps) {
   const { t } = useTranslation('common')
 
   return (
     <GlassDialog
       open={open}
-      onClose={() => {}}
+      onClose={() => onCancel?.()}
       accent="blue"
       title={t('connecting')}
-      actions={[]}
+      actions={onCancel ? [
+        { label: t('cancel'), variant: 'cancel', onClick: onCancel },
+      ] : []}
     >
       <div className="flex justify-center py-2">
         <LoadingSpinner />

@@ -13,7 +13,7 @@ export function useDeckSelect() {
   const setSelectedDeckId = useBattleStore((s) => s.setSelectedDeckId)
   const decks = useDeckStore((s) => s.decks)
   const fetchDecks = useDeckStore((s) => s.fetchDecks)
-  const { isConnecting, connectAndRun } = useWSConnect()
+  const { isConnecting, connectAndRun, cancelConnect } = useWSConnect()
 
   useEffect(() => {
     if (decks.length === 0) fetchDecks()
@@ -24,10 +24,13 @@ export function useDeckSelect() {
 
     if (selectedMode === 'pvp') {
       useGameStore.getState().setInQueue(true)
-      connectAndRun(() => {
-        wsClient.sendMatchmakingStart(selectedDeckId)
-        navigate('/matchmaking')
-      })
+      connectAndRun(
+        () => {
+          wsClient.sendMatchmakingStart(selectedDeckId)
+          navigate('/matchmaking')
+        },
+        () => { useGameStore.getState().setInQueue(false) },
+      )
     } else if (selectedMode === 'npc') {
       navigate('/battle/npc-faction')
     }
@@ -40,5 +43,6 @@ export function useDeckSelect() {
     decks,
     handleStart,
     isConnecting,
+    cancelConnect,
   }
 }

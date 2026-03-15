@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBattleStore } from '@/stores/battleStore'
 import { useGameStore } from '@/stores/gameStore'
@@ -14,7 +14,7 @@ export function useNpcBattleStart() {
   const currentGameId = useGameStore((s) => s.currentGameId)
   const [isStarting, setIsStarting] = useState(false)
   const waitingForGame = useRef(false)
-  const { isConnecting, connectAndRun } = useWSConnect()
+  const { isConnecting, connectAndRun, cancelConnect } = useWSConnect()
 
   // Navigate when npc_battle_created sets currentGameId
   useEffect(() => {
@@ -47,5 +47,11 @@ export function useNpcBattleStart() {
     })
   }
 
-  return { isStarting: isStarting || isConnecting, start }
+  const cancel = useCallback(() => {
+    waitingForGame.current = false
+    setIsStarting(false)
+    cancelConnect()
+  }, [cancelConnect])
+
+  return { isStarting: isStarting || isConnecting, start, cancel }
 }

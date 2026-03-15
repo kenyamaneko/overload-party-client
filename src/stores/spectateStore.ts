@@ -24,6 +24,8 @@ export interface SpectateState {
   gameOver: { winnerNum: number; winReason: string } | null
   activeStamp: SpectateStampEvent | null
 
+  /** needsWS を true にするだけの軽量メソッド。接続確立後に startSpectating で上書きされる。 */
+  requestSpectating: (gameId: string) => void
   startSpectating: (gameId: string, player1Id: string, player2Id: string) => void
   stopSpectating: () => void
   updateGameState: (state: ClientGameState) => void
@@ -46,6 +48,13 @@ export const useSpectateStore = create<SpectateState>()(
   devtools(
     (set) => ({
       ...initialState,
+
+      requestSpectating: (gameId) =>
+        set(
+          { isSpectating: true, spectatingGameId: gameId },
+          undefined,
+          'spectate/requestSpectating',
+        ),
 
       startSpectating: (gameId, player1Id, player2Id) =>
         set(

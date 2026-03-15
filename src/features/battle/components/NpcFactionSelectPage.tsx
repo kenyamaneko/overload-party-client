@@ -12,7 +12,7 @@ export function NpcFactionSelectPage() {
   const navigate = useNavigate()
   const selectedNpcFaction = useBattleStore((s) => s.selectedNpcFaction)
   const setSelectedNpcFaction = useBattleStore((s) => s.setSelectedNpcFaction)
-  const { isStarting, start } = useNpcBattleStart()
+  const { isStarting, start, cancel } = useNpcBattleStart()
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
@@ -54,7 +54,7 @@ export function NpcFactionSelectPage() {
         </Button>
       </div>
 
-      <ConnectingDialog open={isStarting} />
+      <ConnectingDialog open={isStarting} onCancel={cancel} />
     </div>
   )
 }
