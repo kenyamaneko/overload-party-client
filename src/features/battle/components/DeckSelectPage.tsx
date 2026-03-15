@@ -2,12 +2,13 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { Button } from '@/components'
+import { ConnectingDialog } from '@/components/ConnectingDialog'
 import { useDeckSelect } from '../hooks/useDeckSelect'
 
 export function DeckSelectPage() {
-  const { t } = useTranslation('battle')
+  const { t } = useTranslation(['battle', 'common'])
   const navigate = useNavigate()
-  const { selectedMode, selectedDeckId, setSelectedDeckId, validDecks, handleStart } = useDeckSelect()
+  const { selectedMode, selectedDeckId, setSelectedDeckId, decks, handleStart, isConnecting } = useDeckSelect()
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
@@ -22,7 +23,7 @@ export function DeckSelectPage() {
         <span className="text-xs text-op-text/40 ml-auto capitalize">{selectedMode}</span>
       </div>
 
-      {validDecks.length === 0 ? (
+      {decks.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-op-text/50 mb-4">{t('deckSelect.noValidDecks')}</p>
           <Button variant="secondary" onClick={() => navigate('/decks')}>
@@ -31,19 +32,24 @@ export function DeckSelectPage() {
         </div>
       ) : (
         <div className="space-y-3">
-          {validDecks.map((deck) => (
+          {decks.map((deck) => (
             <motion.button
               key={deck.deck_id}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => setSelectedDeckId(deck.deck_id)}
+              whileTap={deck.is_valid ? { scale: 0.98 } : undefined}
+              onClick={() => deck.is_valid && setSelectedDeckId(deck.deck_id)}
+              disabled={!deck.is_valid}
               className={`w-full text-left rounded-xl p-4 border-2 transition-colors ${
-                selectedDeckId === deck.deck_id
-                  ? 'border-op-primary bg-op-primary/10'
-                  : 'border-op-primary/10 bg-op-bg-darker hover:border-op-primary/30'
+                !deck.is_valid
+                  ? 'border-op-text/10 bg-op-bg-darker opacity-40 cursor-not-allowed'
+                  : selectedDeckId === deck.deck_id
+                    ? 'border-op-primary bg-op-primary/10'
+                    : 'border-op-primary/10 bg-op-bg-darker hover:border-op-primary/30'
               }`}
             >
-              <h3 className="text-sm font-semibold text-op-text">{deck.deck_name}</h3>
-              <p className="text-xs text-op-text/50">{t('deckSelect.cards', { count: deck.card_nos?.length ?? 0 })}</p>
+              <h3 className={`text-sm font-semibold ${deck.is_valid ? 'text-op-text' : 'text-op-text/50'}`}>{deck.deck_name}</h3>
+              {!deck.is_valid && (
+                <p className="text-xs text-op-error/60 mt-1">{t('deckSelect.invalidDeck')}</p>
+              )}
             </motion.button>
           ))}
         </div>
@@ -52,12 +58,14 @@ export function DeckSelectPage() {
       <div className="pt-4">
         <Button
           className="w-full"
-          disabled={!selectedDeckId}
+          disabled={!selectedDeckId || isConnecting}
           onClick={handleStart}
         >
           {selectedMode === 'npc' ? t('deckSelect.selectNpcFaction') : t('deckSelect.startBattle')}
         </Button>
       </div>
+
+      <ConnectingDialog open={isConnecting} />
     </div>
   )
 }

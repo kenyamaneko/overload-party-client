@@ -4,6 +4,7 @@ import { useBattleStore } from '@/stores/battleStore'
 import { SELECTABLE_FACTION_LIST } from '@/lib/factions'
 import { FactionCard } from '@/features/navigation/components/FactionCard'
 import { Button } from '@/components'
+import { ConnectingDialog } from '@/components/ConnectingDialog'
 import { useNpcBattleStart } from '../hooks/useNpcBattleStart'
 
 export function NpcFactionSelectPage() {
@@ -52,6 +53,8 @@ export function NpcFactionSelectPage() {
           {t('npcFactionSelect.startBattle')}
         </Button>
       </div>
+
+      <ConnectingDialog open={isStarting} />
     </div>
   )
 }

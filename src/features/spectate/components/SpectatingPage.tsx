@@ -1,8 +1,10 @@
-import { useEffect, useCallback, useState, useRef } from 'react'
+import { useEffect, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useSpectateStore } from '@/stores/spectateStore'
 import { wsClient } from '@/lib/ws'
+import { useWSConnect } from '@/hooks/useWSConnect'
+import { ConnectingDialog } from '@/components/ConnectingDialog'
 import { FieldLayout } from '@/features/battle/components/field/FieldLayout'
 import { OpponentHand } from '@/features/battle/components/hand/OpponentHand'
 import { StampPalette } from '@/features/battle/components/stamps/StampPalette'
@@ -19,6 +21,8 @@ export function SpectatingPage() {
   const gameState = useSpectateStore((s) => s.gameState)
   const gameOver = useSpectateStore((s) => s.gameOver)
   const stopSpectating = useSpectateStore((s) => s.stopSpectating)
+  const startSpectating = useSpectateStore((s) => s.startSpectating)
+  const { isConnecting, connectAndRun } = useWSConnect()
 
   const PHASE_ORDER: GamePhase[] = ['draw', 'main', 'battle', 'end']
   const currentPhase = gameState?.currentPhase
@@ -32,15 +36,19 @@ export function SpectatingPage() {
     end: t('phase.end'),
   }
 
-  // Send spectate_join when the page mounts
+  // Connect WS and send spectate_join when the page mounts
   useEffect(() => {
     if (!gameId) return
-    wsClient.sendSpectateJoin(gameId)
+    // isSpectating を先にセットして needsWS を true にする（useWSConnection が接続を維持するため）
+    startSpectating(gameId, '', '')
+    connectAndRun(() => {
+      wsClient.sendSpectateJoin(gameId)
+    })
     return () => {
-      if (gameId) wsClient.sendSpectateLeave(gameId)
+      if (gameId && wsClient.isConnected()) wsClient.sendSpectateLeave(gameId)
       stopSpectating()
     }
-  }, [gameId, stopSpectating])
+  }, [gameId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Navigate back to list when game ends (after a short delay to show result)
   const navigatedRef = useRef(false)
@@ -65,15 +73,20 @@ export function SpectatingPage() {
         className="h-full flex flex-col items-center justify-center gap-4"
         style={{ background: 'var(--color-battle-bg-loading)' }}
       >
-        <p style={{ color: 'rgba(0,200,255,0.4)', fontFamily: 'monospace', letterSpacing: '2px', fontSize: 'calc(var(--gw) * 0.035)' }}>
-          {t('field.loading')}
-        </p>
-        <button
-          onClick={() => navigate('/spectate', { replace: true })}
-          className="text-sm text-op-text/50 hover:text-op-text transition-colors"
-        >
-          {t('spectate.back')}
-        </button>
+        <ConnectingDialog open={isConnecting} />
+        {!isConnecting && (
+          <>
+            <p style={{ color: 'rgba(0,200,255,0.4)', fontFamily: 'monospace', letterSpacing: '2px', fontSize: 'calc(var(--gw) * 0.035)' }}>
+              {t('field.loading')}
+            </p>
+            <button
+              onClick={() => navigate('/spectate', { replace: true })}
+              className="text-sm text-op-text/50 hover:text-op-text transition-colors"
+            >
+              {t('spectate.back')}
+            </button>
+          </>
+        )}
       </div>
     )
   }

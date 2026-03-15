@@ -2,7 +2,9 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBattleStore } from '@/stores/battleStore'
 import { useDeckStore } from '@/stores/deckStore'
+import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
+import { useWSConnect } from '@/hooks/useWSConnect'
 
 export function useDeckSelect() {
   const navigate = useNavigate()
@@ -11,20 +13,21 @@ export function useDeckSelect() {
   const setSelectedDeckId = useBattleStore((s) => s.setSelectedDeckId)
   const decks = useDeckStore((s) => s.decks)
   const fetchDecks = useDeckStore((s) => s.fetchDecks)
+  const { isConnecting, connectAndRun } = useWSConnect()
 
   useEffect(() => {
     if (decks.length === 0) fetchDecks()
   }, [decks.length, fetchDecks])
 
-  // Only show valid decks
-  const validDecks = decks.filter((d) => d.is_valid)
-
   function handleStart() {
     if (!selectedDeckId || !selectedMode) return
 
     if (selectedMode === 'pvp') {
-      wsClient.sendMatchmakingStart(selectedDeckId)
-      navigate('/matchmaking')
+      useGameStore.getState().setInQueue(true)
+      connectAndRun(() => {
+        wsClient.sendMatchmakingStart(selectedDeckId)
+        navigate('/matchmaking')
+      })
     } else if (selectedMode === 'npc') {
       navigate('/battle/npc-faction')
     }
@@ -34,7 +37,8 @@ export function useDeckSelect() {
     selectedMode,
     selectedDeckId,
     setSelectedDeckId,
-    validDecks,
+    decks,
     handleStart,
+    isConnecting,
   }
 }

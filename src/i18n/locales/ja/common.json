@@ -13,5 +13,8 @@
   "save": "保存",
   "back": "戻る",
   "logout": "ログアウト",
-  "reset": "リセット"
+  "reset": "リセット",
+  "connecting": "サーバーに接続中...",
+  "connectionFailed": "接続エラー",
+  "connectionFailedDetail": "サーバーへの接続に失敗しました。ネットワーク接続を確認して、もう一度お試しください。"
 }
