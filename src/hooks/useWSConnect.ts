@@ -1,4 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
+import { wsClient } from '@/lib/ws'
+import { useAuthStore } from '@/stores/authStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import i18n from '@/i18n'
@@ -6,9 +8,9 @@ import i18n from '@/i18n'
 /**
  * WS 接続を確立してからコールバックを実行する hook。
  *
- * 接続自体は useWSConnection が担う（needsWS が true になると自動接続）。
- * この hook はストアの状態変更 → 接続完了の watch → アクション実行、を行う。
- * タイムアウト（10秒）時はエラーダイアログを表示する。
+ * needsWS が true のケース（PvP, 観戦）では useWSConnection が接続し、
+ * この hook は connectionStore.status の watch で完了を待つ。
+ * needsWS が false のケース（NPC 開始）では直接 wsClient.connect() を呼ぶ。
  */
 const CONNECT_TIMEOUT_MS = 10000
 
@@ -52,7 +54,7 @@ export function useWSConnect() {
 
   const connectAndRun = useCallback((action: () => void, failureRollback?: () => void) => {
     // 既に接続済みなら即実行
-    if (useConnectionStore.getState().status === 'connected') {
+    if (wsClient.isConnected()) {
       action()
       return
     }
@@ -60,6 +62,12 @@ export function useWSConnect() {
     pendingAction.current = action
     onFailure.current = failureRollback ?? null
     setIsConnecting(true)
+
+    // useWSConnection が needsWS 経由で接続を開始しないケース（NPC 等）に対応するため、
+    // 直接 connect を呼ぶ。既に接続中なら wsClient 内部で重複接続にならない。
+    const host = import.meta.env.VITE_WS_HOST ?? 'localhost:9001'
+    const token = useAuthStore.getState().idToken ?? ''
+    wsClient.connect(host, token).catch(() => {})
 
     // タイムアウト
     timeoutTimer.current = setTimeout(() => {

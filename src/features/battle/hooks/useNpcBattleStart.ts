@@ -42,9 +42,10 @@ export function useNpcBattleStart() {
 
     waitingForGame.current = true
     setIsStarting(true)
-    connectAndRun(() => {
-      wsClient.sendNPCBattleStart(selectedDeckId, selectedNpcFaction)
-    })
+    connectAndRun(
+      () => { wsClient.sendNPCBattleStart(selectedDeckId, selectedNpcFaction) },
+      () => { waitingForGame.current = false; setIsStarting(false) },
+    )
   }
 
   const cancel = useCallback(() => {
