@@ -28,6 +28,7 @@ export type WSEventMap = {
   message: (envelope: WSEnvelope) => void
   error: (error: string) => void
   reconnecting: (attempt: number, maxAttempts: number) => void
+  reconnect_failed: () => void
 }
 
 type EventName = keyof WSEventMap
@@ -83,7 +84,11 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     message: new Set(),
     error: new Set(),
     reconnecting: new Set(),
+    reconnect_failed: new Set(),
   }
+
+  // Pending connect() promise callbacks — rejected on disconnect() to prevent leak
+  let pendingConnect: { resolve: () => void; reject: (err: Error) => void } | null = null
 
   function emit<E extends EventName>(event: E, ...args: Parameters<WSEventMap[E]>) {
     ;(listeners[event] as Set<WSEventMap[E]>).forEach((fn) =>
@@ -121,6 +126,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     connectionTimer = setTimeout(() => {
       if (ws && ws.readyState !== WebSocket.OPEN) {
         console.error('[WS] Connection timed out.')
+        settlePendingConnect(new Error('Connection timed out'))
         emit('error', 'Connection timed out')
         ws.close()
         if (!intentionalDisconnect) tryReconnect()
@@ -136,6 +142,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
       // Only reset reconnect counter if the connection was stable (>5s)
       // This prevents infinite reconnect loops when server immediately closes
       isReconnecting = false
+      settlePendingConnect('resolve')
       emit('connected')
     }
 
@@ -153,6 +160,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
 
     ws.onerror = () => {
       console.error('[WS] Error occurred.')
+      settlePendingConnect(new Error('WebSocket error'))
       emit('error', 'WebSocket error')
     }
 
@@ -177,7 +185,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     if (isReconnecting || intentionalDisconnect) return
     if (reconnectAttempt >= config.maxReconnectAttempts) {
       console.error(`[WS] Max reconnect attempts (${config.maxReconnectAttempts}) reached.`)
-      emit('error', 'Max reconnect attempts reached')
+      emit('reconnect_failed')
       return
     }
 
@@ -203,7 +211,6 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
   function send(type: string, data?: unknown) {
     if (!ws || ws.readyState !== WebSocket.OPEN) {
       console.warn(`[WS] Cannot send '${type}': not connected.`)
-      emit('error', `Cannot send '${type}': not connected`)
       return
     }
 
@@ -215,6 +222,30 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     ws.send(payload)
   }
 
+  function settlePendingConnect(result: 'resolve' | Error) {
+    if (!pendingConnect) return
+    const { resolve, reject } = pendingConnect
+    pendingConnect = null
+    if (result === 'resolve') resolve()
+    else reject(result)
+  }
+
+  function createConnectPromise(): Promise<void> {
+    // If there's already a pending promise, return one that shares the same fate
+    if (pendingConnect) {
+      return new Promise((resolve, reject) => {
+        const prev = pendingConnect!
+        pendingConnect = {
+          resolve: () => { prev.resolve(); resolve() },
+          reject: (err) => { prev.reject(err); reject(err) },
+        }
+      })
+    }
+    return new Promise((resolve, reject) => {
+      pendingConnect = { resolve, reject }
+    })
+  }
+
   // --- Public API ---
   return {
     connect(h: string, firebaseToken: string): Promise<void> {
@@ -222,17 +253,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
         return Promise.resolve()
       }
       if (ws && ws.readyState === WebSocket.CONNECTING) {
-        // Already connecting — return a promise that resolves on open or rejects on error/timeout
-        return new Promise((resolve, reject) => {
-          const onOk = () => { cleanup(); resolve() }
-          const onFail = (err: string) => { cleanup(); reject(new Error(err)) }
-          const cleanup = () => {
-            listeners.connected.delete(onOk as WSEventMap['connected'])
-            listeners.error.delete(onFail as WSEventMap['error'])
-          }
-          listeners.connected.add(onOk as WSEventMap['connected'])
-          listeners.error.add(onFail as WSEventMap['error'])
-        })
+        return createConnectPromise()
       }
       host = h
       token = firebaseToken
@@ -244,17 +265,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
         reconnectTimer = null
       }
       connectInternal()
-
-      return new Promise((resolve, reject) => {
-        const onOk = () => { cleanup(); resolve() }
-        const onFail = (err: string) => { cleanup(); reject(new Error(err)) }
-        const cleanup = () => {
-          listeners.connected.delete(onOk as WSEventMap['connected'])
-          listeners.error.delete(onFail as WSEventMap['error'])
-        }
-        listeners.connected.add(onOk as WSEventMap['connected'])
-        listeners.error.add(onFail as WSEventMap['error'])
-      })
+      return createConnectPromise()
     },
 
     disconnect() {
@@ -264,6 +275,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
         clearTimeout(reconnectTimer)
         reconnectTimer = null
       }
+      settlePendingConnect(new Error('Disconnected'))
       cleanupSocket()
     },
 
