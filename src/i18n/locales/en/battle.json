@@ -12,7 +12,7 @@
     "pageTitle": "Select Deck",
     "noValidDecks": "No valid decks available",
     "buildDeck": "Build a Deck",
-    "cards": "{{count}} cards",
+    "invalidDeck": "Invalid deck",
     "selectNpcFaction": "Select NPC Faction",
     "startBattle": "Start Battle"
   },
@@ -37,7 +37,9 @@
     "settings": "Settings",
     "surrender": "Surrender",
     "surrenderTitle": "Surrender",
-    "surrenderConfirm": "Are you sure you want to surrender? This match will be recorded as a loss."
+    "surrenderConfirm": "Are you sure you want to surrender? This match will be recorded as a loss.",
+    "reconnecting": "Reconnecting...",
+    "reconnectAttempt": "Retry attempt {{attempt}}"
   },
   "phase": {
     "draw": "Draw",

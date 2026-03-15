@@ -12,7 +12,7 @@
     "pageTitle": "デッキ選択",
     "noValidDecks": "使用可能なデッキがありません",
     "buildDeck": "デッキを作る",
-    "cards": "{{count}}枚",
+    "invalidDeck": "デッキが無効です",
     "selectNpcFaction": "NPC陣営を選択",
     "startBattle": "バトル開始"
   },
@@ -37,7 +37,9 @@
     "settings": "設定",
     "surrender": "降参する",
     "surrenderTitle": "降参",
-    "surrenderConfirm": "本当に降参しますか？この試合は負けとして記録されます。"
+    "surrenderConfirm": "本当に降参しますか？この試合は負けとして記録されます。",
+    "reconnecting": "再接続中...",
+    "reconnectAttempt": "リトライ {{attempt}} 回目"
   },
   "phase": {
     "draw": "Draw",

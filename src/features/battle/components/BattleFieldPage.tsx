@@ -4,6 +4,7 @@ import { useBattleField } from '../hooks/useBattleField'
 import { useBattleActions } from '../hooks/useBattleActions'
 import { useAvailableActions } from '../hooks/useAvailableActions'
 import { useBattleAnimations } from '../hooks/useBattleAnimations'
+import { useBattleReconnect } from '../hooks/useBattleReconnect'
 import { usePlacedCards } from '../hooks/usePlacedCards'
 import { useFlippedCards } from '../hooks/useFlippedCards'
 import { useDrawAnimation } from '../hooks/useDrawAnimation'
@@ -105,14 +106,7 @@ export function BattleFieldPage() {
     wsClient.sendStamp(currentGameId, stampNo)
   }, [currentGameId])
 
-  // Send game_enter once when entering battle
-  const gameEnterSent = useRef(false)
-  useEffect(() => {
-    if (currentGameId && selectedDeckId && !gameEnterSent.current) {
-      gameEnterSent.current = true
-      wsClient.sendGameEnter(currentGameId, selectedDeckId)
-    }
-  }, [currentGameId, selectedDeckId])
+  const { isReconnecting, reconnectAttempt } = useBattleReconnect(currentGameId, selectedDeckId)
 
   // Detect newly placed cards for both fields
   const opponentPlacedIds = usePlacedCards(opponentField)
@@ -577,6 +571,34 @@ export function BattleFieldPage() {
             </svg>
           </button>
         </div>
+
+        {/* Reconnecting overlay */}
+        {isReconnecting && gameState && (
+          <div className="absolute inset-0 z-[80] flex flex-col items-center justify-center bg-black/60">
+            <div
+              className="animate-spin rounded-full border-2 border-op-primary/30 border-t-op-primary mb-3"
+              style={{ width: 'calc(var(--gw) * 0.08)', height: 'calc(var(--gw) * 0.08)' }}
+            />
+            <p style={{
+              fontFamily: "'Noto Sans JP', sans-serif",
+              fontWeight: 700,
+              color: 'rgba(200,220,255,0.8)',
+              fontSize: 'calc(var(--gw) * 0.032)',
+            }}>
+              {t('field.reconnecting')}
+            </p>
+            {reconnectAttempt > 0 && (
+              <p style={{
+                fontFamily: 'monospace',
+                color: 'rgba(150,170,200,0.6)',
+                fontSize: 'calc(var(--gw) * 0.024)',
+                marginTop: 'calc(var(--gw) * 0.01)',
+              }}>
+                {t('field.reconnectAttempt', { attempt: reconnectAttempt })}
+              </p>
+            )}
+          </div>
+        )}
 
         {/* Stamp overlay */}
         <StampOverlay />
