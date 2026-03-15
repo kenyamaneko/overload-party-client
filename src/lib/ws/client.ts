@@ -37,7 +37,7 @@ type EventName = keyof WSEventMap
 // ================================================================
 
 export interface WSClient {
-  connect: (host: string, firebaseToken: string) => void
+  connect: (host: string, firebaseToken: string) => Promise<void>
   disconnect: () => void
   send: (type: string, data?: unknown) => void
   on: <E extends EventName>(event: E, handler: WSEventMap[E]) => void
@@ -217,10 +217,22 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
 
   // --- Public API ---
   return {
-    connect(h: string, firebaseToken: string) {
-      if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
-        console.warn('[WS] Already connected or connecting.')
-        return
+    connect(h: string, firebaseToken: string): Promise<void> {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        return Promise.resolve()
+      }
+      if (ws && ws.readyState === WebSocket.CONNECTING) {
+        // Already connecting — return a promise that resolves on open or rejects on error/timeout
+        return new Promise((resolve, reject) => {
+          const onOk = () => { cleanup(); resolve() }
+          const onFail = (err: string) => { cleanup(); reject(new Error(err)) }
+          const cleanup = () => {
+            listeners.connected.delete(onOk as WSEventMap['connected'])
+            listeners.error.delete(onFail as WSEventMap['error'])
+          }
+          listeners.connected.add(onOk as WSEventMap['connected'])
+          listeners.error.add(onFail as WSEventMap['error'])
+        })
       }
       host = h
       token = firebaseToken
@@ -232,6 +244,17 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
         reconnectTimer = null
       }
       connectInternal()
+
+      return new Promise((resolve, reject) => {
+        const onOk = () => { cleanup(); resolve() }
+        const onFail = (err: string) => { cleanup(); reject(new Error(err)) }
+        const cleanup = () => {
+          listeners.connected.delete(onOk as WSEventMap['connected'])
+          listeners.error.delete(onFail as WSEventMap['error'])
+        }
+        listeners.connected.add(onOk as WSEventMap['connected'])
+        listeners.error.add(onFail as WSEventMap['error'])
+      })
     },
 
     disconnect() {
