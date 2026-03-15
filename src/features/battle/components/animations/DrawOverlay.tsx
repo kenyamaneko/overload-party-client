@@ -16,9 +16,9 @@ export function DrawOverlay({ drawCount }: DrawOverlayProps) {
           key={i}
           className="absolute"
           style={{
-            // Start from center-right (deck area) and animate down to hand area
+            // Start near deck position (right side, player field top row) and animate down to hand
             right: 'calc(var(--gw) * 0.08)',
-            top: '40%',
+            top: '53%',
             width: 'var(--card-w)',
             height: 'var(--card-h)',
             animation: `card-draw 0.5s cubic-bezier(0.4, 0, 0.2, 1) ${i * 0.1}s forwards`,

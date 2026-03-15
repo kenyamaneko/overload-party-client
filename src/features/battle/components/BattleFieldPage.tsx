@@ -7,7 +7,6 @@ import { useBattleAnimations } from '../hooks/useBattleAnimations'
 import { useBattleReconnect } from '../hooks/useBattleReconnect'
 import { usePlacedCards } from '../hooks/usePlacedCards'
 import { useFlippedCards } from '../hooks/useFlippedCards'
-import { useDrawAnimation } from '../hooks/useDrawAnimation'
 import { useAttackSelection } from '../hooks/useAttackSelection'
 import { FieldLayout } from './field/FieldLayout'
 import { HandArea } from './hand/HandArea'
@@ -20,7 +19,7 @@ import { TurnBanner } from './animations/TurnBanner'
 import { ScreenShake } from './animations/ScreenShake'
 import { BattleStartBanner } from './animations/BattleStartBanner'
 import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
-import { CardDetailView } from '@/components/card/CardDetailView'
+import { CardDetailOverlay } from '@/components/card/CardDetailOverlay'
 import { useCardStore } from '@/stores/cardStore'
 import { getZoneSlots } from '@/lib/battle/fieldUtils'
 import { useGameStore } from '@/stores/gameStore'
@@ -28,7 +27,6 @@ import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
 import type { GamePhase } from '@kenyamaneko/overload-party-generated/constants'
 import type { Zone } from '@/types/game'
-import type { CardDefinition } from '@/types/card'
 
 /**
  * Area ratios (total = 100):
@@ -74,7 +72,7 @@ export function BattleFieldPage() {
 
   const { playCard, attack, endPhase, forfeit } = useBattleActions()
   const { actions, canAttackWith, canPlayCard, isActionable } = useAvailableActions()
-  const { isAnimating, currentAction, events, shaking, hitIds, dyingIds, battleStart, turnBanner } = useBattleAnimations()
+  const { isAnimating, currentAction, events, shaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview } = useBattleAnimations()
   const allCards = useCardStore((s) => s.allCards)
 
   // Actionable hand card IDs (cards that have at least one available action)
@@ -115,9 +113,6 @@ export function BattleFieldPage() {
   // Detect support cards flipped from face-down to face-up
   const opponentFlippedIds = useFlippedCards(opponentField)
   const myFlippedIds = useFlippedCards(myField)
-
-  // Detect card draws
-  const { isDrawing, drawCount } = useDrawAnimation(myHand.length)
 
   // サーバーの available_actions を元に攻撃可能なカードの instanceId セットを算出
   const attackableIds = useMemo<Set<string>>(() => {
@@ -605,7 +600,15 @@ export function BattleFieldPage() {
 
         {/* Animation overlays */}
         {events.length > 0 && <AnimationLayer events={events} />}
-        {isDrawing && <DrawOverlay drawCount={drawCount} />}
+        {drawInfo && <DrawOverlay drawCount={drawInfo.count} />}
+        {deployPreview && (() => {
+          const cardDef = allCards.find((c) => c.card_no === deployPreview.cardId)
+          return cardDef ? (
+            <div className="absolute inset-0 z-[85] pointer-events-none">
+              <CardDetailOverlay card={cardDef} onClose={() => {}} />
+            </div>
+          ) : null
+        })()}
         {battleStart && (
           <BattleStartBanner
             myName={battleStart.myName}
@@ -694,61 +697,15 @@ export function BattleFieldPage() {
         </GlassDialog>
 
         {/* Card detail modal (long-press) */}
-        {detailCardId != null && (
-          <CardDetailModal
-            cardId={detailCardId}
-            allCards={allCards}
-            onClose={() => setDetailCardId(null)}
-          />
-        )}
+        {detailCardId != null && (() => {
+          const cardDef = allCards.find((c) => c.card_no === detailCardId)
+          return cardDef ? (
+            <div className="fixed inset-0 z-[90]">
+              <CardDetailOverlay card={cardDef} onClose={() => setDetailCardId(null)} />
+            </div>
+          ) : null
+        })()}
       </div>
     </ScreenShake>
-  )
-}
-
-interface CardDetailModalProps {
-  cardId: number
-  allCards: CardDefinition[]
-  onClose: () => void
-}
-
-function CardDetailModal({ cardId, allCards, onClose }: CardDetailModalProps) {
-  const cardDef = allCards.find((c) => c.card_no === cardId)
-  if (!cardDef) return null
-
-  return (
-    <div
-      className="fixed inset-0 z-[90] flex items-center justify-center"
-      onClick={onClose}
-    >
-      <div className="absolute inset-0 bg-black/60" />
-      <div
-        className="relative z-10"
-        style={{ width: 'calc(var(--gw) * 0.55)' }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        <CardDetailView card={cardDef} />
-        <button
-          onClick={onClose}
-          className="absolute font-mono font-bold"
-          style={{
-            top: 'calc(var(--gw) * -0.04)',
-            right: 'calc(var(--gw) * -0.02)',
-            fontSize: 'calc(var(--gw) * 0.03)',
-            color: 'rgba(255,255,255,0.5)',
-            background: 'rgba(0,0,0,0.5)',
-            border: '1px solid rgba(255,255,255,0.15)',
-            borderRadius: '50%',
-            width: 'calc(var(--gw) * 0.06)',
-            height: 'calc(var(--gw) * 0.06)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          ✕
-        </button>
-      </div>
-    </div>
   )
 }

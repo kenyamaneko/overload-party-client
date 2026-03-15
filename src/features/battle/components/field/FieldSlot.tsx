@@ -403,17 +403,6 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
           theme={theme}
         />
 
-        {/* Placement ring + particles effect */}
-        {placed && (
-          <>
-            <span
-              className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
-              style={{ inset: '-10%', animation: 'place-ring 0.3s ease-out forwards' }}
-            />
-            <PlaceParticles />
-          </>
-        )}
-
         {/* Selected attacker glow (blue) */}
         {isSelected && (
           <div
@@ -443,6 +432,17 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
           <div className="absolute inset-0 bg-red-900/10 pointer-events-none" style={{ borderRadius: 'calc(var(--gw) * 0.013)' }} />
         )}
       </div>
+
+      {/* Placement ring + particles (outside overflow-hidden so they aren't clipped) */}
+      {placed && (
+        <div className="absolute inset-0 pointer-events-none" style={{ zIndex: 4 }}>
+          <span
+            className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
+            style={{ inset: '-10%', animation: 'place-ring 0.3s ease-out forwards' }}
+          />
+          <PlaceParticles />
+        </div>
+      )}
     </div>
   )
 }

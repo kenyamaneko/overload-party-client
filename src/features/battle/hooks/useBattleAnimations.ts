@@ -4,7 +4,9 @@ import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
 import { playSE } from '@/lib/audio/audioManager'
 import type { SESound } from '@/lib/audio/audioManager'
+import type { ClientGameState } from '@/types/game'
 import type { ActionPerformedMessage, BattleStartEventData, TurnStartEventData } from '@/types/ws'
+import type { PlayCardEventData } from '@kenyamaneko/overload-party-generated/eventData'
 import type { AnimationEvent } from '../components/animations/AnimationLayer'
 import { AttackAnimation } from '../components/animations/AttackAnimation'
 import { DestroyAnimation } from '../components/animations/DestroyAnimation'
@@ -66,6 +68,12 @@ export function useBattleAnimations() {
     isMyTurn: boolean; turn: number
   } | null>(null)
 
+  // Draw animation state (triggered by hand count increase during state updates)
+  const [drawInfo, setDrawInfo] = useState<{ count: number } | null>(null)
+
+  // Opponent deploy preview (card_no shown for 2s when opponent plays a card)
+  const [deployPreview, setDeployPreview] = useState<{ cardId: number } | null>(null)
+
   // Visual animation events (for AnimationLayer)
   const [events, setEvents] = useState<AnimationEvent[]>([])
 
@@ -79,6 +87,16 @@ export function useBattleAnimations() {
 
   const onComplete = useCallback((id: string) => {
     setEvents((prev) => prev.filter((e) => e.id !== id))
+  }, [])
+
+  /** Detect hand count increase and trigger draw animation. */
+  const triggerDrawIfNeeded = useCallback((nextState: ClientGameState) => {
+    const prevCount = useGameStore.getState().gameState?.my.hand.length ?? 0
+    const nextCount = nextState.my.hand.length
+    if (nextCount > prevCount) {
+      setDrawInfo({ count: nextCount - prevCount })
+      setTimeout(() => setDrawInfo(null), 600)
+    }
   }, [])
 
   /** Trigger screen shake for a duration. */
@@ -122,6 +140,7 @@ export function useBattleAnimations() {
     // ─── Banner events ───
     // Apply state update immediately for banners so the UI updates before the banner renders.
     if (action.action_type === 'battle_start' || action.action_type === 'turn_start') {
+      triggerDrawIfNeeded(action.state)
       updateGameState(action.state)
     }
 
@@ -213,13 +232,29 @@ export function useBattleAnimations() {
       }
     }
 
-    await new Promise((r) => setTimeout(r, delay))
+    // ─── play_card: apply state first (for deploy animation), then show card detail ───
+    if (action.action_type === 'play_card') {
+      triggerDrawIfNeeded(action.state)
+      updateGameState(action.state)
+      // Wait for deploy animation (ring + particles) to settle
+      await new Promise((r) => setTimeout(r, 700))
+      // Show card detail preview for 1 second
+      const d = action.action_data as PlayCardEventData
+      if (d.cardId) {
+        setDeployPreview({ cardId: d.cardId })
+        await new Promise((r) => setTimeout(r, 1000))
+        setDeployPreview(null)
+      }
+    } else {
+      await new Promise((r) => setTimeout(r, delay))
 
-    // Clear banners after their display duration
-    if (action.action_type === 'battle_start') setBattleStart(null)
-    if (action.action_type === 'turn_start') setTurnBanner(null)
+      // Clear banners after their display duration
+      if (action.action_type === 'battle_start') setBattleStart(null)
+      if (action.action_type === 'turn_start') setTurnBanner(null)
 
-    updateGameState(action.state)
+      triggerDrawIfNeeded(action.state)
+      updateGameState(action.state)
+    }
     dequeue()
     setCurrentAction(null)
     processingRef.current = false
@@ -232,7 +267,7 @@ export function useBattleAnimations() {
       setIsAnimating(false)
       applyPendingState()
     }
-  }, [dequeue, updateGameState, applyPendingState, enqueue, onComplete, triggerShake, findResource, allCards])
+  }, [dequeue, updateGameState, applyPendingState, enqueue, onComplete, triggerShake, triggerDrawIfNeeded, findResource, allCards])
 
   useEffect(() => {
     if (queue.length > 0 && !processingRef.current) {
@@ -240,5 +275,5 @@ export function useBattleAnimations() {
     }
   }, [queue.length, processNext])
 
-  return { isAnimating, currentAction, events, enqueue, onComplete, shaking, hitIds, dyingIds, battleStart, turnBanner }
+  return { isAnimating, currentAction, events, enqueue, onComplete, shaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview }
 }
