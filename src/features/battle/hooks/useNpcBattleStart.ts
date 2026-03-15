@@ -42,9 +42,14 @@ export function useNpcBattleStart() {
 
     waitingForGame.current = true
     setIsStarting(true)
+    useGameStore.getState().setPreparingBattle(true)
     connectAndRun(
       () => { wsClient.sendNPCBattleStart(selectedDeckId, selectedNpcFaction) },
-      () => { waitingForGame.current = false; setIsStarting(false) },
+      () => {
+        waitingForGame.current = false
+        setIsStarting(false)
+        useGameStore.getState().setPreparingBattle(false)
+      },
     )
   }
 

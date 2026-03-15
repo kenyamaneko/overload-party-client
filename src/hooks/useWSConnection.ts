@@ -21,10 +21,11 @@ const PING_INTERVAL_MS = 30000
 export function useWSConnection() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const isInQueue = useGameStore((s) => s.isInQueue)
+  const isPreparingBattle = useGameStore((s) => s.isPreparingBattle)
   const currentGameId = useGameStore((s) => s.currentGameId)
   const isSpectating = useSpectateStore((s) => s.isSpectating)
 
-  const needsWS = isInQueue || currentGameId != null || isSpectating
+  const needsWS = isInQueue || isPreparingBattle || currentGameId != null || isSpectating
 
   // イベントハンドラの登録/解除（認証中は常に登録しておく）
   useEffect(() => {
