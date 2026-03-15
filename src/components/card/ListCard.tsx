@@ -3,7 +3,7 @@ import type { CardDefinition } from '@/types/card'
 import { getFactionDisplay } from '@/lib/factions'
 import { isDataType } from '@/lib/cardTypes'
 import { getCardImageUrl } from '@/lib/assets/cardImage'
-import { isResourceType } from '@overload-party/generated/constants'
+import { isResourceType } from '@kenyamaneko/overload-party-generated/constants'
 import { FactionStripe } from './FactionStripe'
 import { mixHexColor, mixBorderColor } from './colorUtils'
 

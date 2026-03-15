@@ -19,7 +19,7 @@ vi.mock('@/lib/factions', () => ({
 }))
 
 // Mock constants
-vi.mock('@overload-party/generated/constants', () => ({
+vi.mock('@kenyamaneko/overload-party-generated/constants', () => ({
   isResourceType: (t: string) =>
     ['Compute', 'Container', 'Database'].includes(t),
 }))

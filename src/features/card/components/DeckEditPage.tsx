@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components'
-import { INITIAL_VALUES } from '@overload-party/generated/constants'
+import { INITIAL_VALUES } from '@kenyamaneko/overload-party-generated/constants'
 import { useDeckEdit } from '../hooks/useDeckEdit'
 import { DeckCardPool } from './DeckCardPool'
 import { DeckComposition } from './DeckComposition'

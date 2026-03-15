@@ -13,9 +13,9 @@ export interface VersionResponse {
   storeUrl?: string
 }
 
-export type { FactionId } from '@overload-party/generated/constants'
+export type { FactionId } from '@kenyamaneko/overload-party-generated/constants'
 
-import type { FactionId } from '@overload-party/generated/constants'
+import type { FactionId } from '@kenyamaneko/overload-party-generated/constants'
 
 /** Player object returned by the server (matches model.Player). */
 export interface Player {
