@@ -51,18 +51,7 @@ export function HandArea({ cards, selectedId, actionableIds, onCardSelect, onCar
             const xShift = count > 1 ? offset * (totalOffset / (count - 1)) * gw : 0
             const yShift = Math.abs(offset) * gw * 0.015
             const isSelected = selectedId === card.instanceId
-
-            // z-index: selected card = 50, then decreasing by distance from selected
-            const selectedIdx = cards.findIndex((c) => c.instanceId === selectedId)
-            let zIndex: number
-            if (isSelected) {
-              zIndex = 50
-            } else if (selectedIdx >= 0) {
-              zIndex = count - Math.abs(i - selectedIdx)
-            } else {
-              zIndex = i + 1
-            }
-
+            const zIndex = i + 1
             const liftY = isSelected ? gw * -0.05 : 0
 
             return (

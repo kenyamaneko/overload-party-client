@@ -4,7 +4,7 @@ import { useConnectionStore } from '@/stores/connectionStore'
 import { useStampStore } from '@/stores/stampStore'
 import { useAuthStore } from '@/stores/authStore'
 import { useSpectateStore } from '@/stores/spectateStore'
-import { showToast } from '@/stores/toastStore'
+import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
 
 /**
@@ -53,7 +53,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
     case 'action_rejected': {
       const msg = envelope.data
       useGameStore.getState().setActionRejected(msg)
-      showToast('error', `Action rejected: ${msg.reason}`)
+      showErrorDialog('Action Rejected', msg.reason)
       break
     }
 
@@ -73,7 +73,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       if (!err.retryable) {
         useConnectionStore.getState().setError(`${err.error_code}: ${err.message}`)
       }
-      showToast('error', `Server error: ${err.message}`)
+      showErrorDialog('Error', err.message)
       break
     }
 
@@ -144,7 +144,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'spectate_error': {
       const err = envelope.data
-      showToast('error', `Spectate error: ${err.message}`)
+      showErrorDialog('Spectate Error', err.message)
       break
     }
   }

@@ -105,9 +105,11 @@ export function BattleFieldPage() {
     wsClient.sendStamp(currentGameId, stampNo)
   }, [currentGameId])
 
-  // Send game_enter when entering battle
+  // Send game_enter once when entering battle
+  const gameEnterSent = useRef(false)
   useEffect(() => {
-    if (currentGameId && selectedDeckId) {
+    if (currentGameId && selectedDeckId && !gameEnterSent.current) {
+      gameEnterSent.current = true
       wsClient.sendGameEnter(currentGameId, selectedDeckId)
     }
   }, [currentGameId, selectedDeckId])

@@ -3,7 +3,7 @@ import { wsClient } from '@/lib/ws'
 import { handleWSMessage } from '@/lib/ws/messageHandler'
 import { useAuthStore } from '@/stores/authStore'
 import { useConnectionStore } from '@/stores/connectionStore'
-import { showToast } from '@/stores/toastStore'
+import { showErrorDialog } from '@/stores/errorDialogStore'
 
 /**
  * WebSocket 接続を管理するフック。
@@ -28,7 +28,7 @@ export function useWSConnection() {
     const onReconnecting = (attempt: number, max: number) => setReconnecting(attempt, max)
     const onError = (err: string) => {
       setError(err)
-      showToast('error', err)
+      showErrorDialog('Connection Error', err)
     }
 
     // Register event handlers

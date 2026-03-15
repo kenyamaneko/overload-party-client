@@ -5,7 +5,8 @@ import { useWSConnection } from '@/hooks/useWSConnection'
 import { useAudio } from '@/hooks/useAudio'
 import { useAuthStore } from '@/stores/authStore'
 import { useAppStore } from '@/stores/appStore'
-import { AppShell, GameScreenContainer, LoadingSpinner, ToastContainer } from '@/components'
+import { AppShell, GameScreenContainer, LoadingSpinner } from '@/components'
+import { ErrorDialog } from '@/components/ErrorDialog'
 import {
   SplashScreen,
   MaintenanceScreen,
@@ -132,7 +133,7 @@ export default function App() {
     <BrowserRouter>
       <GameScreenContainer>
         <AppContent />
-        <ToastContainer />
+        <ErrorDialog />
       </GameScreenContainer>
     </BrowserRouter>
   )

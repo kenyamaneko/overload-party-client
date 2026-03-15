@@ -7,8 +7,8 @@ import { useStampStore } from '@/stores/stampStore'
 import { useAuthStore } from '@/stores/authStore'
 import { handleWSMessage } from '@/lib/ws/messageHandler'
 
-vi.mock('@/stores/toastStore', () => ({
-  showToast: vi.fn(),
+vi.mock('@/stores/errorDialogStore', () => ({
+  showErrorDialog: vi.fn(),
 }))
 
 vi.mock('@/lib/audio/audioManager', () => ({
@@ -16,8 +16,8 @@ vi.mock('@/lib/audio/audioManager', () => ({
 }))
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
-const { showToast } = vi.mocked(
-  await import('@/stores/toastStore'),
+const { showErrorDialog } = vi.mocked(
+  await import('@/stores/errorDialogStore'),
 )
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -195,7 +195,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('action_rejected', () => {
-    it('should set lastRejection and show error toast', () => {
+    it('should set lastRejection and show error dialog', () => {
       const envelope: WSEnvelope = {
         type: 'action_rejected',
         data: {
@@ -212,7 +212,7 @@ describe('handleWSMessage', () => {
         action_type: 'play_card',
         reason: 'Not enough budget',
       })
-      expect(showToast).toHaveBeenCalledWith('error', 'Action rejected: Not enough budget')
+      expect(showErrorDialog).toHaveBeenCalledWith('Action Rejected', 'Not enough budget')
     })
   })
 
@@ -284,7 +284,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('error', () => {
-    it('should set connection error and show error toast', () => {
+    it('should set connection error and show error dialog', () => {
       const envelope: WSEnvelope = {
         type: 'error',
         data: {
@@ -299,7 +299,7 @@ describe('handleWSMessage', () => {
       const connState = useConnectionStore.getState()
       expect(connState.status).toBe('error')
       expect(connState.lastError).toBe('INVALID_ACTION: Action is not valid')
-      expect(showToast).toHaveBeenCalledWith('error', 'Server error: Action is not valid')
+      expect(showErrorDialog).toHaveBeenCalledWith('Error', 'Action is not valid')
     })
   })
 
