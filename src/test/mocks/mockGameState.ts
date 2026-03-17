@@ -81,6 +81,7 @@ export const mockStates = {
       currentPhase: 'main',
       activePlayer: 1,
       isMyTurn: true,
+      turnStartedAt: '2026-01-01T00:00:00Z',
       my: {
         playerNum: 1,
         budget: 7500,
@@ -116,6 +117,7 @@ export const mockStates = {
       currentPhase: 'battle',
       activePlayer: 1,
       isMyTurn: true,
+      turnStartedAt: '2026-01-01T00:00:00Z',
       my: {
         playerNum: 1,
         budget: 7500,

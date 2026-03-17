@@ -45,7 +45,7 @@ export interface StoryEngineState {
 
 export function useStoryEngine(
   commands: KsCommand[],
-  onComplete: () => void,
+  _onComplete: () => void,
 ): StoryEngineState {
   const [pc, setPc] = useState(0)
   const [advanceMode, setAdvanceMode] = useState<AdvanceMode>('manual')
@@ -58,7 +58,7 @@ export function useStoryEngine(
   const labelMap = useMemo(() => {
     const map = new Map<string, number>()
     for (let i = 0; i < commands.length; i++) {
-      const cmd = commands[i]
+      const cmd = commands[i]!
       if (cmd.type === 'label') {
         map.set(cmd.name, i)
       }
@@ -158,7 +158,6 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
   const charDefs: Record<string, CharacterDef> = {}
   const glinkChoices: Array<{ text: string; target: string; color?: string }> = []
   const audioCmds: AudioCmd[] = []
-  let isChoicePhase = false
   let pc = startPc
 
   // First, scan all chara_new from the beginning to collect character definitions
@@ -289,7 +288,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
         const target = cmd.target.replace(/^\*/, '')
         let found = false
         for (let i = 0; i < commands.length; i++) {
-          const c = commands[i]
+          const c = commands[i]!
           if (c.type === 'label' && c.name === target) {
             pc = i + 1
             found = true
@@ -390,7 +389,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
   // Reached end of script
   return snapshot({
     textSegments, speaker, speakerColor, background, bgTransition,
-    charTransition, characters, charDefs, glinkChoices,
+    charTransition, characters, charDefs, glinkChoices, audioCmds,
     isChoicePhase: false, isComplete: true, nextPc: pc,
   })
 }

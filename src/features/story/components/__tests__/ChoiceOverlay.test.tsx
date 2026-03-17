@@ -24,9 +24,9 @@ import { ChoiceOverlay } from '../ChoiceOverlay'
 
 describe('ChoiceOverlay', () => {
   const choices = [
-    { labelKey: 'choice.optionA', responseKey: 'choice.responseA' },
-    { labelKey: 'choice.optionB', responseKey: 'choice.responseB' },
-    { labelKey: 'choice.optionC', responseKey: 'choice.responseC' },
+    { text: 'choice.optionA', target: '*responseA' },
+    { text: 'choice.optionB', target: '*responseB' },
+    { text: 'choice.optionC', target: '*responseC' },
   ]
 
   it('renders all choice buttons', () => {

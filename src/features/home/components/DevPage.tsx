@@ -70,12 +70,6 @@ export function DevPage() {
         <h2 className="text-lg font-semibold text-op-primary mb-2">Mock Injection</h2>
         <div className="flex gap-2 flex-wrap">
           <button
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded"
-            onClick={() => game.updateGameState(mockStates.selectingPhase())}
-          >
-            Selecting Phase
-          </button>
-          <button
             className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded"
             onClick={() => game.updateGameState(mockStates.mainPhaseMyTurn())}
           >

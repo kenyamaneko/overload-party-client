@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
+import type { TargetAndTransition } from 'framer-motion'
 import type { CharacterDisplay, CharacterDef, TransitionType } from '../types'
 
 interface CharacterLayerProps {
@@ -15,7 +16,7 @@ const positionStyles: Record<string, { left: string; transform: string }> = {
 
 const transitionVariants: Record<
   TransitionType,
-  { initial: object; animate: object; exit: object }
+  { initial: TargetAndTransition; animate: TargetAndTransition; exit: TargetAndTransition }
 > = {
   fade: {
     initial: { opacity: 0 },

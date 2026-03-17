@@ -124,7 +124,7 @@ describe('Authorization header', () => {
 
     await apiGet('/api/v1/health')
 
-    const call = mockFetch.mock.calls[0]
+    const call = mockFetch.mock.calls[0]!
     const headers = call[1]?.headers as Record<string, string>
     expect(headers.Authorization).toBeUndefined()
   })

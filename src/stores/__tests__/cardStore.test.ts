@@ -17,18 +17,19 @@ const mockAllCards = [
     card_type: 'Compute' as const,
     resizable: true,
     elastic: false,
-    stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 400 },
+    stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 },
     effect_text: '',
     effect_id: '',
     restriction: 'unlimited' as const,
     is_active: true,
+    resource_label: '',
   },
 ]
 
 const mockOwnedCards = [
-  { card_no: 1, illustration_variant: 0, count: 3, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 400 }, restriction: 'unlimited' as const },
-  { card_no: 1, illustration_variant: 1, count: 1, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 400 }, restriction: 'unlimited' as const },
-  { card_no: 2, illustration_variant: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Database' as const, resizable: false, elastic: true, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_cost: 300, sla_penalty: 300 }, restriction: 'unlimited' as const },
+  { card_no: 1, illustration_variant: 0, count: 3, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_no: 1, illustration_variant: 1, count: 1, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_no: 2, illustration_variant: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Database' as const, resizable: false, elastic: true, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_turn: 300, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
 ]
 
 describe('cardStore', () => {

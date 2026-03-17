@@ -1,7 +1,5 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { useAppStore } from '@/stores/appStore'
-import { devLogout } from '@/lib/auth'
 import { useHomeData } from '../hooks/useHomeData'
 import { PlayerInfoCard } from './PlayerInfoCard'
 import { AnnouncementBanner } from './AnnouncementBanner'
@@ -12,14 +10,7 @@ import { QuickActionBar } from './QuickActionBar'
 export function HomePage() {
   const { t } = useTranslation('home')
   useHomeData()
-  const setScreen = useAppStore((s) => s.setScreen)
   const navigate = useNavigate()
-
-  function handleLogout() {
-    devLogout()
-    localStorage.removeItem('op_onboarding_complete')
-    setScreen('title')
-  }
 
   return (
     <div className="min-h-screen p-4 space-y-4 max-w-lg mx-auto">

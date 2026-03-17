@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
 
-const TAG_STYLES: Record<string, string> = {
-  aws: 'color: var(--color-op-orange); background: color-mix(in srgb, var(--color-op-orange) 10%, transparent); border: 1px solid color-mix(in srgb, var(--color-op-orange) 20%, transparent)',
-  azure: 'color: var(--color-op-accent); background: color-mix(in srgb, var(--color-op-accent) 10%, transparent); border: 1px solid color-mix(in srgb, var(--color-op-accent) 20%, transparent)',
-  gcp: 'color: var(--color-op-success); background: color-mix(in srgb, var(--color-op-success) 10%, transparent); border: 1px solid color-mix(in srgb, var(--color-op-success) 20%, transparent)',
-  topic: 'color: var(--color-op-purple); background: color-mix(in srgb, var(--color-op-purple) 10%, transparent); border: 1px solid color-mix(in srgb, var(--color-op-purple) 20%, transparent)',
+const TAG_STYLES: Record<string, React.CSSProperties> = {
+  aws: { color: 'var(--color-op-orange)', background: 'color-mix(in srgb, var(--color-op-orange) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-op-orange) 20%, transparent)' },
+  azure: { color: 'var(--color-op-accent)', background: 'color-mix(in srgb, var(--color-op-accent) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-op-accent) 20%, transparent)' },
+  gcp: { color: 'var(--color-op-success)', background: 'color-mix(in srgb, var(--color-op-success) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-op-success) 20%, transparent)' },
+  topic: { color: 'var(--color-op-purple)', background: 'color-mix(in srgb, var(--color-op-purple) 10%, transparent)', border: '1px solid color-mix(in srgb, var(--color-op-purple) 20%, transparent)' },
 }
 
 const TAG_LABELS: Record<string, string> = {
@@ -44,7 +44,7 @@ export function CloudNews() {
           >
             <span
               className="text-[7px] font-bold tracking-wider px-1.5 py-0.5 rounded-sm shrink-0 mt-0.5"
-              style={{ cssText: TAG_STYLES[item.tag] ?? TAG_STYLES.topic }}
+              style={TAG_STYLES[item.tag] ?? TAG_STYLES.topic}
             >
               {TAG_LABELS[item.tag] ?? item.tag.toUpperCase()}
             </span>

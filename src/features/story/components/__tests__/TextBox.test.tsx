@@ -30,7 +30,7 @@ describe('TextBox', () => {
   const defaultProps = {
     speakerName: null,
     speakerColor: null,
-    displayedText: 'Hello World',
+    displayedSegments: [{ text: 'Hello World' }],
     isTyping: false,
     advanceMode: 'manual' as const,
     onSetAdvanceMode: vi.fn(),
@@ -64,7 +64,7 @@ describe('TextBox', () => {
 
   it('shows tap-to-continue indicator when not typing and in manual mode', () => {
     render(<TextBox {...defaultProps} isTyping={false} advanceMode="manual" />)
-    expect(screen.getByTestId('tap-indicator')).toHaveTextContent('Tap to continue')
+    expect(screen.getByTestId('tap-indicator')).toHaveTextContent('▼')
   })
 
   it('hides tap-to-continue indicator in auto mode', () => {

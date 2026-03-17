@@ -24,7 +24,7 @@ export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
   for (const no of cards) {
     const def = ownedCards.find((c) => c.card_no === no)
     if (def) {
-      const cost = def.stats.deploy_cost
+      const cost = def.stats.deploy_turn
       costDistribution.set(cost, (costDistribution.get(cost) ?? 0) + 1)
     }
   }

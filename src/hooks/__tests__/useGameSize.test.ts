@@ -51,9 +51,9 @@ describe('calcGameSize', () => {
       [1920, 1080],
     ]
     for (const [cw, ch] of containers) {
-      const { width, height } = calcGameSize(cw, ch)
-      expect(width).toBeLessThanOrEqual(cw)
-      expect(height).toBeLessThanOrEqual(ch)
+      const { width, height } = calcGameSize(cw!, ch!)
+      expect(width).toBeLessThanOrEqual(cw!)
+      expect(height).toBeLessThanOrEqual(ch!)
     }
   })
 

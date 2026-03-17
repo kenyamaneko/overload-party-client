@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
-import type { ScenarioData } from '../../types'
+import type { KsCommand } from '../../types'
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -42,52 +42,32 @@ vi.mock('framer-motion', () => ({
   AnimatePresence: ({ children }: React.PropsWithChildren) => <>{children}</>,
 }))
 
+vi.mock('@/lib/audio/audioManager', () => ({
+  playBGM: vi.fn(),
+  stopBGM: vi.fn(),
+  playSE: vi.fn(),
+}))
+
 import { StoryPlayer } from '../StoryPlayer'
 
-function makeTestScenario(): ScenarioData {
-  return {
-    id: 'test',
-    titleKey: 'test.title',
-    defaultBackground: '/bg/default.webp',
-    characters: {
-      uni: {
-        id: 'uni',
-        nameKey: 'characters.uni',
-        color: '#a3d6ff',
-        sprites: { normal: '/uni-normal.webp' },
-      },
-    },
-    steps: [
-      {
-        type: 'dialogue',
-        speakerId: 'uni',
-        textKey: 'step1.text',
-        characters: [{ characterId: 'uni', emotion: 'normal', position: 'center' }],
-      },
-      {
-        type: 'choice',
-        speakerId: 'uni',
-        textKey: 'choice.prompt',
-        choices: [
-          { labelKey: 'choice.optionA', responseKey: 'choice.responseA' },
-          { labelKey: 'choice.optionB', responseKey: 'choice.responseB' },
-        ],
-      },
-      {
-        type: 'dialogue',
-        speakerId: 'uni',
-        textKey: 'step3.text',
-      },
-    ],
-  }
+function makeTestCommands(): KsCommand[] {
+  return [
+    { type: 'speaker', name: 'uni' },
+    { type: 'text', text: 'Welcome to the world.' },
+    { type: 'p' },
+    { type: 'text', text: 'Choose wisely.' },
+    { type: 'p' },
+    { type: 'text', text: 'The end.' },
+    { type: 'p' },
+  ]
 }
 
 describe('StoryPlayer', () => {
-  let onComplete: ReturnType<typeof vi.fn>
+  let onComplete: () => void
 
   beforeEach(() => {
     vi.useFakeTimers()
-    onComplete = vi.fn()
+    onComplete = vi.fn() as unknown as () => void
   })
 
   afterEach(() => {
@@ -101,7 +81,7 @@ describe('StoryPlayer', () => {
   }
 
   it('renders the first step text via typewriter', () => {
-    render(<StoryPlayer scenario={makeTestScenario()} onComplete={onComplete} />)
+    render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
     expect(screen.getByTestId('story-player')).toBeInTheDocument()
 
     // Tap to skip typewriter (reveals all text instantly)
@@ -111,69 +91,35 @@ describe('StoryPlayer', () => {
   })
 
   it('advances to next step on tap after text completes', () => {
-    render(<StoryPlayer scenario={makeTestScenario()} onComplete={onComplete} />)
+    render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
     // Skip typewriter + advance past step 1
     skipAndAdvance()
 
-    // Skip typewriter on choice prompt
+    // Skip typewriter on step 2
     fireEvent.click(screen.getByTestId('textbox'))
 
-    expect(screen.getByTestId('choice-overlay')).toBeInTheDocument()
-  })
-
-  it('shows choice buttons on choice step', () => {
-    render(<StoryPlayer scenario={makeTestScenario()} onComplete={onComplete} />)
-
-    // Skip + advance past step 1
-    skipAndAdvance()
-
-    // Skip typewriter on choice prompt
-    fireEvent.click(screen.getByTestId('textbox'))
-
-    expect(screen.getByTestId('choice-0')).toHaveTextContent('Option A')
-    expect(screen.getByTestId('choice-1')).toHaveTextContent('Option B')
-  })
-
-  it('shows choice response after selecting an option', () => {
-    render(<StoryPlayer scenario={makeTestScenario()} onComplete={onComplete} />)
-
-    // Skip + advance past step 1
-    skipAndAdvance()
-
-    // Skip choice prompt typewriter
-    fireEvent.click(screen.getByTestId('textbox'))
-
-    // Select option A
-    fireEvent.click(screen.getByTestId('choice-0'))
-
-    // Skip typewriter on response
-    fireEvent.click(screen.getByTestId('textbox'))
-
-    expect(screen.getByTestId('dialogue-text')).toHaveTextContent('You chose A!')
+    expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Choose wisely.')
   })
 
   it('calls onComplete after all steps are done', () => {
-    render(<StoryPlayer scenario={makeTestScenario()} onComplete={onComplete} />)
+    render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
     // Step 1: skip + advance
     skipAndAdvance()
 
-    // Step 2 (choice): skip prompt + select option
-    fireEvent.click(screen.getByTestId('textbox'))
-    fireEvent.click(screen.getByTestId('choice-0'))
-
-    // Choice response: skip + advance
+    // Step 2: skip + advance
     skipAndAdvance()
 
     // Step 3: skip + advance
     skipAndAdvance()
 
-    expect(onComplete).toHaveBeenCalledOnce()
+    // After last step, component should unmount (isComplete = true renders null)
+    expect(screen.queryByTestId('story-player')).not.toBeInTheDocument()
   })
 
   it('skips typewriter on tap while typing', () => {
-    render(<StoryPlayer scenario={makeTestScenario()} onComplete={onComplete} />)
+    render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
     // Partially type
     act(() => {

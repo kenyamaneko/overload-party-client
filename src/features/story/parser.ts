@@ -80,7 +80,7 @@ function parseLine(line: string, commands: KsCommand[]): void {
           // Extract tag name
           const nameMatch = tagStr.match(/^(\S+)(.*)$/)
           if (nameMatch && nameMatch[1] === 'ruby') {
-            const attrs = parseAttrs(nameMatch[2].trim())
+            const attrs = parseAttrs(nameMatch[2]!.trim())
             activeRuby = attrs.text ?? ''
           } else {
             const cmd = parseTag(tagStr)
@@ -105,8 +105,8 @@ function parseTag(tagStr: string): KsCommand | null {
   const match = tagStr.match(/^(\S+)(.*)$/)
   if (!match) return null
 
-  const name = match[1]
-  const attrStr = match[2].trim()
+  const name = match[1]!
+  const attrStr = match[2]!.trim()
   const attrs = parseAttrs(attrStr)
 
   switch (name) {
@@ -214,9 +214,9 @@ function parseAttrs(attrStr: string): Record<string, string> {
   let m
   while ((m = regex.exec(attrStr)) !== null) {
     if (m[1] != null) {
-      attrs[m[1]] = m[2]
+      attrs[m[1]] = m[2]!
     } else if (m[3] != null) {
-      attrs[m[3]] = m[4]
+      attrs[m[3]] = m[4]!
     }
   }
   return attrs

@@ -180,37 +180,37 @@ const mockAllCards = [
   {
     card_no: 115, card_name: 'Deployable-A', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
-    stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 400 },
+    stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
     card_no: 210, card_name: 'Deployable-B', faction: 'Tenki' as const, card_type: 'Database' as const,
     resizable: false, elastic: true,
-    stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_cost: 300, sla_penalty: 300 },
+    stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_turn: 300, sla_penalty: 300 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
     card_no: 101, card_name: 'FE-Card', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
-    stats: { throughput: 700, availability: 500, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 400 },
+    stats: { throughput: 700, availability: 500, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
     card_no: 110, card_name: 'FE-Card-2', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
-    stats: { throughput: 1400, availability: 1200, maintenance_cost: 200, deploy_cost: 600, sla_penalty: 400 },
+    stats: { throughput: 1400, availability: 1200, maintenance_cost: 200, deploy_turn: 600, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
     card_no: 150, card_name: 'Opp-FE-Card', faction: 'Tenki' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
-    stats: { throughput: 600, availability: 600, maintenance_cost: 150, deploy_cost: 400, sla_penalty: 250 },
+    stats: { throughput: 600, availability: 600, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 250 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
     card_no: 300, card_name: 'Attach-Card', faction: 'SHE' as const, card_type: 'Attachment_TP' as const,
     resizable: false, elastic: false,
-    stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_cost: 200, sla_penalty: 0 },
+    stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_turn: 200, sla_penalty: 0 },
     effect_text: 'TP+200', effect_id: 'attach_tp_boost', restriction: 'unlimited' as const, is_active: true,
   },
 ]
@@ -287,6 +287,7 @@ function makeMainPhaseState(overrides?: {
     currentPhase: 'main',
     activePlayer: 1,
     isMyTurn: true,
+    turnStartedAt: '2026-01-01T00:00:00Z',
     my: {
       playerNum: 1,
       budget: 7500,
@@ -296,6 +297,7 @@ function makeMainPhaseState(overrides?: {
       hand: overrides?.hand ?? [makeHandCard('h1', 115), makeHandCard('h2', 210)],
       repoCount: 21,
       trashCount: 2,
+      trash: [],
     },
     opponent: {
       playerNum: 2,
@@ -306,6 +308,7 @@ function makeMainPhaseState(overrides?: {
       handCount: 3,
       repoCount: 22,
       trashCount: 1,
+      trash: [],
     },
   }
 }
@@ -330,6 +333,7 @@ function makeBattlePhaseState(overrides?: {
     currentPhase: 'battle',
     activePlayer: 1,
     isMyTurn: true,
+    turnStartedAt: '2026-01-01T00:00:00Z',
     my: {
       playerNum: 1,
       budget: 7500,
@@ -339,6 +343,7 @@ function makeBattlePhaseState(overrides?: {
       hand: [makeHandCard('h1', 115)],
       repoCount: 21,
       trashCount: 2,
+      trash: [],
     },
     opponent: {
       playerNum: 2,
@@ -349,6 +354,7 @@ function makeBattlePhaseState(overrides?: {
       handCount: 3,
       repoCount: 22,
       trashCount: 1,
+      trash: [],
     },
   }
 }
@@ -417,7 +423,7 @@ function getMyFieldContainer(container: HTMLElement): HTMLElement {
   // It is the second div with flex: 35 (the first is opponent field).
   const flexDivs = mainDiv.querySelectorAll<HTMLElement>(':scope > div[style*="flex: 35"]')
   // flexDivs[0] = opponent field, flexDivs[1] = my field
-  return flexDivs[1]
+  return flexDivs[1]!
 }
 
 // ---------------------------------------------------------------------------
@@ -605,7 +611,7 @@ describe('BattleFieldPage', () => {
     expect(myResourceSlots.length).toBe(2)
 
     // Click f0 (first resource slot in my field)
-    fireEvent.click(myResourceSlots[0])
+    fireEvent.click(myResourceSlots[0]!)
 
     // After selecting f0 as attacker, the opponent FieldLayout receives attackableIds
     // containing opp_f0 and opp_f1. Each opponent resource with canAttack=true renders
@@ -616,7 +622,7 @@ describe('BattleFieldPage', () => {
     // (the first flex:35 container) to only count opponent targets.
     const mainDiv = container.querySelector('.h-full.flex.flex-col')!
     const flexDivs = mainDiv.querySelectorAll<HTMLElement>(':scope > div[style*="flex: 35"]')
-    const opponentFieldEl = flexDivs[0]
+    const opponentFieldEl = flexDivs[0]!
 
     const attackReadyOverlays = opponentFieldEl.querySelectorAll('[class*="attack-ready"]')
     // Both opp_f0 and opp_f1 are targets -> 2 overlays in opponent field
@@ -715,7 +721,7 @@ describe('BattleFieldPage', () => {
       'div.overflow-hidden.flex.flex-col.cursor-pointer',
     )
     expect(resourceSlots.length).toBe(1) // Only f0
-    fireEvent.click(resourceSlots[0])
+    fireEvent.click(resourceSlots[0]!)
 
     // playCard should be called with the target instanceId
     expect(mockPlayCard).toHaveBeenCalledTimes(1)

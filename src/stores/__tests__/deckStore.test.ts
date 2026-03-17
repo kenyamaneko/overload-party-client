@@ -107,7 +107,7 @@ describe('deckStore', () => {
       })
 
       expect(result).toEqual({ ...mockDeckExpanded, deck_name: 'Updated Deck' })
-      expect(useDeckStore.getState().decks[0].deck_name).toBe('Updated Deck')
+      expect(useDeckStore.getState().decks[0]!.deck_name).toBe('Updated Deck')
     })
 
     it('should return null on failure', async () => {
@@ -162,7 +162,7 @@ describe('deckStore', () => {
       })
 
       await useDeckStore.getState().fetchDecks()
-      const deck = useDeckStore.getState().decks[0]
+      const deck = useDeckStore.getState().decks[0]!
       expect(deck.card_nos).toEqual([1, 1, 1, 2, 2])
     })
 
@@ -174,7 +174,7 @@ describe('deckStore', () => {
       vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: [deckWithCardNos], status: 200 })
 
       await useDeckStore.getState().fetchDecks()
-      const deck = useDeckStore.getState().decks[0]
+      const deck = useDeckStore.getState().decks[0]!
       expect(deck.card_nos).toEqual([10, 20, 30])
     })
   })

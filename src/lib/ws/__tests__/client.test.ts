@@ -110,19 +110,19 @@ describe('send payload verification', () => {
 
     const wsInstance = MockWebSocket.lastInstance!
     expect(wsInstance.send).toHaveBeenCalledOnce()
-    const sentPayload = JSON.parse(wsInstance.send.mock.calls[0][0])
+    const sentPayload = JSON.parse(wsInstance.send.mock.calls[0]![0])
     expect(sentPayload).toEqual({
       type: 'matchmaking_start',
       data: { deck_id: 42 },
     })
   })
 
-  it('should emit error when sending while disconnected', () => {
+  it('should warn when sending while disconnected', () => {
     const client = createWSClient()
-    const onError = vi.fn()
-    client.on('error', onError)
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     client.sendMatchmakingStart(1)
-    expect(onError).toHaveBeenCalledWith(expect.stringContaining('not connected'))
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('not connected'))
+    warnSpy.mockRestore()
   })
 })
 

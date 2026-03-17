@@ -12,7 +12,6 @@ export function TerminalTitleBar({ filename, theme, size = 'md' }: TerminalTitle
   const dotSize = isSm ? 4 : 7
   const dotGap = isSm ? 2 : 4
   const fontSize = isSm ? 6 : 9
-  const height = isSm ? 14 : 22
   const px = isSm ? 6 : 10
 
   // Mix primary 10% into surface for enhanced faction visibility

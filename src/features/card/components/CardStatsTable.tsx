@@ -12,7 +12,7 @@ export function CardStatsTable({ stats }: CardStatsTableProps) {
     { key: 'throughput', label: t('stats.throughput'), color: 'text-op-accent' },
     { key: 'availability', label: t('stats.availability'), color: 'text-op-success' },
     { key: 'maintenance_cost', label: t('stats.maintenanceCost'), color: 'text-op-warning' },
-    { key: 'deploy_cost', label: t('stats.deployCost'), color: 'text-op-primary' },
+    { key: 'deploy_turn', label: t('stats.deployCost'), color: 'text-op-primary' },
     { key: 'sla_penalty', label: t('stats.slaPenalty'), color: 'text-op-error' },
   ]
   return (

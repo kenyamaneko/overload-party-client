@@ -99,7 +99,7 @@ describe('scenarioStore', () => {
 
       expect(api.completeScenario).toHaveBeenCalledWith('she_ep1')
       expect(api.getScenarios).toHaveBeenCalled()
-      expect(useScenarioStore.getState().episodes[0].is_completed).toBe(true)
+      expect(useScenarioStore.getState().episodes[0]!.is_completed).toBe(true)
     })
 
     it('should not update episodes when completeScenario fails', async () => {
@@ -121,7 +121,7 @@ describe('scenarioStore', () => {
       await useScenarioStore.getState().completeEpisode('she_ep1')
 
       expect(api.completeScenario).toHaveBeenCalledWith('she_ep1')
-      expect(useScenarioStore.getState().episodes[0].is_completed).toBe(false)
+      expect(useScenarioStore.getState().episodes[0]!.is_completed).toBe(false)
     })
   })
 

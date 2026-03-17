@@ -31,6 +31,7 @@ const mockGameState: ClientGameState = {
   currentPhase: 'main' as const,
   activePlayer: 1,
   isMyTurn: true,
+  turnStartedAt: '2026-01-01T00:00:00Z',
   my: {
     playerNum: 1,
     budget: 5000,
@@ -127,6 +128,7 @@ describe('handleWSMessage', () => {
         action_type: 'play_card',
         action_data: { card_id: 1 },
         state: mockGameState,
+        sequence: 1,
       })
 
       const updatedState: ClientGameState = {
@@ -361,6 +363,7 @@ describe('handleWSMessage', () => {
         action_type: 'attack',
         action_data: { attackerId: 'inst-1', targetId: 'inst-2', damage: 0, destroyed: false },
         state: mockGameState,
+        sequence: 1,
       }
 
       const envelope: WSEnvelope = {

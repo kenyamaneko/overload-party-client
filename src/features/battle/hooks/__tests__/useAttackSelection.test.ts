@@ -179,7 +179,7 @@ describe('useAttackSelection', () => {
     })
 
     it('ignores clicks when myField is null', () => {
-      const { result } = renderAttackSelection({ myField: null })
+      const { result } = renderAttackSelection({ myField: undefined })
       act(() => result.current.handleMyFieldClick('frontend', 0))
       expect(result.current.selectedAttackerId).toBeNull()
     })
@@ -237,7 +237,7 @@ describe('useAttackSelection', () => {
 
     it('ignores opponent click when opponentField is null', () => {
       const attack = vi.fn()
-      const { result } = renderAttackSelection({ attack, opponentField: null })
+      const { result } = renderAttackSelection({ attack, opponentField: undefined })
 
       // Manually set selected (via internal state won't work, but the guard checks opponentField)
       act(() => result.current.handleMyFieldClick('frontend', 0))

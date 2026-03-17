@@ -44,6 +44,8 @@ function makeResource(overrides?: Partial<ResourceInstance>): ResourceInstance {
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
+    faceDown: false,
+    elasticBonus: 0,
     ...overrides,
   }
 }

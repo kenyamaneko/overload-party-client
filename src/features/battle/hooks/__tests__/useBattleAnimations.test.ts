@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useGameStore } from '@/stores/gameStore'
 import { mockStates } from '@/test/mocks/mockGameState'
@@ -63,6 +63,7 @@ describe('useBattleAnimations', () => {
       action_type: 'play_card',
       action_data: { cardInstanceId: 'h1' },
       state: mockStates.mainPhaseMyTurn(),
+      sequence: 1,
     }
 
     act(() => {
@@ -85,6 +86,7 @@ describe('useBattleAnimations', () => {
       action_type: 'play_card',
       action_data: { cardInstanceId: 'h1' },
       state: mockStates.mainPhaseMyTurn(),
+      sequence: 1,
     }
 
     act(() => {
@@ -108,11 +110,13 @@ describe('useBattleAnimations', () => {
       action_type: 'play_card',
       action_data: { cardInstanceId: 'h1' },
       state: mockStates.mainPhaseMyTurn(),
+      sequence: 1,
     }
     const action2 = {
       action_type: 'scale_up',
       action_data: { componentInstanceId: 'f0' },
       state: mockStates.mainPhaseMyTurn(),
+      sequence: 1,
     }
 
     act(() => {
@@ -154,6 +158,7 @@ describe('useBattleAnimations', () => {
       action_type: 'play_card',
       action_data: { cardInstanceId: 'h1' },
       state: mockStates.mainPhaseMyTurn(),
+      sequence: 1,
     }
 
     act(() => {
@@ -174,6 +179,7 @@ describe('useBattleAnimations', () => {
       action_type: 'attack',
       action_data: { attackerId: 'f0', targetId: 'opp-f0', damage: 10, destroyed: false },
       state: mockStates.mainPhaseMyTurn(),
+      sequence: 1,
     }
 
     act(() => {
@@ -194,6 +200,7 @@ describe('useBattleAnimations', () => {
       action_type: 'end_phase',
       action_data: {},
       state: mockStates.mainPhaseMyTurn(),
+      sequence: 1,
     }
 
     act(() => {
@@ -216,6 +223,7 @@ describe('useBattleAnimations', () => {
       action_type: 'end_phase',
       action_data: {},
       state: mockStates.mainPhaseMyTurn(),
+      sequence: 1,
     }
 
     act(() => {
