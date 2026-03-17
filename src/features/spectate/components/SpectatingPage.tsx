@@ -16,7 +16,6 @@ export function SpectatingPage() {
   const navigate = useNavigate()
   const { t } = useTranslation('battle')
 
-  const isSpectating = useSpectateStore((s) => s.isSpectating)
   const spectatingGameId = useSpectateStore((s) => s.spectatingGameId)
   const gameState = useSpectateStore((s) => s.gameState)
   const gameOver = useSpectateStore((s) => s.gameOver)
@@ -49,7 +48,7 @@ export function SpectatingPage() {
       if (gameId && wsClient.isConnected()) wsClient.sendSpectateLeave(gameId)
       stopSpectating()
     }
-  }, [gameId]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [gameId, requestSpectating, connectAndRun, stopSpectating])
 
   // Navigate back to list when game ends (after a short delay to show result)
   const navigatedRef = useRef(false)

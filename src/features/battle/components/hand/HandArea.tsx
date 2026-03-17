@@ -51,6 +51,7 @@ export function HandArea({ cards, selectedId, actionableIds, onCardSelect, onCar
             const xShift = count > 1 ? offset * (totalOffset / (count - 1)) * gw : 0
             const yShift = Math.abs(offset) * gw * 0.015
             const isSelected = selectedId === card.instanceId
+            // 選択カードの z-index は変えない（実際の手札と同様、持ち上がるが手前には来ない）
             const zIndex = i + 1
             const liftY = isSelected ? gw * -0.05 : 0
 

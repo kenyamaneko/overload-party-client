@@ -70,6 +70,9 @@ export function useBattleAnimations() {
 
   // Draw animation state (triggered by hand count increase during state updates)
   const [drawInfo, setDrawInfo] = useState<{ count: number } | null>(null)
+  const drawTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const shakeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const hitTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   // Opponent deploy preview (card_no shown for 2s when opponent plays a card)
   const [deployPreview, setDeployPreview] = useState<{ cardId: number } | null>(null)
@@ -95,14 +98,16 @@ export function useBattleAnimations() {
     const nextCount = nextState.my.hand.length
     if (nextCount > prevCount) {
       setDrawInfo({ count: nextCount - prevCount })
-      setTimeout(() => setDrawInfo(null), 600)
+      clearTimeout(drawTimerRef.current)
+      drawTimerRef.current = setTimeout(() => setDrawInfo(null), 600)
     }
   }, [])
 
   /** Trigger screen shake for a duration. */
   const triggerShake = useCallback((ms = 400) => {
     setShaking(true)
-    setTimeout(() => setShaking(false), ms)
+    clearTimeout(shakeTimerRef.current)
+    shakeTimerRef.current = setTimeout(() => setShaking(false), ms)
   }, [])
 
   /** Find a resource instance by ID across both fields in a game state. */
@@ -186,7 +191,8 @@ export function useBattleAnimations() {
       // Mark target as hit
       if (targetId) {
         setHitIds(new Set([targetId]))
-        setTimeout(() => setHitIds(new Set()), 180)
+        clearTimeout(hitTimerRef.current)
+        hitTimerRef.current = setTimeout(() => setHitIds(new Set()), 180)
       }
 
       // Screen shake on hit
@@ -239,7 +245,7 @@ export function useBattleAnimations() {
       // Wait for deploy animation (ring + particles) to settle
       await new Promise((r) => setTimeout(r, 700))
       // Show card detail preview for 1 second
-      const d = action.action_data as PlayCardEventData
+      const d = action.action_data as unknown as PlayCardEventData
       if (d.cardId) {
         setDeployPreview({ cardId: d.cardId })
         await new Promise((r) => setTimeout(r, 1000))
@@ -268,6 +274,14 @@ export function useBattleAnimations() {
       applyPendingState()
     }
   }, [dequeue, updateGameState, applyPendingState, enqueue, onComplete, triggerShake, triggerDrawIfNeeded, findResource, allCards])
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(drawTimerRef.current)
+      clearTimeout(shakeTimerRef.current)
+      clearTimeout(hitTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (queue.length > 0 && !processingRef.current) {

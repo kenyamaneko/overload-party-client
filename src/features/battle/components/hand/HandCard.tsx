@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { HandCard as HandCardType } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
 import { ListCard } from '@/components/card'
@@ -15,13 +16,27 @@ export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress
   const def = allCards.find((c) => c.card_no === card.cardId)
   if (!def) return null
 
+  const longPressTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const didLongPress = useRef(false)
+
+  const handlePointerDown = () => {
+    didLongPress.current = false
+    longPressTimer.current = setTimeout(() => {
+      didLongPress.current = true
+      onLongPress?.(card.instanceId)
+    }, 500)
+  }
+  const handlePointerUp = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current)
+      longPressTimer.current = undefined
+    }
+  }
+
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation()
-    if (isSelected) {
-      onLongPress?.(card.instanceId)
-    } else {
-      onSelect(card.instanceId)
-    }
+    if (didLongPress.current) return
+    onSelect(card.instanceId)
   }
 
   // Glow: selected (bright cyan) > actionable (dim green)
@@ -34,6 +49,9 @@ export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress
   return (
     <button
       onClick={handleClick}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       className="relative transition-[filter,box-shadow] duration-300"
       style={{
         width: 'var(--card-w)',

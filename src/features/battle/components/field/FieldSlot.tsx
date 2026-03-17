@@ -223,6 +223,33 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   zone: string
   index: number
 }) {
+  // Face-down resource: show CardBack
+  if (res.faceDown) {
+    const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
+    return (
+      <div
+        className="relative cursor-pointer active:scale-95 transition-transform"
+        style={{
+          ...cardSize,
+          transform: isOpponent ? 'rotate(180deg)' : undefined,
+          animation: placed ? `${placeAnim} 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards` : undefined,
+        }}
+        onClick={() => onSlotClick?.(zone, index)}
+      >
+        <CardBack size="sm" className="w-full h-full" />
+        {placed && (
+          <>
+            <span
+              className="absolute pointer-events-none rounded-full border-2 border-[rgba(0,200,255,0.6)]"
+              style={{ inset: '-10%', animation: 'place-ring 0.3s ease-out forwards' }}
+            />
+            <PlaceParticles />
+          </>
+        )}
+      </div>
+    )
+  }
+
   const allCards = useCardStore((s) => s.allCards)
   const def = allCards.find((c) => c.card_no === res.cardId)
   const factionInfo = getFactionDisplay(def?.faction ?? 'Neutral')

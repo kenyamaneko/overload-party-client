@@ -44,7 +44,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
   }
 })
 
-function makeResource(instanceId: string): ResourceInstance {
+function makeResource(instanceId: string, overrides?: Partial<ResourceInstance>): ResourceInstance {
   return {
     instanceId,
     cardId: 100,
@@ -64,6 +64,9 @@ function makeResource(instanceId: string): ResourceInstance {
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
+    faceDown: false,
+    elasticBonus: 0,
+    ...overrides,
   }
 }
 
@@ -143,6 +146,65 @@ describe('FieldSlot', () => {
       )
       const ring = container.querySelector('span[class*="rounded-full"][class*="border-2"]')
       expect(ring).toBeNull()
+      const particles = container.querySelectorAll('span[style*="particle-fly"]')
+      expect(particles.length).toBe(0)
+    })
+  })
+
+  describe('face-down resource card', () => {
+    it('renders CardBack instead of FieldCard when faceDown=true', () => {
+      const res = makeResource('res-fd', { faceDown: true })
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
+      // Should not have the normal resource card structure
+      const normalCard = container.querySelector('.overflow-hidden.flex.flex-col.cursor-pointer')
+      expect(normalCard).toBeNull()
+      // Should have CardBack (circuit board themed div)
+      expect(container.querySelector('[data-testid="card-back"]') ?? container.firstElementChild).toBeInTheDocument()
+    })
+
+    it('renders placement animation when faceDown=true and placed=true', () => {
+      const res = makeResource('res-fd', { faceDown: true })
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} placed />,
+      )
+      const card = container.firstElementChild as HTMLElement
+      expect(card.style.animation).toContain('card-place')
+    })
+
+    it('rotates face-down opponent card 180 degrees', () => {
+      const res = makeResource('res-fd', { faceDown: true })
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} isOpponent />,
+      )
+      const card = container.firstElementChild as HTMLElement
+      expect(card.style.transform).toBe('rotate(180deg)')
+    })
+
+    it('uses card-place-opponent animation for opponent face-down card', () => {
+      const res = makeResource('res-fd', { faceDown: true })
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} isOpponent placed />,
+      )
+      const card = container.firstElementChild as HTMLElement
+      expect(card.style.animation).toContain('card-place-opponent')
+    })
+
+    it('renders particles when face-down and placed=true', () => {
+      const res = makeResource('res-fd', { faceDown: true })
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} placed />,
+      )
+      const particles = container.querySelectorAll('span[style*="particle-fly"]')
+      expect(particles.length).toBe(8)
+    })
+
+    it('does not render particles when face-down and placed=false', () => {
+      const res = makeResource('res-fd', { faceDown: true })
+      const { container } = render(
+        <FieldSlot resource={res} zone="frontend" index={0} />,
+      )
       const particles = container.querySelectorAll('span[style*="particle-fly"]')
       expect(particles.length).toBe(0)
     })
