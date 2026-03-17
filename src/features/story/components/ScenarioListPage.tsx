@@ -47,17 +47,21 @@ function EpisodeCard({ episode }: { episode: EpisodeWithStatus }) {
           </span>
         )}
 
-        {!episode.is_unlocked && episode.lock_reason && (
-          <p className="text-[11px] text-white/70 mt-1">
-            {episode.lock_reason.type === 'level' &&
-              t('lockReason.level', {
-                required: episode.lock_reason.required,
-                current: episode.lock_reason.current,
-              })}
-            {episode.lock_reason.type === 'faction' &&
-              t('lockReason.faction', { required: episode.lock_reason.required })}
-            {episode.lock_reason.type === 'episode' && t('lockReason.episode')}
-          </p>
+        {!episode.is_unlocked && episode.lock_reasons.length > 0 && (
+          <div className="text-[11px] text-white/70 mt-1 space-y-0.5">
+            {episode.lock_reasons.map((reason, i) => (
+              <p key={i}>
+                {reason.type === 'level' &&
+                  t('lockReason.level', {
+                    required: reason.required,
+                    current: reason.current,
+                  })}
+                {reason.type === 'faction' &&
+                  t('lockReason.faction', { required: reason.required })}
+                {reason.type === 'episode' && t('lockReason.episode')}
+              </p>
+            ))}
+          </div>
         )}
 
         {!episode.is_unlocked && (

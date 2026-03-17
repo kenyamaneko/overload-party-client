@@ -20,7 +20,7 @@ const mockEpisodes: EpisodeWithStatus[] = [
     thumbnail_url: null,
     is_unlocked: true,
     is_completed: false,
-    lock_reason: null,
+    lock_reasons: [],
   },
   {
     episode_id: 'she_ep2',
@@ -30,7 +30,7 @@ const mockEpisodes: EpisodeWithStatus[] = [
     thumbnail_url: null,
     is_unlocked: false,
     is_completed: false,
-    lock_reason: { type: 'level', required: '6', current: '2' },
+    lock_reasons: [{ type: 'level', required: 6, current: 2 }],
   },
 ]
 

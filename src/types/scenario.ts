@@ -6,11 +6,11 @@ export interface EpisodeWithStatus {
   thumbnail_url: string | null
   is_unlocked: boolean
   is_completed: boolean
-  lock_reason: LockReason | null
+  lock_reasons: LockReason[]
 }
 
 export interface LockReason {
   type: 'level' | 'faction' | 'episode'
-  required: string
-  current?: string
+  required: number | string
+  current?: number | string
 }
