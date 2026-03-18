@@ -24,8 +24,6 @@ export interface Player {
   username: string
   level: number
   exp: number
-  wins: number
-  losses: number
   is_premium: boolean
   equipped_icon_no?: number | null
   selected_faction?: FactionId | null
