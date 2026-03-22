@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { FACTIONS } from '@kenyamaneko/overload-party-generated/constants'
+import { FACTIONS } from '@kenyamaneko/overload-party-gamedata/constants'
 import { FACTION_DISPLAY, getFactionDisplay } from '../factions'
 import type { FactionTheme } from '../factions'
 

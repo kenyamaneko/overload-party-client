@@ -6,7 +6,7 @@ import { playSE } from '@/lib/audio/audioManager'
 import type { SESound } from '@/lib/audio/audioManager'
 import type { ClientGameState } from '@/types/game'
 import type { ActionPerformedMessage, BattleStartEventData, TurnStartEventData } from '@/types/ws'
-import type { PlayCardEventData } from '@kenyamaneko/overload-party-generated/eventData'
+import type { PlayCardEventData } from '@kenyamaneko/overload-party-gamedata/eventData'
 import type { AnimationEvent } from '../components/animations/AnimationLayer'
 import { AttackAnimation } from '../components/animations/AttackAnimation'
 import { DestroyAnimation } from '../components/animations/DestroyAnimation'
@@ -25,7 +25,6 @@ const ACTION_SE: Partial<Record<string, SESound>> = {
 
 /** Animation delay (ms) per action type. */
 const ACTION_DELAYS: Record<string, number> = {
-  play_card: 2000,
   attack: 2000,
   scale_up: 2000,
   activate_effect: 2000,
@@ -73,6 +72,7 @@ export function useBattleAnimations() {
   const drawTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const shakeTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const hitTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const destroyTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   // Opponent deploy preview (card_no shown for 2s when opponent plays a card)
   const [deployPreview, setDeployPreview] = useState<{ cardId: number } | null>(null)
@@ -211,7 +211,7 @@ export function useBattleAnimations() {
 
       // If target was destroyed, queue destroy effect after a small delay
       if (destroyed && targetId) {
-        setTimeout(() => {
+        destroyTimerRef.current = setTimeout(() => {
           playSE('destroy')
           setDyingIds(new Set([targetId]))
           triggerShake(180)
@@ -280,6 +280,7 @@ export function useBattleAnimations() {
       clearTimeout(drawTimerRef.current)
       clearTimeout(shakeTimerRef.current)
       clearTimeout(hitTimerRef.current)
+      clearTimeout(destroyTimerRef.current)
     }
   }, [])
 

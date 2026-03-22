@@ -3,12 +3,12 @@
 // Unity の WSMessage.cs / ActionRequests.cs からの移植
 // ================================================================
 
-import type { Zone, GameActionType, InstanceFamily, Rank } from '@kenyamaneko/overload-party-generated/constants'
-import type { EventDataMap } from '@kenyamaneko/overload-party-generated/eventData'
+import type { Zone, GameActionType, InstanceFamily, Rank } from '@kenyamaneko/overload-party-gamedata/constants'
+import type { EventDataMap } from '@kenyamaneko/overload-party-gamedata/eventData'
 import type { ClientGameState, TurnControls } from './game'
 
-export type { GameActionType } from '@kenyamaneko/overload-party-generated/constants'
-export type { EventDataMap } from '@kenyamaneko/overload-party-generated/eventData'
+export type { GameActionType } from '@kenyamaneko/overload-party-gamedata/constants'
+export type { EventDataMap } from '@kenyamaneko/overload-party-gamedata/eventData'
 
 // --- Envelope ---
 

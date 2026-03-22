@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDeckStore } from '@/stores/deckStore'
 import { useCardStore } from '@/stores/cardStore'
-import { INITIAL_VALUES } from '@kenyamaneko/overload-party-generated/constants'
+import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/constants'
 
 export function useDeckEdit(deckId: number) {
   const navigate = useNavigate()

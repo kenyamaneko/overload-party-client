@@ -34,6 +34,8 @@ function saveToServer(state: SettingsState): void {
     bgm_volume: clientToServer(state.bgmVolume),
     se_volume: clientToServer(state.seVolume),
     push_enabled: state.notifications,
+  }).catch((e) => {
+    console.error('[Settings] Failed to save settings to server:', e)
   })
 }
 

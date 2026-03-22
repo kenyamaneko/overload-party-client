@@ -6,20 +6,23 @@ import { useAuthStore } from '@/stores/authStore'
 import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
+import i18n from '@/i18n'
 
 /**
  * WebSocket メッセージを受信して適切な Zustand ストアを更新する。
  * Unity の GameManager.HandleMessage() に相当。
  */
 export function handleWSMessage(envelope: WSEnvelope): void {
-  // Log all incoming WS messages
-  if (envelope.type === 'pong') {
-    // pong is too noisy — skip
-  } else if (envelope.type === 'action_performed') {
-    const msg = envelope.data
-    console.log(`[WS] << ${envelope.type}: ${msg.action_type}`, msg.action_data)
-  } else {
-    console.log(`[WS] << ${envelope.type}`, 'data' in envelope ? envelope.data : '')
+  // Log all incoming WS messages (dev only)
+  if (import.meta.env.DEV) {
+    if (envelope.type === 'pong') {
+      // pong is too noisy — skip
+    } else if (envelope.type === 'action_performed') {
+      const msg = envelope.data
+      console.log(`[WS] << ${envelope.type}: ${msg.action_type}`, msg.action_data)
+    } else {
+      console.log(`[WS] << ${envelope.type}`, 'data' in envelope ? envelope.data : '')
+    }
   }
 
   switch (envelope.type) {
@@ -53,7 +56,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
     case 'action_rejected': {
       const msg = envelope.data
       useGameStore.getState().setActionRejected(msg)
-      showErrorDialog('Action Rejected', msg.reason)
+      showErrorDialog(i18n.t('common:actionRejected'), msg.reason)
       break
     }
 
@@ -73,7 +76,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       if (!err.retryable) {
         useConnectionStore.getState().setError(`${err.error_code}: ${err.message}`)
       }
-      showErrorDialog('Error', err.message)
+      showErrorDialog(i18n.t('common:error'), err.message)
       break
     }
 
@@ -144,7 +147,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'spectate_error': {
       const err = envelope.data
-      showErrorDialog('Spectate Error', err.message)
+      showErrorDialog(i18n.t('common:spectateError'), err.message)
       break
     }
   }

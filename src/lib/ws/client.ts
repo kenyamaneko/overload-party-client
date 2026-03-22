@@ -118,6 +118,9 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     cleanupSocket()
 
     const scheme = host.startsWith('localhost') || host.startsWith('127.0.0.1') ? 'ws' : 'wss'
+    // TODO: トークンを URL に含めるとサーバーログに残る可能性がある。
+    // ブラウザ WebSocket API は Authorization ヘッダーを設定できないため、
+    // first-message 認証方式への移行をサーバー側と合わせて検討する。
     const url = `${scheme}://${host}/ws?token=${token}`
 
     ws = new WebSocket(url)
@@ -136,11 +139,12 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     const connectedAt = { time: 0 }
 
     ws.onopen = () => {
-      console.log('[WS] Connected.')
+      if (import.meta.env.DEV) console.log('[WS] Connected.')
       if (connectionTimer) clearTimeout(connectionTimer)
       connectedAt.time = Date.now()
-      // Only reset reconnect counter if the connection was stable (>5s)
-      // This prevents infinite reconnect loops when server immediately closes
+      // reconnectAttempt はここではリセットしない。
+      // リセットは onclose 内で「安定した接続（5秒以上）」だった場合のみ行う。
+      // これにより、接続直後に切断が繰り返される場合の無限ループを防止する。
       isReconnecting = false
       settlePendingConnect('resolve')
       emit('connected')
@@ -148,7 +152,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
 
     ws.onmessage = (event: MessageEvent) => {
       const json = typeof event.data === 'string' ? event.data : ''
-      console.log(`[WS] <- ${json}`)
+      if (import.meta.env.DEV) console.log(`[WS] <- ${json}`)
 
       try {
         const envelope = JSON.parse(json) as WSEnvelope
@@ -165,7 +169,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     }
 
     ws.onclose = (event) => {
-      console.log(`[WS] Closed: ${event.code} ${event.reason}`)
+      if (import.meta.env.DEV) console.log(`[WS] Closed: ${event.code} ${event.reason}`)
       if (connectionTimer) clearTimeout(connectionTimer)
       emit('disconnected', `${event.code}: ${event.reason}`)
 
@@ -197,7 +201,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
       config.maxReconnectDelayMs,
     )
 
-    console.log(`[WS] Reconnecting in ${delay}ms (attempt ${reconnectAttempt}/${config.maxReconnectAttempts})...`)
+    if (import.meta.env.DEV) console.log(`[WS] Reconnecting in ${delay}ms (attempt ${reconnectAttempt}/${config.maxReconnectAttempts})...`)
     emit('reconnecting', reconnectAttempt, config.maxReconnectAttempts)
 
     reconnectTimer = setTimeout(() => {
@@ -218,7 +222,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
       ? JSON.stringify({ type, data })
       : JSON.stringify({ type })
 
-    console.log(`[WS] -> ${payload}`)
+    if (import.meta.env.DEV) console.log(`[WS] -> ${payload}`)
     ws.send(payload)
   }
 

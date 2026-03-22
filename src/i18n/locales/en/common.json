@@ -17,5 +17,8 @@
   "reset": "Reset",
   "connecting": "Connecting to server...",
   "connectionFailed": "Connection Error",
-  "connectionFailedDetail": "Failed to connect to the server. Please check your network connection and try again."
+  "connectionFailedDetail": "Failed to connect to the server. Please check your network connection and try again.",
+  "actionRejected": "Action Rejected",
+  "error": "Error",
+  "spectateError": "Spectate Error"
 }

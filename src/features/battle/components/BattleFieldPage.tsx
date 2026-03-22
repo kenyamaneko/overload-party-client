@@ -22,10 +22,9 @@ import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
 import { CardDetailOverlay } from '@/components/card/CardDetailOverlay'
 import { useCardStore } from '@/stores/cardStore'
 import { getZoneSlots } from '@/lib/battle/fieldUtils'
-import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
-import type { GamePhase } from '@kenyamaneko/overload-party-generated/constants'
+import type { GamePhase } from '@kenyamaneko/overload-party-gamedata/constants'
 import type { Zone } from '@/types/game'
 
 /**
@@ -42,6 +41,7 @@ export function BattleFieldPage() {
 
   const {
     gameState,
+    currentGameId,
     isMyTurn,
     currentPhase,
     myField,
@@ -71,7 +71,7 @@ export function BattleFieldPage() {
   const currentPhaseIdx = PHASE_ORDER.indexOf(currentPhase as GamePhase)
 
   const { playCard, attack, endPhase, forfeit } = useBattleActions()
-  const { actions, canAttackWith, canPlayCard, isActionable } = useAvailableActions()
+  const { actions, canAttackWith, canPlayCard, canEndPhase, isActionable } = useAvailableActions()
   const { isAnimating, currentAction, events, shaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview } = useBattleAnimations()
   const allCards = useCardStore((s) => s.allCards)
 
@@ -96,7 +96,6 @@ export function BattleFieldPage() {
   const handleFieldCardLongPress = useCallback((cardId: number) => {
     setDetailCardId(cardId)
   }, [])
-  const currentGameId = useGameStore((s) => s.currentGameId)
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
 
   const handleSendStamp = useCallback((stampNo: number) => {
@@ -330,6 +329,10 @@ export function BattleFieldPage() {
   // Compute selected attacker's highlight set for my field
   const myFieldSelectedIds = selectedAttackerId ? new Set([selectedAttackerId]) : undefined
 
+  // Card definitions for overlay rendering
+  const deployPreviewCard = deployPreview ? allCards.find((c) => c.card_no === deployPreview.cardId) ?? null : null
+  const detailCard = detailCardId != null ? allCards.find((c) => c.card_no === detailCardId) ?? null : null
+
   return (
     <ScreenShake active={shaking}>
       <div className="h-full flex flex-col overflow-hidden relative" style={{ background: 'var(--color-battle-bg)' }} onClick={handleBackgroundClick}>
@@ -434,7 +437,7 @@ export function BattleFieldPage() {
           </div>
 
           {/* Phase action buttons */}
-          {isMyTurn && !isAnimating && (
+          {isMyTurn && !isAnimating && canEndPhase && (
             <div className="flex" style={{ gap: 'calc(var(--gw) * 0.015)' }}>
               {currentPhase === 'main' && (
                 <>
@@ -601,14 +604,11 @@ export function BattleFieldPage() {
         {/* Animation overlays */}
         {events.length > 0 && <AnimationLayer events={events} />}
         {drawInfo && <DrawOverlay drawCount={drawInfo.count} />}
-        {deployPreview && (() => {
-          const cardDef = allCards.find((c) => c.card_no === deployPreview.cardId)
-          return cardDef ? (
-            <div className="absolute inset-0 z-[85] pointer-events-none">
-              <CardDetailOverlay card={cardDef} onClose={() => {}} />
-            </div>
-          ) : null
-        })()}
+        {deployPreviewCard && (
+          <div className="absolute inset-0 z-[85] pointer-events-none">
+            <CardDetailOverlay card={deployPreviewCard} onClose={() => {}} />
+          </div>
+        )}
         {battleStart && (
           <BattleStartBanner
             myName={battleStart.myName}
@@ -697,14 +697,11 @@ export function BattleFieldPage() {
         </GlassDialog>
 
         {/* Card detail modal (long-press) */}
-        {detailCardId != null && (() => {
-          const cardDef = allCards.find((c) => c.card_no === detailCardId)
-          return cardDef ? (
-            <div className="fixed inset-0 z-[90]">
-              <CardDetailOverlay card={cardDef} onClose={() => setDetailCardId(null)} />
-            </div>
-          ) : null
-        })()}
+        {detailCard && (
+          <div className="fixed inset-0 z-[90]">
+            <CardDetailOverlay card={detailCard} onClose={() => setDetailCardId(null)} />
+          </div>
+        )}
       </div>
     </ScreenShake>
   )

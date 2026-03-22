@@ -6,7 +6,7 @@ import { api } from '@/lib/api'
 import { SELECTABLE_FACTION_LIST, getFactionDisplay } from '@/lib/factions'
 import { Button, Modal } from '@/components'
 import { FactionCard } from './FactionCard'
-import type { FactionId } from '@kenyamaneko/overload-party-generated/constants'
+import type { FactionId } from '@kenyamaneko/overload-party-gamedata/constants'
 
 export function StageFactionSelect() {
   const { t } = useTranslation('navigation')

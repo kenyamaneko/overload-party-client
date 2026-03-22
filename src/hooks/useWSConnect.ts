@@ -19,6 +19,20 @@ export function useWSConnect() {
   const timeoutTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const connectionStatus = useConnectionStore((s) => s.status)
 
+  const handleFailure = useCallback(() => {
+    const rollback = onFailure.current
+    pendingAction.current = null
+    onFailure.current = null
+    clearTimeout(timeoutTimer.current)
+    timeoutTimer.current = undefined
+    setIsConnecting(false)
+    rollback?.()
+    showErrorDialog(
+      i18n.t('common:connectionFailed'),
+      i18n.t('common:connectionFailedDetail'),
+    )
+  }, [])
+
   useEffect(() => {
     if (!pendingAction.current) return
 
@@ -33,21 +47,7 @@ export function useWSConnect() {
     } else if (connectionStatus === 'error') {
       handleFailure()
     }
-  }, [connectionStatus]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  function handleFailure() {
-    const rollback = onFailure.current
-    pendingAction.current = null
-    onFailure.current = null
-    clearTimeout(timeoutTimer.current)
-    timeoutTimer.current = undefined
-    setIsConnecting(false)
-    rollback?.()
-    showErrorDialog(
-      i18n.t('common:connectionFailed'),
-      i18n.t('common:connectionFailedDetail'),
-    )
-  }
+  }, [connectionStatus, handleFailure])
 
   const connectAndRun = useCallback((action: () => void, failureRollback?: () => void) => {
     if (useConnectionStore.getState().status === 'connected') {
@@ -64,7 +64,7 @@ export function useWSConnect() {
         handleFailure()
       }
     }, CONNECT_TIMEOUT_MS)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [handleFailure])
 
   const cancelConnect = useCallback(() => {
     const rollback = onFailure.current

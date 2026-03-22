@@ -30,7 +30,7 @@ export const useShopStore = create<ShopState>()(
 
       fetchItems: async () => {
         set({ isLoading: true }, undefined, 'shop/fetchItems:start')
-        // Mock fallback
+        // TODO: REST API 実装後にモックを実APIに差し替える
         set({ items: mockShopItems, isLoading: false }, undefined, 'shop/fetchItems:mock')
       },
 
@@ -38,8 +38,8 @@ export const useShopStore = create<ShopState>()(
         set({ selectedCategory: cat }, undefined, 'shop/setCategory'),
 
       purchase: async (itemId) => {
-        // Mock purchase
-        console.log(`[Shop] Purchase: ${itemId}`)
+        // TODO: REST API 実装後に実際の購入処理に差し替える
+        if (import.meta.env.DEV) console.log(`[Shop] Purchase: ${itemId}`)
         return true
       },
     }),

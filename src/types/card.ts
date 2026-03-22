@@ -1,4 +1,4 @@
-import type { FactionId, Restriction, CardType } from '@kenyamaneko/overload-party-generated/constants'
+import type { FactionId, Restriction, CardType } from '@kenyamaneko/overload-party-gamedata/constants'
 export type { CardType }
 
 export interface CardStats {

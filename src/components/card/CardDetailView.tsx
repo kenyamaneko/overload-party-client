@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { CardDefinition } from '@/types/card'
 import { getFactionDisplay } from '@/lib/factions'
-import { isResourceType } from '@kenyamaneko/overload-party-generated/constants'
+import { isResourceType } from '@kenyamaneko/overload-party-gamedata/constants'
 import { isDataType } from '@/lib/cardTypes'
 import { TerminalTitleBar } from './TerminalTitleBar'
 import { FactionStripe } from './FactionStripe'
