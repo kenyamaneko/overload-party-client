@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import type { EpisodeWithStatus } from '@/types/scenario'
 import { api } from '@/lib/api/endpoints'
+import { showErrorDialog } from '@/stores/errorDialogStore'
+import i18n from '@/i18n'
 
 export interface ScenarioState {
   episodes: EpisodeWithStatus[]
@@ -28,7 +30,12 @@ export const useScenarioStore = create<ScenarioState>()(
       },
 
       completeEpisode: async (episodeId) => {
-        await api.completeScenario(episodeId)
+        const completeRes = await api.completeScenario(episodeId)
+        if (!completeRes.ok) {
+          console.error('[ScenarioStore] completeScenario failed:', completeRes.error)
+          showErrorDialog(i18n.t('common:error'), i18n.t('scenario:saveFailed'))
+          return
+        }
         // Re-fetch to update completion and newly unlocked episodes
         const res = await api.getScenarios()
         if (res.ok && res.data) {

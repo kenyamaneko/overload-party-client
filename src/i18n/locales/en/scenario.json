@@ -7,5 +7,6 @@
     "level": "Requires level {{required}} (current: {{current}})",
     "faction": "Requires {{required}} card set",
     "episode": "Complete the previous episode first"
-  }
+  },
+  "saveFailed": "Failed to save episode completion"
 }

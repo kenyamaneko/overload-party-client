@@ -93,8 +93,10 @@ export function useWSConnection() {
         setConnecting()
         const host = import.meta.env.VITE_WS_HOST ?? 'localhost:9001'
         const token = useAuthStore.getState().idToken ?? ''
-        // wsClient の reconnect ロジックがリトライするので、Promise の reject は無視
-        wsClient.connect(host, token).catch(() => {})
+        // wsClient の reconnect ロジックがリトライするので、UI 通知はイベント側で行う
+        wsClient.connect(host, token).catch((e) => {
+          console.error('[WS] initial connect failed:', e)
+        })
       }
 
       // ping 開始

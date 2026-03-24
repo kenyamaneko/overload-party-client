@@ -7,5 +7,6 @@
     "level": "レベル{{required}}が必要です（現在: {{current}}）",
     "faction": "{{required}}のカードセットが必要です",
     "episode": "前のエピソードを完了してください"
-  }
+  },
+  "saveFailed": "エピソードの完了を保存できませんでした"
 }
