@@ -1,8 +1,8 @@
 /** Service Worker — cache-first for static assets */
 const CACHE_NAME = 'op-assets-v1'
-const ASSET_PATTERNS = ['/audio/', '/images/', '/assets/']
+const ASSET_EXTENSIONS = ['.webp', '.mp3', '.wav', '.ogg', '.png', '.jpg']
 
-self.addEventListener('install', (event) => {
+self.addEventListener('install', () => {
   self.skipWaiting()
 })
 
@@ -18,8 +18,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
 
-  // Only cache asset requests
-  const isAsset = ASSET_PATTERNS.some((p) => url.pathname.startsWith(p))
+  const isAsset = ASSET_EXTENSIONS.some((ext) => url.pathname.endsWith(ext))
   if (!isAsset) return
 
   event.respondWith(

@@ -13,7 +13,7 @@ export function useDeckEdit(deckId: number) {
   const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)
 
   const deck = decks.find((d) => d.deck_id === deckId)
-  const [cards, setCards] = useState<number[]>(deck?.card_nos ?? [])
+  const [cards, setCards] = useState<string[]>(deck?.card_ids ?? [])
   const [name, setName] = useState(deck?.deck_name ?? '')
   const [isSaving, setIsSaving] = useState(false)
 
@@ -26,42 +26,42 @@ export function useDeckEdit(deckId: number) {
   const deckIdFromStore = deck?.deck_id
   useEffect(() => {
     if (deck) {
-      setCards(deck.card_nos ?? [])
+      setCards(deck.card_ids ?? [])
       setName(deck.deck_name)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [deckIdFromStore])
 
   const addCard = useCallback(
-    (cardNo: number) => {
+    (cardId: string) => {
       if (cards.length >= INITIAL_VALUES.deckSize) return
-      setCards((prev) => [...prev, cardNo])
+      setCards((prev) => [...prev, cardId])
     },
     [cards.length],
   )
 
-  const removeCard = useCallback((cardNo: number) => {
+  const removeCard = useCallback((cardId: string) => {
     setCards((prev) => {
-      const idx = prev.lastIndexOf(cardNo)
+      const idx = prev.lastIndexOf(cardId)
       if (idx === -1) return prev
       return [...prev.slice(0, idx), ...prev.slice(idx + 1)]
     })
   }, [])
 
   const cardCountInDeck = useCallback(
-    (cardNo: number) => cards.filter((c) => c === cardNo).length,
+    (cardId: string) => cards.filter((c) => c === cardId).length,
     [cards],
   )
 
   const save = useCallback(async () => {
     setIsSaving(true)
-    // Convert flat card_no list to DeckCardEntry[] (group by card_no, variant=0)
-    const countMap = new Map<number, number>()
-    for (const no of cards) {
-      countMap.set(no, (countMap.get(no) ?? 0) + 1)
+    // Convert flat card_id list to DeckCardEntry[] (group by card_id, variant=0)
+    const countMap = new Map<string, number>()
+    for (const id of cards) {
+      countMap.set(id, (countMap.get(id) ?? 0) + 1)
     }
-    const deckCards = Array.from(countMap.entries()).map(([card_no, count]) => ({
-      card_no,
+    const deckCards = Array.from(countMap.entries()).map(([card_id, count]) => ({
+      card_id,
       illustration_variant: 0,
       count,
     }))

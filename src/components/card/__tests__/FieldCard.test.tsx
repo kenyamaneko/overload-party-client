@@ -27,7 +27,7 @@ const theme: FactionTheme = {
 function makeResource(overrides?: Partial<ResourceInstance>): ResourceInstance {
   return {
     instanceId: 'res-1',
-    cardId: 42,
+    cardId: 'TEST-0042',
     rank: 'small',
     instanceFamily: 'M',
     currentAV: 1000,
@@ -52,7 +52,7 @@ function makeResource(overrides?: Partial<ResourceInstance>): ResourceInstance {
 
 function makeCardDef(overrides?: Partial<CardDefinition>): CardDefinition {
   return {
-    card_no: 42,
+    card_id: 'TEST-0042',
     card_name: 'TestServer',
     resource_label: '',
     faction: 'SHE',
@@ -83,18 +83,18 @@ describe('FieldCard', () => {
 
   it('falls back to card ID when cardDef is undefined', () => {
     render(
-      <FieldCard resource={makeResource({ cardId: 99 })} faction="SHE" theme={theme} />,
+      <FieldCard resource={makeResource({ cardId: 'TEST-0099' })} faction="SHE" theme={theme} />,
     )
-    // #99 appears in both titlebar and name fallback
-    const matches = screen.getAllByText('#99')
+    // cardId appears in both titlebar and name fallback
+    const matches = screen.getAllByText('#TEST-0099')
     expect(matches.length).toBe(2)
   })
 
-  it('renders card number in titlebar', () => {
+  it('renders card ID in titlebar', () => {
     render(
       <FieldCard cardDef={makeCardDef()} resource={makeResource()} faction="SHE" theme={theme} />,
     )
-    expect(screen.getByText('#42')).toBeInTheDocument()
+    expect(screen.getByText('#TEST-0042')).toBeInTheDocument()
   })
 
   it('renders card illustration image', () => {

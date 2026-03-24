@@ -16,16 +16,16 @@ export function DeckListItem({ deck, onDelete }: DeckListItemProps) {
 
   // Compute faction distribution
   const factionCounts: Record<string, number> = {}
-  if (deck.card_nos) {
-    for (const no of deck.card_nos) {
-      const def = ownedCards.find((c) => c.card_no === no)
+  if (deck.card_ids) {
+    for (const id of deck.card_ids) {
+      const def = ownedCards.find((c) => c.card_id === id)
       if (def) {
         factionCounts[def.faction] = (factionCounts[def.faction] ?? 0) + 1
       }
     }
   }
 
-  const total = deck.card_nos?.length ?? 0
+  const total = deck.card_ids?.length ?? 0
 
   const factionBarColors: Record<string, string> = {
     SHE: 'bg-faction-she',

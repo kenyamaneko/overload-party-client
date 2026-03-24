@@ -11,7 +11,7 @@ vi.mock('@/lib/api', () => ({
 
 const mockAllCards = [
   {
-    card_no: 1,
+    card_id: 'SH-0001',
     card_name: 'Card1',
     faction: 'SHE' as const,
     card_type: 'Compute' as const,
@@ -27,9 +27,9 @@ const mockAllCards = [
 ]
 
 const mockOwnedCards = [
-  { card_no: 1, illustration_variant: 0, count: 3, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
-  { card_no: 1, illustration_variant: 1, count: 1, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
-  { card_no: 2, illustration_variant: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Database' as const, resizable: false, elastic: true, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_turn: 300, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_id: 'SH-0001', illustration_variant: 0, count: 3, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_id: 'SH-0001', illustration_variant: 1, count: 1, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_id: 'TK-0001', illustration_variant: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Database' as const, resizable: false, elastic: true, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_turn: 300, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
 ]
 
 describe('cardStore', () => {
@@ -92,15 +92,15 @@ describe('cardStore', () => {
     })
 
     it('should return true when count > 0', () => {
-      expect(useCardStore.getState().isOwned(1)).toBe(true)
+      expect(useCardStore.getState().isOwned('SH-0001')).toBe(true)
     })
 
     it('should return false when count === 0', () => {
-      expect(useCardStore.getState().isOwned(2)).toBe(false)
+      expect(useCardStore.getState().isOwned('TK-0001')).toBe(false)
     })
 
-    it('should return false for non-existent card_no', () => {
-      expect(useCardStore.getState().isOwned(999)).toBe(false)
+    it('should return false for non-existent card_id', () => {
+      expect(useCardStore.getState().isOwned('XX-9999')).toBe(false)
     })
   })
 
@@ -109,16 +109,16 @@ describe('cardStore', () => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it('should sum counts across all illustration variants for the same card_no', () => {
-      expect(useCardStore.getState().ownedCount(1)).toBe(4)
+    it('should sum counts across all illustration variants for the same card_id', () => {
+      expect(useCardStore.getState().ownedCount('SH-0001')).toBe(4)
     })
 
-    it('should return 0 for card_no with count 0', () => {
-      expect(useCardStore.getState().ownedCount(2)).toBe(0)
+    it('should return 0 for card_id with count 0', () => {
+      expect(useCardStore.getState().ownedCount('TK-0001')).toBe(0)
     })
 
-    it('should return 0 for non-existent card_no', () => {
-      expect(useCardStore.getState().ownedCount(999)).toBe(0)
+    it('should return 0 for non-existent card_id', () => {
+      expect(useCardStore.getState().ownedCount('XX-9999')).toBe(0)
     })
   })
 
@@ -128,12 +128,12 @@ describe('cardStore', () => {
     })
 
     it('should return the first matching OwnedCard', () => {
-      const card = useCardStore.getState().getOwnedCard(1)
+      const card = useCardStore.getState().getOwnedCard('SH-0001')
       expect(card).toEqual(mockOwnedCards[0])
     })
 
-    it('should return undefined for non-existent card_no', () => {
-      const card = useCardStore.getState().getOwnedCard(999)
+    it('should return undefined for non-existent card_id', () => {
+      const card = useCardStore.getState().getOwnedCard('XX-9999')
       expect(card).toBeUndefined()
     })
   })

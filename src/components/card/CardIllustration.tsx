@@ -2,11 +2,11 @@ import type { FactionTheme } from '@/lib/factions'
 import { getCardImageUrl } from '@/lib/assets/cardImage'
 
 interface CardIllustrationProps {
-  cardNo: number
+  cardId: string
   theme: FactionTheme
 }
 
-export function CardIllustration({ cardNo, theme }: CardIllustrationProps) {
+export function CardIllustration({ cardId, theme }: CardIllustrationProps) {
   return (
     <div
       className="flex items-center justify-center w-full h-full overflow-hidden"
@@ -15,7 +15,7 @@ export function CardIllustration({ cardNo, theme }: CardIllustrationProps) {
       }}
     >
       <img
-        src={getCardImageUrl(cardNo)}
+        src={getCardImageUrl(cardId)}
         alt=""
         className="w-full h-full object-cover"
         style={{ filter: `drop-shadow(0 4px 16px ${theme.glow})` }}

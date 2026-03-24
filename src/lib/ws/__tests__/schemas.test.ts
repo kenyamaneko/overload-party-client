@@ -143,11 +143,11 @@ const VALID_PAYLOAD = {
     insightPool: 0,
     timeBank: 480,
     field: { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] },
-    hand: [{ instanceId: 'h1', cardId: 1 }],
+    hand: [{ instanceId: 'h1', cardId: 'SH-0001' }],
     repoCount: 25,
     trashCount: 0,
     available_actions: [
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 1, valid_zones: ['frontend_0', 'backend_0'], cost: 400 },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0001', valid_zones: ['frontend_0', 'backend_0'], cost: 400 },
     ],
   },
   opponent: {
@@ -215,7 +215,7 @@ describe('ClientGameState structural validation', () => {
       my: {
         ...VALID_PAYLOAD.my,
         available_actions: [
-          { type: 'play_card', hand_instance_id: 'h1', card_id: 1, valid_zones: ['frontend'], cost: 400 },
+          { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0001', valid_zones: ['frontend'], cost: 400 },
         ],
       },
     }
@@ -335,7 +335,7 @@ describe('ClientGameState structural validation', () => {
     it('accepts field with occupied resource slots', () => {
       const resource = {
         instanceId: 'f0',
-        cardId: 101,
+        cardId: 'SH-0101',
         rank: 'small',
         instanceFamily: '',
         currentAV: 500,
@@ -391,7 +391,7 @@ describe('ClientGameState structural validation', () => {
   // --------------------------------------------------------
   describe('available_actions type variants', () => {
     const ALL_ACTION_TYPES = [
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 1 },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0001' },
       { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0'] },
       { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium' },
       { type: 'monetize', source_instance_id: 'b0', remaining_capacity: 500 },

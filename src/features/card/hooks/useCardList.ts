@@ -3,7 +3,7 @@ import { useCardStore } from '@/stores/cardStore'
 import type { CardType } from '@/types/card'
 import type { FactionId } from '@/types/api'
 
-export type SortKey = 'card_no' | 'name' | 'cost' | 'throughput'
+export type SortKey = 'card_id' | 'name' | 'cost' | 'throughput'
 export type OwnershipFilter = 'all' | 'owned' | 'not_owned'
 
 export function useCardList() {
@@ -16,7 +16,7 @@ export function useCardList() {
   const [factionFilter, setFactionFilter] = useState<FactionId | 'Neutral' | 'all'>('all')
   const [typeFilter, setTypeFilter] = useState<CardType | 'all'>('all')
   const [ownershipFilter, setOwnershipFilter] = useState<OwnershipFilter>('all')
-  const [sortKey, setSortKey] = useState<SortKey>('card_no')
+  const [sortKey, setSortKey] = useState<SortKey>('card_id')
   const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
@@ -41,9 +41,9 @@ export function useCardList() {
 
     // Ownership filter
     if (ownershipFilter === 'owned') {
-      cards = cards.filter((c) => isOwned(c.card_no))
+      cards = cards.filter((c) => isOwned(c.card_id))
     } else if (ownershipFilter === 'not_owned') {
-      cards = cards.filter((c) => !isOwned(c.card_no))
+      cards = cards.filter((c) => !isOwned(c.card_id))
     }
 
     // Search
@@ -66,7 +66,7 @@ export function useCardList() {
         case 'throughput':
           return b.stats.throughput - a.stats.throughput
         default:
-          return a.card_no - b.card_no
+          return a.card_id.localeCompare(b.card_id)
       }
     })
 

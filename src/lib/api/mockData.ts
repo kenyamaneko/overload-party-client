@@ -6,7 +6,7 @@ import type { CardDefinition, Deck } from '@/types/card'
 export const mockCards: CardDefinition[] = [
   // SHE faction
   {
-    card_no: 1,
+    card_id: 'SH-0001',
     card_name: 'EC2 Instance',
     faction: 'SHE',
     card_type: 'Compute',
@@ -19,7 +19,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 2,
+    card_id: 'SH-0002',
     card_name: 'S3 Bucket',
     faction: 'SHE',
     card_type: 'ObjectStorage',
@@ -32,7 +32,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 3,
+    card_id: 'SH-0003',
     card_name: 'Lambda Function',
     faction: 'SHE',
     card_type: 'Serverless',
@@ -45,7 +45,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 4,
+    card_id: 'SH-0004',
     card_name: 'CloudFront CDN',
     faction: 'SHE',
     card_type: 'Attachment',
@@ -58,7 +58,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 5,
+    card_id: 'SH-0005',
     card_name: 'Auto Scaling',
     faction: 'SHE',
     card_type: 'Strategy',
@@ -72,7 +72,7 @@ export const mockCards: CardDefinition[] = [
   },
   // Tenki faction
   {
-    card_no: 6,
+    card_id: 'TK-0001',
     card_name: 'Compute Engine',
     faction: 'Tenki',
     card_type: 'Compute',
@@ -85,7 +85,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 7,
+    card_id: 'TK-0002',
     card_name: 'Cloud Storage',
     faction: 'Tenki',
     card_type: 'ObjectStorage',
@@ -98,7 +98,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 8,
+    card_id: 'TK-0003',
     card_name: 'Cloud Functions',
     faction: 'Tenki',
     card_type: 'Serverless',
@@ -111,7 +111,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 9,
+    card_id: 'TK-0004',
     card_name: 'Cloud CDN',
     faction: 'Tenki',
     card_type: 'Attachment',
@@ -124,7 +124,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 10,
+    card_id: 'TK-0005',
     card_name: 'Load Balancer',
     faction: 'Tenki',
     card_type: 'Platform',
@@ -138,7 +138,7 @@ export const mockCards: CardDefinition[] = [
   },
   // Sugar faction
   {
-    card_no: 11,
+    card_id: 'SG-0001',
     card_name: 'Virtual Machine',
     faction: 'Sugar',
     card_type: 'Compute',
@@ -151,7 +151,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 12,
+    card_id: 'SG-0002',
     card_name: 'Blob Storage',
     faction: 'Sugar',
     card_type: 'ObjectStorage',
@@ -164,7 +164,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 13,
+    card_id: 'SG-0003',
     card_name: 'Azure Functions',
     faction: 'Sugar',
     card_type: 'Serverless',
@@ -177,7 +177,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 14,
+    card_id: 'SG-0004',
     card_name: 'Front Door',
     faction: 'Sugar',
     card_type: 'Attachment',
@@ -190,7 +190,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 15,
+    card_id: 'SG-0005',
     card_name: 'Chaos Engineering',
     faction: 'Sugar',
     card_type: 'Incident',
@@ -204,7 +204,7 @@ export const mockCards: CardDefinition[] = [
   },
   // Tuners faction
   {
-    card_no: 16,
+    card_id: 'TN-0001',
     card_name: 'Droplet',
     faction: 'Tuners',
     card_type: 'Compute',
@@ -217,7 +217,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 17,
+    card_id: 'TN-0002',
     card_name: 'Spaces Object',
     faction: 'Tuners',
     card_type: 'ObjectStorage',
@@ -230,7 +230,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 18,
+    card_id: 'TN-0003',
     card_name: 'App Platform',
     faction: 'Tuners',
     card_type: 'Platform',
@@ -243,7 +243,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 19,
+    card_id: 'TN-0004',
     card_name: 'Managed DB',
     faction: 'Tuners',
     card_type: 'Database',
@@ -256,7 +256,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 20,
+    card_id: 'TN-0005',
     card_name: 'Quick Deploy',
     faction: 'Tuners',
     card_type: 'Strategy',
@@ -270,7 +270,7 @@ export const mockCards: CardDefinition[] = [
   },
   // Neutral
   {
-    card_no: 21,
+    card_id: 'NT-0001',
     card_name: 'Kubernetes Pod',
     faction: 'Neutral',
     card_type: 'Container',
@@ -283,7 +283,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 22,
+    card_id: 'NT-0002',
     card_name: 'Redis Cache',
     faction: 'Neutral',
     card_type: 'CacheDB',
@@ -296,7 +296,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 23,
+    card_id: 'NT-0003',
     card_name: 'DDoS Attack',
     faction: 'Neutral',
     card_type: 'Incident',
@@ -309,7 +309,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 24,
+    card_id: 'NT-0004',
     card_name: 'Firewall',
     faction: 'Neutral',
     card_type: 'Reactive',
@@ -322,7 +322,7 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
   },
   {
-    card_no: 25,
+    card_id: 'NT-0005',
     card_name: 'Terraform',
     faction: 'Neutral',
     card_type: 'Strategy',
@@ -346,7 +346,7 @@ export const mockDecks: Deck[] = [
     deck_id: 1,
     deck_name: 'SHE スターターデッキ',
     is_valid: true,
-    card_nos: [1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5, 21, 21, 21, 22, 22, 22, 24, 24, 24, 25, 25, 1, 2, 3, 4, 5],
+    card_ids: ['SH-0001', 'SH-0001', 'SH-0001', 'SH-0002', 'SH-0002', 'SH-0002', 'SH-0003', 'SH-0003', 'SH-0004', 'SH-0004', 'SH-0004', 'SH-0005', 'SH-0005', 'SH-0005', 'NT-0001', 'NT-0001', 'NT-0001', 'NT-0002', 'NT-0002', 'NT-0002', 'NT-0004', 'NT-0004', 'NT-0004', 'NT-0005', 'NT-0005', 'SH-0001', 'SH-0002', 'SH-0003', 'SH-0004', 'SH-0005'],
     created_at: '2026-01-15T10:00:00Z',
     updated_at: '2026-02-01T14:30:00Z',
   },
@@ -355,7 +355,7 @@ export const mockDecks: Deck[] = [
     deck_id: 2,
     deck_name: '天気使い バランス型',
     is_valid: true,
-    card_nos: [6, 6, 6, 7, 7, 7, 8, 8, 9, 9, 9, 10, 10, 10, 21, 21, 21, 22, 22, 22, 24, 24, 24, 25, 25, 6, 7, 8, 9, 10],
+    card_ids: ['TK-0001', 'TK-0001', 'TK-0001', 'TK-0002', 'TK-0002', 'TK-0002', 'TK-0003', 'TK-0003', 'TK-0004', 'TK-0004', 'TK-0004', 'TK-0005', 'TK-0005', 'TK-0005', 'NT-0001', 'NT-0001', 'NT-0001', 'NT-0002', 'NT-0002', 'NT-0002', 'NT-0004', 'NT-0004', 'NT-0004', 'NT-0005', 'NT-0005', 'TK-0001', 'TK-0002', 'TK-0003', 'TK-0004', 'TK-0005'],
     created_at: '2026-01-20T12:00:00Z',
     updated_at: '2026-02-10T09:00:00Z',
   },
@@ -364,7 +364,7 @@ export const mockDecks: Deck[] = [
     deck_id: 3,
     deck_name: '実験デッキ',
     is_valid: false,
-    card_nos: [1, 6, 11, 16, 21],
+    card_ids: ['SH-0001', 'TK-0001', 'SG-0001', 'TN-0001', 'NT-0001'],
     created_at: '2026-02-20T08:00:00Z',
     updated_at: '2026-02-20T08:00:00Z',
   },

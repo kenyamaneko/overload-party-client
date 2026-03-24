@@ -41,7 +41,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
 function makeResource(instanceId: string): ResourceInstance {
   return {
     instanceId,
-    cardId: 100,
+    cardId: 'TEST-0100',
     rank: 'small',
     instanceFamily: '',
     currentAV: 500,

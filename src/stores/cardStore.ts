@@ -11,9 +11,9 @@ export interface CardState {
 
   fetchAllCards: () => Promise<void>
   fetchOwnedCards: () => Promise<void>
-  isOwned: (cardNo: number) => boolean
-  ownedCount: (cardNo: number) => number
-  getOwnedCard: (cardNo: number) => OwnedCard | undefined
+  isOwned: (cardId: string) => boolean
+  ownedCount: (cardId: string) => number
+  getOwnedCard: (cardId: string) => OwnedCard | undefined
 }
 
 export const useCardStore = create<CardState>()(
@@ -43,19 +43,19 @@ export const useCardStore = create<CardState>()(
         }
       },
 
-      isOwned: (cardNo) => {
-        return get().ownedCards.some((c) => c.card_no === cardNo && c.count > 0)
+      isOwned: (cardId) => {
+        return get().ownedCards.some((c) => c.card_id === cardId && c.count > 0)
       },
 
-      ownedCount: (cardNo) => {
-        // Sum counts across all illustration variants for this card_no
+      ownedCount: (cardId) => {
+        // Sum counts across all illustration variants for this card_id
         return get().ownedCards
-          .filter((c) => c.card_no === cardNo)
+          .filter((c) => c.card_id === cardId)
           .reduce((sum, c) => sum + c.count, 0)
       },
 
-      getOwnedCard: (cardNo) => {
-        return get().ownedCards.find((c) => c.card_no === cardNo)
+      getOwnedCard: (cardId) => {
+        return get().ownedCards.find((c) => c.card_id === cardId)
       },
     }),
     { name: 'CardStore' },

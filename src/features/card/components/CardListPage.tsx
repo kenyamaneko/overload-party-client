@@ -49,7 +49,7 @@ export function CardListPage() {
         ) : (
           <div className="grid grid-cols-3 gap-2">
             {cards.map((card) => (
-              <CardItem key={card.card_no} card={card} />
+              <CardItem key={card.card_id} card={card} />
             ))}
           </div>
         )}

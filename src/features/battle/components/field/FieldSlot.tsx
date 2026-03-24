@@ -25,7 +25,7 @@ interface FieldSlotProps {
   isSelected?: boolean
   flipping?: boolean
   onSlotClick?: (zone: string, index: number) => void
-  onLongPress?: (cardId: number) => void
+  onLongPress?: (cardId: string) => void
 }
 
 export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, canAttack, isSelected, flipping, onSlotClick, onLongPress }: FieldSlotProps) {
@@ -219,7 +219,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   canAttack?: boolean
   isSelected?: boolean
   onSlotClick?: (zone: string, index: number) => void
-  onLongPress?: (cardId: number) => void
+  onLongPress?: (cardId: string) => void
   zone: string
   index: number
 }) {
@@ -251,7 +251,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   }
 
   const allCards = useCardStore((s) => s.allCards)
-  const def = allCards.find((c) => c.card_no === res.cardId)
+  const def = allCards.find((c) => c.card_id === res.cardId)
   const factionInfo = getFactionDisplay(def?.faction ?? 'Neutral')
   const { theme } = factionInfo
   const borderColor = mixBorderColor(theme.primary, 0.25)
@@ -334,7 +334,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
       {/* Attachment slots behind the main card */}
       {Array.from({ length: MAX_ATTACHMENTS }, (_, slotIdx) => {
         const att = res.attachments?.[slotIdx]
-        const attDef = att ? allCards.find((c) => c.card_no === att.cardId) : null
+        const attDef = att ? allCards.find((c) => c.card_id === att.cardId) : null
         const attFaction = attDef ? getFactionDisplay(attDef.faction ?? 'Neutral') : null
 
         return (

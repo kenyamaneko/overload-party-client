@@ -82,7 +82,7 @@ export function CardFilterBar({
           onChange={(e) => onSortChange(e.target.value as SortKey)}
           className={selectClass}
         >
-          <option value="card_no">{t('filter.sortNo')}</option>
+          <option value="card_id">{t('filter.sortNo')}</option>
           <option value="name">{t('filter.sortName')}</option>
           <option value="cost">{t('filter.sortCost')}</option>
           <option value="throughput">{t('filter.sortTp')}</option>

@@ -1,11 +1,11 @@
-const CDN_BASE = import.meta.env.VITE_CARD_CDN_BASE ?? 'https://cdn.example.com'
+import { assetUrl } from './assetUrl'
 
-/** カード番号からイラスト画像 URL を返す */
-export function getCardImageUrl(cardNo: number): string {
-  return `${CDN_BASE}/cards/${String(cardNo).padStart(3, '0')}.webp`
+/** カードIDからイラスト画像 URL を返す */
+export function getCardImageUrl(cardId: string): string {
+  return assetUrl(`/cards/${cardId}.webp`)
 }
 
 /** スタンプ番号からスタンプ画像 URL を返す */
 export function getStampImageUrl(stampNo: number): string {
-  return `${CDN_BASE}/stamps/${String(stampNo).padStart(3, '0')}.webp`
+  return assetUrl(`/stamps/${String(stampNo).padStart(3, '0')}.webp`)
 }

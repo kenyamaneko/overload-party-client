@@ -10,7 +10,7 @@ export interface CardStats {
 }
 
 export interface CardDefinition {
-  card_no: number
+  card_id: string
   card_name: string
   resource_label: string
   faction: FactionId | 'Neutral'
@@ -25,7 +25,7 @@ export interface CardDefinition {
 }
 
 export interface OwnedCard {
-  card_no: number
+  card_id: string
   illustration_variant: number
   count: number
   card_name: string
@@ -40,7 +40,7 @@ export interface OwnedCard {
 }
 
 export interface DeckCardEntry {
-  card_no: number
+  card_id: string
   illustration_variant: number
   count: number
 }
@@ -49,7 +49,7 @@ export interface DeckCardEntry {
 export interface DeckCard {
   player_id: string
   deck_id: number
-  card_no: number
+  card_id: string
   illustration_variant: number
   count: number
 }
@@ -65,8 +65,8 @@ export interface Deck {
   updated_at: string
   /** Server-returned deck card entries */
   card_entries?: DeckCardEntry[]
-  /** Client-side derived field: card numbers expanded from card_entries */
-  card_nos?: number[]
+  /** Client-side derived field: card IDs expanded from card_entries */
+  card_ids?: string[]
 }
 
 export interface DeckCreateRequest {

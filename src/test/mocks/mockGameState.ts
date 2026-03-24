@@ -7,13 +7,13 @@ import type {
   HandCard,
 } from '@/types/game'
 
-function makeHandCard(instanceId: string, cardId: number): HandCard {
+function makeHandCard(instanceId: string, cardId: string): HandCard {
   return { instanceId, cardId }
 }
 
 function makeResource(
   id: string,
-  cardId: number,
+  cardId: string,
   rank: 'small' | 'medium' | 'large',
   curAV: number,
   maxAV: number,
@@ -47,16 +47,16 @@ function makeResource(
   }
 }
 
-function makeSupport(id: string, cardId: number, faceDown: boolean): SupportInstance {
+function makeSupport(id: string, cardId: string, faceDown: boolean): SupportInstance {
   return { instanceId: id, cardId, faceDown, deployOrder: 1, effectUsedThisTurn: false }
 }
 
 function makeOpponent(hasField: boolean): OpponentView {
   const field: OpponentField = hasField
     ? {
-        frontend: [makeResource('of0', 150, 'small', 600, 600, 0, 0, 0, 0, 250), null, null],
-        backend: [makeResource('ob0', 260, 'small', 350, 350, 180, 180, 120, 120, 0), null, null],
-        support: [{ instanceId: 'os0', cardId: 0, faceDown: true }, null, null],
+        frontend: [makeResource('of0', 'TK-0150', 'small', 600, 600, 0, 0, 0, 0, 250), null, null],
+        backend: [makeResource('ob0', 'TK-0260', 'small', 350, 350, 180, 180, 120, 120, 0), null, null],
+        support: [{ instanceId: 'os0', cardId: '', faceDown: true }, null, null],
       }
     : { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] }
 
@@ -89,18 +89,18 @@ export const mockStates = {
         timeBank: 245,
         field: {
           frontend: [
-            makeResource('f0', 101, 'small', 500, 500, 0, 0, 0, 0, 200),
-            makeResource('f1', 110, 'medium', 1200, 1200, 0, 0, 0, 0, 350),
+            makeResource('f0', 'SH-0101', 'small', 500, 500, 0, 0, 0, 0, 200),
+            makeResource('f1', 'SH-0110', 'medium', 1200, 1200, 0, 0, 0, 0, 350),
             null,
           ],
-          backend: [makeResource('b0', 205, 'small', 300, 300, 200, 200, 100, 100, 0), null, null],
-          support: [makeSupport('s0', 302, true), null, null],
+          backend: [makeResource('b0', 'TK-0205', 'small', 300, 300, 200, 200, 100, 100, 0), null, null],
+          support: [makeSupport('s0', 'SH-0302', true), null, null],
         },
         hand: [
-          makeHandCard('h1', 115),
-          makeHandCard('h2', 210),
-          makeHandCard('h3', 310),
-          makeHandCard('h4', 120),
+          makeHandCard('h1', 'SH-0115'),
+          makeHandCard('h2', 'TK-0210'),
+          makeHandCard('h3', 'NT-0310'),
+          makeHandCard('h4', 'SH-0120'),
         ],
         repoCount: 21,
         trashCount: 2,
@@ -125,14 +125,14 @@ export const mockStates = {
         timeBank: 200,
         field: {
           frontend: [
-            makeResource('f0', 101, 'small', 500, 500, 700, 700, 0, 0, 0),
-            makeResource('f1', 110, 'medium', 1200, 1200, 1400, 1400, 0, 0, 0),
+            makeResource('f0', 'SH-0101', 'small', 500, 500, 700, 700, 0, 0, 0),
+            makeResource('f1', 'SH-0110', 'medium', 1200, 1200, 1400, 1400, 0, 0, 0),
             null,
           ],
-          backend: [makeResource('b0', 205, 'small', 300, 300, 0, 0, 100, 100, 0), null, null],
-          support: [makeSupport('s0', 302, true), null, null],
+          backend: [makeResource('b0', 'TK-0205', 'small', 300, 300, 0, 0, 100, 100, 0), null, null],
+          support: [makeSupport('s0', 'SH-0302', true), null, null],
         },
-        hand: [makeHandCard('h1', 115), makeHandCard('h2', 210)],
+        hand: [makeHandCard('h1', 'SH-0115'), makeHandCard('h2', 'TK-0210')],
         repoCount: 21,
         trashCount: 2,
         trash: [],

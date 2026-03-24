@@ -9,11 +9,11 @@ interface CardItemProps {
 
 export function CardItem({ card }: CardItemProps) {
   const navigate = useNavigate()
-  const owned = useCardStore((s) => s.isOwned(card.card_no))
+  const owned = useCardStore((s) => s.isOwned(card.card_id))
 
   return (
     <button
-      onClick={() => navigate(`/cards/${card.card_no}`)}
+      onClick={() => navigate(`/cards/${card.card_id}`)}
       className={`w-full active:scale-95 transition-[transform,opacity] ${
         owned ? 'opacity-100' : 'opacity-40'
       }`}

@@ -3,8 +3,8 @@ import { useCardStore } from '@/stores/cardStore'
 import { restrictionCopyCount, type Restriction } from '@kenyamaneko/overload-party-gamedata/constants'
 
 interface DeckCardPoolProps {
-  onAdd: (cardNo: number) => void
-  cardCountInDeck: (cardNo: number) => number
+  onAdd: (cardId: string) => void
+  cardCountInDeck: (cardId: string) => number
   deckFull: boolean
 }
 
@@ -22,21 +22,21 @@ export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolP
   return (
     <div className="space-y-1 overflow-y-auto max-h-[40vh]">
       {ownedCards.map((card) => {
-        const inDeck = cardCountInDeck(card.card_no)
+        const inDeck = cardCountInDeck(card.card_id)
         const maxCopies = restrictionCopyCount(card.restriction as Restriction)
         const canAdd = !deckFull && inDeck < card.count && inDeck < maxCopies
 
         return (
           <motion.button
-            key={card.card_no}
+            key={card.card_id}
             whileTap={canAdd ? { scale: 0.97 } : undefined}
-            onClick={() => canAdd && onAdd(card.card_no)}
+            onClick={() => canAdd && onAdd(card.card_id)}
             disabled={!canAdd}
             className={`w-full text-left flex items-center gap-2 px-2 py-1.5 rounded border-l-3 transition-opacity ${
               factionStripe[card.faction] ?? 'border-l-op-text/30'
             } ${canAdd ? 'opacity-100 hover:bg-op-bg-dark' : 'opacity-30'}`}
           >
-            <span className="text-xs text-op-text/40 w-6">#{card.card_no}</span>
+            <span className="text-xs text-op-text/40 w-6">{card.card_id}</span>
             <span className="text-xs text-op-text flex-1 truncate">
               {card.card_name}
               {card.resource_label && <span className="text-op-text/40 ml-1">{card.resource_label}</span>}

@@ -35,7 +35,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
 
 function makeCard(overrides?: Partial<CardDefinition>): CardDefinition {
   return {
-    card_no: 42,
+    card_id: 'TEST-0042',
     card_name: 'TestServer',
     resource_label: '',
     faction: 'SHE',
@@ -62,9 +62,9 @@ describe('CardDetailView', () => {
     expect(screen.getByText('TestServer')).toBeInTheDocument()
   })
 
-  it('renders card number in titlebar filename', () => {
+  it('renders card ID in titlebar filename', () => {
     render(<CardDetailView card={makeCard()} />)
-    expect(screen.getByText('card_042.yaml')).toBeInTheDocument()
+    expect(screen.getByText('card_TEST-0042.yaml')).toBeInTheDocument()
   })
 
   it('renders faction and type info', () => {

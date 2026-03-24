@@ -51,7 +51,7 @@
   },
   "validation": {
     "sizeError": "Deck must contain {{required}} cards (currently {{current}})",
-    "unknownCard": "Unknown card #{{cardNo}}",
+    "unknownCard": "Unknown card {{cardId}}",
     "ownershipError": "{{cardName}}: you own {{owned}} but deck has {{count}}",
     "restrictionError": "{{cardName}}: max {{max}} copies ({{restriction}})"
   }

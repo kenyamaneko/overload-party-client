@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion'
 import type { TargetAndTransition } from 'framer-motion'
 import type { CharacterDisplay, CharacterDef, TransitionType } from '../types'
+import { assetUrl } from '@/lib/assets/assetUrl'
 
 interface CharacterLayerProps {
   characters: CharacterDisplay[]
@@ -56,7 +57,7 @@ export function CharacterLayer({ characters, characterDefs, transition }: Charac
           return (
             <motion.img
               key={`${c.characterId}-${c.position}`}
-              src={spriteSrc}
+              src={assetUrl(spriteSrc)}
               alt={c.characterId}
               draggable={false}
               initial={variants.initial}

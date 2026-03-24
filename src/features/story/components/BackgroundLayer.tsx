@@ -1,4 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
+import { assetUrl } from '@/lib/assets/assetUrl'
 
 interface BackgroundLayerProps {
   src: string
@@ -19,7 +20,7 @@ export function BackgroundLayer({ src, transition }: BackgroundLayerProps) {
         className="absolute inset-0 z-0"
       >
         <img
-          src={src}
+          src={assetUrl(src)}
           alt=""
           className="w-full h-full object-cover"
           draggable={false}

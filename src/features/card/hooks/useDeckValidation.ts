@@ -8,7 +8,7 @@ interface ValidationResult {
   errors: string[]
 }
 
-export function useDeckValidation(cards: number[]): ValidationResult {
+export function useDeckValidation(cards: string[]): ValidationResult {
   const { t } = useTranslation('card')
   const ownedCards = useCardStore((s) => s.ownedCards)
   const ownedCount = useCardStore((s) => s.ownedCount)
@@ -22,20 +22,20 @@ export function useDeckValidation(cards: number[]): ValidationResult {
     }
 
     // Count per card: based on restriction
-    const countMap = new Map<number, number>()
-    for (const no of cards) {
-      countMap.set(no, (countMap.get(no) ?? 0) + 1)
+    const countMap = new Map<string, number>()
+    for (const id of cards) {
+      countMap.set(id, (countMap.get(id) ?? 0) + 1)
     }
 
-    for (const [cardNo, count] of countMap) {
-      const def = ownedCards.find((c) => c.card_no === cardNo)
+    for (const [cardId, count] of countMap) {
+      const def = ownedCards.find((c) => c.card_id === cardId)
       if (!def) {
-        errors.push(t('validation.unknownCard', { cardNo }))
+        errors.push(t('validation.unknownCard', { cardId }))
         continue
       }
 
       // Ownership check
-      const owned = ownedCount(cardNo)
+      const owned = ownedCount(cardId)
       if (count > owned) {
         errors.push(t('validation.ownershipError', { cardName: def.card_name, owned, count }))
       }

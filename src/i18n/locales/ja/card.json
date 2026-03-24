@@ -51,7 +51,7 @@
   },
   "validation": {
     "sizeError": "デッキは{{required}}枚である必要があります（現在{{current}}枚）",
-    "unknownCard": "不明なカード #{{cardNo}}",
+    "unknownCard": "不明なカード {{cardId}}",
     "ownershipError": "{{cardName}}: 所持{{owned}}枚ですがデッキに{{count}}枚あります",
     "restrictionError": "{{cardName}}: 最大{{max}}枚 ({{restriction}})"
   }

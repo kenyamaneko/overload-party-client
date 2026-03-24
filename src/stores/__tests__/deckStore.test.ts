@@ -19,15 +19,15 @@ const mockDeck = {
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
   card_entries: [
-    { card_no: 1, illustration_variant: 0, count: 3 },
-    { card_no: 2, illustration_variant: 0, count: 2 },
-    { card_no: 3, illustration_variant: 0, count: 3 },
+    { card_id: 'SH-0001', illustration_variant: 0, count: 3 },
+    { card_id: 'SH-0002', illustration_variant: 0, count: 2 },
+    { card_id: 'SH-0003', illustration_variant: 0, count: 3 },
   ],
 }
 
 const mockDeckExpanded = {
   ...mockDeck,
-  card_nos: [1, 1, 1, 2, 2, 3, 3, 3],
+  card_ids: ['SH-0001', 'SH-0001', 'SH-0001', 'SH-0002', 'SH-0002', 'SH-0003', 'SH-0003', 'SH-0003'],
 }
 
 describe('deckStore', () => {
@@ -46,7 +46,7 @@ describe('deckStore', () => {
   })
 
   describe('fetchDecks', () => {
-    it('should update decks with card_nos expanded from card_entries on success', async () => {
+    it('should update decks with card_ids expanded from card_entries on success', async () => {
       vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: [mockDeck], status: 200 })
 
       const promise = useDeckStore.getState().fetchDecks()
@@ -147,35 +147,35 @@ describe('deckStore', () => {
     })
   })
 
-  describe('expandCardNos', () => {
-    it('should expand card_entries into card_nos array', async () => {
+  describe('expandCardIds', () => {
+    it('should expand card_entries into card_ids array', async () => {
       vi.mocked(api.getDecks).mockResolvedValue({
         ok: true,
         status: 200,
         data: [{
           ...mockDeck,
           card_entries: [
-            { card_no: 1, illustration_variant: 0, count: 3 },
-            { card_no: 2, illustration_variant: 0, count: 2 },
+            { card_id: 'SH-0001', illustration_variant: 0, count: 3 },
+            { card_id: 'SH-0002', illustration_variant: 0, count: 2 },
           ],
         }],
       })
 
       await useDeckStore.getState().fetchDecks()
       const deck = useDeckStore.getState().decks[0]!
-      expect(deck.card_nos).toEqual([1, 1, 1, 2, 2])
+      expect(deck.card_ids).toEqual(['SH-0001', 'SH-0001', 'SH-0001', 'SH-0002', 'SH-0002'])
     })
 
-    it('should not overwrite existing card_nos', async () => {
-      const deckWithCardNos = {
+    it('should not overwrite existing card_ids', async () => {
+      const deckWithCardIds = {
         ...mockDeck,
-        card_nos: [10, 20, 30],
+        card_ids: ['NT-0001', 'NT-0002', 'NT-0003'],
       }
-      vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: [deckWithCardNos], status: 200 })
+      vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: [deckWithCardIds], status: 200 })
 
       await useDeckStore.getState().fetchDecks()
       const deck = useDeckStore.getState().decks[0]!
-      expect(deck.card_nos).toEqual([10, 20, 30])
+      expect(deck.card_ids).toEqual(['NT-0001', 'NT-0002', 'NT-0003'])
     })
   })
 })

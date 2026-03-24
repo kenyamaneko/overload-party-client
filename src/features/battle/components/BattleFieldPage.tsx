@@ -86,14 +86,14 @@ export function BattleFieldPage() {
   }, [isMyTurn, isAnimating, myHand, isActionable])
 
   // Card detail modal state (shown on long-press)
-  const [detailCardId, setDetailCardId] = useState<number | null>(null)
+  const [detailCardId, setDetailCardId] = useState<string | null>(null)
 
   const handleCardLongPress = useCallback((instanceId: string) => {
     const card = myHand.find((c) => c.instanceId === instanceId)
     if (card) setDetailCardId(card.cardId)
   }, [myHand])
 
-  const handleFieldCardLongPress = useCallback((cardId: number) => {
+  const handleFieldCardLongPress = useCallback((cardId: string) => {
     setDetailCardId(cardId)
   }, [])
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
@@ -330,8 +330,8 @@ export function BattleFieldPage() {
   const myFieldSelectedIds = selectedAttackerId ? new Set([selectedAttackerId]) : undefined
 
   // Card definitions for overlay rendering
-  const deployPreviewCard = deployPreview ? allCards.find((c) => c.card_no === deployPreview.cardId) ?? null : null
-  const detailCard = detailCardId != null ? allCards.find((c) => c.card_no === detailCardId) ?? null : null
+  const deployPreviewCard = deployPreview ? allCards.find((c) => c.card_id === deployPreview.cardId) ?? null : null
+  const detailCard = detailCardId != null ? allCards.find((c) => c.card_id === detailCardId) ?? null : null
 
   return (
     <ScreenShake active={shaking}>

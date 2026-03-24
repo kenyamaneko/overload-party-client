@@ -13,7 +13,7 @@ interface HandCardProps {
 
 export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress }: HandCardProps) {
   const allCards = useCardStore((s) => s.allCards)
-  const def = allCards.find((c) => c.card_no === card.cardId)
+  const def = allCards.find((c) => c.card_id === card.cardId)
   if (!def) return null
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout>>(undefined)

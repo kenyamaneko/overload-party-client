@@ -34,6 +34,9 @@ CLAUDE.md
 *.sln
 *.sw?
 
+# Local dev assets (fetched from GCS in dev/stg/prod)
+public/assets/
+
 # OS
 .DS_Store
 

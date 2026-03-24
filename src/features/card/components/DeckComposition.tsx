@@ -3,26 +3,26 @@ import { useCardStore } from '@/stores/cardStore'
 import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/constants'
 
 interface DeckCompositionProps {
-  cards: number[]
-  onRemove: (cardNo: number) => void
+  cards: string[]
+  onRemove: (cardId: string) => void
 }
 
 export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
   const { t } = useTranslation('card')
   const ownedCards = useCardStore((s) => s.ownedCards)
 
-  // Group by card_no with count
-  const grouped = new Map<number, number>()
-  for (const no of cards) {
-    grouped.set(no, (grouped.get(no) ?? 0) + 1)
+  // Group by card_id with count
+  const grouped = new Map<string, number>()
+  for (const id of cards) {
+    grouped.set(id, (grouped.get(id) ?? 0) + 1)
   }
 
-  const entries = [...grouped.entries()].sort(([a], [b]) => a - b)
+  const entries = [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b))
 
   // Cost distribution
   const costDistribution = new Map<number, number>()
-  for (const no of cards) {
-    const def = ownedCards.find((c) => c.card_no === no)
+  for (const id of cards) {
+    const def = ownedCards.find((c) => c.card_id === id)
     if (def) {
       const cost = def.stats.deploy_turn
       costDistribution.set(cost, (costDistribution.get(cost) ?? 0) + 1)
@@ -62,16 +62,16 @@ export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
             {t('deck.addCardsHint')}
           </p>
         ) : (
-          entries.map(([cardNo, count]) => {
-            const def = ownedCards.find((c) => c.card_no === cardNo)
+          entries.map(([cardId, count]) => {
+            const def = ownedCards.find((c) => c.card_id === cardId)
             return (
               <button
-                key={cardNo}
-                onClick={() => onRemove(cardNo)}
+                key={cardId}
+                onClick={() => onRemove(cardId)}
                 className="w-full text-left flex items-center gap-2 px-2 py-1 rounded hover:bg-op-bg-dark transition-colors group"
               >
                 <span className="text-xs text-op-text flex-1 truncate">
-                  {def?.card_name ?? `#${cardNo}`}
+                  {def?.card_name ?? cardId}
                   {def?.resource_label && <span className="text-op-text/40 ml-1">{def.resource_label}</span>}
                 </span>
                 <span className="text-xs text-op-accent">x{count}</span>

@@ -8,7 +8,7 @@ import type { Field, OpponentField, ResourceInstance } from '@/types/game'
 function makeResource(id: string, overrides?: Partial<ResourceInstance>): ResourceInstance {
   return {
     instanceId: id,
-    cardId: 101,
+    cardId: 'TEST-0101',
     rank: 'small',
     instanceFamily: '',
     currentAV: 500,

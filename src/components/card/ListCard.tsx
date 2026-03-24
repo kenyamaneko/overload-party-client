@@ -48,7 +48,7 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
           <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#28c840', display: 'block' }} />
         </div>
         <span className="font-mono" style={{ fontSize: 6, color: theme.secondary, opacity: 0.5 }}>
-          #{card.card_no}
+          {card.card_id}
         </span>
       </div>
 
@@ -62,7 +62,7 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
         }}
       >
         <img
-          src={getCardImageUrl(card.card_no)}
+          src={getCardImageUrl(card.card_id)}
           alt=""
           className="w-full h-full object-cover"
           loading="lazy"

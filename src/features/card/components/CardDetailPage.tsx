@@ -6,12 +6,12 @@ import { CardDetailOverlay } from '@/components/card'
 
 export function CardDetailPage() {
   const { t } = useTranslation('card')
-  const { cardNo } = useParams()
+  const { cardId } = useParams()
   const navigate = useNavigate()
   const allCards = useCardStore((s) => s.allCards)
   const ownedCount = useCardStore((s) => s.ownedCount)
 
-  const card = allCards.find((c) => c.card_no === Number(cardNo))
+  const card = allCards.find((c) => c.card_id === cardId)
 
   if (!card) {
     return (
@@ -28,7 +28,7 @@ export function CardDetailPage() {
     )
   }
 
-  const count = ownedCount(card.card_no)
+  const count = ownedCount(card.card_id)
   const goBack = () => navigate('/cards')
 
   return (

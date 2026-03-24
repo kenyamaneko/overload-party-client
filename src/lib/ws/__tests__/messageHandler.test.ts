@@ -126,7 +126,7 @@ describe('handleWSMessage', () => {
     it('should set pendingFinalState when actionQueue has items', () => {
       useGameStore.getState().enqueueAction({
         action_type: 'play_card',
-        action_data: { card_id: 1 },
+        action_data: { card_id: 'SH-0001' },
         state: mockGameState,
         sequence: 1,
       })

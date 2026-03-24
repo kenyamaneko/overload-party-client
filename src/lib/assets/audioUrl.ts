@@ -1,4 +1,4 @@
-const CDN_BASE = import.meta.env.VITE_CARD_CDN_BASE ?? 'https://cdn.example.com'
+import { assetUrl } from './assetUrl'
 
 export type BGMTrack = 'title' | 'home' | 'battle' | 'result'
 export type SESound =
@@ -17,9 +17,9 @@ export type SESound =
   | 'stamp'
 
 export function getBGMUrl(track: BGMTrack): string {
-  return `${CDN_BASE}/audio/bgm/${track}.mp3`
+  return assetUrl(`/audio/bgm/${track}.mp3`)
 }
 
 export function getSEUrl(sound: SESound): string {
-  return `${CDN_BASE}/audio/se/${sound}.mp3`
+  return assetUrl(`/audio/se/${sound}.mp3`)
 }

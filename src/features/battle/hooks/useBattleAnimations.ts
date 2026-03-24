@@ -74,8 +74,8 @@ export function useBattleAnimations() {
   const hitTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const destroyTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  // Opponent deploy preview (card_no shown for 2s when opponent plays a card)
-  const [deployPreview, setDeployPreview] = useState<{ cardId: number } | null>(null)
+  // Opponent deploy preview (card_id shown for 2s when opponent plays a card)
+  const [deployPreview, setDeployPreview] = useState<{ cardId: string } | null>(null)
 
   // Visual animation events (for AnimationLayer)
   const [events, setEvents] = useState<AnimationEvent[]>([])
@@ -217,7 +217,7 @@ export function useBattleAnimations() {
           triggerShake(180)
 
           const cardDef = preTarget
-            ? allCards.find((c) => c.card_no === preTarget.cardId)
+            ? allCards.find((c) => c.card_id === preTarget.cardId)
             : null
           const factionInfo = getFactionDisplay(cardDef?.faction ?? 'Neutral')
 

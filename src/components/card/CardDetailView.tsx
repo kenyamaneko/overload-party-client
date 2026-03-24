@@ -48,7 +48,7 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
         {/* Titlebar — 6% */}
         <div className="relative z-[1]" style={{ height: '6%', minHeight: 0 }}>
           <TerminalTitleBar
-            filename={`card_${String(card.card_no).padStart(3, '0')}.yaml`}
+            filename={`card_${card.card_id}.yaml`}
             theme={theme}
             size="md"
           />
@@ -56,7 +56,7 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
 
         {/* Illustration — 50% */}
         <div className="relative z-[1]" style={{ height: '50%', minHeight: 0 }}>
-          <CardIllustration cardNo={card.card_no} theme={theme} />
+          <CardIllustration cardId={card.card_id} theme={theme} />
           {/* Type badge + scalability */}
           <div className="absolute flex items-center" style={{ top: 8, left: 8, gap: 4 }}>
             <CardTypeBadge cardType={card.card_type} size="md" />
@@ -295,7 +295,7 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
               color: '#444',
             }}
           >
-            <span>#{card.card_no}</span>
+            <span>{card.card_id}</span>
             {ownedCount != null && <span>所持: {ownedCount}</span>}
             <span>{faction} {card.card_type}</span>
           </div>

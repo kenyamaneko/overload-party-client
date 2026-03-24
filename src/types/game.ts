@@ -19,7 +19,7 @@ export interface ClientGameState {
 }
 
 export type AvailableAction =
-  | { type: 'play_card'; hand_instance_id: string; card_id: number; valid_zones?: string[]; valid_targets?: string[]; cost?: number; choice_options?: string[] }
+  | { type: 'play_card'; hand_instance_id: string; card_id: string; valid_zones?: string[]; valid_targets?: string[]; cost?: number; choice_options?: string[] }
   | { type: 'attack'; source_instance_id: string; valid_targets: string[] }
   | { type: 'scale_up'; source_instance_id: string; target_rank: Rank; instance_family?: InstanceFamily }
   | { type: 'monetize'; source_instance_id: string; remaining_capacity: number }
@@ -72,7 +72,7 @@ export interface OpponentField {
 
 export interface ResourceInstance {
   instanceId: string
-  cardId: number
+  cardId: string
   rank: Rank
   instanceFamily: InstanceFamily
   currentAV: number
@@ -95,7 +95,7 @@ export interface ResourceInstance {
 
 export interface SupportInstance {
   instanceId: string
-  cardId: number
+  cardId: string
   faceDown: boolean
   deployOrder: number
   effectUsedThisTurn: boolean
@@ -103,18 +103,18 @@ export interface SupportInstance {
 
 export interface HiddenSupportInstance {
   instanceId: string
-  cardId: number // 0 if face-down
+  cardId: string // "" if face-down
   faceDown: boolean
 }
 
 export interface HandCard {
   instanceId: string
-  cardId: number
+  cardId: string
 }
 
 export interface AttachmentRef {
   instanceId: string
-  cardId: number
+  cardId: string
 }
 
 export interface TemporaryEffect {

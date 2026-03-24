@@ -178,37 +178,37 @@ vi.mock('../../hooks/useDrawAnimation', () => ({
 
 const mockAllCards = [
   {
-    card_no: 115, card_name: 'Deployable-A', faction: 'SHE' as const, card_type: 'Compute' as const,
+    card_id: 'SH-0115', card_name: 'Deployable-A', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
     stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
-    card_no: 210, card_name: 'Deployable-B', faction: 'Tenki' as const, card_type: 'Database' as const,
+    card_id: 'TK-0210', card_name: 'Deployable-B', faction: 'Tenki' as const, card_type: 'Database' as const,
     resizable: false, elastic: true,
     stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_turn: 300, sla_penalty: 300 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
-    card_no: 101, card_name: 'FE-Card', faction: 'SHE' as const, card_type: 'Compute' as const,
+    card_id: 'SH-0101', card_name: 'FE-Card', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
     stats: { throughput: 700, availability: 500, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
-    card_no: 110, card_name: 'FE-Card-2', faction: 'SHE' as const, card_type: 'Compute' as const,
+    card_id: 'SH-0110', card_name: 'FE-Card-2', faction: 'SHE' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
     stats: { throughput: 1400, availability: 1200, maintenance_cost: 200, deploy_turn: 600, sla_penalty: 400 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
-    card_no: 150, card_name: 'Opp-FE-Card', faction: 'Tenki' as const, card_type: 'Compute' as const,
+    card_id: 'TK-0150', card_name: 'Opp-FE-Card', faction: 'Tenki' as const, card_type: 'Compute' as const,
     resizable: true, elastic: false,
     stats: { throughput: 600, availability: 600, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 250 },
     effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
   },
   {
-    card_no: 300, card_name: 'Attach-Card', faction: 'SHE' as const, card_type: 'Attachment_TP' as const,
+    card_id: 'SH-0300', card_name: 'Attach-Card', faction: 'SHE' as const, card_type: 'Attachment_TP' as const,
     resizable: false, elastic: false,
     stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_turn: 200, sla_penalty: 0 },
     effect_text: 'TP+200', effect_id: 'attach_tp_boost', restriction: 'unlimited' as const, is_active: true,
@@ -239,12 +239,12 @@ vi.mock('@/stores/playerStore', () => ({
 // Helpers -- build game state
 // ---------------------------------------------------------------------------
 
-function makeHandCard(instanceId: string, cardId: number): HandCard {
+function makeHandCard(instanceId: string, cardId: string): HandCard {
   return { instanceId, cardId }
 }
 
 function makeResource(
-  id: string, cardId: number, tp = 700,
+  id: string, cardId: string, tp = 700,
 ): import('@/types/game').ResourceInstance {
   return {
     instanceId: id, cardId, rank: 'small', instanceFamily: '',
@@ -266,12 +266,12 @@ function emptyField(): Field {
  */
 function fullOpponentField(): OpponentField {
   return {
-    frontend: [makeResource('opp_f0', 150), makeResource('opp_f1', 150), makeResource('opp_f2', 150)],
-    backend: [makeResource('opp_b0', 150), makeResource('opp_b1', 150), makeResource('opp_b2', 150)],
+    frontend: [makeResource('opp_f0', 'TK-0150'), makeResource('opp_f1', 'TK-0150'), makeResource('opp_f2', 'TK-0150')],
+    backend: [makeResource('opp_b0', 'TK-0150'), makeResource('opp_b1', 'TK-0150'), makeResource('opp_b2', 'TK-0150')],
     support: [
-      { instanceId: 'opp_s0', cardId: 0, faceDown: true },
-      { instanceId: 'opp_s1', cardId: 0, faceDown: true },
-      { instanceId: 'opp_s2', cardId: 0, faceDown: true },
+      { instanceId: 'opp_s0', cardId: '', faceDown: true },
+      { instanceId: 'opp_s1', cardId: '', faceDown: true },
+      { instanceId: 'opp_s2', cardId: '', faceDown: true },
     ],
   }
 }
@@ -294,7 +294,7 @@ function makeMainPhaseState(overrides?: {
       insightPool: 1200,
       timeBank: 245,
       field: overrides?.myField ?? emptyField(),
-      hand: overrides?.hand ?? [makeHandCard('h1', 115), makeHandCard('h2', 210)],
+      hand: overrides?.hand ?? [makeHandCard('h1', 'SH-0115'), makeHandCard('h2', 'TK-0210')],
       repoCount: 21,
       trashCount: 2,
       trash: [],
@@ -318,12 +318,12 @@ function makeBattlePhaseState(overrides?: {
   opponentField?: OpponentField
 }): ClientGameState {
   const myField = overrides?.myField ?? {
-    frontend: [makeResource('f0', 101), makeResource('f1', 110), null],
+    frontend: [makeResource('f0', 'SH-0101'), makeResource('f1', 'SH-0110'), null],
     backend: [null, null, null],
     support: [null, null, null],
   }
   const opponentField: OpponentField = overrides?.opponentField ?? {
-    frontend: [makeResource('opp_f0', 150), makeResource('opp_f1', 150), null],
+    frontend: [makeResource('opp_f0', 'TK-0150'), makeResource('opp_f1', 'TK-0150'), null],
     backend: [null, null, null],
     support: [null, null, null],
   }
@@ -340,7 +340,7 @@ function makeBattlePhaseState(overrides?: {
       insightPool: 800,
       timeBank: 200,
       field: myField,
-      hand: [makeHandCard('h1', 115)],
+      hand: [makeHandCard('h1', 'SH-0115')],
       repoCount: 21,
       trashCount: 2,
       trash: [],
@@ -446,11 +446,11 @@ describe('BattleFieldPage', () => {
     const gs = makeMainPhaseState({
       myField: emptyField(),
       opponentField: fullOpponentField(),
-      hand: [makeHandCard('h1', 115), makeHandCard('h2', 210)],
+      hand: [makeHandCard('h1', 'SH-0115'), makeHandCard('h2', 'TK-0210')],
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 115, valid_zones: ['frontend_0', 'backend_0'], valid_targets: [] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0115', valid_zones: ['frontend_0', 'backend_0'], valid_targets: [] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -504,19 +504,19 @@ describe('BattleFieldPage', () => {
   it('does not highlight occupied slots even in valid zones', () => {
     // frontend_0 is occupied, frontend_1 and frontend_2 are empty
     const myField: Field = {
-      frontend: [makeResource('f0', 101), null, null],
+      frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
       support: [null, null, null],
     }
     const gs = makeMainPhaseState({
       myField,
       opponentField: fullOpponentField(),
-      hand: [makeHandCard('h1', 115)],
+      hand: [makeHandCard('h1', 'SH-0115')],
     })
     setBattleFieldReturn(gs)
     // Server says frontend_0 is valid (but slot is occupied -- defense test)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 115, valid_zones: ['frontend_0', 'frontend_1'], valid_targets: [] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0115', valid_zones: ['frontend_0', 'frontend_1'], valid_targets: [] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -557,11 +557,11 @@ describe('BattleFieldPage', () => {
     const gs = makeMainPhaseState({
       myField: emptyField(),
       opponentField: fullOpponentField(),
-      hand: [makeHandCard('h1', 115)],
+      hand: [makeHandCard('h1', 'SH-0115')],
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 115, valid_zones: ['frontend_1'], valid_targets: [] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0115', valid_zones: ['frontend_1'], valid_targets: [] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -664,19 +664,19 @@ describe('BattleFieldPage', () => {
   it('highlights valid attachment targets when an Attachment card is selected', () => {
     // My field has a resource at frontend[0] that can receive attachments
     const myField: Field = {
-      frontend: [makeResource('f0', 101), null, null],
-      backend: [makeResource('b0', 210), null, null],
+      frontend: [makeResource('f0', 'SH-0101'), null, null],
+      backend: [makeResource('b0', 'TK-0210'), null, null],
       support: [null, null, null],
     }
     const gs = makeMainPhaseState({
       myField,
       opponentField: fullOpponentField(),
-      hand: [makeHandCard('h1', 300)], // Attachment card
+      hand: [makeHandCard('h1', 'SH-0300')], // Attachment card
     })
     setBattleFieldReturn(gs)
     // Attachment: valid_targets has instanceIds, valid_zones is empty
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 300, valid_zones: [], valid_targets: ['f0', 'b0'] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: [], valid_targets: ['f0', 'b0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -696,18 +696,18 @@ describe('BattleFieldPage', () => {
   // -------------------------------------------------------------------------
   it('calls playCard with targetInstanceId when clicking a valid attachment target', () => {
     const myField: Field = {
-      frontend: [makeResource('f0', 101), null, null],
+      frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
       support: [null, null, null],
     }
     const gs = makeMainPhaseState({
       myField,
       opponentField: fullOpponentField(),
-      hand: [makeHandCard('h1', 300)],
+      hand: [makeHandCard('h1', 'SH-0300')],
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 300, valid_zones: [], valid_targets: ['f0'] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: [], valid_targets: ['f0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -733,18 +733,18 @@ describe('BattleFieldPage', () => {
   // -------------------------------------------------------------------------
   it('clears attachment targets when card is deselected', () => {
     const myField: Field = {
-      frontend: [makeResource('f0', 101), null, null],
+      frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
       support: [null, null, null],
     }
     const gs = makeMainPhaseState({
       myField,
       opponentField: fullOpponentField(),
-      hand: [makeHandCard('h1', 300)],
+      hand: [makeHandCard('h1', 'SH-0300')],
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 300, valid_zones: [], valid_targets: ['f0'] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: [], valid_targets: ['f0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)

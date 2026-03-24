@@ -65,7 +65,7 @@ describe('useAvailableActions', () => {
   describe('canPlayCard', () => {
     it('returns zones and targets for a playable card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend_0', 'backend_0'], cost: 500 },
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0101', valid_zones: ['frontend_0', 'backend_0'], cost: 500 },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -76,7 +76,7 @@ describe('useAvailableActions', () => {
 
     it('returns null for a non-playable card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend_0'] },
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0101', valid_zones: ['frontend_0'] },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -87,7 +87,7 @@ describe('useAvailableActions', () => {
       // Server sends "zone_index" format (e.g. frontend_0, backend_1, support_2).
       // BattleFieldPage.tsx relies on this format to match slots.
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend_0', 'frontend_2', 'backend_1'], cost: 500 },
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0101', valid_zones: ['frontend_0', 'frontend_2', 'backend_1'], cost: 500 },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -154,7 +154,7 @@ describe('useAvailableActions', () => {
   describe('isActionable', () => {
     it('returns true for a card with available action (hand)', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 101 },
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0101' },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -341,7 +341,7 @@ describe('useAvailableActions', () => {
   describe('canPlayCard — extended', () => {
     it('returns valid_targets for attachment card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 301, valid_targets: ['f0', 'f1'] },
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0301', valid_targets: ['f0', 'f1'] },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -352,7 +352,7 @@ describe('useAvailableActions', () => {
 
     it('returns choice_options when present', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 401, choice_options: ['optA', 'optB'] },
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0401', choice_options: ['optA', 'optB'] },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -363,7 +363,7 @@ describe('useAvailableActions', () => {
 
     it('returns undefined choiceOptions when not present', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 101, valid_zones: ['frontend_0'] },
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0101', valid_zones: ['frontend_0'] },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -373,7 +373,7 @@ describe('useAvailableActions', () => {
 
     it('returns empty zones when no valid_zones (support card with no slot spec)', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 301 },
+        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0301' },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
