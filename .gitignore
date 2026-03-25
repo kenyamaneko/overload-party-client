@@ -34,7 +34,7 @@ CLAUDE.md
 *.sln
 *.sw?
 
-# Local dev assets (fetched from GCS in dev/stg/prod)
+# Local dev assets (fetched from Firebase Hosting in dev/stg/prod)
 public/assets/
 
 # OS
