@@ -54,5 +54,9 @@
     "unknownCard": "不明なカード {{cardId}}",
     "ownershipError": "{{cardName}}: 所持{{owned}}枚ですがデッキに{{count}}枚あります",
     "restrictionError": "{{cardName}}: 最大{{max}}枚 ({{restriction}})"
-  }
+  },
+  "fetchFailed": "カード情報の取得に失敗しました",
+  "deckFetchFailed": "デッキ情報の取得に失敗しました",
+  "deckSaveFailed": "デッキの保存に失敗しました",
+  "deckDeleteFailed": "デッキの削除に失敗しました"
 }

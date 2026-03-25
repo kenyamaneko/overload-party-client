@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { api } from '@/lib/api/endpoints'
 import type { ServerSettings } from '@/types/settings'
+import { showErrorDialog } from '@/stores/errorDialogStore'
+import i18n from '@/i18n'
 
 /** サーバーは 0-100、クライアントは 0-1 スケール */
 function serverToClient(v: number): number {
@@ -27,15 +29,20 @@ export interface SettingsState {
   setNotifications: (enabled: boolean) => void
 }
 
-/** サーバーへ現在の設定を保存する（fire-and-forget） */
 function saveToServer(state: SettingsState): void {
   api.updateSettings({
     language: state.language,
     bgm_volume: clientToServer(state.bgmVolume),
     se_volume: clientToServer(state.seVolume),
     push_enabled: state.notifications,
+  }).then((res) => {
+    if (!res.ok) {
+      console.error('[Settings] Failed to save settings to server:', res.error)
+      showErrorDialog(i18n.t('common:error'), i18n.t('settings:saveFailed'))
+    }
   }).catch((e) => {
     console.error('[Settings] Failed to save settings to server:', e)
+    showErrorDialog(i18n.t('common:error'), i18n.t('settings:saveFailed'))
   })
 }
 

@@ -20,6 +20,7 @@
   "account": {
     "title": "アカウント"
   },
+  "saveFailed": "設定の保存に失敗しました",
   "rulebook": {
     "pageTitle": "ルールブック",
     "sections": {

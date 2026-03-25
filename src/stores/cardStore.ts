@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import type { CardDefinition, OwnedCard } from '@/types/card'
 import { api } from '@/lib/api'
+import { showErrorDialog } from '@/stores/errorDialogStore'
+import i18n from '@/i18n'
 
 
 export interface CardState {
@@ -30,6 +32,7 @@ export const useCardStore = create<CardState>()(
           set({ allCards: res.data ?? [], isLoading: false }, undefined, 'card/fetchAllCards:ok')
         } else {
           console.error('[CardStore] fetchAllCards failed:', res.error)
+          showErrorDialog(i18n.t('common:error'), i18n.t('card:fetchFailed'))
           set({ isLoading: false }, undefined, 'card/fetchAllCards:error')
         }
       },
@@ -40,6 +43,7 @@ export const useCardStore = create<CardState>()(
           set({ ownedCards: res.data ?? [] }, undefined, 'card/fetchOwnedCards:ok')
         } else {
           console.error('[CardStore] fetchOwnedCards failed:', res.error)
+          showErrorDialog(i18n.t('common:error'), i18n.t('card:fetchFailed'))
         }
       },
 

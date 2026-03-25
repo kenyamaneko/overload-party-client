@@ -31,7 +31,8 @@ export function restoreDevAuth(): boolean {
     useAuthStore.getState().setUser(data.uid, data.token, data.displayName)
     useSettingsStore.getState().fetchSettings()
     return true
-  } catch {
+  } catch (e) {
+    console.error('[DevAuth] Failed to restore session:', e)
     localStorage.removeItem(STORAGE_KEY)
     return false
   }

@@ -34,11 +34,16 @@ export function useAssetSync() {
         setStatus('downloading')
         setProgress({ current: 0, total: diff.length })
 
-        await downloadAssets(diff, (p) => {
+        const result = await downloadAssets(diff, (p) => {
           if (!cancelled) setProgress(p)
         })
 
         if (cancelled) return
+
+        if (result.errorCount > 0) {
+          console.error(`[AssetSync] ${result.errorCount}/${result.totalCount} assets failed to download`)
+          setError(`${result.errorCount}件のアセットのダウンロードに失敗しました`)
+        }
 
         storeManifest(latest)
         setStatus('ready')

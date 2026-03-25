@@ -13,6 +13,11 @@ export type AssetSyncProgress = {
   total: number
 }
 
+export type AssetSyncResult = {
+  totalCount: number
+  errorCount: number
+}
+
 /** GCS から manifest.json を取得 */
 export async function fetchManifest(): Promise<AssetManifest> {
   const url = assetUrl('/manifest.json')
@@ -29,7 +34,8 @@ export function getStoredManifest(): AssetManifest | null {
   if (!raw) return null
   try {
     return JSON.parse(raw)
-  } catch {
+  } catch (e) {
+    console.error('[AssetSync] Failed to parse stored manifest:', e)
     return null
   }
 }
@@ -54,11 +60,12 @@ export function diffAssets(
 export async function downloadAssets(
   paths: string[],
   onProgress?: (progress: AssetSyncProgress) => void,
-): Promise<void> {
-  if (paths.length === 0) return
+): Promise<AssetSyncResult> {
+  if (paths.length === 0) return { totalCount: 0, errorCount: 0 }
 
   const cache = await caches.open(CACHE_NAME)
   let completed = 0
+  let errorCount = 0
 
   // 並列DL（最大同時接続数を制限）
   const concurrency = 6
@@ -72,10 +79,13 @@ export async function downloadAssets(
         const res = await fetch(url)
         if (res.ok) {
           await cache.put(url, res)
+        } else {
+          console.error(`[AssetSync] Failed to download ${path}: HTTP ${res.status}`)
+          errorCount++
         }
-      } catch {
-        // 個別アセットの失敗は無視して続行
-        console.warn(`[AssetSync] Failed to download: ${path}`)
+      } catch (e) {
+        console.error(`[AssetSync] Failed to download ${path}:`, e)
+        errorCount++
       }
       completed++
       onProgress?.({ current: completed, total: paths.length })
@@ -84,4 +94,6 @@ export async function downloadAssets(
 
   const workers = Array.from({ length: Math.min(concurrency, paths.length) }, () => worker())
   await Promise.all(workers)
+
+  return { totalCount: paths.length, errorCount }
 }

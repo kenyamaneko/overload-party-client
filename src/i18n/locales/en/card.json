@@ -54,5 +54,9 @@
     "unknownCard": "Unknown card {{cardId}}",
     "ownershipError": "{{cardName}}: you own {{owned}} but deck has {{count}}",
     "restrictionError": "{{cardName}}: max {{max}} copies ({{restriction}})"
-  }
+  },
+  "fetchFailed": "Failed to load card data",
+  "deckFetchFailed": "Failed to load deck data",
+  "deckSaveFailed": "Failed to save deck",
+  "deckDeleteFailed": "Failed to delete deck"
 }
