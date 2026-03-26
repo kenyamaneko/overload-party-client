@@ -59,6 +59,10 @@ export function TitleScreen() {
           </div>
         )}
 
+        {status === 'error' && (
+          <p className="text-op-warning text-sm mb-2">{t('assetSyncFailed')}</p>
+        )}
+
         {isReady && (
           <motion.p
             className="text-op-text text-lg"

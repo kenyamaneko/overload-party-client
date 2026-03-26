@@ -32,7 +32,7 @@ function makeSupport(id: string): SupportInstance {
 }
 
 function makeHiddenSupport(id: string): HiddenSupportInstance {
-  return { instanceId: id, cardId: '', faceDown: true }
+  return { instanceId: id, cardId: 'TEST-0300', faceDown: true }
 }
 
 describe('getZoneSlots', () => {

@@ -18,6 +18,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url)
 
+  if (url.origin !== self.location.origin) return
+
   const isAsset = ASSET_EXTENSIONS.some((ext) => url.pathname.endsWith(ext))
   if (!isAsset) return
 

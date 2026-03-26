@@ -186,7 +186,7 @@ describe('usePlacedCards', () => {
     const oppField2: OpponentField = {
       frontend: [makeResource('opp-fe-1'), null, null],
       backend: [null, null, null],
-      support: [{ instanceId: 'opp-sup-1', cardId: '', faceDown: true }, null, null],
+      support: [{ instanceId: 'opp-sup-1', cardId: 'TEST-0300', faceDown: true }, null, null],
     }
     rerender({ field: oppField2 })
 

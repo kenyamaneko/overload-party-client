@@ -8,7 +8,7 @@ function makeSupport(id: string, faceDown: boolean): SupportInstance {
 }
 
 function makeHiddenSupport(id: string, faceDown: boolean): HiddenSupportInstance {
-  return { instanceId: id, cardId: faceDown ? '' : 'TEST-0200', faceDown }
+  return { instanceId: id, cardId: 'TEST-0200', faceDown }
 }
 
 function makeField(supports: (SupportInstance | null)[]): Field {

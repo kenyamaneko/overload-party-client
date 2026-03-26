@@ -103,7 +103,7 @@ export interface SupportInstance {
 
 export interface HiddenSupportInstance {
   instanceId: string
-  cardId: string // "" if face-down
+  cardId: string
   faceDown: boolean
 }
 
