@@ -40,15 +40,14 @@ export function useAssetSync() {
 
         if (cancelled) return
 
+        storeManifest(latest)
+
         if (result.errorCount > 0) {
           console.error(`[AssetSync] ${result.errorCount}/${result.totalCount} assets failed to download`)
           setError(`${result.errorCount}件のアセットのダウンロードに失敗しました`)
-          storeManifest(latest)
           setStatus('error')
           return
         }
-
-        storeManifest(latest)
         setStatus('ready')
       } catch (e) {
         if (cancelled) return
