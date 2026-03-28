@@ -8,7 +8,7 @@ import type {
 } from '@/types/game'
 
 function makeHandCard(instanceId: string, cardId: string): HandCard {
-  return { instanceId, cardId }
+  return { instanceId, cardId, artNo: 0 }
 }
 
 function makeResource(
@@ -26,6 +26,7 @@ function makeResource(
   return {
     instanceId: id,
     cardId,
+    artNo: 0,
     rank,
     instanceFamily: rank === 'small' ? '' : 'M',
     currentAV: curAV,
@@ -48,7 +49,7 @@ function makeResource(
 }
 
 function makeSupport(id: string, cardId: string, faceDown: boolean): SupportInstance {
-  return { instanceId: id, cardId, faceDown, deployOrder: 1, effectUsedThisTurn: false }
+  return { instanceId: id, cardId, artNo: 0, faceDown, deployOrder: 1, effectUsedThisTurn: false }
 }
 
 function makeOpponent(hasField: boolean): OpponentView {
@@ -56,7 +57,7 @@ function makeOpponent(hasField: boolean): OpponentView {
     ? {
         frontend: [makeResource('of0', 'TK-0150', 'small', 600, 600, 0, 0, 0, 0, 250), null, null],
         backend: [makeResource('ob0', 'TK-0260', 'small', 350, 350, 180, 180, 120, 120, 0), null, null],
-        support: [{ instanceId: 'os0', cardId: 'TK-0300', faceDown: true }, null, null],
+        support: [{ instanceId: 'os0', cardId: 'TK-0300', artNo: 0, faceDown: true }, null, null],
       }
     : { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] }
 

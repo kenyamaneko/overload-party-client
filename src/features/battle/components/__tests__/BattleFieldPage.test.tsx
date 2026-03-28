@@ -240,14 +240,14 @@ vi.mock('@/stores/playerStore', () => ({
 // ---------------------------------------------------------------------------
 
 function makeHandCard(instanceId: string, cardId: string): HandCard {
-  return { instanceId, cardId }
+  return { instanceId, cardId, artNo: 0 }
 }
 
 function makeResource(
   id: string, cardId: string, tp = 700,
 ): import('@/types/game').ResourceInstance {
   return {
-    instanceId: id, cardId, rank: 'small', instanceFamily: '',
+    instanceId: id, cardId, artNo: 0, rank: 'small', instanceFamily: '',
     currentAV: 500, maxAV: 500, currentTP: tp, maxTP: tp,
     currentYield: 0, maxYield: 0, damage: 0,
     attachments: [], temporaryEffects: [], monetizedAmount: 0,
@@ -269,9 +269,9 @@ function fullOpponentField(): OpponentField {
     frontend: [makeResource('opp_f0', 'TK-0150'), makeResource('opp_f1', 'TK-0150'), makeResource('opp_f2', 'TK-0150')],
     backend: [makeResource('opp_b0', 'TK-0150'), makeResource('opp_b1', 'TK-0150'), makeResource('opp_b2', 'TK-0150')],
     support: [
-      { instanceId: 'opp_s0', cardId: 'TEST-0300', faceDown: true },
-      { instanceId: 'opp_s1', cardId: 'TEST-0301', faceDown: true },
-      { instanceId: 'opp_s2', cardId: 'TEST-0302', faceDown: true },
+      { instanceId: 'opp_s0', cardId: 'TEST-0300', artNo: 0, faceDown: true },
+      { instanceId: 'opp_s1', cardId: 'TEST-0301', artNo: 0, faceDown: true },
+      { instanceId: 'opp_s2', cardId: 'TEST-0302', artNo: 0, faceDown: true },
     ],
   }
 }

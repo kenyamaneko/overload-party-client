@@ -48,6 +48,7 @@ function makeResource(instanceId: string, overrides?: Partial<ResourceInstance>)
   return {
     instanceId,
     cardId: 'TEST-0100',
+    artNo: 0,
     rank: 'small',
     instanceFamily: '',
     currentAV: 500,
@@ -80,6 +81,7 @@ function makeSupport(instanceId: string): SupportInstance {
   return {
     instanceId,
     cardId: 'TEST-0300',
+    artNo: 0,
     faceDown: true,
     deployOrder: 1,
     effectUsedThisTurn: false,
@@ -452,7 +454,7 @@ describe('FieldSlot', () => {
 
     it('shows blue badge with count 1 when one attachment', () => {
       const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200' }]
+      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
       )
@@ -466,8 +468,8 @@ describe('FieldSlot', () => {
     it('shows orange badge with count 2 when fully attached', () => {
       const res = makeResource('res-1')
       res.attachments = [
-        { instanceId: 'att-1', cardId: 'TEST-0200' },
-        { instanceId: 'att-2', cardId: 'TEST-0201' },
+        { instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 },
+        { instanceId: 'att-2', cardId: 'TEST-0201', artNo: 0 },
       ]
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -481,7 +483,7 @@ describe('FieldSlot', () => {
 
     it('renders peek label with card name for attached card', () => {
       const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200' }]
+      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
       render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
       )
@@ -490,7 +492,7 @@ describe('FieldSlot', () => {
 
     it('renders 📎 icon for attached card', () => {
       const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200' }]
+      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
       render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
       )
@@ -509,7 +511,7 @@ describe('FieldSlot', () => {
 
     it('renders one filled slot and one ghost slot with 1 attachment', () => {
       const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200' }]
+      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
       )
@@ -521,7 +523,7 @@ describe('FieldSlot', () => {
 
     it('adds bottom padding when attachments exist', () => {
       const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200' }]
+      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
       )

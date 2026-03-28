@@ -4,11 +4,11 @@ import { useFlippedCards } from '../useFlippedCards'
 import type { Field, OpponentField, SupportInstance, HiddenSupportInstance } from '@/types/game'
 
 function makeSupport(id: string, faceDown: boolean): SupportInstance {
-  return { instanceId: id, cardId: 'TEST-0100', faceDown, deployOrder: 1, effectUsedThisTurn: false }
+  return { instanceId: id, cardId: 'TEST-0100', artNo: 0, faceDown, deployOrder: 1, effectUsedThisTurn: false }
 }
 
 function makeHiddenSupport(id: string, faceDown: boolean): HiddenSupportInstance {
-  return { instanceId: id, cardId: 'TEST-0200', faceDown }
+  return { instanceId: id, cardId: 'TEST-0200', artNo: 0, faceDown }
 }
 
 function makeField(supports: (SupportInstance | null)[]): Field {

@@ -8,6 +8,7 @@ function makeResource(instanceId: string) {
   return {
     instanceId,
     cardId: 'TEST-0100',
+    artNo: 0,
     rank: 'small' as const,
     instanceFamily: '' as const,
     currentAV: 500,
@@ -102,7 +103,7 @@ describe('usePlacedCards', () => {
 
     const field2: Field = {
       ...emptyField(),
-      support: [{ instanceId: 'sup-1', cardId: 'TEST-0300', faceDown: true, deployOrder: 1, effectUsedThisTurn: false }, null, null],
+      support: [{ instanceId: 'sup-1', cardId: 'TEST-0300', artNo: 0, faceDown: true, deployOrder: 1, effectUsedThisTurn: false }, null, null],
     }
     rerender({ field: field2 })
 
@@ -186,7 +187,7 @@ describe('usePlacedCards', () => {
     const oppField2: OpponentField = {
       frontend: [makeResource('opp-fe-1'), null, null],
       backend: [null, null, null],
-      support: [{ instanceId: 'opp-sup-1', cardId: 'TEST-0300', faceDown: true }, null, null],
+      support: [{ instanceId: 'opp-sup-1', cardId: 'TEST-0300', artNo: 0, faceDown: true }, null, null],
     }
     rerender({ field: oppField2 })
 

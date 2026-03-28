@@ -55,7 +55,7 @@ export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps)
         }}
       >
         <img
-          src={getCardImageUrl(resource.cardId)}
+          src={getCardImageUrl(resource.cardId, resource.artNo)}
           alt=""
           className="w-full h-full object-cover"
           loading="lazy"

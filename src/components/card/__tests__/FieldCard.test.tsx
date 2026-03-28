@@ -28,6 +28,7 @@ function makeResource(overrides?: Partial<ResourceInstance>): ResourceInstance {
   return {
     instanceId: 'res-1',
     cardId: 'TEST-0042',
+    artNo: 0,
     rank: 'small',
     instanceFamily: 'M',
     currentAV: 1000,

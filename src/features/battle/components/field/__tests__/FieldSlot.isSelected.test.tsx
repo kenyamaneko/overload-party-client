@@ -42,6 +42,7 @@ function makeResource(instanceId: string): ResourceInstance {
   return {
     instanceId,
     cardId: 'TEST-0100',
+    artNo: 0,
     rank: 'small',
     instanceFamily: '',
     currentAV: 500,

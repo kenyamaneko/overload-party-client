@@ -9,6 +9,7 @@ function makeResource(id: string, overrides?: Partial<ResourceInstance>): Resour
   return {
     instanceId: id,
     cardId: 'TEST-0101',
+    artNo: 0,
     rank: 'small',
     instanceFamily: '',
     currentAV: 500,

@@ -6,6 +6,7 @@ function makeResource(id: string): ResourceInstance {
   return {
     instanceId: id,
     cardId: 'TEST-0101',
+    artNo: 0,
     rank: 'small',
     instanceFamily: '',
     currentAV: 500,
@@ -28,11 +29,11 @@ function makeResource(id: string): ResourceInstance {
 }
 
 function makeSupport(id: string): SupportInstance {
-  return { instanceId: id, cardId: 'TEST-0300', faceDown: true, deployOrder: 1, effectUsedThisTurn: false }
+  return { instanceId: id, cardId: 'TEST-0300', artNo: 0, faceDown: true, deployOrder: 1, effectUsedThisTurn: false }
 }
 
 function makeHiddenSupport(id: string): HiddenSupportInstance {
-  return { instanceId: id, cardId: 'TEST-0300', faceDown: true }
+  return { instanceId: id, cardId: 'TEST-0300', artNo: 0, faceDown: true }
 }
 
 describe('getZoneSlots', () => {

@@ -143,7 +143,7 @@ const VALID_PAYLOAD = {
     insightPool: 0,
     timeBank: 480,
     field: { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] },
-    hand: [{ instanceId: 'h1', cardId: 'SH-0001' }],
+    hand: [{ instanceId: 'h1', cardId: 'SH-0001', artNo: 0 }],
     repoCount: 25,
     trashCount: 0,
     available_actions: [
@@ -336,6 +336,7 @@ describe('ClientGameState structural validation', () => {
       const resource = {
         instanceId: 'f0',
         cardId: 'SH-0101',
+        artNo: 0,
         rank: 'small',
         instanceFamily: '',
         currentAV: 500,
