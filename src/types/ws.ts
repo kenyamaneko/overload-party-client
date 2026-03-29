@@ -213,7 +213,7 @@ export interface DiscardHandRequest {
   cardInstanceIds: string[]
 }
 
-export interface ActivateEffectRequest {
+export interface UseEffectRequest {
   instanceId: string
   targetInstanceId?: string
 }

@@ -19,11 +19,11 @@ export interface ClientGameState {
 }
 
 export type AvailableAction =
-  | { type: 'play_card'; hand_instance_id: string; card_id: string; valid_zones?: string[]; valid_targets?: string[]; cost?: number; choice_options?: string[]; needs_family?: boolean; required_count?: number }
+  | { type: 'play_card'; hand_instance_id: string; card_id: string; valid_zones?: string[]; valid_targets?: string[]; cost?: number; choice_options?: string[] }
   | { type: 'attack'; source_instance_id: string; valid_targets: string[] }
-  | { type: 'scale_up'; source_instance_id: string; target_rank: Rank; instance_family?: InstanceFamily; needs_family?: boolean; required_count?: number }
+  | { type: 'scale_up'; source_instance_id: string; target_rank: Rank; instance_family?: InstanceFamily; needs_family: boolean }
   | { type: 'monetize'; source_instance_id: string; remaining_capacity: number }
-  | { type: 'activate_effect'; source_instance_id: string; valid_targets?: string[]; effect_target_type: string }
+  | { type: 'use_effect'; source_instance_id: string; valid_targets?: string[]; effect_target_type: string; required_count: number }
   | { type: 'set_reactive'; source_instance_id: string }
   | { type: 'migrate'; source_instance_id: string; valid_targets: string[] }
   | { type: 'discard_hand'; hand_instance_id: string }

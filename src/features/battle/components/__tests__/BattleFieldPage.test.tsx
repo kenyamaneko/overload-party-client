@@ -403,7 +403,7 @@ function setAvailableActions(
       return a?.valid_targets ?? []
     },
     canScaleUp: () => null,
-    canActivateEffect: () => null,
+    canUseEffect: () => null,
     canMonetize: () => 0,
     canEndPhase,
     discardRequired: 0,

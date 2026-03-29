@@ -33,17 +33,17 @@ export function useAvailableActions() {
           a.type === 'scale_up' && a.source_instance_id === sourceInstanceId,
       )
       return options.length > 0
-        ? options.map((a) => ({ targetRank: a.target_rank, instanceFamily: a.instance_family }))
+        ? options.map((a) => ({ targetRank: a.target_rank, instanceFamily: a.instance_family, needsFamily: a.needs_family }))
         : null
     },
 
-    canActivateEffect: (sourceInstanceId: string) => {
+    canUseEffect: (sourceInstanceId: string) => {
       const a = actions.find(
-        (a): a is Extract<AvailableAction, { type: 'activate_effect' }> =>
-          a.type === 'activate_effect' && a.source_instance_id === sourceInstanceId,
+        (a): a is Extract<AvailableAction, { type: 'use_effect' }> =>
+          a.type === 'use_effect' && a.source_instance_id === sourceInstanceId,
       )
       return a
-        ? { targets: a.valid_targets ?? [], targetType: a.effect_target_type }
+        ? { targets: a.valid_targets ?? [], targetType: a.effect_target_type, requiredCount: a.required_count }
         : null
     },
 

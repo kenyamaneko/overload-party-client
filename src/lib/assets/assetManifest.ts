@@ -18,7 +18,7 @@ export type AssetSyncResult = {
   errorCount: number
 }
 
-/** Firebase Hosting から manifest.json を取得 */
+/** CDN から manifest.json を取得 */
 export async function fetchManifest(): Promise<AssetManifest> {
   const url = assetUrl('/manifest.json')
   const res = await fetch(url, { cache: 'no-cache' })

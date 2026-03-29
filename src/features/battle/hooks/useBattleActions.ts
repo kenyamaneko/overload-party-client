@@ -52,8 +52,8 @@ export function useBattleActions() {
   )
 
   const activateEffect = useCallback(
-    (instanceId: string, targetInstanceId?: string) => {
-      sendAction('activate_effect', { instanceId, targetInstanceId })
+    (instanceId: string, targetInstanceIds?: string[]) => {
+      sendAction('use_effect', { instanceId, targetInstanceIds })
     },
     [sendAction],
   )
