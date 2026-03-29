@@ -57,7 +57,7 @@ function makeOpponent(hasField: boolean): OpponentView {
     ? {
         frontend: [makeResource('of0', 'TK-0150', 'small', 600, 600, 0, 0, 0, 0, 250), null, null],
         backend: [makeResource('ob0', 'TK-0260', 'small', 350, 350, 180, 180, 120, 120, 0), null, null],
-        support: [{ instanceId: 'os0', cardId: 'TK-0300', artNo: 0, faceDown: true }, null, null],
+        support: [{ instanceId: 'os0', cardId: 'TK-0300', artNo: 0, faceDown: true, peeked: false }, null, null],
       }
     : { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] }
 

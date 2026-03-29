@@ -108,6 +108,7 @@ export interface HiddenSupportInstance {
   cardId: string
   artNo: number
   faceDown: boolean
+  peeked: boolean
 }
 
 export interface HandCard {
