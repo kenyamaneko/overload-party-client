@@ -29,6 +29,8 @@ export interface Player {
   selected_faction?: FactionId | null
   premium_expires_at?: string | null
   created_at: string
+  level_exp_current?: number
+  level_exp_required?: number
   updated_at: string
 }
 

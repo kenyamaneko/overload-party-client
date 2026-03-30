@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { Button } from '@/components'
-import { LEVEL } from '@kenyamaneko/overload-party-gamedata/constants'
 import { useBattleResult } from '../hooks/useBattleResult'
 
 export function BattleResultPage() {
@@ -30,12 +29,9 @@ export function BattleResultPage() {
           <p className="text-sm text-op-text/50">{winReason}</p>
         )}
 
-        {/* Placeholder stats */}
+        {/* Exp indicator */}
         <div className="bg-op-bg-darker rounded-xl p-4 space-y-2 min-w-[240px]">
-          <div className="flex justify-between text-sm">
-            <span className="text-op-text/60">{t('expGained')}</span>
-            <span className="text-op-accent font-bold">+{isVictory ? LEVEL.expWin : LEVEL.expLoss}</span>
-          </div>
+          <p className="text-sm text-op-text/60">{t('expGained')}</p>
         </div>
 
         {/* Actions */}

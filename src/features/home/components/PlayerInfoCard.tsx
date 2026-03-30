@@ -32,9 +32,10 @@ export function PlayerInfoCard() {
     )
   }
 
-  const nextLevelExp = 60 * player.level * player.level
+  const nextLevelExp = player.level_exp_required ?? 60 * player.level * player.level
+  const currentExp = player.level_exp_current ?? player.exp
   const expPercent = nextLevelExp > 0
-    ? Math.min(100, Math.round((player.exp / nextLevelExp) * 100))
+    ? Math.min(100, Math.round((currentExp / nextLevelExp) * 100))
     : 0
 
   const factionDisplay = player.selected_faction
@@ -96,7 +97,7 @@ export function PlayerInfoCard() {
                 }}
               />
             </div>
-            <span className="text-[8px] text-op-text/40 tabular-nums">{player.exp}/{nextLevelExp}</span>
+            <span className="text-[8px] text-op-text/40 tabular-nums">{currentExp}/{nextLevelExp}</span>
           </div>
         </div>
       </div>
