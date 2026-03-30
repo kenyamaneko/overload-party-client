@@ -3,7 +3,6 @@ import { devtools } from 'zustand/middleware'
 import { api } from '@/lib/api/endpoints'
 import type { ServerSettings } from '@/types/settings'
 import { showErrorDialog } from '@/stores/errorDialogStore'
-import i18n from '@/i18n'
 
 /** サーバーは 0-100、クライアントは 0-1 スケール */
 function serverToClient(v: number): number {
@@ -38,11 +37,11 @@ function saveToServer(state: SettingsState): void {
   }).then((res) => {
     if (!res.ok) {
       console.error('[Settings] Failed to save settings to server:', res.error)
-      showErrorDialog(i18n.t('common:error'), i18n.t('settings:saveFailed'))
+      showErrorDialog('common:error', 'settings:saveFailed')
     }
   }).catch((e) => {
     console.error('[Settings] Failed to save settings to server:', e)
-    showErrorDialog(i18n.t('common:error'), i18n.t('settings:saveFailed'))
+    showErrorDialog('common:error', 'settings:saveFailed')
   })
 }
 

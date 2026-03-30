@@ -6,7 +6,6 @@ import { useAuthStore } from '@/stores/authStore'
 import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
-import i18n from '@/i18n'
 
 /**
  * WebSocket メッセージを受信して適切な Zustand ストアを更新する。
@@ -56,7 +55,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
     case 'action_rejected': {
       const msg = envelope.data
       useGameStore.getState().setActionRejected(msg)
-      showErrorDialog(i18n.t('common:actionRejected'), msg.reason)
+      showErrorDialog('common:actionRejected', msg.reason)
       break
     }
 
@@ -76,7 +75,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       if (!err.retryable) {
         useConnectionStore.getState().setError(`${err.error_code}: ${err.message}`)
       }
-      showErrorDialog(i18n.t('common:error'), err.message)
+      showErrorDialog('common:error', err.message)
       break
     }
 
@@ -147,7 +146,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'spectate_error': {
       const err = envelope.data
-      showErrorDialog(i18n.t('common:spectateError'), err.message)
+      showErrorDialog('common:spectateError', err.message)
       break
     }
   }

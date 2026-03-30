@@ -1,6 +1,5 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
-import { useSettingsStore } from '@/stores/settingsStore'
 
 // -- Japanese --
 import jaCommon from './locales/ja/common.json'
@@ -58,20 +57,13 @@ i18n.use(initReactI18next).init({
     },
   },
   // lng はライブラリ初期化用。ユーザー設定のデフォルトではなく、
-  // fetchSettings 完了後に subscribe 経由でサーバーの値に切り替わる。
+  // fetchSettings 完了後に main.tsx の settingsStore.subscribe 経由でサーバーの値に切り替わる。
   lng: 'ja',
   fallbackLng: 'ja',
   defaultNS: 'common',
   interpolation: {
     escapeValue: false,
   },
-})
-
-// Sync language changes from settingsStore → i18next
-useSettingsStore.subscribe((state) => {
-  if (i18n.language !== state.language) {
-    i18n.changeLanguage(state.language)
-  }
 })
 
 export default i18n

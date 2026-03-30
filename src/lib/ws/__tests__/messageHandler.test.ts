@@ -214,7 +214,7 @@ describe('handleWSMessage', () => {
         action_type: 'play_card',
         reason: 'Not enough budget',
       })
-      expect(showErrorDialog).toHaveBeenCalledWith('操作が拒否されました', 'Not enough budget')
+      expect(showErrorDialog).toHaveBeenCalledWith('common:actionRejected', 'Not enough budget')
     })
   })
 
@@ -301,7 +301,7 @@ describe('handleWSMessage', () => {
       const connState = useConnectionStore.getState()
       expect(connState.status).toBe('error')
       expect(connState.lastError).toBe('INVALID_ACTION: Action is not valid')
-      expect(showErrorDialog).toHaveBeenCalledWith('エラー', 'Action is not valid')
+      expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'Action is not valid')
     })
   })
 

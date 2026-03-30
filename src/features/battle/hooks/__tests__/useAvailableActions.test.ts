@@ -139,6 +139,17 @@ describe('useAvailableActions', () => {
       expect(result.current.canMonetize('b0')).toBe(500)
     })
 
+    it('returns correct capacity when multiple monetizable cards exist', () => {
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
+        { type: 'monetize', source_instance_id: 'b0', remaining_capacity: 300 },
+        { type: 'monetize', source_instance_id: 'b1', remaining_capacity: 700 },
+      ])
+
+      const { result } = renderHook(() => useAvailableActions())
+      expect(result.current.canMonetize('b0')).toBe(300)
+      expect(result.current.canMonetize('b1')).toBe(700)
+    })
+
     it('returns 0 for a non-monetizable card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 

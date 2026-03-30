@@ -6,7 +6,6 @@ import { useConnectionStore } from '@/stores/connectionStore'
 import { useGameStore } from '@/stores/gameStore'
 import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
-import i18n from '@/i18n'
 
 const DISCONNECT_GRACE_MS = 2000
 const PING_INTERVAL_MS = 30000
@@ -45,15 +44,12 @@ export function useWSConnection() {
       const { isSpectating } = useSpectateStore.getState()
       const inSession = isInQueue || currentGameId != null || isSpectating
       if (!inSession) {
-        showErrorDialog('Connection Error', err)
+        showErrorDialog('common:connectionFailed', err)
       }
     }
     const onReconnectFailed = () => {
       setError('reconnect_failed')
-      showErrorDialog(
-        i18n.t('common:connectionFailed'),
-        i18n.t('common:connectionFailedDetail'),
-      )
+      showErrorDialog('common:connectionFailed', 'common:connectionFailedDetail')
     }
 
     wsClient.on('connected', onConnected)

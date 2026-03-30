@@ -1,7 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
-import i18n from '@/i18n'
 
 /**
  * WS 接続完了を待ってからコールバックを実行する hook。
@@ -27,10 +26,7 @@ export function useWSConnect() {
     timeoutTimer.current = undefined
     setIsConnecting(false)
     rollback?.()
-    showErrorDialog(
-      i18n.t('common:connectionFailed'),
-      i18n.t('common:connectionFailedDetail'),
-    )
+    showErrorDialog('common:connectionFailed', 'common:connectionFailedDetail')
   }, [])
 
   useEffect(() => {

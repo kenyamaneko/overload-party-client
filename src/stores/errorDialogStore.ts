@@ -2,19 +2,19 @@ import { create } from 'zustand'
 
 interface ErrorDialogState {
   open: boolean
-  title: string
-  message: string
-  showError: (title: string, message: string) => void
+  titleKey: string
+  messageKey: string
+  showError: (titleKey: string, messageKey: string) => void
   clearError: () => void
 }
 
 export const useErrorDialogStore = create<ErrorDialogState>((set) => ({
   open: false,
-  title: '',
-  message: '',
-  showError: (title, message) => set({ open: true, title, message }),
-  clearError: () => set({ open: false, title: '', message: '' }),
+  titleKey: '',
+  messageKey: '',
+  showError: (titleKey, messageKey) => set({ open: true, titleKey, messageKey }),
+  clearError: () => set({ open: false, titleKey: '', messageKey: '' }),
 }))
 
-export const showErrorDialog = (title: string, message: string) =>
-  useErrorDialogStore.getState().showError(title, message)
+export const showErrorDialog = (titleKey: string, messageKey: string) =>
+  useErrorDialogStore.getState().showError(titleKey, messageKey)

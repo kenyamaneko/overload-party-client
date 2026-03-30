@@ -215,5 +215,5 @@ export interface DiscardHandRequest {
 
 export interface UseEffectRequest {
   instanceId: string
-  targetInstanceId?: string
+  targetInstanceIds?: string[]
 }

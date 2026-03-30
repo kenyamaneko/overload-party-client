@@ -3,7 +3,6 @@ import { devtools } from 'zustand/middleware'
 import type { Deck, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import { api } from '@/lib/api'
 import { showErrorDialog } from '@/stores/errorDialogStore'
-import i18n from '@/i18n'
 
 /** Expand card_entries into card_ids if not already present */
 function expandCardIds(deck: Deck): Deck {
@@ -38,7 +37,7 @@ export const useDeckStore = create<DeckState>()(
           set({ decks: (res.data ?? []).map(expandCardIds), isLoading: false }, undefined, 'deck/fetchDecks:ok')
         } else {
           console.error('[DeckStore] fetchDecks failed:', res.error)
-          showErrorDialog(i18n.t('common:error'), i18n.t('card:deckFetchFailed'))
+          showErrorDialog('common:error', 'card:deckFetchFailed')
           set({ isLoading: false }, undefined, 'deck/fetchDecks:error')
         }
       },
@@ -55,7 +54,7 @@ export const useDeckStore = create<DeckState>()(
           return deck
         }
         console.error('[DeckStore] createDeck failed:', res.error)
-        showErrorDialog(i18n.t('common:error'), i18n.t('card:deckSaveFailed'))
+        showErrorDialog('common:error', 'card:deckSaveFailed')
         return null
       },
 
@@ -71,7 +70,7 @@ export const useDeckStore = create<DeckState>()(
           return deck
         }
         console.error('[DeckStore] updateDeck failed:', res.error)
-        showErrorDialog(i18n.t('common:error'), i18n.t('card:deckSaveFailed'))
+        showErrorDialog('common:error', 'card:deckSaveFailed')
         return null
       },
 
@@ -86,7 +85,7 @@ export const useDeckStore = create<DeckState>()(
           return true
         }
         console.error('[DeckStore] deleteDeck failed:', res.error)
-        showErrorDialog(i18n.t('common:error'), i18n.t('card:deckDeleteFailed'))
+        showErrorDialog('common:error', 'card:deckDeleteFailed')
         return false
       },
     }),
