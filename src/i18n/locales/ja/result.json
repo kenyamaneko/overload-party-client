@@ -1,7 +1,8 @@
 {
   "victory": "VICTORY",
   "defeat": "DEFEAT",
-  "expGained": "獲得EXP",
   "home": "ホーム",
-  "rematch": "リマッチ"
+  "rematch": "リマッチ",
+  "levelUp": "レベルアップ！",
+  "newLevel": "Lv.{{level}} に到達しました"
 }

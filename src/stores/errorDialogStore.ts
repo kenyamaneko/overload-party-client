@@ -16,5 +16,11 @@ export const useErrorDialogStore = create<ErrorDialogState>((set) => ({
   clearError: () => set({ open: false, titleKey: '', messageKey: '' }),
 }))
 
+/**
+ * エラーダイアログを表示する。
+ * 引数は i18n 翻訳キー（例: 'common:connectionFailed'）を渡すのが基本だが、
+ * サーバーからの生エラー文字列もそのまま渡せる。
+ * i18next はキーが辞書に存在しなければ文字列をそのまま返すため、どちらでも表示される。
+ */
 export const showErrorDialog = (titleKey: string, messageKey: string) =>
   useErrorDialogStore.getState().showError(titleKey, messageKey)

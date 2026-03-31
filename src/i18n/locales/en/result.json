@@ -1,7 +1,8 @@
 {
   "victory": "VICTORY",
   "defeat": "DEFEAT",
-  "expGained": "EXP Gained",
   "home": "Home",
-  "rematch": "Rematch"
+  "rematch": "Rematch",
+  "levelUp": "Level Up!",
+  "newLevel": "You reached Lv.{{level}}"
 }

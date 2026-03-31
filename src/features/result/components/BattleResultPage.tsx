@@ -2,10 +2,13 @@ import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { Button } from '@/components'
 import { useBattleResult } from '../hooks/useBattleResult'
+import { useLevelUpCheck } from '../hooks/useLevelUpCheck'
+import { LevelUpDialog } from './LevelUpDialog'
 
 export function BattleResultPage() {
   const { t } = useTranslation('result')
   const { isVictory, winReason, goHome, rematch } = useBattleResult()
+  const { newLevel, dismiss } = useLevelUpCheck()
 
   return (
     <div className="min-h-screen bg-op-bg-dark flex flex-col items-center justify-center p-6">
@@ -29,11 +32,6 @@ export function BattleResultPage() {
           <p className="text-sm text-op-text/50">{winReason}</p>
         )}
 
-        {/* Exp indicator */}
-        <div className="bg-op-bg-darker rounded-xl p-4 space-y-2 min-w-[240px]">
-          <p className="text-sm text-op-text/60">{t('expGained')}</p>
-        </div>
-
         {/* Actions */}
         <div className="flex gap-3">
           <Button variant="secondary" onClick={goHome}>
@@ -44,6 +42,10 @@ export function BattleResultPage() {
           </Button>
         </div>
       </motion.div>
+
+      {newLevel !== null && (
+        <LevelUpDialog level={newLevel} onClose={dismiss} />
+      )}
     </div>
   )
 }
