@@ -408,6 +408,43 @@ describe('handleWSMessage', () => {
     })
   })
 
+  describe('opponent_disconnected', () => {
+    it('should set opponentDisconnected to true', () => {
+      const envelope: WSEnvelope = { type: 'opponent_disconnected' }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().opponentDisconnected).toBe(true)
+    })
+  })
+
+  describe('opponent_reconnected', () => {
+    it('should set opponentDisconnected to false', () => {
+      useGameStore.getState().setOpponentDisconnected(true)
+
+      const envelope: WSEnvelope = { type: 'opponent_reconnected' }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().opponentDisconnected).toBe(false)
+    })
+  })
+
+  describe('game_over clears opponentDisconnected', () => {
+    it('should clear opponentDisconnected on game_over', () => {
+      useGameStore.getState().setOpponentDisconnected(true)
+
+      const envelope: WSEnvelope = {
+        type: 'game_over',
+        data: { game_id: 'game-abc', winner_num: 1, win_reason: 'disconnect' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().opponentDisconnected).toBe(false)
+    })
+  })
+
   describe('pong', () => {
     it('should be a no-op', () => {
       const envelope: WSEnvelope = { type: 'pong' }

@@ -39,7 +39,8 @@
     "surrenderTitle": "降参",
     "surrenderConfirm": "本当に降参しますか？この試合は負けとして記録されます。",
     "reconnecting": "再接続中...",
-    "reconnectAttempt": "リトライ {{attempt}} 回目"
+    "reconnectAttempt": "リトライ {{attempt}} 回目",
+    "opponentDisconnected": "相手の接続が切れました。再接続を待っています..."
   },
   "phase": {
     "draw": "Draw",

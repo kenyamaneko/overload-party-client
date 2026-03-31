@@ -32,6 +32,8 @@ export type WSEnvelope =
   | { type: 'spectate_ended'; data: SpectateEndedMessage }
   | { type: 'spectate_stamp_broadcast'; data: SpectateStampBroadcastMessage }
   | { type: 'spectate_error'; data: SpectateErrorMessage }
+  | { type: 'opponent_disconnected' }
+  | { type: 'opponent_reconnected' }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
 export interface UnknownEnvelope {
@@ -86,6 +88,8 @@ export type ServerMessageType =
   | 'action_performed'
   | 'turn_controls'
   | 'npc_battle_created'
+  | 'opponent_disconnected'
+  | 'opponent_reconnected'
   | 'pong'
 
 export interface GameEnteredMessage {

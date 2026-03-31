@@ -13,6 +13,7 @@ export interface GameState {
   isPreparingBattle: boolean
   actionQueue: ActionPerformedMessage[]
   pendingFinalState: ClientGameState | null
+  opponentDisconnected: boolean
 
   setCurrentGameId: (gameId: string) => void
   updateGameState: (state: ClientGameState) => void
@@ -21,6 +22,7 @@ export interface GameState {
   setActionRejected: (msg: ActionRejectedMessage) => void
   clearRejection: () => void
   setInQueue: (inQueue: boolean) => void
+  setOpponentDisconnected: (disconnected: boolean) => void
   setPreparingBattle: (preparing: boolean) => void
   enqueueAction: (action: ActionPerformedMessage) => void
   dequeueAction: () => void
@@ -41,6 +43,7 @@ export const useGameStore = create<GameState>()(
       isPreparingBattle: false,
       actionQueue: [],
       pendingFinalState: null,
+      opponentDisconnected: false,
 
       setCurrentGameId: (gameId) =>
         set({ currentGameId: gameId, isPreparingBattle: false }, undefined, 'game/setGameId'),
@@ -62,6 +65,9 @@ export const useGameStore = create<GameState>()(
 
       setInQueue: (inQueue) =>
         set({ isInQueue: inQueue }, undefined, 'game/setInQueue'),
+
+      setOpponentDisconnected: (disconnected) =>
+        set({ opponentDisconnected: disconnected }, undefined, 'game/setOpponentDisconnected'),
 
       setPreparingBattle: (preparing) =>
         set({ isPreparingBattle: preparing }, undefined, 'game/setPreparingBattle'),
@@ -87,7 +93,7 @@ export const useGameStore = create<GameState>()(
           {
             currentGameId: null, gameState: null, turnControls: null, gameOver: null,
             lastRejection: null, isInQueue: false, isPreparingBattle: false,
-            actionQueue: [], pendingFinalState: null,
+            actionQueue: [], pendingFinalState: null, opponentDisconnected: false,
           },
           undefined,
           'game/reset',

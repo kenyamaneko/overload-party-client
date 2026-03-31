@@ -18,6 +18,7 @@ import { DrawOverlay } from './animations/DrawOverlay'
 import { TurnBanner } from './animations/TurnBanner'
 import { ScreenShake } from './animations/ScreenShake'
 import { BattleStartBanner } from './animations/BattleStartBanner'
+import { OpponentDisconnectBanner } from './OpponentDisconnectBanner'
 import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
 import { CardDetailOverlay } from '@/components/card/CardDetailOverlay'
 import { useCardStore } from '@/stores/cardStore'
@@ -569,6 +570,9 @@ export function BattleFieldPage() {
             </svg>
           </button>
         </div>
+
+        {/* Opponent disconnect banner */}
+        <OpponentDisconnectBanner />
 
         {/* Reconnecting overlay */}
         {isReconnecting && gameState && (

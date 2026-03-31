@@ -48,6 +48,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       const gs = useGameStore.getState().gameState
       const isWinner = gs && gs.my.playerNum === envelope.data.winner_num
       playSE(isWinner ? 'victory' : 'defeat')
+      useGameStore.getState().setOpponentDisconnected(false)
       useGameStore.getState().setGameOver(envelope.data)
       break
     }
@@ -107,6 +108,14 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       useGameStore.getState().setCurrentGameId(msg.game_id)
       break
     }
+
+    case 'opponent_disconnected':
+      useGameStore.getState().setOpponentDisconnected(true)
+      break
+
+    case 'opponent_reconnected':
+      useGameStore.getState().setOpponentDisconnected(false)
+      break
 
     case 'pong':
       break
