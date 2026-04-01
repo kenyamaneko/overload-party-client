@@ -23,7 +23,7 @@ interface FieldLayoutProps {
   selectedIds?: Set<string>
   flippingIds?: Set<string>
   onSlotClick?: (zone: string, index: number) => void
-  onCardLongPress?: (cardId: number) => void
+  onCardLongPress?: (cardId: string) => void
 }
 
 /**

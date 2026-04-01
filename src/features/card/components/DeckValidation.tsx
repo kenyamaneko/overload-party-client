@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useDeckValidation } from '../hooks/useDeckValidation'
 
 interface DeckValidationProps {
-  cards: number[]
+  cards: string[]
 }
 
 export function DeckValidation({ cards }: DeckValidationProps) {
