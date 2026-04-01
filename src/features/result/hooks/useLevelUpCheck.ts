@@ -21,15 +21,20 @@ export function useLevelUpCheck() {
     const oldLevel = oldLevelRef.current
 
     const check = async (): Promise<boolean> => {
-      const res = await api.getPlayer()
-      if (!res.ok || !res.data) return false
+      try {
+        const res = await api.getPlayer()
+        if (!res.ok || !res.data) return false
 
-      if (res.data.level > oldLevel) {
-        setNewLevel(res.data.level)
-        usePlayerStore.setState({ player: res.data })
-        return true
+        if (res.data.level > oldLevel) {
+          setNewLevel(res.data.level)
+          usePlayerStore.setState({ player: res.data })
+          return true
+        }
+        return false
+      } catch (e) {
+        console.warn('[useLevelUpCheck] unexpected error:', e)
+        return false
       }
-      return false
     }
 
     const run = async () => {

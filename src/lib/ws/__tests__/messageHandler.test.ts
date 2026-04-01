@@ -430,7 +430,7 @@ describe('handleWSMessage', () => {
     })
   })
 
-  describe('game_over clears opponentDisconnected', () => {
+  describe('game_over', () => {
     it('should clear opponentDisconnected on game_over', () => {
       useGameStore.getState().setOpponentDisconnected(true)
 

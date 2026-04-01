@@ -82,6 +82,22 @@ describe('useLevelUpCheck', () => {
     expect(result.current.newLevel).toBeNull()
   })
 
+  it('does not throw when api.getPlayer rejects', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    mockGetPlayer.mockRejectedValue(new Error('network error'))
+    const { result } = renderHook(() => useLevelUpCheck())
+
+    await advanceAndFlush(2_000)
+    await advanceAndFlush(3_000)
+
+    expect(result.current.newLevel).toBeNull()
+    expect(warnSpy).toHaveBeenCalledWith(
+      '[useLevelUpCheck] unexpected error:',
+      expect.any(Error),
+    )
+    warnSpy.mockRestore()
+  })
+
   it('does not retry when initial fetch detects level up', async () => {
     mockGetPlayer.mockResolvedValue(playerData(10))
     renderHook(() => useLevelUpCheck())
