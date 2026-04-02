@@ -36,10 +36,12 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
     return (
       <button
         onClick={() => onSlotClick?.(zone, index)}
-        className={`flex items-center justify-center border border-dashed transition-all duration-300 ${
-          highlight
-            ? 'border-[rgba(0,200,255,0.6)] bg-[rgba(0,200,255,0.08)] shadow-[0_0_10px_rgba(0,200,255,0.15)] animate-[slot-pulse_1.5s_ease-in-out_infinite]'
-            : 'border-[rgba(0,200,255,0.25)] bg-[rgba(0,200,255,0.03)]'
+        className={`flex items-center justify-center border transition-all duration-300 ${
+          isSelected
+            ? 'border-[rgba(100,180,255,0.8)] bg-[rgba(100,180,255,0.12)] shadow-[0_0_12px_rgba(100,180,255,0.5)] animate-[select-glow_1s_ease-in-out_infinite]'
+            : highlight
+              ? 'border-dashed border-[rgba(0,200,255,0.6)] bg-[rgba(0,200,255,0.08)] shadow-[0_0_10px_rgba(0,200,255,0.15)] animate-[slot-pulse_1.5s_ease-in-out_infinite]'
+              : 'border-dashed border-[rgba(0,200,255,0.25)] bg-[rgba(0,200,255,0.03)]'
         }`}
         style={{
           ...cardSize,

@@ -22,6 +22,7 @@ interface FieldLayoutProps {
   dyingIds?: Set<string>
   attackableIds?: Set<string>
   selectedIds?: Set<string>
+  selectedSlot?: { zone: string; index: number } | null
   flippingIds?: Set<string>
   onSlotClick?: (zone: string, index: number) => void
   onCardLongPress?: (cardId: string) => void
@@ -40,7 +41,7 @@ interface FieldLayoutProps {
  *   [Trash] | [BE3]  [BE2] [BE1] | [SUP2]
  *   [Deck]  | [FE3]  [FE2] [FE1] | [SUP1]
  */
-export function FieldLayout({ field, isOpponent = false, trashCount, repoCount, label, budget, insight, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, attackableIds, selectedIds, flippingIds, onSlotClick, onCardLongPress }: FieldLayoutProps) {
+export function FieldLayout({ field, isOpponent = false, trashCount, repoCount, label, budget, insight, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, attackableIds, selectedIds, selectedSlot, flippingIds, onSlotClick, onCardLongPress }: FieldLayoutProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const feSlots = field.frontend
   const beSlots = field.backend
@@ -70,7 +71,7 @@ export function FieldLayout({ field, isOpponent = false, trashCount, repoCount, 
     <FieldSlot key={`be-${i}`} resource={slot} zone="backend" index={i} isOpponent={isOpponent} highlight={hlBe && !slot} placed={isPlaced(slot?.instanceId)} hit={isHit(slot?.instanceId)} dying={isDying(slot?.instanceId)} canAttack={isAttackable(slot?.instanceId)} isSelected={isSelected(slot?.instanceId)} onSlotClick={onSlotClick} onLongPress={onCardLongPress} />
   ))
   const supCells = supSlots.map((slot, i) => (
-    <FieldSlot key={`sup-${i}`} support={slot} zone="support" index={i} isOpponent={isOpponent} highlight={hlSup && !slot} placed={isPlaced(slot?.instanceId)} flipping={isFlipping(slot?.instanceId)} onSlotClick={onSlotClick} onLongPress={onCardLongPress} />
+    <FieldSlot key={`sup-${i}`} support={slot} zone="support" index={i} isOpponent={isOpponent} highlight={hlSup && !slot} placed={isPlaced(slot?.instanceId)} flipping={isFlipping(slot?.instanceId)} isSelected={selectedSlot?.zone === 'support' && selectedSlot.index === i} onSlotClick={onSlotClick} onLongPress={onCardLongPress} />
   ))
 
   const deckCell = <DeckPile key="deck" count={repoCount} />

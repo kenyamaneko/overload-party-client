@@ -169,38 +169,34 @@ export function BattleFieldPage() {
     return new Set(playAction.zones)
   }, [selectedCardId, canPlayCard])
 
-  // Extract zone names for FieldLayout highlight (e.g. "frontend_0" → "frontend")
+  // Attachment: fixed-order 2-step (1. support slot → 2. target resource)
+  const [pendingAttachSlot, setPendingAttachSlot] = useState<{ zone: Zone; index: number } | null>(null)
+
+  // Extract zone names for FieldLayout highlight
+  // Step 1: support slots highlight. Step 2 (slot selected): support highlight stops.
   const highlightZones = useMemo<Zone[]>(() => {
     const zones = new Set<Zone>()
     for (const slot of validSlots) {
       const zone = slot.replace(/_\d+$/, '') as Zone
       zones.add(zone)
     }
+    if (pendingAttachSlot) zones.delete('support')
     return [...zones]
-  }, [validSlots])
+  }, [validSlots, pendingAttachSlot])
 
-  // Attachment target selection
-  // New flow: attachment cards have both valid_zones (support slots) AND valid_targets (resource IDs).
-  // UI: select attachment card → target resources glow → tap target → auto-place in first available support slot.
-  const [attachTargetIds, setAttachTargetIds] = useState<Set<string>>(new Set())
-  const [attachZones, setAttachZones] = useState<string[]>([])
+  // Attachment target IDs (shown only after slot is selected)
+  const attachTargetIds = useMemo<Set<string>>(() => {
+    if (!pendingAttachSlot || !selectedCardId) return new Set()
+    const action = canPlayCard(selectedCardId)
+    return new Set(action?.targets ?? [])
+  }, [pendingAttachSlot, selectedCardId, canPlayCard])
 
   const handleCardSelect = useCallback((instanceId: string) => {
     const next = selectedCardId === instanceId ? null : instanceId
     setSelectedCardId(next)
     clearAttackSelection()
-
-    if (next) {
-      const action = canPlayCard(next)
-      if (action && action.targets.length > 0) {
-        setAttachTargetIds(new Set(action.targets))
-        setAttachZones(action.zones)
-        return
-      }
-    }
-    setAttachTargetIds(new Set())
-    setAttachZones([])
-  }, [selectedCardId, canPlayCard, clearAttackSelection])
+    setPendingAttachSlot(null)
+  }, [selectedCardId, clearAttackSelection])
 
   // Deploy choice dialog state (for cards with choice_options like cache cards)
   const [pendingDeploy, setPendingDeploy] = useState<{
@@ -214,10 +210,16 @@ export function BattleFieldPage() {
       if (!selectedCardId || !gameState || !myField) return
       if (!validSlots.has(`${zone}_${index}`)) return
 
-      // Check if this card requires a deploy choice
       const playAction = canPlayCard(selectedCardId)
+
+      // Attachment: step 1 — select support slot, then move to target selection
+      if (playAction && playAction.targets.length > 0) {
+        setPendingAttachSlot({ zone: zone as Zone, index })
+        return
+      }
+
+      // Check if this card requires a deploy choice
       if (playAction?.choiceOptions && playAction.choiceOptions.length > 0) {
-        // Show choice dialog before deploying
         setPendingDeploy({
           cardInstanceId: selectedCardId,
           zone: zone as Zone,
@@ -261,25 +263,24 @@ export function BattleFieldPage() {
     [pendingDeploy, playCard],
   )
 
-  // Attachment: click a valid target resource → auto-place in first available support slot
-  const handleAttachTarget = useCallback(
+  // Attachment step 2: click a target resource to complete
+  const handleAttachTargetClick = useCallback(
     (zone: string, index: number) => {
-      if (!selectedCardId || !myField) return
+      if (!selectedCardId || !myField || !pendingAttachSlot) return
       if (zone === 'support') return
       const slot = getZoneSlots(myField, zone)[index]
       if (!slot || !attachTargetIds.has(slot.instanceId)) return
 
-      // Pick the first available support slot from server's valid_zones
-      const supportSlot = attachZones.find((z) => z.startsWith('support_'))
-      if (!supportSlot) return
-      const supportIndex = Number(supportSlot.split('_')[1])
+      playCard(selectedCardId, pendingAttachSlot, slot.instanceId)
 
-      playCard(selectedCardId, { zone: 'support', index: supportIndex }, slot.instanceId)
+      setPlacedInstanceId(selectedCardId)
+      clearTimeout(placedTimerRef.current)
+      placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 250)
+
       setSelectedCardId(null)
-      setAttachTargetIds(new Set())
-      setAttachZones([])
+      setPendingAttachSlot(null)
     },
-    [selectedCardId, myField, attachTargetIds, attachZones, playCard],
+    [selectedCardId, myField, pendingAttachSlot, attachTargetIds, playCard],
   )
 
   // Combined click handler for my field: deploy (main phase) or attack selection (battle phase)
@@ -287,13 +288,13 @@ export function BattleFieldPage() {
     (zone: string, index: number) => {
       if (currentPhase === 'battle') {
         handleMyFieldClick(zone, index)
-      } else if (attachTargetIds.size > 0) {
-        handleAttachTarget(zone, index)
+      } else if (pendingAttachSlot) {
+        handleAttachTargetClick(zone, index)
       } else {
         handleSlotClick(zone, index)
       }
     },
-    [currentPhase, handleMyFieldClick, handleSlotClick, handleAttachTarget, attachTargetIds],
+    [currentPhase, handleMyFieldClick, handleSlotClick, pendingAttachSlot, handleAttachTargetClick],
   )
 
   // In-battle settings menu & surrender dialog
@@ -323,8 +324,7 @@ export function BattleFieldPage() {
   const handleBackgroundClick = useCallback(() => {
     setSelectedCardId(null)
     clearAttackSelection()
-    setAttachTargetIds(new Set())
-    setAttachZones([])
+    setPendingAttachSlot(null)
   }, [clearAttackSelection])
 
   if (!gameState) {
@@ -533,6 +533,7 @@ export function BattleFieldPage() {
               dyingIds={dyingIds}
               attackableIds={attachTargetIds.size > 0 ? attachTargetIds : attackableIds}
               selectedIds={myFieldSelectedIds}
+              selectedSlot={pendingAttachSlot}
               flippingIds={myFlippedIds}
               onSlotClick={handleMyFieldSlotClick}
               onCardLongPress={handleFieldCardLongPress}

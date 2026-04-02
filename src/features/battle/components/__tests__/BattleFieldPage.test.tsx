@@ -659,9 +659,9 @@ describe('BattleFieldPage', () => {
   })
 
   // -------------------------------------------------------------------------
-  // Test 6: highlights valid attachment targets on own field
+  // Test 6: attachment card → support slot shows target glows
   // -------------------------------------------------------------------------
-  it('highlights valid attachment targets when an Attachment card is selected', () => {
+  it('highlights valid attachment targets after selecting support slot', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [makeResource('b0', 'TK-0210'), null, null],
@@ -673,24 +673,27 @@ describe('BattleFieldPage', () => {
       hand: [makeHandCard('h1', 'SH-0300')],
     })
     setBattleFieldReturn(gs)
-    // Attachment: valid_zones has support slots, valid_targets has resource instanceIds
     setAvailableActions([
       { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: ['support_0'], valid_targets: ['f0', 'b0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
-
-    fireEvent.click(screen.getByText('Attach-Card'))
-
     const myFieldEl = getMyFieldContainer(container)
-    const attackReadyOverlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
-    expect(attackReadyOverlays.length).toBe(2)
+
+    // Select attachment card — no target glows yet
+    fireEvent.click(screen.getByText('Attach-Card'))
+    expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(0)
+
+    // Select support slot S1 — now targets glow
+    const s1Span = within(myFieldEl).getByText('S1')
+    fireEvent.click(s1Span.closest('button')!)
+    expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(2)
   })
 
   // -------------------------------------------------------------------------
-  // Test 7: calls playCard with support zone position and targetInstanceId
+  // Test 7: full attachment flow: card → slot → target → playCard
   // -------------------------------------------------------------------------
-  it('calls playCard with support zone and targetInstanceId when clicking a valid attachment target', () => {
+  it('calls playCard after selecting support slot then target resource', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
@@ -708,24 +711,29 @@ describe('BattleFieldPage', () => {
 
     const { container } = render(<BattleFieldPage />)
 
+    // Step 1: Select attachment card
     fireEvent.click(screen.getByText('Attach-Card'))
 
+    // Step 2: Click support slot S1
     const myFieldEl = getMyFieldContainer(container)
+    const s1Span = within(myFieldEl).getByText('S1')
+    fireEvent.click(s1Span.closest('button')!)
+    expect(mockPlayCard).not.toHaveBeenCalled()
+
+    // Step 3: Click target resource f0
     const resourceSlots = myFieldEl.querySelectorAll<HTMLElement>(
       'div.overflow-hidden.flex.flex-col.cursor-pointer',
     )
-    expect(resourceSlots.length).toBe(1)
     fireEvent.click(resourceSlots[0]!)
 
-    // playCard should place in support zone (first available) with target
     expect(mockPlayCard).toHaveBeenCalledTimes(1)
     expect(mockPlayCard).toHaveBeenCalledWith('h1', { zone: 'support', index: 0 }, 'f0')
   })
 
   // -------------------------------------------------------------------------
-  // Test 8: deselecting attachment card clears target highlights
+  // Test 8: deselecting attachment card clears state
   // -------------------------------------------------------------------------
-  it('clears attachment targets when card is deselected', () => {
+  it('clears attachment state when card is deselected', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
@@ -742,16 +750,16 @@ describe('BattleFieldPage', () => {
     ])
 
     const { container } = render(<BattleFieldPage />)
-
-    fireEvent.click(screen.getByText('Attach-Card'))
-
     const myFieldEl = getMyFieldContainer(container)
-    let overlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
-    expect(overlays.length).toBe(1)
 
+    // Select card → select slot → targets appear
     fireEvent.click(screen.getByText('Attach-Card'))
+    const s1Span = within(myFieldEl).getByText('S1')
+    fireEvent.click(s1Span.closest('button')!)
+    expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(1)
 
-    overlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
-    expect(overlays.length).toBe(0)
+    // Deselect card → targets cleared
+    fireEvent.click(screen.getByText('Attach-Card'))
+    expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(0)
   })
 })
