@@ -60,6 +60,8 @@ export function AttachmentLines({ field, containerRef }: AttachmentLinesProps) {
     }
 
     compute()
+    // Re-compute after card placement animation settles
+    const timer = setTimeout(compute, 300)
 
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(rafRef.current)
@@ -70,6 +72,7 @@ export function AttachmentLines({ field, containerRef }: AttachmentLinesProps) {
     return () => {
       observer.disconnect()
       cancelAnimationFrame(rafRef.current)
+      clearTimeout(timer)
     }
   }, [links, containerRef])
 

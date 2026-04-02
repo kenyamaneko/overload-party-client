@@ -213,7 +213,7 @@ export function BattleFieldPage() {
       const playAction = canPlayCard(selectedCardId)
 
       // Attachment: step 1 — select support slot, then move to target selection
-      if (playAction && playAction.targets.length > 0) {
+      if (playAction && playAction.targets.length > 0 && playAction.zones.every((z) => z.startsWith('support'))) {
         setPendingAttachSlot({ zone: zone as Zone, index })
         return
       }
