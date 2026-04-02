@@ -83,7 +83,6 @@ export interface ResourceInstance {
   currentYield: number
   maxYield: number
   damage: number
-  attachments: AttachmentRef[]
   temporaryEffects: TemporaryEffect[]
   monetizedAmount: number
   hasAttacked: boolean
@@ -101,6 +100,7 @@ export interface SupportInstance {
   faceDown: boolean
   deployOrder: number
   effectUsedThisTurn: boolean
+  targetInstanceId?: string
 }
 
 export interface HiddenSupportInstance {
@@ -112,12 +112,6 @@ export interface HiddenSupportInstance {
 }
 
 export interface HandCard {
-  instanceId: string
-  cardId: string
-  artNo: number
-}
-
-export interface AttachmentRef {
   instanceId: string
   cardId: string
   artNo: number

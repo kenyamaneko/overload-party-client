@@ -36,7 +36,7 @@ function makeResource(
     currentYield: curDV,
     maxYield: maxDV,
     damage,
-    attachments: [],
+
     temporaryEffects: [],
     monetizedAmount: 0,
     hasAttacked: false,

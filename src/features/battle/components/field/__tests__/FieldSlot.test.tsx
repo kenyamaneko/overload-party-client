@@ -58,7 +58,6 @@ function makeResource(instanceId: string, overrides?: Partial<ResourceInstance>)
     currentYield: 0,
     maxYield: 0,
     damage: 0,
-    attachments: [],
     temporaryEffects: [],
     monetizedAmount: 0,
     hasAttacked: false,
@@ -443,101 +442,21 @@ describe('FieldSlot', () => {
     })
   })
 
-  describe('attachment display', () => {
-    it('does not show badge when no attachments', () => {
+  describe('data-instance-id attribute', () => {
+    it('sets data-instance-id on resource card wrapper', () => {
       const res = makeResource('res-1')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
       )
-      expect(container.querySelector('[data-testid="attach-badge"]')).toBeNull()
+      expect(container.querySelector('[data-instance-id="res-1"]')).toBeInTheDocument()
     })
 
-    it('shows blue badge with count 1 when one attachment', () => {
-      const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
+    it('sets data-instance-id on support card wrapper', () => {
+      const sup = makeSupport('sup-1')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} />,
+        <FieldSlot support={sup} zone="support" index={0} />,
       )
-      const badge = container.querySelector('[data-testid="attach-badge"]') as HTMLElement
-      expect(badge).toBeInTheDocument()
-      expect(badge.textContent).toBe('1/2')
-      // Blue color for partial (< MAX_ATTACHMENTS)
-      expect(badge.style.color).toBe('rgb(100, 181, 246)')
-    })
-
-    it('shows orange badge with count 2 when fully attached', () => {
-      const res = makeResource('res-1')
-      res.attachments = [
-        { instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 },
-        { instanceId: 'att-2', cardId: 'TEST-0201', artNo: 0 },
-      ]
-      const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} />,
-      )
-      const badge = container.querySelector('[data-testid="attach-badge"]') as HTMLElement
-      expect(badge).toBeInTheDocument()
-      expect(badge.textContent).toBe('2/2')
-      // Orange color when at max
-      expect(badge.style.color).toBe('rgb(255, 145, 0)')
-    })
-
-    it('renders peek label with card name for attached card', () => {
-      const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
-      render(
-        <FieldSlot resource={res} zone="frontend" index={0} />,
-      )
-      expect(screen.getByText('テストアタッチA')).toBeInTheDocument()
-    })
-
-    it('renders 📎 icon for attached card', () => {
-      const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
-      render(
-        <FieldSlot resource={res} zone="frontend" index={0} />,
-      )
-      expect(screen.getByText('📎')).toBeInTheDocument()
-    })
-
-    it('renders dashed ghost slots for empty attachment positions', () => {
-      const res = makeResource('res-1')
-      // 0 attachments → both slots are dashed ghosts
-      const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} />,
-      )
-      const ghostSlots = container.querySelectorAll('div[style*="dashed"]')
-      expect(ghostSlots.length).toBe(2)
-    })
-
-    it('renders one filled slot and one ghost slot with 1 attachment', () => {
-      const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
-      const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} />,
-      )
-      // The filled slot has a faction-colored border (not dashed)
-      // The empty slot has a dashed border
-      const ghostSlots = container.querySelectorAll('div[style*="dashed"]')
-      expect(ghostSlots.length).toBe(1)
-    })
-
-    it('adds bottom padding when attachments exist', () => {
-      const res = makeResource('res-1')
-      res.attachments = [{ instanceId: 'att-1', cardId: 'TEST-0200', artNo: 0 }]
-      const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} />,
-      )
-      const outerDiv = container.firstElementChild as HTMLElement
-      expect(outerDiv.style.paddingBottom).toBeTruthy()
-    })
-
-    it('does not add bottom padding when no attachments', () => {
-      const res = makeResource('res-1')
-      const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} />,
-      )
-      const outerDiv = container.firstElementChild as HTMLElement
-      expect(outerDiv.style.paddingBottom).toBeFalsy()
+      expect(container.querySelector('[data-instance-id="sup-1"]')).toBeInTheDocument()
     })
   })
 })

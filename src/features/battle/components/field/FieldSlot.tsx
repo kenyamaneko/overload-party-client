@@ -63,6 +63,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
     if (sup.faceDown) {
       return (
         <div
+          data-instance-id={sup.instanceId}
           className="relative cursor-pointer active:scale-95 transition-transform"
           style={{
             ...cardSize,
@@ -141,6 +142,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
     if (flipping) {
       return (
         <div
+          data-instance-id={sup.instanceId}
           className="relative cursor-pointer active:scale-95 transition-transform"
           style={{
             ...cardSize,
@@ -181,6 +183,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
 
     return (
       <div
+        data-instance-id={sup.instanceId}
         className="cursor-pointer active:scale-95 transition-transform relative"
         style={{
           ...cardSize,
@@ -208,8 +211,6 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
   return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} canAttack={canAttack} isSelected={isSelected} onSlotClick={onSlotClick} onLongPress={onLongPress} zone={zone} index={index} />
 }
 
-const MAX_ATTACHMENTS = 2
-
 function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelected, onSlotClick, onLongPress, zone, index }: {
   res: ResourceInstance
   isOpponent?: boolean
@@ -228,6 +229,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
     const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
     return (
       <div
+        data-instance-id={res.instanceId}
         className="relative cursor-pointer active:scale-95 transition-transform"
         style={{
           ...cardSize,
@@ -291,121 +293,9 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
     animation = `${placeAnim} 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards`
   }
 
-  const attachCount = res.attachments?.length ?? 0
-
   return (
-    <div
-      style={{
-        position: 'relative',
-        // Extra bottom space for attachment slots to peek out
-        paddingBottom: attachCount > 0 ? 'calc(var(--gw) * 0.025)' : undefined,
-      }}
-    >
-      {/* Attachment badge */}
-      {attachCount > 0 && (
-        <div
-          data-testid="attach-badge"
-          className="absolute pointer-events-none font-mono"
-          style={{
-            top: 'calc(var(--gw) * -0.008)',
-            right: 'calc(var(--gw) * -0.008)',
-            zIndex: 10,
-            width: 'calc(var(--gw) * 0.035)',
-            height: 'calc(var(--gw) * 0.035)',
-            borderRadius: 'calc(var(--gw) * 0.008)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontSize: 'calc(var(--gw) * 0.018)',
-            fontWeight: 800,
-            background: attachCount >= MAX_ATTACHMENTS
-              ? 'rgba(255,145,0,0.12)'
-              : 'rgba(100,181,246,0.12)',
-            border: `1px solid ${attachCount >= MAX_ATTACHMENTS
-              ? 'rgba(255,145,0,0.25)'
-              : 'rgba(100,181,246,0.25)'}`,
-            color: attachCount >= MAX_ATTACHMENTS ? '#ff9100' : '#64b5f6',
-          }}
-        >
-          {attachCount}/{MAX_ATTACHMENTS}
-        </div>
-      )}
-
-      {/* Attachment slots behind the main card */}
-      {Array.from({ length: MAX_ATTACHMENTS }, (_, slotIdx) => {
-        const att = res.attachments?.[slotIdx]
-        const attDef = att ? allCards.find((c) => c.card_id === att.cardId) : null
-        const attFaction = attDef ? getFactionDisplay(attDef.faction ?? 'Neutral') : null
-
-        return (
-          <div
-            key={`attach-${slotIdx}`}
-            className="absolute"
-            style={{
-              width: 'var(--card-w)',
-              height: 'var(--card-h)',
-              borderRadius: 'calc(var(--gw) * 0.013)',
-              left: 0,
-              // Slot 1 peeks out more, slot 2 less
-              top: `calc(var(--gw) * ${slotIdx === 0 ? 0.02 : 0.01})`,
-              zIndex: slotIdx + 1,
-              overflow: 'hidden',
-              ...(att && attFaction ? {
-                background: attFaction.theme.bg,
-                border: `1px solid ${mixBorderColor(attFaction.theme.primary, 0.2)}`,
-              } : {
-                border: '1px dashed rgba(255,255,255,0.06)',
-                background: 'rgba(255,255,255,0.01)',
-              }),
-            }}
-          >
-            {att && attDef && attFaction && (
-              <>
-                {/* Accent stripe */}
-                <div
-                  className="absolute"
-                  style={{
-                    bottom: 'calc(var(--gw) * 0.04)',
-                    left: 0,
-                    right: 0,
-                    height: 2,
-                    background: `linear-gradient(90deg, transparent, ${attFaction.theme.primary}, transparent)`,
-                    opacity: 0.4,
-                  }}
-                />
-                {/* Peek label at bottom */}
-                <div
-                  className="absolute flex items-center"
-                  style={{
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    padding: 'calc(var(--gw) * 0.003) calc(var(--gw) * 0.008)',
-                    gap: 'calc(var(--gw) * 0.005)',
-                    background: `linear-gradient(0deg, ${attFaction.theme.bg} 60%, transparent)`,
-                  }}
-                >
-                  <span style={{ fontSize: 'calc(var(--gw) * 0.015)' }}>
-                    📎
-                  </span>
-                  <span
-                    className="font-bold truncate"
-                    style={{
-                      fontFamily: "'Noto Sans JP', sans-serif",
-                      fontSize: 'calc(var(--gw) * 0.012)',
-                      color: attFaction.theme.secondary,
-                    }}
-                  >
-                    {attDef.card_name}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-        )
-      })}
-
-      {/* Main card (on top of attachment slots) */}
+    <div data-instance-id={res.instanceId} style={{ position: 'relative' }}>
+      {/* Main card */}
       <div
         className="overflow-hidden flex flex-col cursor-pointer active:scale-95 transition-transform relative"
         style={{
@@ -416,7 +306,6 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
           transform: isOpponent ? 'rotate(180deg)' : undefined,
           animation,
           filter: hit ? 'brightness(2) saturate(0.5)' : undefined,
-          zIndex: 3,
         }}
         onClick={handleClick}
         onPointerDown={handlePointerDown}

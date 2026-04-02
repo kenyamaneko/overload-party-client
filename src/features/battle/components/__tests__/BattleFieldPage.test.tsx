@@ -250,7 +250,7 @@ function makeResource(
     instanceId: id, cardId, artNo: 0, rank: 'small', instanceFamily: '',
     currentAV: 500, maxAV: 500, currentTP: tp, maxTP: tp,
     currentYield: 0, maxYield: 0, damage: 0,
-    attachments: [], temporaryEffects: [], monetizedAmount: 0,
+    temporaryEffects: [], monetizedAmount: 0,
     hasAttacked: false, effectUsedThisTurn: false, deployedOnTurn: 1, deployOrder: 1,
     faceDown: false, elasticBonus: 0,
   }
@@ -662,7 +662,6 @@ describe('BattleFieldPage', () => {
   // Test 6: highlights valid attachment targets on own field
   // -------------------------------------------------------------------------
   it('highlights valid attachment targets when an Attachment card is selected', () => {
-    // My field has a resource at frontend[0] that can receive attachments
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [makeResource('b0', 'TK-0210'), null, null],
@@ -671,30 +670,27 @@ describe('BattleFieldPage', () => {
     const gs = makeMainPhaseState({
       myField,
       opponentField: fullOpponentField(),
-      hand: [makeHandCard('h1', 'SH-0300')], // Attachment card
+      hand: [makeHandCard('h1', 'SH-0300')],
     })
     setBattleFieldReturn(gs)
-    // Attachment: valid_targets has instanceIds, valid_zones is empty
+    // Attachment: valid_zones has support slots, valid_targets has resource instanceIds
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: [], valid_targets: ['f0', 'b0'] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: ['support_0'], valid_targets: ['f0', 'b0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
 
-    // Select the Attachment card from hand
     fireEvent.click(screen.getByText('Attach-Card'))
 
-    // After selecting the attachment card, my field resources f0 and b0 should
-    // have the attack-ready glow (reused for attach targets).
     const myFieldEl = getMyFieldContainer(container)
     const attackReadyOverlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
     expect(attackReadyOverlays.length).toBe(2)
   })
 
   // -------------------------------------------------------------------------
-  // Test 7: calls playCard with targetInstanceId when clicking attachment target
+  // Test 7: calls playCard with support zone position and targetInstanceId
   // -------------------------------------------------------------------------
-  it('calls playCard with targetInstanceId when clicking a valid attachment target', () => {
+  it('calls playCard with support zone and targetInstanceId when clicking a valid attachment target', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
@@ -707,25 +703,23 @@ describe('BattleFieldPage', () => {
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: [], valid_targets: ['f0'] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: ['support_0', 'support_1'], valid_targets: ['f0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
 
-    // Select the Attachment card
     fireEvent.click(screen.getByText('Attach-Card'))
 
-    // Click the target resource f0 in my field
     const myFieldEl = getMyFieldContainer(container)
     const resourceSlots = myFieldEl.querySelectorAll<HTMLElement>(
       'div.overflow-hidden.flex.flex-col.cursor-pointer',
     )
-    expect(resourceSlots.length).toBe(1) // Only f0
+    expect(resourceSlots.length).toBe(1)
     fireEvent.click(resourceSlots[0]!)
 
-    // playCard should be called with the target instanceId
+    // playCard should place in support zone (first available) with target
     expect(mockPlayCard).toHaveBeenCalledTimes(1)
-    expect(mockPlayCard).toHaveBeenCalledWith('h1', { zone: 'frontend', index: 0 }, 'f0')
+    expect(mockPlayCard).toHaveBeenCalledWith('h1', { zone: 'support', index: 0 }, 'f0')
   })
 
   // -------------------------------------------------------------------------
@@ -744,23 +738,19 @@ describe('BattleFieldPage', () => {
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: [], valid_targets: ['f0'] },
+      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: ['support_0'], valid_targets: ['f0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
 
-    // Select the Attachment card
     fireEvent.click(screen.getByText('Attach-Card'))
 
-    // Verify target is highlighted
     const myFieldEl = getMyFieldContainer(container)
     let overlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
     expect(overlays.length).toBe(1)
 
-    // Click the same card again to deselect
     fireEvent.click(screen.getByText('Attach-Card'))
 
-    // Targets should be cleared
     overlays = myFieldEl.querySelectorAll('[class*="attack-ready"]')
     expect(overlays.length).toBe(0)
   })

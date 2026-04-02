@@ -19,7 +19,7 @@ function makeResource(id: string, overrides?: Partial<ResourceInstance>): Resour
     currentYield: 0,
     maxYield: 0,
     damage: 0,
-    attachments: [],
+
     temporaryEffects: [],
     monetizedAmount: 0,
     hasAttacked: false,

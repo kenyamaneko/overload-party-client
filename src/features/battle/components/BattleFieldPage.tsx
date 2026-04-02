@@ -180,22 +180,26 @@ export function BattleFieldPage() {
   }, [validSlots])
 
   // Attachment target selection
+  // New flow: attachment cards have both valid_zones (support slots) AND valid_targets (resource IDs).
+  // UI: select attachment card → target resources glow → tap target → auto-place in first available support slot.
   const [attachTargetIds, setAttachTargetIds] = useState<Set<string>>(new Set())
+  const [attachZones, setAttachZones] = useState<string[]>([])
 
   const handleCardSelect = useCallback((instanceId: string) => {
     const next = selectedCardId === instanceId ? null : instanceId
     setSelectedCardId(next)
     clearAttackSelection()
 
-    // If selecting an Attachment card, show valid targets on own field
     if (next) {
       const action = canPlayCard(next)
-      if (action && action.targets.length > 0 && action.zones.length === 0) {
+      if (action && action.targets.length > 0) {
         setAttachTargetIds(new Set(action.targets))
+        setAttachZones(action.zones)
         return
       }
     }
     setAttachTargetIds(new Set())
+    setAttachZones([])
   }, [selectedCardId, canPlayCard, clearAttackSelection])
 
   // Deploy choice dialog state (for cards with choice_options like cache cards)
@@ -257,20 +261,25 @@ export function BattleFieldPage() {
     [pendingDeploy, playCard],
   )
 
-  // Attachment: click a valid target resource to attach the selected card
+  // Attachment: click a valid target resource → auto-place in first available support slot
   const handleAttachTarget = useCallback(
     (zone: string, index: number) => {
       if (!selectedCardId || !myField) return
-      // Attachment は frontend/backend のみ対象 (support は対象外)
       if (zone === 'support') return
       const slot = getZoneSlots(myField, zone)[index]
       if (!slot || !attachTargetIds.has(slot.instanceId)) return
 
-      playCard(selectedCardId, { zone: zone as Zone, index }, slot.instanceId)
+      // Pick the first available support slot from server's valid_zones
+      const supportSlot = attachZones.find((z) => z.startsWith('support_'))
+      if (!supportSlot) return
+      const supportIndex = Number(supportSlot.split('_')[1])
+
+      playCard(selectedCardId, { zone: 'support', index: supportIndex }, slot.instanceId)
       setSelectedCardId(null)
       setAttachTargetIds(new Set())
+      setAttachZones([])
     },
-    [selectedCardId, myField, attachTargetIds, playCard],
+    [selectedCardId, myField, attachTargetIds, attachZones, playCard],
   )
 
   // Combined click handler for my field: deploy (main phase) or attack selection (battle phase)
@@ -315,6 +324,7 @@ export function BattleFieldPage() {
     setSelectedCardId(null)
     clearAttackSelection()
     setAttachTargetIds(new Set())
+    setAttachZones([])
   }, [clearAttackSelection])
 
   if (!gameState) {

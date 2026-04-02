@@ -16,7 +16,7 @@ function makeResource(id: string): ResourceInstance {
     currentYield: 0,
     maxYield: 0,
     damage: 0,
-    attachments: [],
+
     temporaryEffects: [],
     monetizedAmount: 0,
     hasAttacked: false,

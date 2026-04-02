@@ -1,6 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import type { Field, OpponentField, Zone } from '@/types/game'
 import { FieldSlot } from './FieldSlot'
+import { AttachmentLines } from './AttachmentLines'
 import { CardBack } from '@/components/card'
 
 const gapStyle = { gap: 'calc(var(--gw) * 0.02)' }
@@ -40,6 +41,7 @@ interface FieldLayoutProps {
  *   [Deck]  | [FE3]  [FE2] [FE1] | [SUP1]
  */
 export function FieldLayout({ field, isOpponent = false, trashCount, repoCount, label, budget, insight, stampContent, highlightZones, placedInstanceId, placedIds, hitIds, dyingIds, attackableIds, selectedIds, flippingIds, onSlotClick, onCardLongPress }: FieldLayoutProps) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const feSlots = field.frontend
   const beSlots = field.backend
   const supSlots = field.support
@@ -101,7 +103,7 @@ export function FieldLayout({ field, isOpponent = false, trashCount, repoCount, 
   }
 
   return (
-    <div className="flex flex-col items-center" style={gapStyle}>
+    <div ref={containerRef} className="flex flex-col items-center relative" style={gapStyle}>
       {/* Row 1: Sup1 + [sp] + Front(3) + [sp] + Deck */}
       <div className="flex" style={gapStyle}>
         {supCells[0]}<div style={sp} />{feRow}<div style={sp} />{deckCell}
@@ -114,6 +116,9 @@ export function FieldLayout({ field, isOpponent = false, trashCount, repoCount, 
       <div className="flex" style={gapStyle}>
         {supCells[2]}<div style={sp} />{infoCell}<div style={sp} />{stampCell}
       </div>
+      {!isOpponent && (
+        <AttachmentLines field={field as Field} containerRef={containerRef} />
+      )}
     </div>
   )
 }
