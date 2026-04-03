@@ -18,22 +18,20 @@ export function CharacterArea() {
     <div className="flex-1 relative overflow-hidden z-[1]">
       {/* Glow */}
       <div
-        className="absolute bottom-0 right-5 w-[200px] h-[280px] pointer-events-none transition-[background] duration-600"
+        className="absolute bottom-0 right-5 w-[200px] h-[240px] pointer-events-none transition-[background] duration-600"
         style={{
-          background: `radial-gradient(ellipse at 60% 80%, ${fc.glow} 0%, transparent 70%)`,
+          background: 'transparent',
         }}
       />
 
       {/* Character placeholder (colored rectangle) */}
       <div
-        className="absolute bottom-5 right-6 w-[200px] h-[220px] clip-md animate-[char-float_3.5s_ease-in-out_infinite]"
+        className="absolute bottom-5 right-6 w-[200px] h-[180px] clip-md animate-[char-float_3.5s_ease-in-out_infinite]"
         style={{
-          background: `${fc.color}08`,
+          background: 'transparent',
           border: `1px solid ${fc.color}20`,
         }}
       >
-        {/* Inner decorative lines */}
-        <div className="absolute inset-3 pointer-events-none" style={{ border: `1px dashed ${fc.color}15` }} />
         <div
           className="absolute top-4 left-1/2 -translate-x-1/2 text-[8px] font-bold tracking-[1px] font-mono"
           style={{ color: `${fc.color}50` }}
@@ -42,11 +40,14 @@ export function CharacterArea() {
         </div>
       </div>
 
-      {/* Faction indicator lines (bottom-left) */}
-      <div className="absolute bottom-7 left-4 flex flex-col gap-0.5 opacity-60">
-        <div className="w-10 h-px" style={{ background: fc.color }} />
-        <div className="w-7 h-px opacity-50" style={{ background: fc.color }} />
-        <div className="w-4 h-px opacity-25" style={{ background: fc.color }} />
+      {/* Faction logo placeholder (bottom-left) */}
+      <div
+        className="absolute bottom-7 left-4 w-10 h-10 flex items-center justify-center"
+        style={{ border: `1px solid ${fc.color}40`, background: `${fc.color}10` }}
+      >
+        <span className="text-[7px] font-bold tracking-[0.5px] font-mono" style={{ color: `${fc.color}80` }}>
+          {faction ?? 'LOGO'}
+        </span>
       </div>
     </div>
   )

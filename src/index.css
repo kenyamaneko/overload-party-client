@@ -410,7 +410,7 @@ body {
   position: absolute;
   bottom: 0; left: 0; right: 0;
   height: 320px;
-  background: linear-gradient(to top, rgba(2,3,10,0.82), rgba(2,3,10,0.3), transparent);
+  background: linear-gradient(to top, rgba(2,3,10,0.3), rgba(2,3,10,0.15), transparent);
   pointer-events: none;
 }
 

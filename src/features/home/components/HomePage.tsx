@@ -20,16 +20,6 @@ export function HomePage() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden relative">
-      {/* Background scanline */}
-      <div
-        className="absolute left-0 right-0 h-px pointer-events-none"
-        style={{
-          background: 'linear-gradient(90deg, transparent, rgba(122,162,247,0.04), transparent)',
-          animation: 'scanline 7s linear infinite',
-          zIndex: 0,
-        }}
-      />
-
       {/* Header */}
       <div className="flex items-center justify-between shrink-0 relative z-[2]" style={{ padding: '18px 16px 14px' }}>
         <div className="flex items-baseline gap-1.5">
