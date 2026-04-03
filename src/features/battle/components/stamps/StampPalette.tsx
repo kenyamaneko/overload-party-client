@@ -15,7 +15,7 @@ export function StampPalette({ onSend }: StampPaletteProps) {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="text-xs text-op-text/50 hover:text-op-text px-2 py-1 rounded transition-colors"
+        className="clip-xs text-xs text-op-text/50 hover:text-op-text px-2 py-1 transition-colors"
       >
         Stamp
       </button>
@@ -26,8 +26,13 @@ export function StampPalette({ onSend }: StampPaletteProps) {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="absolute bottom-full mb-2 right-0 bg-op-bg-darker border border-op-primary/20 rounded-lg p-2 grid grid-cols-3 gap-1"
+            className="absolute bottom-full mb-2 right-0 bg-op-bg-darker p-2 grid grid-cols-3 gap-1"
+            style={{ clipPath: 'polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px)' }}
           >
+            <div
+              className="absolute inset-0 pointer-events-none border border-op-primary/20"
+              style={{ clipPath: 'polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px)' }}
+            />
             {STAMP_NOS.map((no) => (
               <button
                 key={no}
@@ -35,7 +40,7 @@ export function StampPalette({ onSend }: StampPaletteProps) {
                   onSend(no)
                   setIsOpen(false)
                 }}
-                className="rounded hover:bg-op-primary/10 active:scale-95 transition-all"
+                className="clip-xs hover:bg-op-primary/10 active:scale-95 transition-all"
               >
                 <img
                   src={getStampImageUrl(no)}

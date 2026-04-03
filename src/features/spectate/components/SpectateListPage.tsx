@@ -36,8 +36,7 @@ export function SpectateListPage() {
       <div className="flex items-center gap-2 pt-2">
         <button
           onClick={() => navigate('/battle')}
-          className="text-op-text/50 hover:text-op-text transition-colors"
-          style={{ fontSize: 'calc(var(--gw, 375px) * 0.03)' }}
+          className="text-sm text-op-text/50 hover:text-op-text transition-colors"
         >
           ←
         </button>
@@ -65,9 +64,10 @@ export function SpectateListPage() {
           {games.map((game) => (
             <button
               key={game.gameId}
-              className="w-full text-left p-4 rounded-lg border border-op-primary/20 bg-op-bg-darker hover:bg-op-primary/10 active:scale-[0.98] transition-all"
+              className="relative w-full text-left p-4 clip-sm bg-op-bg-darker hover:bg-op-primary/10 active:scale-[0.98] transition-all"
               onClick={() => navigate(`/spectate/${game.gameId}`)}
             >
+              <div className="absolute inset-0 clip-sm border-2 border-op-primary/20 pointer-events-none" />
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
                   <p className="text-sm font-semibold text-op-text">

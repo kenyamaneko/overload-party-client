@@ -465,7 +465,7 @@ describe('BattleFieldPage', () => {
     // Highlighted empty slots have class 'bg-[rgba(0,200,255,0.08)]'.
     // Non-highlighted empty slots have class 'bg-[rgba(0,200,255,0.03)]'.
     const emptySlotButtons = myFieldEl.querySelectorAll<HTMLButtonElement>(
-      'button.flex.items-center.justify-center.border.border-dashed',
+      'button.flex.items-center.justify-center.clip-sm',
     )
 
     // My field is all empty: 3 frontend + 3 backend + 3 support = 9 empty slots
@@ -530,7 +530,7 @@ describe('BattleFieldPage', () => {
     // It does not get the "F1" label (that only appears on empty slots).
     // So there should be no "F1" button in my-field at all.
     const emptySlotButtons = myFieldEl.querySelectorAll<HTMLButtonElement>(
-      'button.flex.items-center.justify-center.border.border-dashed',
+      'button.flex.items-center.justify-center.clip-sm',
     )
 
     // 2 empty frontend + 3 empty backend + 3 empty support = 8 empty slots

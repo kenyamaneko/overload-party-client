@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BackButton } from '@/components/BackButton'
 import { useShopStore } from '@/stores/shopStore'
 import type { ShopCategory } from '@/types/shop'
 import { LoadingSpinner } from '@/components'
@@ -42,23 +43,27 @@ export function ShopPage() {
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
+      <div style={{ marginBottom: 6 }}>
+        <BackButton />
+      </div>
       <h1 className="text-lg font-bold text-op-primary pt-2">{t('pageTitle')}</h1>
 
       {/* Category tabs */}
-      <div className="flex gap-2">
-        {categoryKeys.map((cat) => (
-          <button
-            key={cat.key}
-            onClick={() => setCategory(cat.key)}
-            className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-              selectedCategory === cat.key
-                ? 'bg-op-accent text-white'
-                : 'bg-op-bg-darker text-op-text/50 hover:text-op-text'
-            }`}
-          >
-            {t(cat.labelKey)}
-          </button>
-        ))}
+      <div className="flex gap-1.5">
+        {categoryKeys.map((cat) => {
+          const active = selectedCategory === cat.key
+          return (
+            <button
+              key={cat.key}
+              onClick={() => setCategory(cat.key)}
+              className={`op-filter-tab ${active ? 'is-active' : ''}`}
+            >
+              <div className="op-filter-tab-border" />
+              {active && <div className="op-filter-tab-edge" />}
+              <span className="relative z-[1]">{t(cat.labelKey)}</span>
+            </button>
+          )
+        })}
       </div>
 
       {isLoading ? (
@@ -66,7 +71,7 @@ export function ShopPage() {
           <LoadingSpinner />
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex gap-3 overflow-x-auto pb-2">
           {filtered.map((item) => (
             <ShopItemCard
               key={item.id}

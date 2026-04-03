@@ -33,7 +33,7 @@ export function DevLoginOverlay({ onClose, onLoginSuccess }: DevLoginOverlayProp
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}
-        className="bg-op-bg-darker p-6 rounded-xl w-80"
+        className="op-panel p-6 w-80"
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >

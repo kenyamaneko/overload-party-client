@@ -38,14 +38,21 @@ export function DeckSelectPage() {
               whileTap={deck.is_valid ? { scale: 0.98 } : undefined}
               onClick={() => deck.is_valid && setSelectedDeckId(deck.deck_id)}
               disabled={!deck.is_valid}
-              className={`w-full text-left rounded-xl p-4 border-2 transition-colors ${
+              className={`group relative w-full text-left p-4 clip-md transition-colors ${
                 !deck.is_valid
-                  ? 'border-op-text/10 bg-op-bg-darker opacity-40 cursor-not-allowed'
+                  ? 'bg-op-bg-darker opacity-40 cursor-not-allowed'
                   : selectedDeckId === deck.deck_id
-                    ? 'border-op-primary bg-op-primary/10'
-                    : 'border-op-primary/10 bg-op-bg-darker hover:border-op-primary/30'
+                    ? 'bg-op-primary/10'
+                    : 'bg-op-bg-darker'
               }`}
             >
+              <div className={`absolute inset-0 clip-md border-2 pointer-events-none transition-colors ${
+                !deck.is_valid
+                  ? 'border-op-text/10'
+                  : selectedDeckId === deck.deck_id
+                    ? 'border-op-primary'
+                    : 'border-op-primary/10 group-hover:border-op-primary/30'
+              }`} />
               <h3 className={`text-sm font-semibold ${deck.is_valid ? 'text-op-text' : 'text-op-text/50'}`}>{deck.deck_name}</h3>
               {!deck.is_valid && (
                 <p className="text-xs text-op-error/60 mt-1">{t('deckSelect.invalidDeck')}</p>

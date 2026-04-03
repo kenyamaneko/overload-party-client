@@ -69,14 +69,11 @@ export function SpectatingPage() {
 
   if (!gameState) {
     return (
-      <div
-        className="h-full flex flex-col items-center justify-center gap-4"
-        style={{ background: 'var(--color-battle-bg-loading)' }}
-      >
+      <div className="h-full flex flex-col items-center justify-center gap-4 bg-[var(--color-battle-bg-loading)]">
         <ConnectingDialog open={isConnecting} onCancel={() => { cancelConnect(); navigate('/spectate', { replace: true }) }} />
         {!isConnecting && (
           <>
-            <p style={{ color: 'rgba(0,200,255,0.4)', fontFamily: 'monospace', letterSpacing: '2px', fontSize: 'calc(var(--gw) * 0.035)' }}>
+            <p className="font-mono tracking-widest text-[color:rgba(0,200,255,0.4)]" style={{ fontSize: 'calc(var(--gw) * 0.035)' }}>
               {t('field.loading')}
             </p>
             <button
@@ -104,10 +101,7 @@ export function SpectatingPage() {
   const opponentHandCount = gameState.opponent.handCount
 
   return (
-    <div
-      className="h-full flex flex-col overflow-hidden relative"
-      style={{ background: 'var(--color-battle-bg)' }}
-    >
+    <div className="h-full flex flex-col overflow-hidden relative bg-[var(--color-battle-bg)]">
       {/* Nebula background layer 1 */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -135,7 +129,8 @@ export function SpectatingPage() {
       )}
 
       {/* Spectating badge */}
-      <div className="absolute top-2 left-2 z-30 px-2 py-1 rounded text-xs font-mono bg-black/50 border border-op-accent/30 text-op-accent/70">
+      <div className="absolute top-2 left-2 z-30 px-2 py-1 clip-xs text-xs font-mono bg-black/50 text-op-accent/70">
+        <div className="absolute inset-0 clip-xs border-2 border-op-accent/30 pointer-events-none" />
         {t('spectate.watching')}
       </div>
 
@@ -170,11 +165,11 @@ export function SpectatingPage() {
       >
         {/* Phase indicator */}
         <div className="flex items-center" style={{ gap: 'calc(var(--gw) * 0.02)' }}>
-          <span className="font-bold" style={{ color: 'var(--color-op-accent)', fontSize: 'calc(var(--gw) * 0.024)', letterSpacing: 1 }}>
+          <span className="font-bold text-op-accent tracking-wide" style={{ fontSize: 'calc(var(--gw) * 0.024)' }}>
             T{String(currentTurn).padStart(2, '0')}
           </span>
-          <div style={{ width: 1, height: 'calc(var(--gw) * 0.035)', background: 'rgba(53,55,80,0.8)' }} />
-          <span className="font-bold" style={{ fontFamily: "'Noto Sans JP', sans-serif", color: '#fff', fontSize: 'calc(var(--gw) * 0.028)' }}>
+          <div className="w-px bg-[rgba(53,55,80,0.8)]" style={{ height: 'calc(var(--gw) * 0.035)' }} />
+          <span className="font-bold text-white" style={{ fontSize: 'calc(var(--gw) * 0.028)' }}>
             {currentPhase ? phaseLabels[currentPhase] ?? currentPhase : '-'}
           </span>
           <div className="flex" style={{ gap: 'calc(var(--gw) * 0.008)', marginLeft: 'calc(var(--gw) * 0.01)' }}>
@@ -202,7 +197,6 @@ export function SpectatingPage() {
         <button
           onClick={() => navigate('/spectate', { replace: true })}
           className="text-xs text-op-text/40 hover:text-op-text/70 transition-colors"
-          style={{ fontFamily: "'Noto Sans JP', sans-serif" }}
         >
           {t('spectate.back')}
         </button>

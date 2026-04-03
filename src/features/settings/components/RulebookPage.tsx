@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
+import { BackButton } from '@/components/BackButton'
 
 export function RulebookPage() {
   const { t } = useTranslation('settings')
-  const navigate = useNavigate()
   const [openIndex, setOpenIndex] = useState<number | null>(0)
 
   const rules = [
@@ -21,18 +20,13 @@ export function RulebookPage() {
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-3">
-      <div className="flex items-center gap-3 pt-2">
-        <button
-          onClick={() => navigate(-1)}
-          className="text-op-text/50 text-sm hover:text-op-text transition-colors"
-        >
-          &larr;
-        </button>
-        <h1 className="text-lg font-bold text-op-primary">{t('rulebook.pageTitle')}</h1>
+      <div style={{ marginBottom: 6 }}>
+        <BackButton />
       </div>
+      <h1 className="text-lg font-bold text-op-primary pt-2">{t('rulebook.pageTitle')}</h1>
 
       {rules.map((rule, i) => (
-        <div key={i} className="bg-op-bg-darker rounded-xl overflow-hidden">
+        <div key={i} className="op-panel overflow-hidden">
           <button
             onClick={() => setOpenIndex(openIndex === i ? null : i)}
             className="w-full text-left px-4 py-3 flex items-center justify-between"

@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
-import { getFactionDisplay } from '@/lib/factions'
 import { api } from '@/lib/api'
 import type { BattleLimitResponse } from '@/types/api'
+import { Panel } from '@/components/Panel'
 
 export function PlayerInfoCard() {
   const { t } = useTranslation('home')
@@ -19,16 +19,17 @@ export function PlayerInfoCard() {
 
   if (!player) {
     return (
-      <div className="bg-op-bg-darker rounded-lg p-4 animate-pulse">
-        <div className="flex items-center gap-3.5 mb-3.5">
-          <div className="w-12 h-12 rounded-lg bg-op-text/10" />
-          <div className="flex-1">
-            <div className="h-4 w-24 bg-op-text/10 rounded mb-2" />
-            <div className="h-3 w-40 bg-op-text/10 rounded" />
+      <Panel className="p-3" edgeColor="var(--color-op-accent)">
+        <div className="animate-pulse">
+          <div className="flex items-center gap-3 mb-2.5">
+            <div className="clip-sm w-10 h-10 bg-op-surface" />
+            <div className="flex-1">
+              <div className="h-3 w-20 rounded mb-2 bg-white/5" />
+              <div className="h-2 w-32 rounded bg-white/3" />
+            </div>
           </div>
         </div>
-        <div className="h-10 bg-op-text/5 rounded-md" />
-      </div>
+      </Panel>
     )
   }
 
@@ -38,96 +39,59 @@ export function PlayerInfoCard() {
     ? Math.min(100, Math.round((currentExp / nextLevelExp) * 100))
     : 0
 
-  const factionDisplay = player.selected_faction
-    ? getFactionDisplay(player.selected_faction)
-    : null
-
   const battleCount = battleLimit?.daily_battle_count ?? 0
   const battleMax = battleLimit?.daily_battle_limit ?? 10
   const isPremium = battleLimit?.daily_battle_limit === -1
+  const battlePercent = isPremium ? 100 : battleMax > 0 ? Math.min(100, Math.round((battleCount / battleMax) * 100)) : 0
 
   return (
-    <div className="relative bg-op-bg-darker rounded-lg p-4 border border-op-bg-dark overflow-hidden">
-      {/* Top gradient line */}
-      <div
-        className="absolute top-0 left-0 right-0 h-0.5 opacity-50"
-        style={{ background: 'linear-gradient(90deg, var(--color-op-accent), var(--color-op-purple), var(--color-op-accent))' }}
-      />
-
-      {/* Player top row: avatar + name/level */}
-      <div className="flex items-center gap-3.5 mb-3.5">
+    <Panel className="p-3 overflow-hidden" edgeColor="linear-gradient(90deg, #7aa2f7, #b388ff, transparent)">
+      {/* Player info row */}
+      <div className="flex items-center gap-3 mb-2.5">
         {/* Avatar */}
-        <div
-          className="w-12 h-12 rounded-lg flex items-center justify-center text-2xl border"
-          style={{
-            background: 'linear-gradient(135deg, color-mix(in srgb, var(--color-op-accent) 15%, var(--color-op-bg-darker)), color-mix(in srgb, var(--color-op-purple) 15%, var(--color-op-bg-darker)))',
-            borderColor: 'color-mix(in srgb, var(--color-op-accent) 25%, transparent)',
-          }}
-        >
+        <div className="shrink-0 w-10 h-10 rounded-full bg-op-surface border-2 border-op-accent/20 flex items-center justify-center text-lg">
           {player.equipped_icon_no ? `${player.equipped_icon_no}` : '👤'}
         </div>
 
         {/* Name + Level + XP */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
-            <span className="text-base font-black text-white truncate">{player.username}</span>
-            {factionDisplay && (
-              <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full text-white ${factionDisplay.bgClass}`}>
-                {factionDisplay.name}
-              </span>
-            )}
-          </div>
+          <span className="block truncate text-xs font-extrabold text-white/90 mb-1">
+            {player.username}
+          </span>
           <div className="flex items-center gap-2">
-            <span
-              className="text-[9px] font-bold tracking-wider px-2 py-px rounded-sm"
-              style={{
-                color: 'var(--color-op-accent)',
-                background: 'color-mix(in srgb, var(--color-op-accent) 10%, transparent)',
-                border: '1px solid color-mix(in srgb, var(--color-op-accent) 20%, transparent)',
-              }}
-            >
-              Lv.{player.level}
+            <span className="text-[9px] font-extrabold tracking-wider text-op-accent shrink-0">
+              LV.{player.level}
             </span>
-            <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.04)' }}>
+            <div className="h-1 clip-sm bg-white/4" style={{ width: 120, flexShrink: 0 }}>
               <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${expPercent}%`,
-                  background: 'linear-gradient(90deg, var(--color-op-accent), var(--color-op-purple))',
-                }}
+                className="h-full transition-all duration-500"
+                style={{ width: `${expPercent}%`, background: 'linear-gradient(90deg, #7aa2f7, #b388ff)' }}
               />
             </div>
-            <span className="text-[8px] text-op-text/40 tabular-nums">{currentExp}/{nextLevelExp}</span>
+            <span className="text-[10px] font-extrabold op-text-muted">Exp</span>
           </div>
         </div>
       </div>
 
-      {/* Daily battle count — embedded inner frame */}
+      {/* Daily battle count */}
       {battleLimit && (
-        <div
-          className="flex items-center gap-2 px-3 py-2.5 rounded-md"
-          style={{
-            background: 'color-mix(in srgb, var(--color-op-yellow) 4%, var(--color-op-bg-darker))',
-            border: '1px solid color-mix(in srgb, var(--color-op-yellow) 12%, transparent)',
-          }}
-        >
-          <div className="flex items-center justify-between flex-1 min-w-0">
-            <span className="text-[10px] tracking-wider text-op-text/40">
-              {t('dailyBattle.title')}
-            </span>
-            {isPremium ? (
-              <span className="text-sm font-bold text-op-accent">{t('dailyBattle.unlimited')}</span>
-            ) : (
-              <div className="flex items-baseline gap-1">
-                <span className="text-sm font-extrabold tabular-nums" style={{ color: 'var(--color-op-yellow)' }}>
-                  {battleCount}
-                </span>
-                <span className="text-[10px] text-op-text/40">/ {battleMax}</span>
-              </div>
-            )}
+        <div className="flex items-center gap-2.5 relative clip-sm bg-op-yellow/3" style={{ padding: '7px 10px' }}>
+          <div className="op-corner-tl" style={{ borderColor: 'rgba(255,215,64,0.12)', width: 10, height: 10 }} />
+          <div className="op-corner-br" style={{ borderColor: 'rgba(255,215,64,0.12)', width: 10, height: 10 }} />
+
+          <span className="text-[9px] tracking-wider font-bold op-text-warm whitespace-nowrap">{t('dailyBattle.label')}</span>
+          <div className="h-1 bg-op-yellow/5" style={{ width: 80, flexShrink: 0, clipPath: 'polygon(2px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 2px)' }}>
+            <div className="h-full" style={{ width: `${battlePercent}%`, background: 'linear-gradient(90deg, #ffd740, #ffb300)' }} />
           </div>
+          {isPremium ? (
+            <span className="text-[10px] font-extrabold text-op-accent leading-none">
+              {t('dailyBattle.unlimited')}
+            </span>
+          ) : (
+            <span className="text-[10px] font-extrabold text-op-yellow leading-none">{battleCount}/{battleMax}</span>
+          )}
         </div>
       )}
-    </div>
+    </Panel>
   )
 }

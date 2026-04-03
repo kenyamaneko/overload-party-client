@@ -129,21 +129,20 @@ function PlayerInfoCell({ label, isOpponent, budget, insight }: { label: string;
     // 3 card widths + 2 gaps
     width: 'calc(var(--card-w) * 3 + var(--gw) * 0.02 * 2)',
     height: 'var(--card-h)',
-    borderColor: 'color-mix(in srgb, var(--color-battle-cyan) 15%, transparent)',
-    borderRadius: 'calc(var(--gw) * 0.013)',
-    position: 'relative',
-    overflow: 'hidden',
   }
 
   return (
     <div
-      className="border flex items-center justify-center"
+      className="clip-sm relative overflow-hidden flex items-center justify-center"
       style={{ ...style, gap: 'calc(var(--gw) * 0.02)' }}
     >
+      <div
+        className="absolute inset-0 clip-sm border pointer-events-none"
+        style={{ borderColor: 'color-mix(in srgb, var(--color-battle-cyan) 15%, transparent)' }}
+      />
       {/* Semi-transparent white overlay */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'rgba(255, 255, 255, 0.06)' }}
+        className="absolute inset-0 pointer-events-none bg-white/[0.06]"
       />
       {/* Icon */}
       <div
@@ -229,16 +228,18 @@ function UtilitySlot({ label, count }: { label: string; count: number }) {
   const style: CSSProperties = {
     width: 'var(--card-w)',
     height: 'var(--card-h)',
-    borderColor: 'color-mix(in srgb, var(--color-battle-cyan) 20%, transparent)',
     background: 'color-mix(in srgb, var(--color-battle-cyan) 2%, transparent)',
-    borderRadius: 'calc(var(--gw) * 0.013)',
   }
 
   return (
     <div
-      className="border border-dashed flex flex-col items-center justify-center"
+      className="clip-sm relative flex flex-col items-center justify-center"
       style={style}
     >
+      <div
+        className="absolute inset-0 clip-sm border border-dashed pointer-events-none"
+        style={{ borderColor: 'color-mix(in srgb, var(--color-battle-cyan) 20%, transparent)' }}
+      />
       <span className="font-mono tracking-wider" style={{ fontSize: 'calc(var(--gw) * 0.025)', color: 'rgba(0,200,255,0.25)' }}>
         {label}
       </span>

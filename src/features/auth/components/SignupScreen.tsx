@@ -10,7 +10,8 @@ export function SignupScreen() {
     <PageTransition>
       <div className="min-h-screen bg-op-bg-dark flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-sm">
-          <div className="bg-op-warning/10 border border-op-warning/30 rounded-lg p-3 mb-6 text-center">
+          <div className="relative bg-op-warning/10 clip-sm p-3 mb-6 text-center">
+            <div className="absolute inset-0 pointer-events-none clip-sm border border-op-warning/30" />
             <p className="text-op-warning text-sm">{t('devModeWarning')}</p>
           </div>
 

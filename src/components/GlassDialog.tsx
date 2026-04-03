@@ -30,34 +30,34 @@ const ACCENT_COLORS = {
 
 // ── Button variant styles ───────────────────────────────
 
-const BTN_STYLES: Record<GlassDialogAction['variant'], { bg: string; border: string; color: string; hoverBg: string; hoverShadow: string }> = {
+const BTN_STYLES: Record<GlassDialogAction['variant'], { bg: string; border: string; color: string; hoverBg: string; hoverBorder: string }> = {
   cancel: {
-    bg: 'rgba(255,255,255,0.05)',
-    border: 'rgba(255,255,255,0.08)',
+    bg: '#12131f',
+    border: '#1e1f35',
     color: '#6a6b80',
-    hoverBg: 'rgba(255,255,255,0.08)',
-    hoverShadow: 'none',
+    hoverBg: '#1a1b2e',
+    hoverBorder: '#3a3d6a',
   },
   confirm: {
-    bg: 'rgba(100,181,246,0.15)',
+    bg: '#101828',
     border: 'rgba(100,181,246,0.25)',
     color: '#64b5f6',
-    hoverBg: 'rgba(100,181,246,0.22)',
-    hoverShadow: '0 0 16px rgba(100,181,246,0.1)',
+    hoverBg: '#162035',
+    hoverBorder: 'rgba(100,181,246,0.5)',
   },
   danger: {
-    bg: 'rgba(239,83,80,0.15)',
+    bg: '#1e0f13',
     border: 'rgba(239,83,80,0.25)',
     color: '#ef5350',
-    hoverBg: 'rgba(239,83,80,0.22)',
-    hoverShadow: '0 0 16px rgba(239,83,80,0.1)',
+    hoverBg: '#2a1218',
+    hoverBorder: 'rgba(239,83,80,0.5)',
   },
   ok: {
-    bg: 'rgba(76,175,80,0.15)',
+    bg: '#0e1a0e',
     border: 'rgba(76,175,80,0.25)',
     color: '#4caf50',
-    hoverBg: 'rgba(76,175,80,0.22)',
-    hoverShadow: '0 0 16px rgba(76,175,80,0.1)',
+    hoverBg: '#122012',
+    hoverBorder: 'rgba(76,175,80,0.5)',
   },
 }
 
@@ -74,12 +74,11 @@ export function GlassDialog({ open, onClose, accent = 'blue', icon, title, child
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ padding: 20 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-5"
           onClick={onClose}
         >
           {/* Backdrop */}
-          <div className="absolute inset-0" style={{ background: 'rgba(0,0,0,0.4)' }} />
+          <div className="absolute inset-0 bg-black/75" />
 
           {/* Dialog */}
           <motion.div
@@ -87,47 +86,33 @@ export function GlassDialog({ open, onClose, accent = 'blue', icon, title, child
             animate={{ scale: 1, y: 0, opacity: 1 }}
             exit={{ scale: 0.95, y: 10, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-            className="relative w-[340px] overflow-hidden"
-            style={{
-              background: 'rgba(28,30,46,0.75)',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              border: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: 16,
-              boxShadow: '0 20px 60px rgba(0,0,0,0.4), 0 0 1px rgba(255,255,255,0.1) inset',
-            }}
+            className="relative w-[340px] overflow-hidden clip-btn bg-op-panel/90 backdrop-blur-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Accent line */}
+            {/* Border overlay */}
+            <div className="absolute inset-0 pointer-events-none clip-btn border-[3px] border-op-label" />
+
+            {/* Accent top edge */}
             <div
-              style={{
-                height: 2,
-                background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)`,
-              }}
+              className="absolute top-0 right-0 h-px pointer-events-none animate-[edge-pulse_2s_ease-in-out_infinite]"
+              style={{ left: 12, background: `linear-gradient(90deg, ${accentColor}, ${accentColor}40, transparent)` }}
             />
 
+            {/* Corner decorations */}
+            <div className="op-corner-tl" style={{ borderColor: `${accentColor}60` }} />
+            <div className="op-corner-br" style={{ borderColor: `${accentColor}30` }} />
+
             {/* Body */}
-            <div style={{ padding: '24px 22px 20px' }}>
-              {icon && (
-                <div style={{ fontSize: 28, marginBottom: 14 }}>{icon}</div>
-              )}
-              <div
-                style={{
-                  fontFamily: "'Noto Sans JP', sans-serif",
-                  fontSize: 16,
-                  fontWeight: 900,
-                  color: '#fff',
-                  marginBottom: children ? 8 : 0,
-                  lineHeight: 1.4,
-                }}
-              >
+            <div className="px-5.5 pt-6 pb-5">
+              {icon && <div className="text-[28px] mb-3.5">{icon}</div>}
+              <div className="text-base font-black text-white leading-snug" style={{ fontFamily: "'Noto Sans JP', sans-serif", marginBottom: children ? 8 : 0 }}>
                 {title}
               </div>
               {children}
             </div>
 
             {/* Actions */}
-            <div style={{ display: 'flex', gap: 8, padding: '0 22px 20px' }}>
+            <div className="flex gap-2 px-5.5 pb-5">
               {actions.map((action) => {
                 const s = BTN_STYLES[action.variant]
                 return (
@@ -135,30 +120,31 @@ export function GlassDialog({ open, onClose, accent = 'blue', icon, title, child
                     key={action.label}
                     whileTap={{ scale: 0.97 }}
                     onClick={action.onClick}
+                    className="relative flex-1 clip-sm text-center text-[13px] font-bold cursor-pointer border-none outline-none transition-[background] duration-150"
                     style={{
-                      flex: 1,
                       padding: '12px 16px',
-                      borderRadius: 10,
                       fontFamily: "'Noto Sans JP', sans-serif",
-                      fontSize: 13,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      textAlign: 'center',
                       background: s.bg,
-                      border: `1px solid ${s.border}`,
                       color: s.color,
-                      transition: 'background 0.2s ease, box-shadow 0.2s ease',
+                      WebkitTapHighlightColor: 'transparent',
                     }}
                     onPointerEnter={(e) => {
                       e.currentTarget.style.background = s.hoverBg
-                      e.currentTarget.style.boxShadow = s.hoverShadow
+                      const border = e.currentTarget.querySelector<HTMLElement>('[data-dlg-border]')
+                      if (border) border.style.borderColor = s.hoverBorder
                     }}
                     onPointerLeave={(e) => {
                       e.currentTarget.style.background = s.bg
-                      e.currentTarget.style.boxShadow = 'none'
+                      const border = e.currentTarget.querySelector<HTMLElement>('[data-dlg-border]')
+                      if (border) border.style.borderColor = s.border
                     }}
                   >
-                    {action.label}
+                    <div
+                      data-dlg-border
+                      className="absolute inset-0 pointer-events-none clip-sm transition-[border-color] duration-150"
+                      style={{ border: `2px solid ${s.border}` }}
+                    />
+                    <span className="relative z-[1]">{action.label}</span>
                   </motion.button>
                 )
               })}
@@ -175,15 +161,7 @@ export function GlassDialog({ open, onClose, accent = 'blue', icon, title, child
 /** Description text block inside GlassDialog. */
 export function GlassDialogText({ children }: { children: ReactNode }) {
   return (
-    <p
-      style={{
-        fontFamily: "'Noto Sans JP', sans-serif",
-        fontSize: 13,
-        lineHeight: 1.8,
-        color: 'rgba(200,200,210,0.8)',
-        marginBottom: 6,
-      }}
-    >
+    <p className="text-[13px] leading-[1.8] text-white/60 mb-1.5" style={{ fontFamily: "'Noto Sans JP', sans-serif" }}>
       {children}
     </p>
   )
@@ -192,33 +170,12 @@ export function GlassDialogText({ children }: { children: ReactNode }) {
 /** Detail row with label-value pairs. */
 export function GlassDialogDetail({ items }: { items: { label: string; value: string; color?: string }[] }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        gap: 16,
-        padding: '10px 14px',
-        background: 'rgba(255,255,255,0.03)',
-        border: '1px solid rgba(255,255,255,0.04)',
-        borderRadius: 8,
-        marginTop: 12,
-      }}
-    >
+    <div className="relative flex gap-4 clip-sm bg-white/3 mt-3" style={{ padding: '10px 14px' }}>
+      <div className="absolute inset-0 pointer-events-none clip-sm border border-white/4" />
       {items.map((item) => (
-        <div
-          key={item.label}
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: 2,
-          }}
-        >
-          <span style={{ fontSize: 8, letterSpacing: 1.5, color: '#6a6b80' }}>
-            {item.label}
-          </span>
-          <span style={{ fontSize: 14, fontWeight: 800, color: item.color ?? '#c8c8d0' }}>
-            {item.value}
-          </span>
+        <div key={item.label} className="flex flex-col items-center gap-0.5">
+          <span className="text-[8px] tracking-wider op-text-muted">{item.label}</span>
+          <span className="text-sm font-extrabold" style={{ color: item.color ?? '#c8c8d0' }}>{item.value}</span>
         </div>
       ))}
     </div>
@@ -242,52 +199,23 @@ export function GlassDialogCardPreview({
   stats?: { label: string; color: string }[]
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 12,
-        padding: '10px 14px',
-        background: 'rgba(255,255,255,0.03)',
-        border: '1px solid rgba(255,255,255,0.04)',
-        borderRadius: 8,
-        marginTop: 12,
-      }}
-    >
+    <div className="relative flex items-center gap-3 clip-sm bg-white/3 mt-3" style={{ padding: '10px 14px' }}>
+      <div className="absolute inset-0 pointer-events-none clip-sm border border-white/4" />
       <div
-        style={{
-          fontSize: 28,
-          width: 44,
-          height: 44,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: 8,
-          flexShrink: 0,
-          background: iconBg,
-          border: `1px solid ${iconBorder}`,
-        }}
+        className="clip-sm shrink-0 flex items-center justify-center text-[28px] w-11 h-11"
+        style={{ background: iconBg, border: `1px solid ${iconBorder}` }}
       >
         {icon}
       </div>
-      <div style={{ flex: 1 }}>
-        <div
-          style={{
-            fontFamily: "'Noto Sans JP', sans-serif",
-            fontSize: 13,
-            fontWeight: 700,
-            color: '#fff',
-          }}
-        >
+      <div className="flex-1">
+        <div className="text-[13px] font-bold text-white" style={{ fontFamily: "'Noto Sans JP', sans-serif" }}>
           {name}
         </div>
-        <div style={{ fontSize: 9, color: '#6a6b80', marginTop: 1 }}>{sub}</div>
+        <div className="text-[9px] op-text-muted mt-px">{sub}</div>
         {stats && stats.length > 0 && (
-          <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+          <div className="flex gap-2 mt-1">
             {stats.map((s) => (
-              <span key={s.label} style={{ fontSize: 9, fontWeight: 700, color: s.color }}>
-                {s.label}
-              </span>
+              <span key={s.label} className="text-[9px] font-bold" style={{ color: s.color }}>{s.label}</span>
             ))}
           </div>
         )}

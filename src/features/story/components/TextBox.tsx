@@ -23,8 +23,7 @@ export function TextBox({
 }: TextBoxProps) {
   return (
     <div
-      className="absolute bottom-0 left-0 right-0 z-30"
-      style={{ height: '30%' }}
+      className="absolute bottom-0 left-0 right-0 z-30 h-[30%]"
       onClick={onTap}
       data-testid="textbox"
     >
@@ -38,7 +37,7 @@ export function TextBox({
           {/* Name plate */}
           {speakerName ? (
             <div
-              className="px-[calc(var(--gw,360px)*0.03)] py-[calc(var(--gw,360px)*0.008)] rounded-md font-bold"
+              className="px-[calc(var(--gw,360px)*0.03)] py-[calc(var(--gw,360px)*0.008)] clip-sm font-bold"
               style={{
                 fontSize: 'calc(var(--gw, 360px) * 0.038)',
                 backgroundColor: (speakerColor ?? '#a3d6ff') + '20',
@@ -102,11 +101,8 @@ export function TextBox({
             initial={{ opacity: 0 }}
             animate={{ opacity: [0.4, 1, 0.4] }}
             transition={{ duration: 2, repeat: Infinity }}
-            className="text-center"
-            style={{
-              fontSize: 'calc(var(--gw, 360px) * 0.025)',
-              color: 'rgba(163, 214, 255, 0.6)',
-            }}
+            className="text-center text-op-primary/60"
+            style={{ fontSize: 'calc(var(--gw, 360px) * 0.025)' }}
             data-testid="tap-indicator"
           >
             ▼
@@ -130,15 +126,20 @@ function ModeButton({
     <button
       type="button"
       onClick={onClick}
-      className={`font-mono font-bold rounded-md transition-colors
+      className={`relative font-mono font-bold clip-sm transition-colors
         px-[calc(var(--gw,360px)*0.02)] py-[calc(var(--gw,360px)*0.006)]
         ${
           isActive
-            ? 'bg-op-primary/30 text-op-primary border border-op-primary/50'
-            : 'bg-op-bg-darker/50 text-op-text/40 border border-op-text/10'
+            ? 'bg-op-primary/30 text-op-primary'
+            : 'bg-op-bg-darker/50 text-op-text/40'
         }`}
       style={{ fontSize: 'calc(var(--gw, 360px) * 0.028)' }}
     >
+      <div
+        className={`absolute inset-0 clip-sm pointer-events-none ${
+          isActive ? 'border border-op-primary/50' : 'border border-op-text/10'
+        }`}
+      />
       {label}
     </button>
   )

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
+import { BackButton } from '@/components/BackButton'
 import { PageTransition, LoadingSpinner } from '@/components'
 import { useScenarioStore } from '@/stores/scenarioStore'
 import type { EpisodeWithStatus } from '@/types/scenario'
@@ -32,10 +33,11 @@ function EpisodeCard({ episode }: { episode: EpisodeWithStatus }) {
         }
       }}
       disabled={!episode.is_unlocked}
-      className={`relative w-full rounded-xl overflow-hidden border border-op-primary/10 text-left ${
+      className={`relative w-full clip-md overflow-hidden text-left ${
         !episode.is_unlocked ? 'opacity-50' : ''
       }`}
     >
+      <div className="absolute inset-0 clip-btn border-[3px] border-[rgba(122,162,247,0.18)] pointer-events-none z-10" />
       <div className={`bg-gradient-to-r ${gradientColor} p-4 min-h-[80px] flex flex-col justify-end`}>
         <h3 className="text-sm font-bold text-white drop-shadow-md">
           {episode.title}
@@ -83,6 +85,9 @@ export function ScenarioListPage() {
   return (
     <PageTransition>
       <div className="min-h-screen bg-op-bg-dark p-4">
+        <div className="mb-1.5">
+          <BackButton />
+        </div>
         <h1 className="text-lg font-bold text-op-text mb-4">{t('title')}</h1>
 
         {isLoading ? (

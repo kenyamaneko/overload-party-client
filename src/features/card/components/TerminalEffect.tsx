@@ -29,22 +29,22 @@ export function TerminalEffect({ effectText }: TerminalEffectProps) {
   }, [displayLen, fullText])
 
   return (
-    <div className="h-full flex flex-col rounded-md overflow-hidden" style={{ background: '#0d1117' }}>
+    <div className="h-full flex flex-col clip-sm overflow-hidden bg-[#0d1117]">
       {/* Title bar */}
-      <div className="flex items-center justify-between shrink-0 px-2" style={{ height: '18px' }}>
+      <div className="flex items-center justify-between shrink-0 px-2 h-[18px]">
         {/* macOS window dots */}
         <div className="flex gap-[5px]">
-          <span className="block rounded-full" style={{ width: 7, height: 7, background: '#ff5f57' }} />
-          <span className="block rounded-full" style={{ width: 7, height: 7, background: '#febc2e' }} />
-          <span className="block rounded-full" style={{ width: 7, height: 7, background: '#28c840' }} />
+          <span className="block size-[7px] rounded-full bg-[#ff5f57]" />
+          <span className="block size-[7px] rounded-full bg-[#febc2e]" />
+          <span className="block size-[7px] rounded-full bg-[#28c840]" />
         </div>
-        <span className="font-mono text-white/25" style={{ fontSize: 9 }}>effect.log</span>
+        <span className="font-mono text-white/25 text-[9px]">effect.log</span>
       </div>
 
       {/* Terminal body */}
       <div className="flex-1 overflow-y-auto px-2 pb-1 terminal-scrollbar">
         {/* Prompt line */}
-        <p className="font-mono text-white/40 whitespace-pre" style={{ fontSize: 10 }}>
+        <p className="font-mono text-[10px] text-white/40 whitespace-pre">
           {PROMPT}
         </p>
 
@@ -53,11 +53,7 @@ export function TerminalEffect({ effectText }: TerminalEffectProps) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.15 }}
-          className="font-mono leading-relaxed whitespace-pre-wrap"
-          style={{
-            fontSize: 10,
-            color: hasEffect ? '#4ade80' : 'rgba(255,255,255,0.25)',
-          }}
+          className={`font-mono text-[10px] leading-relaxed whitespace-pre-wrap ${hasEffect ? 'text-green-400' : 'text-white/25'}`}
         >
           {fullText.slice(0, displayLen)}
           {!doneTyping && (

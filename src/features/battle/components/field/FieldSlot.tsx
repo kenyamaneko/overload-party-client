@@ -36,19 +36,25 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
     return (
       <button
         onClick={() => onSlotClick?.(zone, index)}
-        className={`flex items-center justify-center border transition-all duration-300 ${
+        className={`relative clip-sm flex items-center justify-center transition-all duration-300 ${
           isSelected
-            ? 'border-[rgba(100,180,255,0.8)] bg-[rgba(100,180,255,0.12)] shadow-[0_0_12px_rgba(100,180,255,0.5)] animate-[select-glow_1s_ease-in-out_infinite]'
+            ? 'bg-[rgba(100,180,255,0.12)] shadow-[0_0_12px_rgba(100,180,255,0.5)] animate-[select-glow_1s_ease-in-out_infinite]'
             : highlight
-              ? 'border-dashed border-[rgba(0,200,255,0.6)] bg-[rgba(0,200,255,0.08)] shadow-[0_0_10px_rgba(0,200,255,0.15)] animate-[slot-pulse_1.5s_ease-in-out_infinite]'
-              : 'border-dashed border-[rgba(0,200,255,0.25)] bg-[rgba(0,200,255,0.03)]'
+              ? 'bg-[rgba(0,200,255,0.08)] shadow-[0_0_10px_rgba(0,200,255,0.15)] animate-[slot-pulse_1.5s_ease-in-out_infinite]'
+              : 'bg-[rgba(0,200,255,0.03)]'
         }`}
         style={{
           ...cardSize,
-          borderRadius: 'calc(var(--gw) * 0.013)',
           fontSize: 'calc(var(--gw) * 0.03)',
         }}
       >
+        <div className={`absolute inset-0 clip-sm pointer-events-none transition-all duration-300 ${
+          isSelected
+            ? 'border border-[rgba(100,180,255,0.8)]'
+            : highlight
+              ? 'border border-dashed border-[rgba(0,200,255,0.6)]'
+              : 'border border-dashed border-[rgba(0,200,255,0.25)]'
+        }`} />
         <span className="text-white/20 font-mono">
           {zone[0]?.toUpperCase()}{index + 1}
         </span>
@@ -95,9 +101,8 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
 
     const faceUpContent = (
       <div
-        className="overflow-hidden flex flex-col w-full h-full"
+        className="clip-sm overflow-hidden flex flex-col w-full h-full"
         style={{
-          borderRadius: 'calc(var(--gw) * 0.013)',
           background: neutralTheme.bg,
           border: `1px solid ${borderColor}`,
           backfaceVisibility: flipping ? 'hidden' : undefined,
@@ -296,13 +301,12 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   }
 
   return (
-    <div data-instance-id={res.instanceId} style={{ position: 'relative' }}>
+    <div data-instance-id={res.instanceId} className="relative">
       {/* Main card */}
       <div
-        className="overflow-hidden flex flex-col cursor-pointer active:scale-95 transition-transform relative"
+        className="clip-sm overflow-hidden flex flex-col cursor-pointer active:scale-95 transition-transform relative"
         style={{
           ...cardSize,
-          borderRadius: 'calc(var(--gw) * 0.013)',
           background: theme.bg,
           border: `1px solid ${borderColor}`,
           transform: isOpponent ? 'rotate(180deg)' : undefined,
@@ -324,10 +328,8 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
         {/* Selected attacker glow (blue) */}
         {isSelected && (
           <div
-            className="absolute inset-0 pointer-events-none animate-[select-glow_1s_ease-in-out_infinite]"
+            className="absolute inset-0 clip-sm pointer-events-none animate-[select-glow_1s_ease-in-out_infinite] border-2 border-[rgba(100,180,255,0.8)]"
             style={{
-              borderRadius: 'calc(var(--gw) * 0.013)',
-              border: '2px solid rgba(100, 180, 255, 0.8)',
               boxShadow: '0 0 12px rgba(100, 180, 255, 0.5), inset 0 0 8px rgba(100, 180, 255, 0.2)',
             }}
           />
@@ -336,10 +338,8 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
         {/* Attackable / attachable target glow (red) */}
         {canAttack && !isSelected && (
           <div
-            className="absolute inset-0 pointer-events-none animate-[attack-ready_1.2s_ease-in-out_infinite]"
+            className="absolute inset-0 clip-sm pointer-events-none animate-[attack-ready_1.2s_ease-in-out_infinite] border-2 border-[rgba(255,80,80,0.7)]"
             style={{
-              borderRadius: 'calc(var(--gw) * 0.013)',
-              border: '2px solid rgba(255, 80, 80, 0.7)',
               boxShadow: '0 0 8px rgba(255, 80, 80, 0.4), inset 0 0 8px rgba(255, 80, 80, 0.15)',
             }}
           />
@@ -347,7 +347,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
 
         {/* Opponent overlay tint */}
         {isOpponent && (
-          <div className="absolute inset-0 bg-red-900/10 pointer-events-none" style={{ borderRadius: 'calc(var(--gw) * 0.013)' }} />
+          <div className="absolute inset-0 clip-sm bg-red-900/10 pointer-events-none" />
         )}
       </div>
 

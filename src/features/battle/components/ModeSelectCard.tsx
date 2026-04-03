@@ -15,12 +15,17 @@ export function ModeSelectCard({ mode, title, description, icon, isSelected, onS
     <motion.button
       whileTap={{ scale: 0.97 }}
       onClick={() => onSelect(mode)}
-      className={`w-full text-left rounded-xl p-4 border-2 transition-colors ${
+      className={`group relative w-full text-left p-4 clip-md transition-colors ${
         isSelected
-          ? 'border-op-primary bg-op-primary/10'
-          : 'border-op-primary/10 bg-op-bg-darker hover:border-op-primary/30'
+          ? 'bg-op-primary/10'
+          : 'bg-op-bg-darker'
       }`}
     >
+      <div className={`absolute inset-0 clip-md border-2 pointer-events-none transition-colors ${
+        isSelected
+          ? 'border-op-primary'
+          : 'border-op-primary/10 group-hover:border-op-primary/30'
+      }`} />
       <div className="flex items-center gap-3">
         <span className="text-3xl">{icon}</span>
         <div>

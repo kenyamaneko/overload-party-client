@@ -38,7 +38,7 @@ export function DeckListItem({ deck, onDelete }: DeckListItemProps) {
   return (
     <motion.div
       whileTap={{ scale: 0.98 }}
-      className="bg-op-bg-darker rounded-xl p-4 border border-op-primary/10"
+      className="op-panel p-4"
     >
       <div className="flex items-start justify-between mb-2">
         <button

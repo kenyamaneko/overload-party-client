@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { BackButton } from '@/components/BackButton'
 import { useBattleStore } from '@/stores/battleStore'
 import { Button } from '@/components'
 import { ModeSelectCard } from './ModeSelectCard'
@@ -28,6 +29,9 @@ export function BattleTopPage() {
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
+      <div className="mb-1.5">
+        <BackButton />
+      </div>
       <h1 className="text-lg font-bold text-op-primary pt-2">{t('pageTitle')}</h1>
       <p className="text-sm text-op-text/50">{t('selectMode')}</p>
 

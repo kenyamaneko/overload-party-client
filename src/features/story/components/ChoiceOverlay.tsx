@@ -34,13 +34,14 @@ export function ChoiceOverlay({ choices, onSelect }: ChoiceOverlayProps) {
             transition={{ delay: i * 0.1 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => onSelect(i)}
-            className="w-full bg-op-bg-darker/90 border border-op-primary/40 rounded-lg
+            className="relative w-full bg-op-bg-darker/90 clip-md
               px-[calc(var(--gw,360px)*0.05)] py-[calc(var(--gw,360px)*0.03)]
               text-op-text font-semibold transition-colors
-              hover:border-op-primary/80 hover:bg-op-bg-darker"
+              hover:bg-op-bg-darker"
             style={{ fontSize: 'calc(var(--gw, 360px) * 0.038)' }}
             data-testid={`choice-${i}`}
           >
+            <div className="absolute inset-0 clip-btn border-[3px] border-op-primary/40 pointer-events-none transition-colors group-hover:border-op-primary/80" />
             {choice.text}
           </motion.button>
         ))}

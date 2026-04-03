@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { BackButton } from '@/components/BackButton'
 import { LoadingSpinner } from '@/components'
 import { useCardList } from '../hooks/useCardList'
 import { CardFilterBar } from './CardFilterBar'
@@ -25,6 +26,9 @@ export function CardListPage() {
   return (
     <>
       <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
+        <div style={{ marginBottom: 6 }}>
+          <BackButton />
+        </div>
         <h1 className="text-lg font-bold text-op-primary pt-2">{t('pageTitle')}</h1>
 
         <CardFilterBar

@@ -17,7 +17,7 @@ interface CardFilterBarProps {
   onSearchChange: (v: string) => void
 }
 
-const selectClass = 'bg-op-bg-darker text-op-text text-xs rounded px-2 py-1.5 border border-op-primary/20 focus:border-op-primary/50 outline-none'
+const selectClass = 'bg-op-bg-darker text-op-text text-xs clip-sm px-2 py-1.5 outline-none'
 
 export function CardFilterBar({
   factionFilter,
@@ -40,7 +40,7 @@ export function CardFilterBar({
         placeholder={t('filter.searchPlaceholder')}
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="w-full bg-op-bg-darker text-op-text text-sm rounded-lg px-3 py-2 border border-op-primary/20 focus:border-op-primary/50 outline-none placeholder:text-op-text/30"
+        className="w-full bg-op-bg-darker text-op-text text-sm clip-sm px-3 py-2 outline-none placeholder:text-op-text/30"
       />
 
       {/* Filters row */}

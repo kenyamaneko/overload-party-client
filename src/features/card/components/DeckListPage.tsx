@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { BackButton } from '@/components/BackButton'
 import { useDeckStore } from '@/stores/deckStore'
 import { useCardStore } from '@/stores/cardStore'
 import { Button, LoadingSpinner, Modal } from '@/components'
@@ -37,6 +38,9 @@ export function DeckListPage() {
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
+      <div style={{ marginBottom: 6 }}>
+        <BackButton />
+      </div>
       <div className="flex items-center justify-between pt-2">
         <h1 className="text-lg font-bold text-op-primary">{t('deck.pageTitle')}</h1>
         <Button

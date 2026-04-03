@@ -379,7 +379,7 @@ export function BattleFieldPage() {
   if (!gameState) {
     return (
       <div className="h-full flex items-center justify-center" style={{ background: 'var(--color-battle-bg-loading)' }}>
-        <p style={{ color: 'rgba(0,200,255,0.4)', fontFamily: 'monospace', letterSpacing: '2px', fontSize: 'calc(var(--gw) * 0.035)' }}>
+        <p className="font-mono tracking-widest text-[rgba(0,200,255,0.4)]" style={{ fontSize: 'calc(var(--gw) * 0.035)' }}>
           {t('field.loading')}
         </p>
       </div>
@@ -503,16 +503,15 @@ export function BattleFieldPage() {
                 <>
                   <button
                     onClick={endPhase}
-                    className="flex items-center active:scale-95 transition-transform"
+                    className="relative clip-xs flex items-center active:scale-95 transition-transform"
                     style={{
                       gap: 'calc(var(--gw) * 0.012)',
                       padding: 'calc(var(--gw) * 0.01) calc(var(--gw) * 0.025)',
                       background: 'var(--color-battle-button-bg)',
-                      border: '1px solid rgba(239,83,80,0.35)',
-                      borderRadius: 'calc(var(--gw) * 0.012)',
                       fontSize: 'calc(var(--gw) * 0.025)',
                     }}
                   >
+                    <div className="absolute inset-0 clip-xs border border-[rgba(239,83,80,0.35)] pointer-events-none" />
                     <span>⚔️</span>
                     <span style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 700, color: '#ef5350' }}>
                       {t('field.toBattle')}
@@ -520,16 +519,15 @@ export function BattleFieldPage() {
                   </button>
                   <button
                     onClick={handleEndTurn}
-                    className="flex items-center active:scale-95 transition-transform"
+                    className="relative clip-xs flex items-center active:scale-95 transition-transform"
                     style={{
                       gap: 'calc(var(--gw) * 0.012)',
                       padding: 'calc(var(--gw) * 0.01) calc(var(--gw) * 0.025)',
                       background: 'var(--color-battle-button-bg)',
-                      border: '1px solid rgba(100,181,246,0.25)',
-                      borderRadius: 'calc(var(--gw) * 0.012)',
                       fontSize: 'calc(var(--gw) * 0.025)',
                     }}
                   >
+                    <div className="absolute inset-0 clip-xs border border-[rgba(100,181,246,0.25)] pointer-events-none" />
                     <span>⏭</span>
                     <span style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 700, color: 'var(--color-op-accent)' }}>
                       {t('field.endTurn')}
@@ -540,16 +538,14 @@ export function BattleFieldPage() {
               {(currentPhase === 'battle' || currentPhase === 'draw' || currentPhase === 'end') && (
                 <button
                   onClick={endPhase}
-                  className="flex items-center active:scale-95 transition-transform"
+                  className="relative clip-xs flex items-center active:scale-95 transition-transform bg-[#222432]"
                   style={{
                     gap: 'calc(var(--gw) * 0.012)',
                     padding: 'calc(var(--gw) * 0.01) calc(var(--gw) * 0.025)',
-                    background: '#222432',
-                    border: '1px solid rgba(100,181,246,0.25)',
-                    borderRadius: 'calc(var(--gw) * 0.012)',
                     fontSize: 'calc(var(--gw) * 0.025)',
                   }}
                 >
+                  <div className="absolute inset-0 clip-xs border border-[rgba(100,181,246,0.25)] pointer-events-none" />
                   <span>⏭</span>
                   <span style={{ fontFamily: "'Noto Sans JP', sans-serif", fontWeight: 700, color: 'var(--color-op-accent)' }}>
                     {currentPhase === 'battle' ? t('field.endTurn') : t('field.endPhase')}
@@ -746,18 +742,14 @@ export function BattleFieldPage() {
         >
           <button
             onClick={() => { setShowBattleMenu(false); setShowSurrenderDialog(true) }}
-            className="w-full flex items-center justify-center active:scale-95 transition-transform"
+            className="relative clip-sm w-full flex items-center justify-center active:scale-95 transition-transform bg-[rgba(239,83,80,0.12)] font-bold text-[#ef5350]"
             style={{
               padding: 'calc(var(--gw) * 0.02) calc(var(--gw) * 0.04)',
-              background: 'rgba(239,83,80,0.12)',
-              border: '1px solid rgba(239,83,80,0.3)',
-              borderRadius: 'calc(var(--gw) * 0.015)',
               fontSize: 'calc(var(--gw) * 0.03)',
-              fontWeight: 700,
-              color: '#ef5350',
               fontFamily: "'Noto Sans JP', sans-serif",
             }}
           >
+            <div className="absolute inset-0 clip-sm border border-[rgba(239,83,80,0.3)] pointer-events-none" />
             {t('field.surrender')}
           </button>
         </GlassDialog>

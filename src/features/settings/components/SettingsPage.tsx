@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { BackButton } from '@/components/BackButton'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useAppStore } from '@/stores/appStore'
 import { devLogout } from '@/lib/auth'
@@ -25,6 +26,9 @@ export function SettingsPage() {
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
+      <div style={{ marginBottom: 6 }}>
+        <BackButton />
+      </div>
       <h1 className="text-lg font-bold text-op-primary pt-2">{t('pageTitle')}</h1>
 
       {/* Audio */}
@@ -77,7 +81,7 @@ export function SettingsPage() {
             <button
               key={lang}
               onClick={() => setLanguage(lang)}
-              className={`px-4 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
+              className={`px-4 py-1.5 clip-sm text-sm font-semibold transition-colors ${
                 language === lang
                   ? 'bg-op-accent text-white'
                   : 'bg-op-bg-dark text-op-text/50 hover:text-op-text'

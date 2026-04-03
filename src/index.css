@@ -2,8 +2,8 @@
 
 @theme {
   --color-op-primary: #a3d6ff;
-  --color-op-bg-dark: #1a1b26;
-  --color-op-bg-darker: #16161e;
+  --color-op-bg-dark: #13152a;
+  --color-op-bg-darker: #1a1c30;
   --color-op-text: #a9b1d6;
   --color-op-accent: #7aa2f7;
   --color-op-purple: #b388ff;
@@ -16,6 +16,12 @@
   --color-faction-tenki: #38bdf8;
   --color-faction-sugar: #a78bfa;
   --color-faction-tuners: #f472b6;
+
+  /* UI surface colors (clip-path design system) */
+  --color-op-surface: #13152a;
+  --color-op-panel: #1a1c30;
+  --color-op-border: #252742;
+  --color-op-label: #2e3260;
 
   /* バトルフィールド専用カラー */
   --color-battle-bg: #1a1c28;
@@ -315,4 +321,355 @@ body {
   28% { opacity: 1; transform: translateX(-50%) translateY(0); }
   78% { opacity: 1; }
   100% { opacity: 0; }
+}
+
+/* ===== Home Screen Animations ===== */
+
+@keyframes scanline {
+  0% { top: -2px; }
+  100% { top: 100%; }
+}
+
+@keyframes edge-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes char-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes btn-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* ===== Clip-path design system ===== */
+
+.clip-xs { clip-path: polygon(4px 0%, 100% 0%, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0% 100%, 0% 4px); }
+.clip-sm { clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px); }
+.clip-md { clip-path: polygon(10px 0%, 100% 0%, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0% 100%, 0% 10px); }
+.clip-lg { clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px); }
+.clip-btn { clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px); }
+
+/* Panel — glassmorphism with clip-path */
+.op-panel {
+  position: relative;
+  background: rgba(12, 14, 28, 0.5);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);
+}
+.op-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+  border: 3px solid rgba(122, 162, 247, 0.18);
+  pointer-events: none;
+}
+
+/* ===== Abstract background ===== */
+.op-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #06080f;
+}
+.op-bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  mix-blend-mode: screen;
+}
+.op-bg-noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.05;
+  pointer-events: none;
+}
+.op-bg-grid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.03;
+  pointer-events: none;
+}
+.op-bg-vignette-top {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 100px;
+  background: linear-gradient(to bottom, rgba(2,3,10,0.45), transparent);
+  pointer-events: none;
+}
+.op-bg-vignette-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 320px;
+  background: linear-gradient(to top, rgba(2,3,10,0.82), rgba(2,3,10,0.3), transparent);
+  pointer-events: none;
+}
+
+/* Corner decorations */
+.op-corner-tl {
+  position: absolute; top: 0; left: 0;
+  width: 12px; height: 12px;
+  border-top: 3px solid; border-left: 3px solid;
+  pointer-events: none;
+}
+.op-corner-br {
+  position: absolute; bottom: 0; right: 0;
+  width: 12px; height: 12px;
+  border-bottom: 3px solid; border-right: 3px solid;
+  pointer-events: none;
+}
+
+/* Section label */
+.op-sec-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: var(--color-op-label);
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.op-sec-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(122,162,247,0.25), transparent);
+}
+
+/* Muted text variants */
+.op-text-muted { color: #5a6090; }
+.op-text-dim   { color: var(--color-op-label); }
+.op-text-warm  { color: #8a7530; }
+
+/* Back button */
+.op-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #5a6090;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px 0;
+  font-family: 'JetBrains Mono', monospace;
+  outline: none;
+  transition: color 0.15s;
+}
+.op-back-btn:hover { color: #8a90c0; }
+
+/* Icon button (header) */
+.op-icon-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
+  background: rgba(12, 14, 28, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: none;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.op-icon-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+  border: 2px solid rgba(122, 162, 247, 0.22);
+  pointer-events: none;
+  transition: border-color 0.15s;
+}
+.op-icon-btn:hover { background: rgba(20, 22, 46, 0.8); }
+.op-icon-btn:hover::before { border-color: rgba(122, 162, 247, 0.4); }
+.op-icon-btn:active { transform: scale(0.92); }
+
+/* Close button (overlay panels) */
+.op-close-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  clip-path: polygon(5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%, 0% 5px);
+  background: rgba(12, 14, 28, 0.5);
+  border: none;
+  cursor: pointer;
+  outline: none;
+  color: #4a5280;
+  font-size: 14px;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.op-close-btn:hover { background: rgba(22, 24, 50, 0.85); }
+
+/* News item card */
+.op-news-item {
+  position: relative;
+  cursor: pointer;
+  background: rgba(8, 10, 22, 0.5);
+  clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
+  padding: 12px 14px;
+  transition: background 0.15s;
+}
+.op-news-item:hover { background: rgba(16, 18, 38, 0.7); }
+
+/* Filter tabs (shop categories, etc.) */
+.op-filter-tab {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px);
+  background: rgba(12, 14, 28, 0.5);
+  border: none;
+  cursor: pointer;
+  outline: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--color-op-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding: 10px 4px;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+.op-filter-tab-border {
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+  border: 2px solid rgba(122, 162, 247, 0.08);
+  pointer-events: none;
+  transition: border-color 0.15s;
+}
+.op-filter-tab-edge {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(163, 214, 255, 0.7), rgba(163, 214, 255, 0.2), transparent);
+  pointer-events: none;
+  animation: edge-pulse 2s ease-in-out infinite;
+}
+.op-filter-tab:hover:not(.is-active) { color: #4a5280; }
+.op-filter-tab:active { transform: scale(0.97); }
+.op-filter-tab.is-active {
+  background: rgba(16, 24, 40, 0.7);
+  color: #a3d6ff;
+}
+.op-filter-tab.is-active .op-filter-tab-border {
+  border-color: rgba(163, 214, 255, 0.3);
+}
+
+/* ===== Home button styles ===== */
+
+/* Battle CTA */
+.op-battle-btn {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);
+  background: rgba(21, 15, 30, 0.5);
+  border: none;
+  padding: 14px 8px;
+  cursor: pointer;
+  overflow: hidden;
+  outline: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  color: #b388ff;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s;
+}
+.op-battle-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(179, 136, 255, 0.7), rgba(179, 136, 255, 0.2), transparent);
+  pointer-events: none;
+  animation: edge-pulse 2s ease-in-out infinite;
+}
+.op-battle-btn:hover { background: rgba(28, 20, 40, 0.9); }
+.op-battle-btn-border {
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+  border: 3px solid rgba(179, 136, 255, 0.3);
+  pointer-events: none;
+  transition: border-color 0.15s;
+}
+
+/* Sub nav buttons (STORY / DECK / SHOP) */
+.op-sub-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);
+  background: rgba(12, 14, 28, 0.5);
+  border: none;
+  padding: 14px 8px;
+  cursor: pointer;
+  overflow: hidden;
+  outline: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: rgba(122, 162, 247, 0.56);
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s, color 0.12s;
+}
+.op-sub-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(122, 162, 247, 0.5), rgba(122, 162, 247, 0.15), transparent);
+  pointer-events: none;
+  animation: edge-pulse 2s ease-in-out infinite;
+}
+.op-sub-btn.is-hover,
+.op-sub-btn:hover { background: rgba(22, 24, 50, 0.8); color: #a3d6ff; }
+.op-sub-btn-border {
+  position: absolute;
+  inset: 0;
+  clip-path: inherit;
+  border: 3px solid rgba(122, 162, 247, 0.12);
+  pointer-events: none;
+  transition: border-color 0.15s;
 }

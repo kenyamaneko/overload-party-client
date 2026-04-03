@@ -88,25 +88,21 @@ function AppContent() {
             redirects to "/" which shows the onboarding flow. */}
         {isAuthenticated ? (
           <>
-            {/* Main app with tab bar */}
+            {/* Main app routes */}
             <Route element={<AppShell />}>
               <Route path="/home" element={<HomePage />} />
+              <Route path="/decks" element={<DeckListPage />} />
+              <Route path="/decks/:id/edit" element={<DeckEditPage />} />
               <Route path="/cards" element={<CardListPage />}>
                 <Route path=":cardId" element={<CardDetailPage />} />
               </Route>
-              <Route path="/decks" element={<DeckListPage />} />
-              <Route path="/decks/:id/edit" element={<DeckEditPage />} />
               <Route path="/battle" element={<BattleTopPage />} />
+              <Route path="/battle/deck-select" element={<DeckSelectPage />} />
+              <Route path="/battle/npc-faction" element={<NpcFactionSelectPage />} />
               <Route path="/scenarios" element={<ScenarioListPage />} />
               <Route path="/shop" element={<ShopPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/rules" element={<RulebookPage />} />
-            </Route>
-
-            {/* Battle flow routes with tab bar */}
-            <Route element={<AppShell />}>
-              <Route path="/battle/deck-select" element={<DeckSelectPage />} />
-              <Route path="/battle/npc-faction" element={<NpcFactionSelectPage />} />
             </Route>
 
             {/* Fullscreen routes (no tab bar) */}

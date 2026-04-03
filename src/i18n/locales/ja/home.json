@@ -2,6 +2,7 @@
   "announcements": "お知らせ",
   "dailyBattle": {
     "title": "今日のバトル",
+    "label": "今日のバトル回数",
     "premium": "PREMIUM",
     "unlimited": "無制限",
     "noBattlesRemaining": "今日のバトル回数を使い切りました",
@@ -22,6 +23,10 @@
     "event": "EVENT",
     "maintenance": "MAINT"
   },
+  "battleButton": "バトル",
+  "storyButton": "ストーリー",
+  "deckButton": "デッキ",
+  "shopButton": "ショップ",
   "cloudNews": {
     "title": "クラウドニュース",
     "viewAll": "すべて見る →"
