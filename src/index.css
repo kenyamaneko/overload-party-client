@@ -433,7 +433,7 @@ body {
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 3px;
-  color: var(--color-op-label);
+  color: rgba(200, 210, 240, 0.7);
   text-transform: uppercase;
   display: flex;
   align-items: center;
@@ -672,4 +672,200 @@ body {
   border: 3px solid rgba(122, 162, 247, 0.12);
   pointer-events: none;
   transition: border-color 0.15s;
+}
+
+/* ===== Battle screen styles ===== */
+
+/* Battle page content area */
+.op-battle-content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 16px 20px;
+}
+
+/* Page header (back / title / spacer) */
+.op-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.op-page-title {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: #fff;
+  text-transform: uppercase;
+}
+.op-header-spacer    { width: 48px; }
+.op-header-spacer-lg { width: 56px; }
+
+/*
+ * op-panel を共通ベースとして使い、各要素は override のみ記述。
+ * border は op-panel::before (3px) が提供する。
+ */
+
+/* PvP CTA — op-panel ベース, clip-lg */
+.op-pvp-cta {
+  clip-path: polygon(14px 0%,100% 0%,100% calc(100% - 14px),calc(100% - 14px) 100%,0% 100%,0% 14px);
+  background: rgba(28, 8, 16, 0.82);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px 24px;
+  border: none;
+  cursor: pointer;
+  outline: none;
+  overflow: hidden;
+  margin-bottom: 8px;
+  transition: background 0.12s;
+  -webkit-tap-highlight-color: transparent;
+  text-align: left;
+}
+.op-pvp-cta::before  { border-color: rgba(247, 118, 142, 0.3); }
+.op-pvp-cta::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 14px; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(247,118,142,0.65), rgba(247,118,142,0.2), transparent);
+  pointer-events: none;
+  animation: edge-pulse 2s ease-in-out infinite;
+}
+.op-pvp-cta:hover { background: rgba(38, 10, 20, 0.9); }
+.op-pvp-cta:hover::before { border-color: rgba(247, 118, 142, 0.5); }
+.op-pvp-sub {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-top: 6px;
+  color: rgba(247, 118, 142, 0.35);
+}
+
+/* Sub mode buttons (NPC / 観戦) — op-panel ベース, clip-sm */
+.op-sub-mode-btn {
+  clip-path: polygon(6px 0%,100% 0%,100% calc(100% - 6px),calc(100% - 6px) 100%,0% 100%,0% 6px);
+  flex: 1;
+  background: rgba(18, 22, 44, 0.75);
+  border: none;
+  cursor: pointer;
+  outline: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #8a94c0;
+  padding: 14px 8px;
+  text-align: center;
+  text-transform: uppercase;
+  transition: background 0.12s, color 0.12s;
+  -webkit-tap-highlight-color: transparent;
+}
+.op-sub-mode-btn:hover { background: rgba(26, 30, 60, 0.85); color: #a3aed0; }
+.op-sub-mode-btn:active { transform: scale(0.97); }
+
+/* Selectable item — op-panel ベース, shared between deck & opponent */
+.op-select-item {
+  width: 100%;
+  border: none;
+  padding: 11px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  text-align: left;
+  outline: none;
+  transition: background 0.15s, box-shadow 0.25s;
+  -webkit-tap-highlight-color: transparent;
+}
+.op-select-item:hover { background: rgba(20, 24, 50, 0.85); }
+.op-select-item.is-selected {
+  background: rgba(22, 28, 60, 0.9);
+  box-shadow:
+    inset 0 0 18px rgba(163, 214, 255, 0.08),
+    0 0 12px rgba(163, 214, 255, 0.12);
+  animation: select-pulse 2s ease-in-out infinite;
+}
+.op-select-item.is-selected::before {
+  border-color: rgba(163, 214, 255, 0.45);
+  animation: edge-pulse 2s ease-in-out infinite;
+}
+
+@keyframes select-pulse {
+  0%, 100% { box-shadow: inset 0 0 18px rgba(163,214,255,0.08), 0 0 12px rgba(163,214,255,0.12); }
+  50%      { box-shadow: inset 0 0 24px rgba(163,214,255,0.14), 0 0 20px rgba(163,214,255,0.18); }
+}
+
+/* Shared text / badge styles */
+.op-opponent-name,
+.op-deck-name {
+  font-family: 'Noto Sans JP', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #c0c8e8;
+}
+.op-deck-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 2px;
+}
+.op-deck-meta {
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: var(--color-op-label);
+}
+.op-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 3px 7px;
+  flex-shrink: 0;
+  margin-left: 8px;
+  border: 1px solid;
+}
+
+/* Divider (OR separator) */
+.op-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0;
+}
+.op-divider-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(122, 162, 247, 0.08);
+}
+.op-divider-text {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--color-op-label);
+}
+
+/* Faction header (opponent list) */
+.op-faction-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.op-faction-bar {
+  width: 3px;
+  height: 10px;
+  border-radius: 1px;
+  flex-shrink: 0;
+}
+.op-faction-line {
+  flex: 1;
+  height: 1px;
+  opacity: 0.15;
 }

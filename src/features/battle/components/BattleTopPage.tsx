@@ -1,62 +1,56 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { BackButton } from '@/components/BackButton'
 import { useBattleStore } from '@/stores/battleStore'
-import { Button } from '@/components'
-import { ModeSelectCard } from './ModeSelectCard'
-import type { BattleMode } from '@/stores/battleStore'
-
-const modes = [
-  { mode: 'pvp' as BattleMode, key: 'pvp', icon: '⚔' },
-  { mode: 'npc' as BattleMode, key: 'npc', icon: '🤖' },
-  { mode: 'spectate' as BattleMode, key: 'spectate', icon: '👁' },
-] as const
 
 export function BattleTopPage() {
   const { t } = useTranslation('battle')
   const navigate = useNavigate()
-  const selectedMode = useBattleStore((s) => s.selectedMode)
   const setSelectedMode = useBattleStore((s) => s.setSelectedMode)
 
-  function handleNext() {
-    if (!selectedMode) return
-    if (selectedMode === 'spectate') {
-      navigate('/spectate')
-      return
-    }
+  function handleNpc() {
+    setSelectedMode('npc')
     navigate('/battle/deck-select')
   }
 
   return (
-    <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
-      <div className="mb-1.5">
-        <BackButton />
-      </div>
-      <h1 className="text-lg font-bold text-op-primary pt-2">{t('pageTitle')}</h1>
-      <p className="text-sm text-op-text/50">{t('selectMode')}</p>
-
-      <div className="space-y-3">
-        {modes.map((m) => (
-          <ModeSelectCard
-            key={m.mode}
-            mode={m.mode}
-            title={t(`modes.${m.key}.title`)}
-            description={t(`modes.${m.key}.description`)}
-            icon={m.icon}
-            isSelected={selectedMode === m.mode}
-            onSelect={setSelectedMode}
-          />
-        ))}
+    <div className="op-battle-content">
+      {/* Header */}
+      <div className="op-page-header">
+        <button className="op-back-btn" onClick={() => navigate('/home')}>
+          <svg width="6" height="8" viewBox="0 0 6 8" fill="none">
+            <path d="M5 1L1 4L5 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          HOME
+        </button>
+        <span className="op-page-title">BATTLE</span>
+        <div className="op-header-spacer" />
       </div>
 
-      <div className="pt-4">
-        <Button
-          className="w-full"
-          disabled={!selectedMode}
-          onClick={handleNext}
-        >
-          {selectedMode === 'spectate' ? t('watchMatch') : t('selectDeck')}
-        </Button>
+      {/* PvP CTA */}
+      <button className="op-panel op-pvp-cta" onClick={() => alert('PvP: 未実装')}>
+        <span className="text-4xl font-extrabold tracking-[5px] leading-none text-op-error select-none">
+          PvP
+        </span>
+        <span className="op-pvp-sub">
+          {t('modes.pvp.description')}
+        </span>
+      </button>
+
+      {/* Divider */}
+      <div className="op-divider">
+        <div className="op-divider-line" />
+        <span className="op-divider-text">OR</span>
+        <div className="op-divider-line" />
+      </div>
+
+      {/* Sub modes */}
+      <div className="flex gap-1.5">
+        <button className="op-panel op-sub-mode-btn" onClick={handleNpc}>
+          NPC
+        </button>
+        <button className="op-panel op-sub-mode-btn" onClick={() => navigate('/spectate')}>
+          {t('modes.spectate.title')}
+        </button>
       </div>
     </div>
   )

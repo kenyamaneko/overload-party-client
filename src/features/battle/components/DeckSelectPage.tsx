@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { motion } from 'framer-motion'
 import { Button } from '@/components'
+import { SectionLabel } from '@/components/SectionLabel'
 import { ConnectingDialog } from '@/components/ConnectingDialog'
 import { useDeckSelect } from '../hooks/useDeckSelect'
 
@@ -11,66 +11,67 @@ export function DeckSelectPage() {
   const { selectedMode, selectedDeckId, setSelectedDeckId, decks, handleStart, isConnecting, cancelConnect } = useDeckSelect()
 
   return (
-    <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
-      <div className="flex items-center gap-3 pt-2">
-        <button
-          onClick={() => navigate('/battle')}
-          className="text-op-text/50 text-sm hover:text-op-text transition-colors"
-        >
-          &larr;
+    <div className="op-battle-content">
+      {/* Header */}
+      <div className="op-page-header" style={{ marginBottom: 12 }}>
+        <button className="op-back-btn" onClick={() => navigate('/battle')}>
+          <svg width="6" height="8" viewBox="0 0 6 8" fill="none">
+            <path d="M5 1L1 4L5 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          BATTLE
         </button>
-        <h1 className="text-lg font-bold text-op-primary">{t('deckSelect.pageTitle')}</h1>
-        <span className="text-xs text-op-text/40 ml-auto capitalize">{selectedMode}</span>
+        <span className="op-page-title">DECK</span>
+        <div className="op-header-spacer-lg" />
       </div>
 
+      <SectionLabel>デッキを選択</SectionLabel>
+
+      {/* Deck list */}
       {decks.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-op-text/50 mb-4">{t('deckSelect.noValidDecks')}</p>
-          <Button variant="secondary" onClick={() => navigate('/decks')}>
-            {t('deckSelect.buildDeck')}
-          </Button>
+        <div className="flex-1 flex items-center justify-center">
+          <div className="text-center">
+            <p className="text-op-text/50 text-sm mb-4">{t('deckSelect.noValidDecks')}</p>
+            <Button variant="default" onClick={() => navigate('/decks')}>
+              {t('deckSelect.buildDeck')}
+            </Button>
+          </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          {decks.map((deck) => (
-            <motion.button
-              key={deck.deck_id}
-              whileTap={deck.is_valid ? { scale: 0.98 } : undefined}
-              onClick={() => deck.is_valid && setSelectedDeckId(deck.deck_id)}
-              disabled={!deck.is_valid}
-              className={`group relative w-full text-left p-4 clip-md transition-colors ${
-                !deck.is_valid
-                  ? 'bg-op-bg-darker opacity-40 cursor-not-allowed'
-                  : selectedDeckId === deck.deck_id
-                    ? 'bg-op-primary/10'
-                    : 'bg-op-bg-darker'
-              }`}
-            >
-              <div className={`absolute inset-0 clip-md border-2 pointer-events-none transition-colors ${
-                !deck.is_valid
-                  ? 'border-op-text/10'
-                  : selectedDeckId === deck.deck_id
-                    ? 'border-op-primary'
-                    : 'border-op-primary/10 group-hover:border-op-primary/30'
-              }`} />
-              <h3 className={`text-sm font-semibold ${deck.is_valid ? 'text-op-text' : 'text-op-text/50'}`}>{deck.deck_name}</h3>
-              {!deck.is_valid && (
-                <p className="text-xs text-op-error/60 mt-1">{t('deckSelect.invalidDeck')}</p>
-              )}
-            </motion.button>
-          ))}
+        <div className="flex-1 flex flex-col gap-1.5 overflow-y-auto mb-3">
+          {decks.map((deck) => {
+            const isSelected = selectedDeckId === deck.deck_id
+            return (
+              <button
+                key={deck.deck_id}
+                onClick={() => deck.is_valid && setSelectedDeckId(deck.deck_id)}
+                disabled={!deck.is_valid}
+                className={`op-panel op-select-item ${isSelected ? 'is-selected' : ''} ${!deck.is_valid ? 'opacity-40 cursor-not-allowed' : ''}`}
+              >
+                <div className="min-w-0">
+                  <div className="op-deck-name">{deck.deck_name}</div>
+                  <div className="op-deck-meta">
+                    {deck.card_entries?.reduce((sum, e) => sum + e.count, 0) ?? '—'}枚
+                  </div>
+                </div>
+                {!deck.is_valid && (
+                  <span className="text-[9px] text-op-error/60 shrink-0 ml-2">{t('deckSelect.invalidDeck')}</span>
+                )}
+              </button>
+            )
+          })}
         </div>
       )}
 
-      <div className="pt-4">
-        <Button
-          className="w-full"
-          disabled={!selectedDeckId || isConnecting}
-          onClick={handleStart}
-        >
-          {selectedMode === 'npc' ? t('deckSelect.selectNpcFaction') : t('deckSelect.startBattle')}
-        </Button>
-      </div>
+      {/* Confirm */}
+      <Button
+        variant="purple"
+        size="lg"
+        wide
+        disabled={!selectedDeckId || isConnecting}
+        onClick={handleStart}
+      >
+        {selectedMode === 'npc' ? '確定して進む' : t('deckSelect.startBattle')}
+      </Button>
 
       <ConnectingDialog open={isConnecting} onCancel={cancelConnect} />
     </div>

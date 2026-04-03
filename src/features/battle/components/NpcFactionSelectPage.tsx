@@ -1,58 +1,94 @@
 import { useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
 import { useBattleStore } from '@/stores/battleStore'
-import { SELECTABLE_FACTION_LIST } from '@/lib/factions'
-import { FactionCard } from '@/features/navigation/components/FactionCard'
 import { Button } from '@/components'
+import { SectionLabel } from '@/components/SectionLabel'
 import { ConnectingDialog } from '@/components/ConnectingDialog'
 import { useNpcBattleStart } from '../hooks/useNpcBattleStart'
+import type { FactionId } from '@kenyamaneko/overload-party-gamedata/constants'
+
+/** Faction display for battle screens — accent colors differ from global theme */
+const BATTLE_FACTIONS: { id: FactionId; name: string; color: string; npcs: { id: string; name: string; difficulty: string }[] }[] = [
+  { id: 'SHE',    name: 'SHE',        color: '#ff9100', npcs: [{ id: 'she-easy', name: '研修中配達員', difficulty: 'EASY' }] },
+  { id: 'Tenki',  name: '天気使い',    color: '#22d3ee', npcs: [{ id: 'tenki-easy', name: '見習い天候士', difficulty: 'EASY' }] },
+  { id: 'Sugar',  name: 'しゅがーらぼ', color: '#4ade80', npcs: [{ id: 'sugar-easy', name: '新任研究員', difficulty: 'EASY' }] },
+  { id: 'Tuners', name: '調律部',      color: '#e07088', npcs: [{ id: 'tuners-easy', name: '駆け出しチューナー', difficulty: 'EASY' }] },
+]
 
 export function NpcFactionSelectPage() {
-  const { t } = useTranslation('battle')
   const navigate = useNavigate()
   const selectedNpcFaction = useBattleStore((s) => s.selectedNpcFaction)
   const setSelectedNpcFaction = useBattleStore((s) => s.setSelectedNpcFaction)
   const { isStarting, start, cancel } = useNpcBattleStart()
 
+  function selectOpponent(factionId: FactionId) {
+    setSelectedNpcFaction(factionId)
+  }
+
   return (
-    <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
-      <div className="flex items-center gap-3 pt-2">
-        <button
-          onClick={() => navigate('/battle/deck-select')}
-          className="text-op-text/50 text-sm hover:text-op-text transition-colors"
-        >
-          &larr;
+    <div className="op-battle-content">
+      {/* Header */}
+      <div className="op-page-header" style={{ marginBottom: 12 }}>
+        <button className="op-back-btn" onClick={() => navigate('/battle/deck-select')}>
+          <svg width="6" height="8" viewBox="0 0 6 8" fill="none">
+            <path d="M5 1L1 4L5 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          DECK
         </button>
-        <h1 className="text-lg font-bold text-op-primary">{t('npcFactionSelect.pageTitle')}</h1>
-        <span className="text-xs text-op-text/40 ml-auto">NPC</span>
+        <span className="op-page-title">OPPONENT</span>
+        <div className="op-header-spacer-lg" />
       </div>
 
-      <p className="text-sm text-op-text/50">{t('npcFactionSelect.instruction')}</p>
+      <SectionLabel>対戦相手を選択</SectionLabel>
 
-      <div className="grid grid-cols-2 gap-3">
-        {SELECTABLE_FACTION_LIST.map((f) => (
-          <FactionCard
-            key={f.id}
-            id={f.id}
-            name={f.name}
-            description={t('navigation:factionSelect.factionDescription.' + f.id)}
-            color={f.color}
-            isSelected={selectedNpcFaction === f.id}
-            onClick={() => setSelectedNpcFaction(f.id)}
-          />
+      {/* Opponent list */}
+      <div className="flex-1 flex flex-col gap-2.5 overflow-y-auto mb-3">
+        {BATTLE_FACTIONS.map((faction) => (
+          <div key={faction.id}>
+            {/* Faction header */}
+            <div className="op-faction-header" style={{ color: faction.color }}>
+              <div className="op-faction-bar" style={{ background: faction.color }} />
+              {faction.name}
+              <div className="op-faction-line" style={{ background: faction.color }} />
+            </div>
+
+            {/* NPC buttons */}
+            {faction.npcs.map((npc) => {
+              const isSelected = selectedNpcFaction === faction.id
+              return (
+                <button
+                  key={npc.id}
+                  onClick={() => selectOpponent(faction.id)}
+                  className={`op-panel op-select-item ${isSelected ? 'is-selected' : ''}`}
+                >
+                  <span className="op-opponent-name">{npc.name}</span>
+                  <span
+                    className="op-badge clip-xs"
+                    style={{
+                      background: `color-mix(in srgb, ${faction.color} 12%, transparent)`,
+                      color: faction.color,
+                      borderColor: `color-mix(in srgb, ${faction.color} 28%, transparent)`,
+                    }}
+                  >
+                    {npc.difficulty}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
         ))}
       </div>
 
-      <div className="pt-4">
-        <Button
-          className="w-full"
-          disabled={!selectedNpcFaction || isStarting}
-          isLoading={isStarting}
-          onClick={start}
-        >
-          {t('npcFactionSelect.startBattle')}
-        </Button>
-      </div>
+      {/* Confirm */}
+      <Button
+        variant="primary"
+        size="lg"
+        wide
+        disabled={!selectedNpcFaction || isStarting}
+        isLoading={isStarting}
+        onClick={start}
+      >
+        バトル開始
+      </Button>
 
       <ConnectingDialog open={isStarting} onCancel={cancel} />
     </div>

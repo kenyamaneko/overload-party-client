@@ -136,7 +136,7 @@ export function Button({
       <div
         ref={borderRef}
         className="absolute inset-0 pointer-events-none"
-        style={{ clipPath, border: `1px solid ${v.border}`, transition: 'border-color 0.15s' }}
+        style={{ clipPath, border: `3px solid ${v.border}`, transition: 'border-color 0.15s' }}
       />
       {/* Flash/ripple layer */}
       <div
