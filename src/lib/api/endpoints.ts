@@ -40,6 +40,9 @@ export const api = {
   updateDeck: (id: number, req: DeckUpdateRequest) => apiPut<Deck>(`/api/v1/player/decks/${id}`, req),
   deleteDeck: (id: number) => apiDelete<void>(`/api/v1/player/decks/${id}`),
 
+  // Shop
+  getShopProducts: () => apiGet<{ products: import('@/types/shop').ShopProduct[] }>('/api/v1/shop/products'),
+
   // Spectate
   getSpectateGames: () => apiGet<SpectateGameInfo[]>('/api/v1/spectate/games'),
 

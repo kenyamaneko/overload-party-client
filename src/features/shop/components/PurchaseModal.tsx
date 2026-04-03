@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Button, Modal } from '@/components'
-import type { ShopItem } from '@/types/shop'
+import type { ShopProduct } from '@/types/shop'
 
 interface PurchaseModalProps {
-  item: ShopItem | null
+  item: ShopProduct | null
   isOpen: boolean
   onClose: () => void
   onConfirm: () => void

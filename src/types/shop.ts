@@ -1,22 +1,43 @@
-export type ShopCategory = 'card_pack' | 'cosmetic' | 'stamp' | 'premium'
+/** Server-side product types */
+export type ProductType = 'faction_set' | 'cosmetic' | 'subscription'
 
-export interface ShopItem {
-  id: string
+/** Display-side filter categories (derived from product type + content) */
+export type ShopCategory = 'pack' | 'cosmetic' | 'stamp' | 'premium'
+
+export interface ShopProduct {
+  product_id: string
   name: string
-  description: string
-  category: ShopCategory
+  type: ProductType
   price: number
-  currency: 'coin' | 'gem' | 'real'
-  imageUrl?: string
+  content: Record<string, unknown>
+  is_active: boolean
+  is_owned: boolean
+}
+
+/** Derive display category from product type + content */
+export function getProductCategory(product: ShopProduct): ShopCategory {
+  switch (product.type) {
+    case 'faction_set':
+      return 'pack'
+    case 'subscription':
+      return 'premium'
+    case 'cosmetic': {
+      const itemType = (product.content as { item_type?: string }).item_type
+      if (itemType === 'stamp') return 'stamp'
+      return 'cosmetic'
+    }
+    default:
+      return 'cosmetic'
+  }
 }
 
 export interface PurchaseRequest {
-  itemId: string
-  quantity: number
+  product_id: string
+  platform: string
+  purchase_token: string
 }
 
 export interface PurchaseResponse {
-  success: boolean
-  message?: string
-  remainingBalance?: number
+  message: string
+  product_id: string
 }

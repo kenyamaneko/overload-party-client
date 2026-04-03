@@ -3,9 +3,11 @@
   "categories": {
     "all": "All",
     "packs": "Packs",
+    "cosmetics": "Cosmetics",
     "stamps": "Stamps",
     "premium": "Premium"
   },
+  "owned": "Owned",
   "purchase": {
     "title": "Purchase",
     "buy": "Buy"

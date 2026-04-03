@@ -3,9 +3,11 @@
   "categories": {
     "all": "すべて",
     "packs": "パック",
+    "cosmetics": "コスメ",
     "stamps": "スタンプ",
     "premium": "プレミアム"
   },
+  "owned": "購入済み",
   "purchase": {
     "title": "購入",
     "buy": "購入する"
