@@ -61,10 +61,14 @@ export interface DailyTip {
   text: string
 }
 
+export type CloudNewsSource = 'aws' | 'google-cloud' | 'azure' | 'oci' | 'other'
+
 export interface CloudNewsItem {
-  id: string
-  tag: 'aws' | 'gcp' | 'azure' | 'topic'
-  headline: string
-  meta: string
-  url?: string
+  article_id: string
+  source: CloudNewsSource
+  title: string
+  summary?: string
+  tags: string[]
+  published_at?: string
+  fetched_at: string
 }
