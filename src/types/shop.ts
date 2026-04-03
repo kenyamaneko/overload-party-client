@@ -12,6 +12,8 @@ export interface ShopProduct {
   content: Record<string, unknown>
   is_active: boolean
   is_owned: boolean
+  description?: string
+  image_url?: string
 }
 
 /** Derive display category from product type + content */

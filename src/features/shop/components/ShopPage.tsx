@@ -1,11 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BackButton } from '@/components/BackButton'
 import { useShopStore } from '@/stores/shopStore'
 import type { ShopCategory } from '@/types/shop'
 import { LoadingSpinner } from '@/components'
 import { ShopItemCard } from './ShopItemCard'
-import { PurchaseModal } from './PurchaseModal'
 
 const categoryKeys: { key: ShopCategory | 'all'; labelKey: string }[] = [
   { key: 'all', labelKey: 'categories.all' },
@@ -24,22 +23,12 @@ export function ShopPage() {
   const fetchItems = useShopStore((s) => s.fetchItems)
   const setCategory = useShopStore((s) => s.setCategory)
   const filteredItems = useShopStore((s) => s.filteredItems)
-  const purchase = useShopStore((s) => s.purchase)
-
-  const [purchaseTarget, setPurchaseTarget] = useState<string | null>(null)
 
   useEffect(() => {
     if (items.length === 0) fetchItems()
   }, [items.length, fetchItems])
 
   const filtered = filteredItems()
-  const targetItem = items.find((i) => i.product_id === purchaseTarget) ?? null
-
-  async function handleConfirmPurchase() {
-    if (!purchaseTarget) return
-    await purchase(purchaseTarget)
-    setPurchaseTarget(null)
-  }
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
@@ -76,18 +65,10 @@ export function ShopPage() {
             <ShopItemCard
               key={item.product_id}
               item={item}
-              onPurchase={setPurchaseTarget}
             />
           ))}
         </div>
       )}
-
-      <PurchaseModal
-        item={targetItem}
-        isOpen={purchaseTarget !== null}
-        onClose={() => setPurchaseTarget(null)}
-        onConfirm={handleConfirmPurchase}
-      />
     </div>
   )
 }
