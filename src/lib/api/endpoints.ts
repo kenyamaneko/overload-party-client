@@ -1,4 +1,4 @@
-import type { HealthResponse, VersionResponse, Player, SelectFactionResponse, BattleLimitResponse, AnnouncementItem, DailyTip, CloudNewsItem } from '@/types/api'
+import type { HealthResponse, VersionResponse, Player, SelectFactionResponse, BattleLimitResponse, AnnouncementItem, DailyTip, CloudNewsItem, NpcModelsResponse } from '@/types/api'
 import type { CardDefinition, OwnedCard, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import type { ServerSettings, UpdateSettingsRequest } from '@/types/settings'
 import type { EpisodeWithStatus } from '@/types/scenario'
@@ -39,6 +39,9 @@ export const api = {
   createDeck: (req: DeckCreateRequest) => apiPost<Deck>('/api/v1/player/decks', req),
   updateDeck: (id: number, req: DeckUpdateRequest) => apiPut<Deck>(`/api/v1/player/decks/${id}`, req),
   deleteDeck: (id: number) => apiDelete<void>(`/api/v1/player/decks/${id}`),
+
+  // NPC
+  getNpcModels: () => apiGet<NpcModelsResponse>('/api/v1/npc/models'),
 
   // Shop
   getShopProducts: () => apiGet<{ products: import('@/types/shop').ShopProduct[] }>('/api/v1/shop/products'),

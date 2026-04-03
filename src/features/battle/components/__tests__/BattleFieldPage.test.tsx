@@ -226,8 +226,8 @@ vi.mock('@/stores/gameStore', () => ({
 }))
 
 vi.mock('@/stores/battleStore', () => ({
-  useBattleStore: (selector: (s: { selectedDeckId: number; selectedMode: string; selectedNpcFaction: string }) => unknown) =>
-    selector({ selectedDeckId: 1, selectedMode: 'npc', selectedNpcFaction: 'SHE' }),
+  useBattleStore: (selector: (s: { selectedDeckId: number; selectedMode: string; selectedNpcModel: string }) => unknown) =>
+    selector({ selectedDeckId: 1, selectedMode: 'npc', selectedNpcModel: 'SHE-easy' }),
 }))
 
 vi.mock('@/stores/playerStore', () => ({

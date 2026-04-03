@@ -10,7 +10,7 @@ import type { WSEnvelope } from '@/types/ws'
 export function useNpcBattleStart() {
   const navigate = useNavigate()
   const selectedDeckId = useBattleStore((s) => s.selectedDeckId)
-  const selectedNpcFaction = useBattleStore((s) => s.selectedNpcFaction)
+  const selectedNpcModel = useBattleStore((s) => s.selectedNpcModel)
   const currentGameId = useGameStore((s) => s.currentGameId)
   const [isStarting, setIsStarting] = useState(false)
   const waitingForGame = useRef(false)
@@ -38,13 +38,13 @@ export function useNpcBattleStart() {
   }, [])
 
   function start() {
-    if (!selectedDeckId || !selectedNpcFaction) return
+    if (!selectedDeckId || !selectedNpcModel) return
 
     waitingForGame.current = true
     setIsStarting(true)
     useGameStore.getState().setPreparingBattle(true)
     connectAndRun(
-      () => { wsClient.sendNPCBattleStart(selectedDeckId, selectedNpcFaction) },
+      () => { wsClient.sendNPCBattleStart(selectedDeckId, selectedNpcModel) },
       () => {
         waitingForGame.current = false
         setIsStarting(false)

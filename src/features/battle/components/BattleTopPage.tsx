@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useBattleStore } from '@/stores/battleStore'
+import { Button } from '@/components'
 
 export function BattleTopPage() {
   const { t } = useTranslation('battle')
@@ -45,12 +46,12 @@ export function BattleTopPage() {
 
       {/* Sub modes */}
       <div className="flex gap-1.5">
-        <button className="op-panel op-sub-mode-btn" onClick={handleNpc}>
+        <Button className="flex-1" onClick={handleNpc}>
           NPC
-        </button>
-        <button className="op-panel op-sub-mode-btn" onClick={() => navigate('/spectate')}>
+        </Button>
+        <Button className="flex-1" onClick={() => navigate('/spectate')}>
           {t('modes.spectate.title')}
-        </button>
+        </Button>
       </div>
     </div>
   )

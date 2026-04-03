@@ -60,7 +60,7 @@ export function BattleButton() {
         e.currentTarget.style.background = ''
       }}
     >
-      <div ref={borderRef} className="op-battle-btn-border" />
+      <div ref={borderRef} className="op-btn-border" />
       <div ref={flashRef} className="absolute inset-0 pointer-events-none clip-btn transition-[background] duration-75" />
       <div ref={rippleRef} className="absolute inset-0 overflow-hidden pointer-events-none clip-btn" />
       <span className="relative z-[1]">{t('battleButton')}</span>

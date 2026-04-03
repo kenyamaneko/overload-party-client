@@ -584,6 +584,89 @@ body {
   border-color: rgba(163, 214, 255, 0.3);
 }
 
+/* ===== Button component ===== */
+
+.op-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+  border: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s;
+}
+.op-btn:disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+
+/* Sizes */
+.op-btn-sm {
+  font-size: 10px; padding: 7px 14px; letter-spacing: 1.5px;
+  clip-path: polygon(5px 0%, 100% 0%, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0% 100%, 0% 5px);
+}
+.op-btn-md {
+  font-size: 11px; padding: 12px 8px; letter-spacing: 2px;
+  clip-path: polygon(8px 0%, 100% 0%, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0% 100%, 0% 8px);
+}
+.op-btn-lg {
+  font-size: 13px; padding: 14px 24px; letter-spacing: 2.5px;
+  clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);
+}
+
+/* Variant: default / ghost / secondary */
+.op-btn-default { background: rgba(22, 28, 50, 0.6); color: rgba(140, 180, 255, 0.7); }
+.op-btn-default:hover { background: rgba(22, 24, 50, 0.8); color: #a3d6ff; }
+.op-btn-default .op-btn-border { border-color: rgba(122, 162, 247, 0.2); }
+.op-btn-default:hover .op-btn-border { border-color: rgba(122, 162, 247, 0.4); }
+
+/* Variant: primary */
+.op-btn-primary { background: #101828; color: #a3d6ff; }
+.op-btn-primary:hover { background: #162035; color: #c8e8ff; }
+.op-btn-primary .op-btn-border { border-color: rgba(163,214,255,0.2); }
+.op-btn-primary:hover .op-btn-border { border-color: rgba(163,214,255,0.5); }
+
+/* Variant: danger */
+.op-btn-danger { background: #1e0f13; color: #f7768e; }
+.op-btn-danger:hover { background: #2a1218; color: #ff9aad; }
+.op-btn-danger .op-btn-border { border-color: rgba(247,118,142,0.2); }
+.op-btn-danger:hover .op-btn-border { border-color: rgba(247,118,142,0.5); }
+
+/* Variant: success */
+.op-btn-success { background: #0e1a0e; color: #9ece6a; }
+.op-btn-success:hover { background: #122012; color: #b8e88a; }
+.op-btn-success .op-btn-border { border-color: rgba(158,206,106,0.2); }
+.op-btn-success:hover .op-btn-border { border-color: rgba(158,206,106,0.5); }
+
+/* Variant: warning */
+.op-btn-warning { background: #1e1608; color: #e0af68; }
+.op-btn-warning:hover { background: #281c0a; color: #f0c880; }
+.op-btn-warning .op-btn-border { border-color: rgba(224,175,104,0.2); }
+.op-btn-warning:hover .op-btn-border { border-color: rgba(224,175,104,0.5); }
+
+/* Variant: purple */
+.op-btn-purple { background: #150f1e; color: #b388ff; }
+.op-btn-purple:hover { background: #1c1428; color: #caa8ff; }
+.op-btn-purple .op-btn-border { border-color: rgba(179,136,255,0.2); }
+.op-btn-purple:hover .op-btn-border { border-color: rgba(179,136,255,0.5); }
+
+/* Border overlay (inherits clip-path from parent) */
+.op-btn-border {
+  position: absolute; inset: 0;
+  clip-path: inherit;
+  border: 3px solid;
+  pointer-events: none;
+  transition: border-color 0.15s;
+}
+
+/* Shapes */
+.op-btn-trap-r { clip-path: polygon(0% 0%, calc(100% - 14px) 0%, 100% 100%, 0% 100%); padding-right: 24px; }
+.op-btn-trap-l { clip-path: polygon(14px 0%, 100% 0%, 100% 100%, 0% 100%); padding-left: 24px; }
+
 /* ===== Home button styles ===== */
 
 /* Battle CTA */
@@ -594,7 +677,7 @@ body {
   align-items: center;
   justify-content: center;
   clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);
-  background: rgba(21, 15, 30, 0.5);
+  background: rgba(40, 20, 60, 0.55);
   border: none;
   padding: 14px 8px;
   cursor: pointer;
@@ -620,39 +703,12 @@ body {
   pointer-events: none;
   animation: edge-pulse 2s ease-in-out infinite;
 }
-.op-battle-btn:hover { background: rgba(28, 20, 40, 0.9); }
-.op-battle-btn-border {
-  position: absolute;
-  inset: 0;
-  clip-path: inherit;
-  border: 3px solid rgba(179, 136, 255, 0.3);
-  pointer-events: none;
-  transition: border-color 0.15s;
-}
+.op-battle-btn:hover { background: rgba(50, 25, 75, 0.7); }
+.op-battle-btn .op-btn-border { border-color: rgba(179, 136, 255, 0.3); }
+.op-battle-btn:hover .op-btn-border { border-color: rgba(179, 136, 255, 0.5); }
 
-/* Sub nav buttons (STORY / DECK / SHOP) */
-.op-sub-btn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  clip-path: polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px);
-  background: rgba(12, 14, 28, 0.5);
-  border: none;
-  padding: 14px 8px;
-  cursor: pointer;
-  overflow: hidden;
-  outline: none;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: rgba(122, 162, 247, 0.56);
-  text-transform: uppercase;
-  -webkit-tap-highlight-color: transparent;
-  transition: background 0.12s, color 0.12s;
-}
-.op-sub-btn::after {
+/* Glow modifier — animated top-edge highlight */
+.op-btn-glow::after {
   content: '';
   position: absolute;
   top: 0;
@@ -662,16 +718,6 @@ body {
   background: linear-gradient(90deg, rgba(122, 162, 247, 0.5), rgba(122, 162, 247, 0.15), transparent);
   pointer-events: none;
   animation: edge-pulse 2s ease-in-out infinite;
-}
-.op-sub-btn.is-hover,
-.op-sub-btn:hover { background: rgba(22, 24, 50, 0.8); color: #a3d6ff; }
-.op-sub-btn-border {
-  position: absolute;
-  inset: 0;
-  clip-path: inherit;
-  border: 3px solid rgba(122, 162, 247, 0.12);
-  pointer-events: none;
-  transition: border-color 0.15s;
 }
 
 /* ===== Battle screen styles ===== */
@@ -745,26 +791,6 @@ body {
 }
 
 /* Sub mode buttons (NPC / 観戦) — op-panel ベース, clip-sm */
-.op-sub-mode-btn {
-  clip-path: polygon(6px 0%,100% 0%,100% calc(100% - 6px),calc(100% - 6px) 100%,0% 100%,0% 6px);
-  flex: 1;
-  background: rgba(18, 22, 44, 0.75);
-  border: none;
-  cursor: pointer;
-  outline: none;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  color: #8a94c0;
-  padding: 14px 8px;
-  text-align: center;
-  text-transform: uppercase;
-  transition: background 0.12s, color 0.12s;
-  -webkit-tap-highlight-color: transparent;
-}
-.op-sub-mode-btn:hover { background: rgba(26, 30, 60, 0.85); color: #a3aed0; }
-.op-sub-mode-btn:active { transform: scale(0.97); }
 
 /* Selectable item — op-panel ベース, shared between deck & opponent */
 .op-select-item {

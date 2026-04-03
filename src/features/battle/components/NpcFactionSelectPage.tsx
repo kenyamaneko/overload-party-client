@@ -1,28 +1,43 @@
+import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBattleStore } from '@/stores/battleStore'
+import { getFactionDisplay } from '@/lib/factions'
 import { Button } from '@/components'
 import { SectionLabel } from '@/components/SectionLabel'
 import { ConnectingDialog } from '@/components/ConnectingDialog'
 import { useNpcBattleStart } from '../hooks/useNpcBattleStart'
-import type { FactionId } from '@kenyamaneko/overload-party-gamedata/constants'
+import type { NpcModel } from '@/types/api'
 
-/** Faction display for battle screens — accent colors differ from global theme */
-const BATTLE_FACTIONS: { id: FactionId; name: string; color: string; npcs: { id: string; name: string; difficulty: string }[] }[] = [
-  { id: 'SHE',    name: 'SHE',        color: '#ff9100', npcs: [{ id: 'she-easy', name: '研修中配達員', difficulty: 'EASY' }] },
-  { id: 'Tenki',  name: '天気使い',    color: '#22d3ee', npcs: [{ id: 'tenki-easy', name: '見習い天候士', difficulty: 'EASY' }] },
-  { id: 'Sugar',  name: 'しゅがーらぼ', color: '#4ade80', npcs: [{ id: 'sugar-easy', name: '新任研究員', difficulty: 'EASY' }] },
-  { id: 'Tuners', name: '調律部',      color: '#e07088', npcs: [{ id: 'tuners-easy', name: '駆け出しチューナー', difficulty: 'EASY' }] },
-]
+/** Group NPC models by faction, preserving server order. */
+function groupByFaction(models: NpcModel[]): { faction: string; models: NpcModel[] }[] {
+  const groups: { faction: string; models: NpcModel[] }[] = []
+  const seen = new Map<string, number>()
+  for (const m of models) {
+    const idx = seen.get(m.faction)
+    if (idx !== undefined) {
+      groups[idx]!.models.push(m)
+    } else {
+      seen.set(m.faction, groups.length)
+      groups.push({ faction: m.faction, models: [m] })
+    }
+  }
+  return groups
+}
 
 export function NpcFactionSelectPage() {
   const navigate = useNavigate()
-  const selectedNpcFaction = useBattleStore((s) => s.selectedNpcFaction)
-  const setSelectedNpcFaction = useBattleStore((s) => s.setSelectedNpcFaction)
+  const selectedNpcModel = useBattleStore((s) => s.selectedNpcModel)
+  const setSelectedNpcModel = useBattleStore((s) => s.setSelectedNpcModel)
+  const npcModels = useBattleStore((s) => s.npcModels)
+  const npcModelsLoading = useBattleStore((s) => s.npcModelsLoading)
+  const fetchNpcModels = useBattleStore((s) => s.fetchNpcModels)
   const { isStarting, start, cancel } = useNpcBattleStart()
 
-  function selectOpponent(factionId: FactionId) {
-    setSelectedNpcFaction(factionId)
-  }
+  useEffect(() => {
+    if (npcModels.length === 0) fetchNpcModels()
+  }, [npcModels.length, fetchNpcModels])
+
+  const groups = groupByFaction(npcModels)
 
   return (
     <div className="op-battle-content">
@@ -42,40 +57,50 @@ export function NpcFactionSelectPage() {
 
       {/* Opponent list */}
       <div className="flex-1 flex flex-col gap-2.5 overflow-y-auto mb-3">
-        {BATTLE_FACTIONS.map((faction) => (
-          <div key={faction.id}>
-            {/* Faction header */}
-            <div className="op-faction-header" style={{ color: faction.color }}>
-              <div className="op-faction-bar" style={{ background: faction.color }} />
-              {faction.name}
-              <div className="op-faction-line" style={{ background: faction.color }} />
-            </div>
-
-            {/* NPC buttons */}
-            {faction.npcs.map((npc) => {
-              const isSelected = selectedNpcFaction === faction.id
-              return (
-                <button
-                  key={npc.id}
-                  onClick={() => selectOpponent(faction.id)}
-                  className={`op-panel op-select-item ${isSelected ? 'is-selected' : ''}`}
-                >
-                  <span className="op-opponent-name">{npc.name}</span>
-                  <span
-                    className="op-badge clip-xs"
-                    style={{
-                      background: `color-mix(in srgb, ${faction.color} 12%, transparent)`,
-                      color: faction.color,
-                      borderColor: `color-mix(in srgb, ${faction.color} 28%, transparent)`,
-                    }}
-                  >
-                    {npc.difficulty}
-                  </span>
-                </button>
-              )
-            })}
+        {npcModelsLoading ? (
+          <div className="flex-1 flex items-center justify-center">
+            <p className="text-op-text/50 text-sm">読み込み中...</p>
           </div>
-        ))}
+        ) : (
+          groups.map((group) => {
+            const display = getFactionDisplay(group.faction)
+            const color = display.theme.primary
+            return (
+              <div key={group.faction}>
+                {/* Faction header */}
+                <div className="op-faction-header" style={{ color }}>
+                  <div className="op-faction-bar" style={{ background: color }} />
+                  {display.name}
+                  <div className="op-faction-line" style={{ background: color }} />
+                </div>
+
+                {/* NPC buttons */}
+                {group.models.map((npc) => {
+                  const isSelected = selectedNpcModel === npc.model
+                  return (
+                    <button
+                      key={npc.model}
+                      onClick={() => setSelectedNpcModel(npc.model)}
+                      className={`op-panel op-select-item ${isSelected ? 'is-selected' : ''}`}
+                    >
+                      <span className="op-opponent-name">{npc.model}</span>
+                      <span
+                        className="op-badge clip-xs"
+                        style={{
+                          background: `color-mix(in srgb, ${color} 12%, transparent)`,
+                          color,
+                          borderColor: `color-mix(in srgb, ${color} 28%, transparent)`,
+                        }}
+                      >
+                        {npc.difficulty.toUpperCase()}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )
+          })
+        )}
       </div>
 
       {/* Confirm */}
@@ -83,7 +108,7 @@ export function NpcFactionSelectPage() {
         variant="primary"
         size="lg"
         wide
-        disabled={!selectedNpcFaction || isStarting}
+        disabled={!selectedNpcModel || isStarting}
         isLoading={isStarting}
         onClick={start}
       >

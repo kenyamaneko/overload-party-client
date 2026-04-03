@@ -72,3 +72,13 @@ export interface CloudNewsItem {
   published_at?: string
   fetched_at: string
 }
+
+export interface NpcModel {
+  model: string
+  faction: string
+  difficulty: string
+}
+
+export interface NpcModelsResponse {
+  models: NpcModel[]
+}

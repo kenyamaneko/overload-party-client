@@ -75,10 +75,7 @@ export function PlayerInfoCard() {
 
       {/* Daily battle count */}
       {battleLimit && (
-        <div className="flex items-center gap-2.5 relative clip-sm bg-op-yellow/3" style={{ padding: '7px 10px' }}>
-          <div className="op-corner-tl" style={{ borderColor: 'rgba(255,215,64,0.12)', width: 10, height: 10 }} />
-          <div className="op-corner-br" style={{ borderColor: 'rgba(255,215,64,0.12)', width: 10, height: 10 }} />
-
+        <div className="flex items-center gap-2.5" style={{ padding: '7px 10px' }}>
           <span className="text-[9px] tracking-wider font-bold op-text-warm whitespace-nowrap">{t('dailyBattle.label')}</span>
           <div className="h-1 bg-op-yellow/5" style={{ width: 80, flexShrink: 0, clipPath: 'polygon(2px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 2px)' }}>
             <div className="h-full" style={{ width: `${battlePercent}%`, background: 'linear-gradient(90deg, #ffd740, #ffb300)' }} />
