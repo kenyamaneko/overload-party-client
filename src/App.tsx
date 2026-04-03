@@ -15,6 +15,7 @@ import {
   SignupScreen,
   PasswordResetScreen,
 } from '@/features/auth/components'
+import { GameBackground } from '@/components/GameBackground'
 import { NavigationStoryPage } from '@/features/navigation/components'
 import { HomePage } from '@/features/home/components/HomePage'
 
@@ -33,6 +34,7 @@ const BattleResultPage = lazy(() => import('@/features/result/components/BattleR
 const SpectateListPage = lazy(() => import('@/features/spectate/components/SpectateListPage').then((m) => ({ default: m.SpectateListPage })))
 const SpectatingPage = lazy(() => import('@/features/spectate/components/SpectatingPage').then((m) => ({ default: m.SpectatingPage })))
 const ShopPage = lazy(() => import('@/features/shop/components/ShopPage').then((m) => ({ default: m.ShopPage })))
+const ShopDetailPage = lazy(() => import('@/features/shop/components/ShopDetailPage').then((m) => ({ default: m.ShopDetailPage })))
 const SettingsPage = lazy(() => import('@/features/settings/components/SettingsPage').then((m) => ({ default: m.SettingsPage })))
 const RulebookPage = lazy(() => import('@/features/settings/components/RulebookPage').then((m) => ({ default: m.RulebookPage })))
 const ScenarioListPage = lazy(() => import('@/features/story/components/ScenarioListPage').then((m) => ({ default: m.ScenarioListPage })))
@@ -40,7 +42,7 @@ const StoryPage = lazy(() => import('@/features/story/components/StoryPage').the
 
 function LazyFallback() {
   return (
-    <div className="h-full bg-op-bg-dark flex items-center justify-center">
+    <div className="h-full flex items-center justify-center relative z-[1]">
       <LoadingSpinner />
     </div>
   )
@@ -71,8 +73,10 @@ function AppContent() {
   const screen = useAppStore((s) => s.screen)
 
   return (
-    <Suspense fallback={<LazyFallback />}>
-      <Routes>
+    <div className="h-full relative">
+      <GameBackground />
+      <Suspense fallback={<LazyFallback />}>
+        <Routes>
         {/* Onboarding flow — shown until onboarding completes */}
         <Route
           path="/"
@@ -101,6 +105,7 @@ function AppContent() {
               <Route path="/battle/npc-faction" element={<NpcFactionSelectPage />} />
               <Route path="/scenarios" element={<ScenarioListPage />} />
               <Route path="/shop" element={<ShopPage />} />
+              <Route path="/shop/:productId" element={<ShopDetailPage />} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/rules" element={<RulebookPage />} />
             </Route>
@@ -119,8 +124,9 @@ function AppContent() {
         <Route path="/dev" element={<DevPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </Suspense>
+        </Routes>
+      </Suspense>
+    </div>
   )
 }
 
