@@ -198,22 +198,45 @@ export function BattleFieldPage() {
     setPendingAttachSlot(null)
   }, [selectedCardId, clearAttackSelection])
 
+  // Support replacement confirmation dialog state
+  const [pendingReplace, setPendingReplace] = useState<{
+    cardInstanceId: string; zone: Zone; index: number; existingCardName: string
+    isAttachment: boolean
+  } | null>(null)
+
   // Deploy choice dialog state (for cards with choice_options like cache cards)
   const [pendingDeploy, setPendingDeploy] = useState<{
     cardInstanceId: string; zone: Zone; index: number; options: string[]
   } | null>(null)
 
   // Deploy: place a card from hand onto the field
-  // Server's valid_zones already ensures the zone is valid and has empty slots
+  // Server's valid_zones ensures the zone is valid; occupied support slots trigger a confirmation dialog
   const handleSlotClick = useCallback(
     (zone: string, index: number) => {
       if (!selectedCardId || !gameState || !myField) return
       if (!validSlots.has(`${zone}_${index}`)) return
 
       const playAction = canPlayCard(selectedCardId)
+      const isAttachment = !!(playAction && playAction.targets.length > 0 && playAction.zones.every((z) => z.startsWith('support')))
+
+      // Check if deploying to an occupied support slot — show replacement confirmation
+      if (zone === 'support') {
+        const existing = myField.support[index]
+        if (existing) {
+          const cardDef = allCards.find((c) => c.card_id === existing.cardId)
+          setPendingReplace({
+            cardInstanceId: selectedCardId,
+            zone: zone as Zone,
+            index,
+            existingCardName: cardDef?.card_name ?? existing.cardId,
+            isAttachment,
+          })
+          return
+        }
+      }
 
       // Attachment: step 1 — select support slot, then move to target selection
-      if (playAction && playAction.targets.length > 0 && playAction.zones.every((z) => z.startsWith('support'))) {
+      if (isAttachment) {
         setPendingAttachSlot({ zone: zone as Zone, index })
         return
       }
@@ -239,8 +262,33 @@ export function BattleFieldPage() {
 
       setSelectedCardId(null)
     },
-    [selectedCardId, validSlots, gameState, myField, playCard, canPlayCard],
+    [selectedCardId, validSlots, gameState, myField, playCard, canPlayCard, allCards],
   )
+
+  // Confirm support replacement — proceed with the original deploy flow
+  const handleConfirmReplace = useCallback(() => {
+    if (!pendingReplace) return
+
+    const { cardInstanceId, zone, index, isAttachment } = pendingReplace
+    setPendingReplace(null)
+
+    if (isAttachment) {
+      setPendingAttachSlot({ zone, index })
+      return
+    }
+
+    const playAction = canPlayCard(cardInstanceId)
+    if (playAction?.choiceOptions && playAction.choiceOptions.length > 0) {
+      setPendingDeploy({ cardInstanceId, zone, index, options: playAction.choiceOptions })
+      return
+    }
+
+    playCard(cardInstanceId, { zone, index })
+    setPlacedInstanceId(cardInstanceId)
+    clearTimeout(placedTimerRef.current)
+    placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 250)
+    setSelectedCardId(null)
+  }, [pendingReplace, canPlayCard, playCard])
 
   const handleChoiceSelect = useCallback(
     (option: string) => {
@@ -325,6 +373,7 @@ export function BattleFieldPage() {
     setSelectedCardId(null)
     clearAttackSelection()
     setPendingAttachSlot(null)
+    setPendingReplace(null)
   }, [clearAttackSelection])
 
   if (!gameState) {
@@ -640,6 +689,22 @@ export function BattleFieldPage() {
             turnNumber={turnBanner.turn}
           />
         )}
+        {/* Support replacement confirmation dialog */}
+        <GlassDialog
+          open={!!pendingReplace}
+          onClose={() => setPendingReplace(null)}
+          accent="blue"
+          title={t('field.replaceSupportTitle')}
+          actions={[
+            { label: t('common:cancel'), variant: 'cancel', onClick: () => setPendingReplace(null) },
+            { label: t('field.replaceSupportOk'), variant: 'confirm', onClick: handleConfirmReplace },
+          ]}
+        >
+          <GlassDialogText>
+            {t('field.replaceSupportConfirm', { cardName: pendingReplace?.existingCardName ?? '' })}
+          </GlassDialogText>
+        </GlassDialog>
+
         {/* Skip battle confirmation dialog */}
         <GlassDialog
           open={showSkipDialog}

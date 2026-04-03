@@ -119,17 +119,6 @@ describe('useBattleActions', () => {
     )
   })
 
-  it('migrate sends correct payload', () => {
-    const { result } = renderHook(() => useBattleActions())
-    result.current.migrate('f0', 'f1')
-
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'migrate',
-      { sourceInstanceId: 'f0', targetInstanceId: 'f1' },
-    )
-  })
-
   it('endPhase sends correct payload', () => {
     const { result } = renderHook(() => useBattleActions())
     result.current.endPhase()

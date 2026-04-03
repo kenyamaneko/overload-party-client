@@ -65,13 +65,6 @@ export function useBattleActions() {
     [sendAction],
   )
 
-  const migrate = useCallback(
-    (sourceInstanceId: string, targetInstanceId: string) => {
-      sendAction('migrate', { sourceInstanceId, targetInstanceId })
-    },
-    [sendAction],
-  )
-
   const endPhase = useCallback(() => {
     sendAction('end_phase', {})
   }, [sendAction])
@@ -80,5 +73,5 @@ export function useBattleActions() {
     sendAction('forfeit', {})
   }, [sendAction])
 
-  return { playCard, attack, scaleUp, distributeYield, discardHand, activateEffect, setReactive, migrate, endPhase, forfeit }
+  return { playCard, attack, scaleUp, distributeYield, discardHand, activateEffect, setReactive, endPhase, forfeit }
 }

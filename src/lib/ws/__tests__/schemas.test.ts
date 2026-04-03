@@ -397,7 +397,6 @@ describe('ClientGameState structural validation', () => {
       { type: 'monetize', source_instance_id: 'b0', remaining_capacity: 500 },
       { type: 'use_effect', source_instance_id: 's0', effect_target_type: 'none', required_count: 0 },
       { type: 'set_reactive', source_instance_id: 's1' },
-      { type: 'migrate', source_instance_id: 'f0', valid_targets: ['f1'] },
       { type: 'discard_hand', hand_instance_id: 'h7' },
     ]
 

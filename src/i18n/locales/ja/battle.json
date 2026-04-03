@@ -38,6 +38,9 @@
     "surrender": "降参する",
     "surrenderTitle": "降参",
     "surrenderConfirm": "本当に降参しますか？この試合は負けとして記録されます。",
+    "replaceSupportTitle": "サポート張り替え",
+    "replaceSupportConfirm": "既存のカード（{{cardName}}）がトラッシュされますがよろしいですか？",
+    "replaceSupportOk": "張り替える",
     "reconnecting": "再接続中...",
     "reconnectAttempt": "リトライ {{attempt}} 回目",
     "opponentDisconnected": "相手の接続が切れました。再接続を待っています..."
