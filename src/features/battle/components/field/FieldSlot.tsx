@@ -68,10 +68,12 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
     const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
 
     // Face-down: show CardBack
-    if (sup.faceDown) {
+    // SupportInstance uses faceUp (inverted), HiddenSupportInstance uses faceDown
+    const isFaceDown = 'faceUp' in sup ? !sup.faceUp : sup.faceDown
+    if (isFaceDown) {
       return (
         <div
-          data-instance-id={sup.instanceId}
+          data-instance-id={sup.instanceID}
           className="relative cursor-pointer active:scale-95 transition-transform"
           style={{
             ...cardSize,
@@ -139,7 +141,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
             className="font-bold tracking-wider text-white"
             style={{ fontSize: 'calc(var(--gw) * 0.015)', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}
           >
-            S#{sup.cardId}
+            S#{sup.cardID}
           </div>
         </div>
       </div>
@@ -149,7 +151,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
     if (flipping) {
       return (
         <div
-          data-instance-id={sup.instanceId}
+          data-instance-id={sup.instanceID}
           className="relative cursor-pointer active:scale-95 transition-transform"
           style={{
             ...cardSize,
@@ -190,7 +192,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
 
     return (
       <div
-        data-instance-id={sup.instanceId}
+        data-instance-id={sup.instanceID}
         className="cursor-pointer active:scale-95 transition-transform relative"
         style={{
           ...cardSize,
@@ -231,12 +233,16 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   zone: string
   index: number
 }) {
+  const allCards = useCardStore((s) => s.allCards)
+  const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const didLongPress = useRef(false)
+
   // Face-down resource: show CardBack
-  if (res.faceDown) {
+  if (!res.faceUp) {
     const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
     return (
       <div
-        data-instance-id={res.instanceId}
+        data-instance-id={res.instanceID}
         className="relative cursor-pointer active:scale-95 transition-transform"
         style={{
           ...cardSize,
@@ -259,20 +265,16 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
     )
   }
 
-  const allCards = useCardStore((s) => s.allCards)
-  const def = allCards.find((c) => c.card_id === res.cardId)
+  const def = allCards.find((c) => c.card_id === res.cardID)
   const factionInfo = getFactionDisplay(def?.faction ?? 'Neutral')
   const { theme } = factionInfo
   const borderColor = mixBorderColor(theme.primary, 0.25)
-
-  const longPressRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const didLongPress = useRef(false)
 
   const handlePointerDown = () => {
     didLongPress.current = false
     longPressRef.current = setTimeout(() => {
       didLongPress.current = true
-      onLongPress?.(res.cardId)
+      onLongPress?.(res.cardID)
     }, 500)
   }
   const handlePointerUp = () => {
@@ -301,7 +303,7 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
   }
 
   return (
-    <div data-instance-id={res.instanceId} className="relative">
+    <div data-instance-id={res.instanceID} className="relative">
       {/* Main card */}
       <div
         className="clip-sm overflow-hidden flex flex-col cursor-pointer active:scale-95 transition-transform relative"

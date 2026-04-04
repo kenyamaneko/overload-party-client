@@ -1,30 +1,28 @@
-import { useRef, useState, useEffect } from 'react'
+import { useState, useCallback, useRef } from 'react'
+import { useGameStore } from '@/stores/gameStore'
+import type { ClientGameState } from '@/types/game'
 
-/**
- * Detects card draws by monitoring hand count increases.
- * Returns drawing state and number of cards drawn.
- */
-export function useDrawAnimation(handCount: number, duration = 500) {
-  const prevCountRef = useRef(handCount)
-  const [isDrawing, setIsDrawing] = useState(false)
-  const [drawCount, setDrawCount] = useState(0)
+export function useDrawAnimation() {
+  const [drawInfo, setDrawInfo] = useState<{ count: number } | null>(null)
+  const drawTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
 
-  useEffect(() => {
-    const prev = prevCountRef.current
-    prevCountRef.current = handCount
-
-    if (handCount > prev) {
-      const drawn = handCount - prev
-      setDrawCount(drawn)
-      setIsDrawing(true)
-
-      const timer = setTimeout(() => {
-        setIsDrawing(false)
-        setDrawCount(0)
-      }, duration)
-      return () => clearTimeout(timer)
+  const triggerDrawIfNeeded = useCallback((nextState: ClientGameState) => {
+    const prevCount = useGameStore.getState().gameState?.myView.hand.length ?? 0
+    const nextCount = nextState.myView.hand.length
+    if (nextCount > prevCount) {
+      setDrawInfo({ count: nextCount - prevCount })
+      clearTimeout(drawTimerRef.current)
+      drawTimerRef.current = setTimeout(() => setDrawInfo(null), 600)
     }
-  }, [handCount, duration])
+  }, [])
 
-  return { isDrawing, drawCount }
+  const clearTimers = useCallback(() => {
+    clearTimeout(drawTimerRef.current)
+  }, [])
+
+  return {
+    drawInfo,
+    triggerDrawIfNeeded,
+    clearTimers,
+  }
 }

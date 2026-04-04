@@ -31,19 +31,23 @@ export interface GameState {
   resetGame: () => void
 }
 
+const initialState = {
+  currentGameId: null as string | null,
+  gameState: null as ClientGameState | null,
+  turnControls: null as TurnControls | null,
+  gameOver: null as GameOverMessage | null,
+  lastRejection: null as ActionRejectedMessage | null,
+  isInQueue: false,
+  isPreparingBattle: false,
+  actionQueue: [] as ActionPerformedMessage[],
+  pendingFinalState: null as ClientGameState | null,
+  opponentDisconnected: false,
+}
+
 export const useGameStore = create<GameState>()(
   devtools(
     (set, get) => ({
-      currentGameId: null,
-      gameState: null,
-      turnControls: null,
-      gameOver: null,
-      lastRejection: null,
-      isInQueue: false,
-      isPreparingBattle: false,
-      actionQueue: [],
-      pendingFinalState: null,
-      opponentDisconnected: false,
+      ...initialState,
 
       setCurrentGameId: (gameId) =>
         set({ currentGameId: gameId, isPreparingBattle: false }, undefined, 'game/setGameId'),
@@ -89,15 +93,7 @@ export const useGameStore = create<GameState>()(
       },
 
       resetGame: () =>
-        set(
-          {
-            currentGameId: null, gameState: null, turnControls: null, gameOver: null,
-            lastRejection: null, isInQueue: false, isPreparingBattle: false,
-            actionQueue: [], pendingFinalState: null, opponentDisconnected: false,
-          },
-          undefined,
-          'game/reset',
-        ),
+        set(initialState, undefined, 'game/reset'),
     }),
     { name: 'GameStore' },
   ),

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useMemo } from 'react'
+import { useState, useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBattleField } from '../hooks/useBattleField'
 import { useBattleActions } from '../hooks/useBattleActions'
@@ -8,6 +8,7 @@ import { useBattleReconnect } from '../hooks/useBattleReconnect'
 import { usePlacedCards } from '../hooks/usePlacedCards'
 import { useFlippedCards } from '../hooks/useFlippedCards'
 import { useAttackSelection } from '../hooks/useAttackSelection'
+import { useDeployFlow } from '../hooks/useDeployFlow'
 import { FieldLayout } from './field/FieldLayout'
 import { HandArea } from './hand/HandArea'
 import { OpponentHand } from './hand/OpponentHand'
@@ -22,11 +23,9 @@ import { OpponentDisconnectBanner } from './OpponentDisconnectBanner'
 import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
 import { CardDetailOverlay } from '@/components/card/CardDetailOverlay'
 import { useCardStore } from '@/stores/cardStore'
-import { getZoneSlots } from '@/lib/battle/fieldUtils'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
 import type { GamePhase } from '@kenyamaneko/overload-party-gamedata/constants'
-import type { Zone } from '@/types/game'
 
 /**
  * Area ratios (total = 100):
@@ -81,7 +80,7 @@ export function BattleFieldPage() {
     if (!isMyTurn || isAnimating) return new Set()
     const ids = new Set<string>()
     for (const card of myHand) {
-      if (isActionable(card.instanceId)) ids.add(card.instanceId)
+      if (isActionable(card.instanceID)) ids.add(card.instanceID)
     }
     return ids
   }, [isMyTurn, isAnimating, myHand, isActionable])
@@ -90,8 +89,8 @@ export function BattleFieldPage() {
   const [detailCardId, setDetailCardId] = useState<string | null>(null)
 
   const handleCardLongPress = useCallback((instanceId: string) => {
-    const card = myHand.find((c) => c.instanceId === instanceId)
-    if (card) setDetailCardId(card.cardId)
+    const card = myHand.find((c) => c.instanceID === instanceId)
+    if (card) setDetailCardId(card.cardID)
   }, [myHand])
 
   const handleFieldCardLongPress = useCallback((cardId: string) => {
@@ -114,12 +113,12 @@ export function BattleFieldPage() {
   const opponentFlippedIds = useFlippedCards(opponentField)
   const myFlippedIds = useFlippedCards(myField)
 
-  // サーバーの available_actions を元に攻撃可能なカードの instanceId セットを算出
+  // サーバーの availableActions を元に攻撃可能なカードの instanceID セットを算出
   const attackableIds = useMemo<Set<string>>(() => {
     if (currentPhase !== 'battle' || !isMyTurn || isAnimating) return new Set()
     const ids = new Set<string>()
     for (const a of actions) {
-      if (a.type === 'attack') ids.add(a.source_instance_id)
+      if (a.type === 'attack') ids.add(a.sourceInstanceID)
     }
     return ids
   }, [currentPhase, isMyTurn, isAnimating, actions])
@@ -156,194 +155,28 @@ export function BattleFieldPage() {
   // Banner display is now driven entirely by the action queue
   // (battle_start / turn_start from useBattleAnimations)
 
-  const [selectedCardId, setSelectedCardId] = useState<string | null>(null)
-  const [placedInstanceId, setPlacedInstanceId] = useState<string | null>(null)
-  const placedTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
-
-  // Determine valid deploy slots from server's available_actions
-  // Server sends valid_zones as "frontend_0", "backend_1", etc.
-  const validSlots = useMemo<Set<string>>(() => {
-    if (!selectedCardId) return new Set()
-    const playAction = canPlayCard(selectedCardId)
-    if (!playAction) return new Set()
-    return new Set(playAction.zones)
-  }, [selectedCardId, canPlayCard])
-
-  // Attachment: fixed-order 2-step (1. support slot → 2. target resource)
-  const [pendingAttachSlot, setPendingAttachSlot] = useState<{ zone: Zone; index: number } | null>(null)
-
-  // Extract zone names for FieldLayout highlight
-  // Step 1: support slots highlight. Step 2 (slot selected): support highlight stops.
-  const highlightZones = useMemo<Zone[]>(() => {
-    const zones = new Set<Zone>()
-    for (const slot of validSlots) {
-      const zone = slot.replace(/_\d+$/, '') as Zone
-      zones.add(zone)
-    }
-    if (pendingAttachSlot) zones.delete('support')
-    return [...zones]
-  }, [validSlots, pendingAttachSlot])
-
-  // Attachment target IDs (shown only after slot is selected)
-  const attachTargetIds = useMemo<Set<string>>(() => {
-    if (!pendingAttachSlot || !selectedCardId) return new Set()
-    const action = canPlayCard(selectedCardId)
-    return new Set(action?.targets ?? [])
-  }, [pendingAttachSlot, selectedCardId, canPlayCard])
-
-  const handleCardSelect = useCallback((instanceId: string) => {
-    const next = selectedCardId === instanceId ? null : instanceId
-    setSelectedCardId(next)
-    clearAttackSelection()
-    setPendingAttachSlot(null)
-  }, [selectedCardId, clearAttackSelection])
-
-  // Support replacement confirmation dialog state
-  const [pendingReplace, setPendingReplace] = useState<{
-    cardInstanceId: string; zone: Zone; index: number; existingCardName: string
-    isAttachment: boolean
-  } | null>(null)
-
-  // Deploy choice dialog state (for cards with choice_options like cache cards)
-  const [pendingDeploy, setPendingDeploy] = useState<{
-    cardInstanceId: string; zone: Zone; index: number; options: string[]
-  } | null>(null)
-
-  // Deploy: place a card from hand onto the field
-  // Server's valid_zones ensures the zone is valid; occupied support slots trigger a confirmation dialog
-  const handleSlotClick = useCallback(
-    (zone: string, index: number) => {
-      if (!selectedCardId || !gameState || !myField) return
-      if (!validSlots.has(`${zone}_${index}`)) return
-
-      const playAction = canPlayCard(selectedCardId)
-      const isAttachment = !!(playAction && playAction.targets.length > 0 && playAction.zones.every((z) => z.startsWith('support')))
-
-      // Check if deploying to an occupied support slot — show replacement confirmation
-      if (zone === 'support') {
-        const existing = myField.support[index]
-        if (existing) {
-          const cardDef = allCards.find((c) => c.card_id === existing.cardId)
-          setPendingReplace({
-            cardInstanceId: selectedCardId,
-            zone: zone as Zone,
-            index,
-            existingCardName: cardDef?.card_name ?? existing.cardId,
-            isAttachment,
-          })
-          return
-        }
-      }
-
-      // Attachment: step 1 — select support slot, then move to target selection
-      if (isAttachment) {
-        setPendingAttachSlot({ zone: zone as Zone, index })
-        return
-      }
-
-      // Check if this card requires a deploy choice
-      if (playAction?.choiceOptions && playAction.choiceOptions.length > 0) {
-        setPendingDeploy({
-          cardInstanceId: selectedCardId,
-          zone: zone as Zone,
-          index,
-          options: playAction.choiceOptions,
-        })
-        return
-      }
-
-      // Send action to server
-      playCard(selectedCardId, { zone: zone as Zone, index })
-
-      // Trigger placement animation
-      setPlacedInstanceId(selectedCardId)
-      clearTimeout(placedTimerRef.current)
-      placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 250)
-
-      setSelectedCardId(null)
-    },
-    [selectedCardId, validSlots, gameState, myField, playCard, canPlayCard, allCards],
-  )
-
-  // Confirm support replacement — proceed with the original deploy flow
-  const handleConfirmReplace = useCallback(() => {
-    if (!pendingReplace) return
-
-    const { cardInstanceId, zone, index, isAttachment } = pendingReplace
-    setPendingReplace(null)
-
-    if (isAttachment) {
-      setPendingAttachSlot({ zone, index })
-      return
-    }
-
-    const playAction = canPlayCard(cardInstanceId)
-    if (playAction?.choiceOptions && playAction.choiceOptions.length > 0) {
-      setPendingDeploy({ cardInstanceId, zone, index, options: playAction.choiceOptions })
-      return
-    }
-
-    playCard(cardInstanceId, { zone, index })
-    setPlacedInstanceId(cardInstanceId)
-    clearTimeout(placedTimerRef.current)
-    placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 250)
-    setSelectedCardId(null)
-  }, [pendingReplace, canPlayCard, playCard])
-
-  const handleChoiceSelect = useCallback(
-    (option: string) => {
-      if (!pendingDeploy) return
-
-      playCard(
-        pendingDeploy.cardInstanceId,
-        { zone: pendingDeploy.zone, index: pendingDeploy.index },
-        undefined,
-        { option },
-      )
-
-      setPlacedInstanceId(pendingDeploy.cardInstanceId)
-      clearTimeout(placedTimerRef.current)
-      placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 250)
-
-      setSelectedCardId(null)
-      setPendingDeploy(null)
-    },
-    [pendingDeploy, playCard],
-  )
-
-  // Attachment step 2: click a target resource to complete
-  const handleAttachTargetClick = useCallback(
-    (zone: string, index: number) => {
-      if (!selectedCardId || !myField || !pendingAttachSlot) return
-      if (zone === 'support') return
-      const slot = getZoneSlots(myField, zone)[index]
-      if (!slot || !attachTargetIds.has(slot.instanceId)) return
-
-      playCard(selectedCardId, pendingAttachSlot, slot.instanceId)
-
-      setPlacedInstanceId(selectedCardId)
-      clearTimeout(placedTimerRef.current)
-      placedTimerRef.current = setTimeout(() => setPlacedInstanceId(null), 250)
-
-      setSelectedCardId(null)
-      setPendingAttachSlot(null)
-    },
-    [selectedCardId, myField, pendingAttachSlot, attachTargetIds, playCard],
-  )
-
-  // Combined click handler for my field: deploy (main phase) or attack selection (battle phase)
-  const handleMyFieldSlotClick = useCallback(
-    (zone: string, index: number) => {
-      if (currentPhase === 'battle') {
-        handleMyFieldClick(zone, index)
-      } else if (pendingAttachSlot) {
-        handleAttachTargetClick(zone, index)
-      } else {
-        handleSlotClick(zone, index)
-      }
-    },
-    [currentPhase, handleMyFieldClick, handleSlotClick, pendingAttachSlot, handleAttachTargetClick],
-  )
+  const {
+    selectedCardId, setSelectedCardId,
+    placedInstanceId,
+    highlightZones,
+    pendingAttachSlot, setPendingAttachSlot,
+    pendingReplace, setPendingReplace,
+    pendingDeploy, setPendingDeploy,
+    attachTargetIds,
+    handleCardSelect,
+    handleMyFieldSlotClick,
+    handleConfirmReplace,
+    handleChoiceSelect,
+  } = useDeployFlow({
+    gameState,
+    myField,
+    currentPhase,
+    canPlayCard,
+    playCard,
+    allCards,
+    clearAttackSelection,
+    handleMyFieldClick,
+  })
 
   // In-battle settings menu & surrender dialog
   const [showBattleMenu, setShowBattleMenu] = useState(false)
@@ -374,7 +207,8 @@ export function BattleFieldPage() {
     clearAttackSelection()
     setPendingAttachSlot(null)
     setPendingReplace(null)
-  }, [clearAttackSelection])
+    setPendingDeploy(null)
+  }, [clearAttackSelection, setSelectedCardId, setPendingAttachSlot, setPendingReplace, setPendingDeploy])
 
   if (!gameState) {
     return (

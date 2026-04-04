@@ -1,15 +1,17 @@
 import { describe, it, expect, vi } from 'vitest'
-import { render } from '@testing-library/react'
+import { render, fireEvent } from '@testing-library/react'
 import { FieldSlot } from '../FieldSlot'
 import type { ResourceInstance } from '@/types/game'
 
-// Mock cardStore
+// ---------------------------------------------------------------------------
+// Mocks
+// ---------------------------------------------------------------------------
+
 vi.mock('@/stores/cardStore', () => ({
   useCardStore: (selector: (s: { allCards: unknown[] }) => unknown) =>
     selector({ allCards: [] }),
 }))
 
-// Mock factions
 vi.mock('@/lib/factions', () => ({
   getFactionDisplay: () => ({
     gradient: 'linear-gradient(135deg, #1e293b 0%, #334155 100%)',
@@ -23,12 +25,10 @@ vi.mock('@/lib/factions', () => ({
   }),
 }))
 
-// Mock constants
 vi.mock('@kenyamaneko/overload-party-gamedata/constants', () => ({
   isResourceType: () => true,
 }))
 
-// Mock cardTypes (importOriginal to include isDataType)
 vi.mock('@/lib/cardTypes', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/cardTypes')>()
   return {
@@ -38,10 +38,14 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
   }
 })
 
-function makeResource(instanceId: string): ResourceInstance {
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+function makeResource(instanceID: string): ResourceInstance {
   return {
-    instanceId,
-    cardId: 'TEST-0100',
+    instanceID,
+    cardID: 'TEST-0100',
     artNo: 0,
     rank: 'small',
     instanceFamily: '',
@@ -58,8 +62,11 @@ function makeResource(instanceId: string): ResourceInstance {
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
-    faceDown: false,
+    faceUp: true,
     elasticBonus: 0,
+    deployingTurnsLeft: 0,
+    effectUsedThisGame: false,
+    lastAttackTurn: 0,
   }
 }
 
@@ -69,50 +76,70 @@ describe('FieldSlot isSelected prop', () => {
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} isSelected />,
     )
-    const glow = container.querySelector('div[class*="select-glow"]')
+    const glow = container.querySelector('[data-instance-id] div[class*="select-glow"]')
     expect(glow).toBeInTheDocument()
   })
 
-  it('does not show selected glow when isSelected=false', () => {
+  it('does not show selected glow when isSelected is not set', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} />,
     )
-    const glow = container.querySelector('div[class*="select-glow"]')
+    const glow = container.querySelector('[data-instance-id] div[class*="select-glow"]')
     expect(glow).toBeNull()
   })
 
-  it('shows selected glow instead of attack-ready glow when both are true', () => {
+  it('shows selected glow instead of attack-ready glow when both isSelected and canAttack are true', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} canAttack isSelected />,
     )
-    const selectGlow = container.querySelector('div[class*="select-glow"]')
-    const attackGlow = container.querySelector('div[class*="attack-ready"]')
+    const selectGlow = container.querySelector('[data-instance-id] div[class*="select-glow"]')
+    const attackGlow = container.querySelector('[data-instance-id] div[class*="attack-ready"]')
     expect(selectGlow).toBeInTheDocument()
     expect(attackGlow).toBeNull()
   })
 
-  it('shows attack-ready glow when canAttack=true and isSelected=false', () => {
+  it('shows attack-ready glow when canAttack=true and isSelected is not set', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} canAttack />,
     )
-    const attackGlow = container.querySelector('div[class*="attack-ready"]')
+    const attackGlow = container.querySelector('[data-instance-id] div[class*="attack-ready"]')
+    const selectGlow = container.querySelector('[data-instance-id] div[class*="select-glow"]')
     expect(attackGlow).toBeInTheDocument()
-    const selectGlow = container.querySelector('div[class*="select-glow"]')
     expect(selectGlow).toBeNull()
   })
 
-  it('calls onSlotClick when selected card is clicked', () => {
+  it('calls onSlotClick with correct zone and index when selected card is clicked', () => {
     const res = makeResource('res-1')
     const onClick = vi.fn()
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} isSelected onSlotClick={onClick} />,
     )
-    // Main card is inside the wrapper div
-    const card = container.querySelector('.overflow-hidden.flex.flex-col.cursor-pointer') as HTMLElement
-    card.click()
+    const card = container.querySelector('[data-instance-id] .cursor-pointer') as HTMLElement
+    fireEvent.click(card)
     expect(onClick).toHaveBeenCalledWith('frontend', 0)
+  })
+
+  it('selected glow has blue-tinted border', () => {
+    const res = makeResource('res-1')
+    const { container } = render(
+      <FieldSlot resource={res} zone="frontend" index={0} isSelected />,
+    )
+    const glow = container.querySelector('[data-instance-id] div[class*="select-glow"]') as HTMLElement
+    expect(glow).toBeInTheDocument()
+    // The glow element should have border styling for selected state
+    expect(glow.className).toContain('border-2')
+  })
+
+  it('attack-ready glow has red-tinted border', () => {
+    const res = makeResource('res-1')
+    const { container } = render(
+      <FieldSlot resource={res} zone="frontend" index={0} canAttack />,
+    )
+    const glow = container.querySelector('[data-instance-id] div[class*="attack-ready"]') as HTMLElement
+    expect(glow).toBeInTheDocument()
+    expect(glow.className).toContain('border-2')
   })
 })

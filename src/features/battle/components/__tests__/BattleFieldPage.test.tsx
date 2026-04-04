@@ -19,6 +19,10 @@ vi.mock('react-i18next', () => ({
         'field.skipBattleTitle': 'Skip Battle?',
         'field.skipBattleConfirm': 'Are you sure?',
         'field.confirmEndTurn': 'Confirm',
+        'field.settings': 'Settings',
+        'field.surrender': 'Surrender',
+        'field.surrenderTitle': 'Surrender?',
+        'field.surrenderConfirm': 'You will lose this match.',
         'phase.draw': 'Draw',
         'phase.main': 'Main',
         'phase.battle': 'Battle',
@@ -82,6 +86,22 @@ vi.mock('../stamps/StampPalette', () => ({
   StampPalette: () => null,
 }))
 
+vi.mock('../stamps/StampOverlay', () => ({
+  StampOverlay: () => null,
+}))
+
+vi.mock('../OpponentDisconnectBanner', () => ({
+  OpponentDisconnectBanner: () => null,
+}))
+
+vi.mock('../hand/OpponentHand', () => ({
+  OpponentHand: () => <div data-testid="opponent-hand" />,
+}))
+
+vi.mock('@/components/card/CardDetailOverlay', () => ({
+  CardDetailOverlay: () => null,
+}))
+
 vi.mock('@/lib/factions', () => ({
   getFactionDisplay: () => ({ name: 'NPC', border: '', theme: { primary: '', bg: '', surface: '', secondary: '', border: '', glow: '', tint: '' } }),
 }))
@@ -121,6 +141,7 @@ vi.mock('../field/PlaceParticles', () => ({
 const mockPlayCard = vi.fn()
 const mockAttack = vi.fn()
 const mockEndPhase = vi.fn()
+const mockForfeit = vi.fn()
 
 // useBattleField return value
 let battleFieldReturn: ReturnType<typeof import('../../hooks/useBattleField').useBattleField>
@@ -140,6 +161,7 @@ vi.mock('../../hooks/useBattleActions', () => ({
     attack: mockAttack,
     scaleUp: vi.fn(),
     endPhase: mockEndPhase,
+    forfeit: mockForfeit,
   }),
 }))
 
@@ -157,6 +179,10 @@ vi.mock('../../hooks/useBattleAnimations', () => ({
     shaking: false,
     hitIds: new Set<string>(),
     dyingIds: new Set<string>(),
+    battleStart: null,
+    turnBanner: null,
+    drawInfo: null,
+    deployPreview: null,
   }),
 }))
 
@@ -172,46 +198,59 @@ vi.mock('../../hooks/useDrawAnimation', () => ({
   useDrawAnimation: () => ({ isDrawing: false, drawCount: 0 }),
 }))
 
+vi.mock('../../hooks/useBattleReconnect', () => ({
+  useBattleReconnect: () => ({ isReconnecting: false, reconnectAttempt: 0 }),
+}))
+
 // ---------------------------------------------------------------------------
 // Mock stores
 // ---------------------------------------------------------------------------
 
+const mockTs = '2026-01-01T00:00:00Z'
+const mockEffectArrays = { effects: [] as string[], passive_effects: [] as string[], platform_effects: [] as string[], attachment_effects: [] as string[] }
+
 const mockAllCards = [
   {
     card_id: 'SH-0115', card_name: 'Deployable-A', faction: 'SHE' as const, card_type: 'Compute' as const,
-    resizable: true, elastic: false,
-    stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 },
-    effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
+    resizable: true, elastic: false, deploy_turns: 400, elastic_increment: 0, free_tier: false, cost_per_request: 0,
+    stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 },
+    effect_text: '', ...mockEffectArrays, restriction: 'unlimited' as const, is_active: true,
+    resource_label: '', created_at: mockTs, updated_at: mockTs,
   },
   {
     card_id: 'TK-0210', card_name: 'Deployable-B', faction: 'Tenki' as const, card_type: 'Database' as const,
-    resizable: false, elastic: true,
-    stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_turn: 300, sla_penalty: 300 },
-    effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
+    resizable: false, elastic: true, deploy_turns: 300, elastic_increment: 0, free_tier: false, cost_per_request: 0,
+    stats: { throughput: 500, availability: 1300, maintenance_cost: 100, sla_penalty: 300 },
+    effect_text: '', ...mockEffectArrays, restriction: 'unlimited' as const, is_active: true,
+    resource_label: '', created_at: mockTs, updated_at: mockTs,
   },
   {
     card_id: 'SH-0101', card_name: 'FE-Card', faction: 'SHE' as const, card_type: 'Compute' as const,
-    resizable: true, elastic: false,
-    stats: { throughput: 700, availability: 500, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 },
-    effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
+    resizable: true, elastic: false, deploy_turns: 400, elastic_increment: 0, free_tier: false, cost_per_request: 0,
+    stats: { throughput: 700, availability: 500, maintenance_cost: 150, sla_penalty: 400 },
+    effect_text: '', ...mockEffectArrays, restriction: 'unlimited' as const, is_active: true,
+    resource_label: '', created_at: mockTs, updated_at: mockTs,
   },
   {
     card_id: 'SH-0110', card_name: 'FE-Card-2', faction: 'SHE' as const, card_type: 'Compute' as const,
-    resizable: true, elastic: false,
-    stats: { throughput: 1400, availability: 1200, maintenance_cost: 200, deploy_turn: 600, sla_penalty: 400 },
-    effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
+    resizable: true, elastic: false, deploy_turns: 600, elastic_increment: 0, free_tier: false, cost_per_request: 0,
+    stats: { throughput: 1400, availability: 1200, maintenance_cost: 200, sla_penalty: 400 },
+    effect_text: '', ...mockEffectArrays, restriction: 'unlimited' as const, is_active: true,
+    resource_label: '', created_at: mockTs, updated_at: mockTs,
   },
   {
     card_id: 'TK-0150', card_name: 'Opp-FE-Card', faction: 'Tenki' as const, card_type: 'Compute' as const,
-    resizable: true, elastic: false,
-    stats: { throughput: 600, availability: 600, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 250 },
-    effect_text: '', effect_id: '', restriction: 'unlimited' as const, is_active: true,
+    resizable: true, elastic: false, deploy_turns: 400, elastic_increment: 0, free_tier: false, cost_per_request: 0,
+    stats: { throughput: 600, availability: 600, maintenance_cost: 150, sla_penalty: 250 },
+    effect_text: '', ...mockEffectArrays, restriction: 'unlimited' as const, is_active: true,
+    resource_label: '', created_at: mockTs, updated_at: mockTs,
   },
   {
     card_id: 'SH-0300', card_name: 'Attach-Card', faction: 'SHE' as const, card_type: 'Attachment_TP' as const,
-    resizable: false, elastic: false,
-    stats: { throughput: 0, availability: 0, maintenance_cost: 0, deploy_turn: 200, sla_penalty: 0 },
-    effect_text: 'TP+200', effect_id: 'attach_tp_boost', restriction: 'unlimited' as const, is_active: true,
+    resizable: false, elastic: false, deploy_turns: 200, elastic_increment: 0, free_tier: false, cost_per_request: 0,
+    stats: { throughput: 0, availability: 0, maintenance_cost: 0, sla_penalty: 0 },
+    effect_text: 'TP+200', effects: ['attach_tp_boost'], passive_effects: [], platform_effects: [], attachment_effects: [], restriction: 'unlimited' as const, is_active: true,
+    resource_label: '', created_at: mockTs, updated_at: mockTs,
   },
 ]
 
@@ -239,20 +278,20 @@ vi.mock('@/stores/playerStore', () => ({
 // Helpers -- build game state
 // ---------------------------------------------------------------------------
 
-function makeHandCard(instanceId: string, cardId: string): HandCard {
-  return { instanceId, cardId, artNo: 0 }
+function makeHandCard(instanceID: string, cardID: string): HandCard {
+  return { instanceID, cardID, artNo: 0 }
 }
 
 function makeResource(
-  id: string, cardId: string, tp = 700,
+  id: string, cardID: string, tp = 700,
 ): import('@/types/game').ResourceInstance {
   return {
-    instanceId: id, cardId, artNo: 0, rank: 'small', instanceFamily: '',
+    instanceID: id, cardID, artNo: 0, rank: 'small', instanceFamily: '',
     currentAV: 500, maxAV: 500, currentTP: tp, maxTP: tp,
     currentYield: 0, maxYield: 0, damage: 0,
     temporaryEffects: [], monetizedAmount: 0,
     hasAttacked: false, effectUsedThisTurn: false, deployedOnTurn: 1, deployOrder: 1,
-    faceDown: false, elasticBonus: 0,
+    faceUp: true, elasticBonus: 0, deployingTurnsLeft: 0, effectUsedThisGame: false, lastAttackTurn: 0,
   }
 }
 
@@ -269,9 +308,9 @@ function fullOpponentField(): OpponentField {
     frontend: [makeResource('opp_f0', 'TK-0150'), makeResource('opp_f1', 'TK-0150'), makeResource('opp_f2', 'TK-0150')],
     backend: [makeResource('opp_b0', 'TK-0150'), makeResource('opp_b1', 'TK-0150'), makeResource('opp_b2', 'TK-0150')],
     support: [
-      { instanceId: 'opp_s0', cardId: 'TEST-0300', artNo: 0, faceDown: true, peeked: false },
-      { instanceId: 'opp_s1', cardId: 'TEST-0301', artNo: 0, faceDown: true, peeked: false },
-      { instanceId: 'opp_s2', cardId: 'TEST-0302', artNo: 0, faceDown: true, peeked: false },
+      { instanceID: 'opp_s0', cardID: 'TEST-0300', artNo: 0, faceDown: true, peeked: false },
+      { instanceID: 'opp_s1', cardID: 'TEST-0301', artNo: 0, faceDown: true, peeked: false },
+      { instanceID: 'opp_s2', cardID: 'TEST-0302', artNo: 0, faceDown: true, peeked: false },
     ],
   }
 }
@@ -282,13 +321,13 @@ function makeMainPhaseState(overrides?: {
   hand?: HandCard[]
 }): ClientGameState {
   return {
-    gameId: 'mock-game-001',
+    gameID: 'mock-game-001',
     currentTurn: 3,
     currentPhase: 'main',
     activePlayer: 1,
     isMyTurn: true,
     turnStartedAt: '2026-01-01T00:00:00Z',
-    my: {
+    myView: {
       playerNum: 1,
       budget: 7500,
       insightPool: 1200,
@@ -299,7 +338,7 @@ function makeMainPhaseState(overrides?: {
       trashCount: 2,
       trash: [],
     },
-    opponent: {
+    oppView: {
       playerNum: 2,
       budget: 8000,
       insightPool: 600,
@@ -328,13 +367,13 @@ function makeBattlePhaseState(overrides?: {
     support: [null, null, null],
   }
   return {
-    gameId: 'mock-game-001',
+    gameID: 'mock-game-001',
     currentTurn: 3,
     currentPhase: 'battle',
     activePlayer: 1,
     isMyTurn: true,
     turnStartedAt: '2026-01-01T00:00:00Z',
-    my: {
+    myView: {
       playerNum: 1,
       budget: 7500,
       insightPool: 800,
@@ -345,7 +384,7 @@ function makeBattlePhaseState(overrides?: {
       trashCount: 2,
       trash: [],
     },
-    opponent: {
+    oppView: {
       playerNum: 2,
       budget: 8000,
       insightPool: 600,
@@ -366,19 +405,19 @@ function setBattleFieldReturn(gs: ClientGameState) {
     currentGameId: 'test-game-001',
     isMyTurn: gs.isMyTurn,
     currentPhase: gs.currentPhase,
-    myField: gs.my.field,
-    opponentField: gs.opponent.field,
-    myHand: gs.my.hand,
-    myBudget: gs.my.budget,
-    myInsight: gs.my.insightPool,
-    opponentBudget: gs.opponent.budget,
-    opponentInsight: gs.opponent.insightPool,
+    myField: gs.myView.field,
+    opponentField: gs.oppView.field,
+    myHand: gs.myView.hand,
+    myBudget: gs.myView.budget,
+    myInsight: gs.myView.insightPool,
+    opponentBudget: gs.oppView.budget,
+    opponentInsight: gs.oppView.insightPool,
     currentTurn: gs.currentTurn,
-    myRepoCount: gs.my.repoCount,
-    myTrashCount: gs.my.trashCount,
-    opponentRepoCount: gs.opponent.repoCount,
-    opponentTrashCount: gs.opponent.trashCount,
-    opponentHandCount: gs.opponent.handCount,
+    myRepoCount: gs.myView.repoCount,
+    myTrashCount: gs.myView.trashCount,
+    opponentRepoCount: gs.oppView.repoCount,
+    opponentTrashCount: gs.oppView.trashCount,
+    opponentHandCount: gs.oppView.handCount,
   }
 }
 
@@ -391,16 +430,16 @@ function setAvailableActions(
     canPlayCard: (handInstanceId: string) => {
       const a = actions.find(
         (a): a is Extract<AvailableAction, { type: 'play_card' }> =>
-          a.type === 'play_card' && a.hand_instance_id === handInstanceId,
+          a.type === 'play_card' && a.handInstanceID === handInstanceId,
       )
-      return a ? { zones: a.valid_zones ?? [], targets: a.valid_targets ?? [], choiceOptions: a.choice_options } : null
+      return a ? { zones: a.validZones ?? [], targets: a.validTargets ?? [], choiceOptions: a.choiceOptions } : null
     },
     canAttackWith: (sourceInstanceId: string): string[] => {
       const a = actions.find(
         (a): a is Extract<AvailableAction, { type: 'attack' }> =>
-          a.type === 'attack' && a.source_instance_id === sourceInstanceId,
+          a.type === 'attack' && a.sourceInstanceID === sourceInstanceId,
       )
-      return a?.valid_targets ?? []
+      return a?.validTargets ?? []
     },
     canScaleUp: () => null,
     canUseEffect: () => null,
@@ -414,7 +453,11 @@ function setAvailableActions(
 /**
  * Helper to get the my-field container element from the rendered BattleFieldPage.
  * The page renders: [opponent hand (9%)] [opponent field (35%)] [center (7%)] [my field (35%)] [hand (14%)]
- * My field container is the 4th child (flex: 35, with onClick stopPropagation).
+ *
+ * NOTE: This selector relies on inline `style="flex: 35 0 0%"` which couples the test to
+ * the component's layout ratios. We accept this fragility because adding data-testid
+ * attributes solely for test convenience would pollute production DOM. If the layout
+ * ratios change, update the selector string here.
  */
 function getMyFieldContainer(container: HTMLElement): HTMLElement {
   const mainDiv = container.querySelector('.h-full.flex.flex-col')!
@@ -450,7 +493,7 @@ describe('BattleFieldPage', () => {
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0115', valid_zones: ['frontend_0', 'backend_0'], valid_targets: [] },
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0115', validZones: ['frontend_0', 'backend_0'], validTargets: [] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -516,7 +559,7 @@ describe('BattleFieldPage', () => {
     setBattleFieldReturn(gs)
     // Server says frontend_0 is valid (but slot is occupied -- defense test)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0115', valid_zones: ['frontend_0', 'frontend_1'], valid_targets: [] },
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0115', validZones: ['frontend_0', 'frontend_1'], validTargets: [] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -561,7 +604,7 @@ describe('BattleFieldPage', () => {
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0115', valid_zones: ['frontend_1'], valid_targets: [] },
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0115', validZones: ['frontend_1'], validTargets: [] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -587,8 +630,8 @@ describe('BattleFieldPage', () => {
     const gs = makeBattlePhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'attack', source_instance_id: 'f0', valid_targets: ['opp_f0', 'opp_f1'] },
-      { type: 'attack', source_instance_id: 'f1', valid_targets: ['opp_f0'] },
+      { type: 'attack', sourceInstanceID: 'f0', validTargets: ['opp_f0', 'opp_f1'] },
+      { type: 'attack', sourceInstanceID: 'f1', validTargets: ['opp_f0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -674,7 +717,7 @@ describe('BattleFieldPage', () => {
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: ['support_0'], valid_targets: ['f0', 'b0'] },
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0300', validZones: ['support_0'], validTargets: ['f0', 'b0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -706,7 +749,7 @@ describe('BattleFieldPage', () => {
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: ['support_0', 'support_1'], valid_targets: ['f0'] },
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0300', validZones: ['support_0', 'support_1'], validTargets: ['f0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -746,7 +789,7 @@ describe('BattleFieldPage', () => {
     })
     setBattleFieldReturn(gs)
     setAvailableActions([
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0300', valid_zones: ['support_0'], valid_targets: ['f0'] },
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0300', validZones: ['support_0'], validTargets: ['f0'] },
     ])
 
     const { container } = render(<BattleFieldPage />)
@@ -760,6 +803,131 @@ describe('BattleFieldPage', () => {
 
     // Deselect card → targets cleared
     fireEvent.click(screen.getByText('Attach-Card'))
+    expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(0)
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 9: loading state when gameState is null
+  // -------------------------------------------------------------------------
+  it('shows loading state when gameState is null', () => {
+    battleFieldReturn = {
+      ...battleFieldReturn,
+      gameState: null,
+      myField: null,
+      opponentField: null,
+      myHand: [],
+      currentPhase: null,
+      isMyTurn: false,
+    }
+    render(<BattleFieldPage />)
+    expect(screen.getByText('Loading...')).toBeInTheDocument()
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 10: hides phase action buttons when canEndPhase is false
+  // -------------------------------------------------------------------------
+  it('hides phase action buttons when canEndPhase is false', () => {
+    const gs = makeMainPhaseState()
+    setBattleFieldReturn(gs)
+    setAvailableActions([], false)
+    render(<BattleFieldPage />)
+    expect(screen.queryByText('To Battle')).not.toBeInTheDocument()
+    expect(screen.queryByText('End Turn')).not.toBeInTheDocument()
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 11: hides phase action buttons when not my turn
+  // -------------------------------------------------------------------------
+  it('hides phase action buttons when not my turn', () => {
+    const gs = makeMainPhaseState()
+    gs.isMyTurn = false
+    setBattleFieldReturn(gs)
+    setAvailableActions([], true)
+    render(<BattleFieldPage />)
+    expect(screen.queryByText('To Battle')).not.toBeInTheDocument()
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 12: skip battle confirmation dialog when End Turn clicked
+  // -------------------------------------------------------------------------
+  it('shows skip battle confirmation dialog when End Turn clicked in main phase', () => {
+    const gs = makeMainPhaseState()
+    setBattleFieldReturn(gs)
+    setAvailableActions([], true)
+    render(<BattleFieldPage />)
+    fireEvent.click(screen.getByText('End Turn'))
+    expect(screen.getByText('Are you sure?')).toBeInTheDocument()
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 13: To Battle button calls endPhase
+  // -------------------------------------------------------------------------
+  it('calls endPhase when To Battle button is clicked', () => {
+    const gs = makeMainPhaseState()
+    setBattleFieldReturn(gs)
+    setAvailableActions([], true)
+    render(<BattleFieldPage />)
+    fireEvent.click(screen.getByText('To Battle'))
+    expect(mockEndPhase).toHaveBeenCalledTimes(1)
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 14: surrender flow
+  // -------------------------------------------------------------------------
+  it('calls forfeit through surrender dialog flow', () => {
+    const gs = makeMainPhaseState()
+    setBattleFieldReturn(gs)
+    setAvailableActions([], true)
+    render(<BattleFieldPage />)
+
+    // Open battle menu via gear button
+    const gearButton = screen.getByLabelText('Settings')
+    fireEvent.click(gearButton)
+
+    // Click surrender in the menu
+    fireEvent.click(screen.getByText('Surrender'))
+
+    // Confirm surrender in the confirmation dialog
+    const surrenderButtons = screen.getAllByText('Surrender')
+    // The last "Surrender" button is the confirm action in the surrender dialog
+    fireEvent.click(surrenderButtons[surrenderButtons.length - 1])
+
+    expect(mockForfeit).toHaveBeenCalledTimes(1)
+  })
+
+  // -------------------------------------------------------------------------
+  // Test 15: background click resets all selection states
+  // -------------------------------------------------------------------------
+  it('background click resets all selection states', () => {
+    const myField: Field = {
+      frontend: [makeResource('f0', 'SH-0101'), null, null],
+      backend: [null, null, null],
+      support: [null, null, null],
+    }
+    const gs = makeMainPhaseState({
+      myField,
+      opponentField: fullOpponentField(),
+      hand: [makeHandCard('h1', 'SH-0300')],
+    })
+    setBattleFieldReturn(gs)
+    setAvailableActions([
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0300', validZones: ['support_0'], validTargets: ['f0'] },
+    ])
+
+    const { container } = render(<BattleFieldPage />)
+    const myFieldEl = getMyFieldContainer(container)
+
+    // Select attachment card and support slot to build up selection state
+    fireEvent.click(screen.getByText('Attach-Card'))
+    const s1Span = within(myFieldEl).getByText('S1')
+    fireEvent.click(s1Span.closest('button')!)
+    expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(1)
+
+    // Click the background (the outermost div with onClick={handleBackgroundClick})
+    const backgroundDiv = container.querySelector('.h-full.flex.flex-col')!
+    fireEvent.click(backgroundDiv)
+
+    // All selection-dependent visual state should be cleared
     expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(0)
   })
 })
