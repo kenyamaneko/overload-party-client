@@ -1,10 +1,10 @@
 import { useRef } from 'react'
-import type { HandCard as HandCardType } from '@/types/game'
+import type { UndeployedCard } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
 import { ListCard } from '@/components/card'
 
 interface HandCardProps {
-  card: HandCardType
+  card: UndeployedCard
   isSelected: boolean
   isActionable: boolean
   onSelect: (instanceId: string) => void
@@ -13,7 +13,7 @@ interface HandCardProps {
 
 export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress }: HandCardProps) {
   const allCards = useCardStore((s) => s.allCards)
-  const def = allCards.find((c) => c.card_id === card.cardId)
+  const def = allCards.find((c) => c.card_id === card.cardID)
   if (!def) return null
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -23,7 +23,7 @@ export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress
     didLongPress.current = false
     longPressTimer.current = setTimeout(() => {
       didLongPress.current = true
-      onLongPress?.(card.instanceId)
+      onLongPress?.(card.instanceID)
     }, 500)
   }
   const handlePointerUp = () => {
@@ -36,7 +36,7 @@ export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation()
     if (didLongPress.current) return
-    onSelect(card.instanceId)
+    onSelect(card.instanceID)
   }
 
   // Glow: selected (bright cyan) > actionable (dim green)

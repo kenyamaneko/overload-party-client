@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { BattleFieldPage } from '../BattleFieldPage'
-import type { ClientGameState, AvailableAction, Field, OpponentField, HandCard } from '@/types/game'
+import type { ClientGameState, AvailableAction, Field, OpponentField, UndeployedCard } from '@/types/game'
 
 // ---------------------------------------------------------------------------
 // Mock i18n
@@ -278,13 +278,13 @@ vi.mock('@/stores/playerStore', () => ({
 // Helpers -- build game state
 // ---------------------------------------------------------------------------
 
-function makeHandCard(instanceID: string, cardID: string): HandCard {
+function makeHandCard(instanceID: string, cardID: string): UndeployedCard {
   return { instanceID, cardID, artNo: 0 }
 }
 
 function makeResource(
   id: string, cardID: string, tp = 700,
-): import('@/types/game').ResourceInstance {
+): import('@/types/game').DeployedResource {
   return {
     instanceID: id, cardID, artNo: 0, rank: 'small', instanceFamily: '',
     currentAV: 500, maxAV: 500, currentTP: tp, maxTP: tp,
@@ -318,7 +318,7 @@ function fullOpponentField(): OpponentField {
 function makeMainPhaseState(overrides?: {
   myField?: Field
   opponentField?: OpponentField
-  hand?: HandCard[]
+  hand?: UndeployedCard[]
 }): ClientGameState {
   return {
     gameID: 'mock-game-001',

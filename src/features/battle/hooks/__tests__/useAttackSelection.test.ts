@@ -1,14 +1,14 @@
 import { describe, it, expect, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useAttackSelection } from '../useAttackSelection'
-import type { Field, OpponentField, ResourceInstance } from '@/types/game'
+import type { Field, OpponentField, DeployedResource } from '@/types/game'
 
 // --- Helpers ---
 
-function makeResource(id: string, overrides?: Partial<ResourceInstance>): ResourceInstance {
+function makeResource(id: string, overrides?: Partial<DeployedResource>): DeployedResource {
   return {
-    instanceId: id,
-    cardId: 'TEST-0101',
+    instanceID: id,
+    cardID: 'TEST-0101',
     artNo: 0,
     rank: 'small',
     instanceFamily: '',
@@ -25,13 +25,16 @@ function makeResource(id: string, overrides?: Partial<ResourceInstance>): Resour
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
-    faceDown: false,
+    faceUp: true,
     elasticBonus: 0,
+    deployingTurnsLeft: 0,
+    effectUsedThisGame: false,
+    lastAttackTurn: 0,
     ...overrides,
   }
 }
 
-function makeMyField(frontends: (ResourceInstance | null)[] = [null, null, null]): Field {
+function makeMyField(frontends: (DeployedResource | null)[] = [null, null, null]): Field {
   return {
     frontend: frontends,
     backend: [null, null, null],
@@ -39,7 +42,7 @@ function makeMyField(frontends: (ResourceInstance | null)[] = [null, null, null]
   }
 }
 
-function makeOpponentField(frontends: (ResourceInstance | null)[] = [null, null, null]): OpponentField {
+function makeOpponentField(frontends: (DeployedResource | null)[] = [null, null, null]): OpponentField {
   return {
     frontend: frontends,
     backend: [null, null, null],

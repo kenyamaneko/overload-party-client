@@ -1,4 +1,4 @@
-import type { ResourceInstance } from '@/types/game'
+import type { DeployedResource } from '@/types/game'
 import type { CardDefinition } from '@/types/card'
 import type { FactionTheme } from '@/lib/factions'
 import { isDataType } from '@/lib/cardTypes'
@@ -8,7 +8,7 @@ import { mixHexColor } from './colorUtils'
 
 interface FieldCardProps {
   cardDef?: CardDefinition
-  resource: ResourceInstance
+  resource: DeployedResource
   faction: string
   theme: FactionTheme
 }
@@ -17,7 +17,7 @@ const TP_MAX = 1600
 
 export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps) {
   const isDB = isDataType(cardDef?.card_type ?? '')
-  const primaryValue = isDB ? (resource.currentYield ?? 0) : resource.currentTP
+  const primaryValue = isDB ? (resource.currentYield ?? 0) : (resource.currentTP ?? 0)
   const primaryPct = Math.min((primaryValue / TP_MAX) * 100, 100)
   const avPct = resource.maxAV > 0 ? (resource.currentAV / resource.maxAV) * 100 : 0
   const titlebarBg = mixHexColor(theme.primary, theme.surface, 0.08)
@@ -41,7 +41,7 @@ export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps)
           <span style={{ width: 'calc(var(--gw) * 0.008)', height: 'calc(var(--gw) * 0.008)', borderRadius: '50%', background: '#28c840', display: 'block' }} />
         </div>
         <span className="font-mono" style={{ fontSize: 'calc(var(--gw) * 0.012)', color: theme.secondary, opacity: 0.5 }}>
-          #{resource.cardId}
+          #{resource.cardID}
         </span>
       </div>
 
@@ -55,7 +55,7 @@ export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps)
         }}
       >
         <img
-          src={getCardImageUrl(resource.cardId, resource.artNo)}
+          src={getCardImageUrl(resource.cardID, resource.artNo)}
           alt=""
           className="w-full h-full object-cover"
           loading="lazy"
@@ -78,7 +78,7 @@ export function FieldCard({ cardDef, resource, faction, theme }: FieldCardProps)
             fontSize: 'calc(var(--gw) * 0.016)',
           }}
         >
-          {cardDef?.card_name ?? `#${resource.cardId}`}
+          {cardDef?.card_name ?? `#${resource.cardID}`}
         </div>
         {cardDef?.resource_label && (
           <div

@@ -4,10 +4,10 @@ import { act } from 'react'
 import { usePlacedCards } from '../usePlacedCards'
 import type { Field, OpponentField } from '@/types/game'
 
-function makeResource(instanceId: string) {
+function makeResource(instanceID: string) {
   return {
-    instanceId,
-    cardId: 'TEST-0100',
+    instanceID,
+    cardID: 'TEST-0100',
     artNo: 0,
     rank: 'small' as const,
     instanceFamily: '' as const,
@@ -24,8 +24,11 @@ function makeResource(instanceId: string) {
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
-    faceDown: false,
+    faceUp: true,
     elasticBonus: 0,
+    deployingTurnsLeft: 0,
+    effectUsedThisGame: false,
+    lastAttackTurn: 0,
   }
 }
 
@@ -102,7 +105,7 @@ describe('usePlacedCards', () => {
 
     const field2: Field = {
       ...emptyField(),
-      support: [{ instanceId: 'sup-1', cardId: 'TEST-0300', artNo: 0, faceDown: true, deployOrder: 1, effectUsedThisTurn: false }, null, null],
+      support: [{ instanceID: 'sup-1', cardID: 'TEST-0300', artNo: 0, faceUp: false, deployOrder: 1, effectUsedThisTurn: false, deployingTurnsLeft: 0, effectUsedThisGame: false }, null, null],
     }
     rerender({ field: field2 })
 
@@ -172,7 +175,7 @@ describe('usePlacedCards', () => {
     expect(result.current.size).toBe(2)
   })
 
-  it('works with opponent field (HiddenSupportInstance)', () => {
+  it('works with opponent field (HiddenDeployedSupport)', () => {
     const oppField1: OpponentField = {
       frontend: [null, null, null],
       backend: [null, null, null],
@@ -186,7 +189,7 @@ describe('usePlacedCards', () => {
     const oppField2: OpponentField = {
       frontend: [makeResource('opp-fe-1'), null, null],
       backend: [null, null, null],
-      support: [{ instanceId: 'opp-sup-1', cardId: 'TEST-0300', artNo: 0, faceDown: true, peeked: false }, null, null],
+      support: [{ instanceID: 'opp-sup-1', cardID: 'TEST-0300', artNo: 0, faceDown: true, peeked: false }, null, null],
     }
     rerender({ field: oppField2 })
 

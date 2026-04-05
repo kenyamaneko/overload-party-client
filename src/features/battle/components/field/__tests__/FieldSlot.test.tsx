@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { FieldSlot } from '../FieldSlot'
-import type { ResourceInstance, SupportInstance, HiddenSupportInstance } from '@/types/game'
+import type { DeployedResource, DeployedSupport, HiddenDeployedSupport } from '@/types/game'
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -47,7 +47,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
 // Helpers
 // ---------------------------------------------------------------------------
 
-function makeResource(instanceID: string, overrides?: Partial<ResourceInstance>): ResourceInstance {
+function makeResource(instanceID: string, overrides?: Partial<DeployedResource>): DeployedResource {
   return {
     instanceID,
     cardID: 'TEST-0100',
@@ -76,7 +76,7 @@ function makeResource(instanceID: string, overrides?: Partial<ResourceInstance>)
   }
 }
 
-function makeSupport(instanceID: string, faceUp = false): SupportInstance {
+function makeSupport(instanceID: string, faceUp = false): DeployedSupport {
   return {
     instanceID,
     cardID: 'TEST-0300',
@@ -89,7 +89,7 @@ function makeSupport(instanceID: string, faceUp = false): SupportInstance {
   }
 }
 
-function makeHiddenSupport(instanceID: string, faceDown = true): HiddenSupportInstance {
+function makeHiddenSupport(instanceID: string, faceDown = true): HiddenDeployedSupport {
   return { instanceID, cardID: 'TEST-0300', artNo: 0, faceDown, peeked: false }
 }
 
@@ -296,9 +296,9 @@ describe('FieldSlot', () => {
   })
 
   // =========================================================================
-  // Face-down support card (SupportInstance.faceUp=false)
+  // Face-down support card (DeployedSupport.faceUp=false)
   // =========================================================================
-  describe('face-down support card (SupportInstance.faceUp=false)', () => {
+  describe('face-down support card (DeployedSupport.faceUp=false)', () => {
     it('renders CardBack when faceUp=false', () => {
       const sup = makeSupport('sup-down', false)
       render(<FieldSlot support={sup} zone="support" index={0} />)
@@ -321,9 +321,9 @@ describe('FieldSlot', () => {
   })
 
   // =========================================================================
-  // Hidden support card (HiddenSupportInstance.faceDown=true)
+  // Hidden support card (HiddenDeployedSupport.faceDown=true)
   // =========================================================================
-  describe('hidden support card (HiddenSupportInstance.faceDown=true)', () => {
+  describe('hidden support card (HiddenDeployedSupport.faceDown=true)', () => {
     it('renders CardBack when faceDown=true', () => {
       const hsup = makeHiddenSupport('hsup-hidden', true)
       render(<FieldSlot support={hsup} zone="support" index={0} />)
@@ -356,7 +356,7 @@ describe('FieldSlot', () => {
   // faceUp / faceDown equivalence
   // =========================================================================
   describe('faceUp/faceDown equivalence', () => {
-    it('SupportInstance(faceUp=false) and HiddenSupportInstance(faceDown=true) both render CardBack', () => {
+    it('DeployedSupport(faceUp=false) and HiddenDeployedSupport(faceDown=true) both render CardBack', () => {
       const sup = makeSupport('sup-eq', false)
       const hsup = makeHiddenSupport('hsup-eq', true)
 
@@ -368,7 +368,7 @@ describe('FieldSlot', () => {
       expect(screen.getByText('>_ OP')).toBeInTheDocument()
     })
 
-    it('SupportInstance(faceUp=true) and HiddenSupportInstance(faceDown=false) both render support face', () => {
+    it('DeployedSupport(faceUp=true) and HiddenDeployedSupport(faceDown=false) both render support face', () => {
       const sup = makeSupport('sup-eq2', true)
       const hsup = makeHiddenSupport('hsup-eq2', false)
 
@@ -766,7 +766,7 @@ describe('FieldSlot', () => {
       expect(onClick).toHaveBeenCalledWith('support', 2)
     })
 
-    it('calls onSlotClick when HiddenSupportInstance card is clicked', () => {
+    it('calls onSlotClick when HiddenDeployedSupport card is clicked', () => {
       const onClick = vi.fn()
       const hsup = makeHiddenSupport('hsup-click', true)
       const { container } = render(

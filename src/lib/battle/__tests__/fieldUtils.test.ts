@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest'
 import { getZoneSlots } from '../fieldUtils'
-import type { Field, OpponentField, ResourceInstance, SupportInstance, HiddenSupportInstance } from '@/types/game'
+import type { Field, OpponentField, DeployedResource, DeployedSupport, HiddenDeployedSupport } from '@/types/game'
 
-function makeResource(id: string): ResourceInstance {
+function makeResource(id: string): DeployedResource {
   return {
-    instanceId: id,
-    cardId: 'TEST-0101',
+    instanceID: id,
+    cardID: 'TEST-0101',
     artNo: 0,
     rank: 'small',
     instanceFamily: '',
@@ -22,17 +22,20 @@ function makeResource(id: string): ResourceInstance {
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
-    faceDown: false,
+    faceUp: true,
     elasticBonus: 0,
+    deployingTurnsLeft: 0,
+    effectUsedThisGame: false,
+    lastAttackTurn: 0,
   }
 }
 
-function makeSupport(id: string): SupportInstance {
-  return { instanceId: id, cardId: 'TEST-0300', artNo: 0, faceDown: true, deployOrder: 1, effectUsedThisTurn: false }
+function makeSupport(id: string): DeployedSupport {
+  return { instanceID: id, cardID: 'TEST-0300', artNo: 0, faceUp: false, deployOrder: 1, effectUsedThisTurn: false, deployingTurnsLeft: 0, effectUsedThisGame: false }
 }
 
-function makeHiddenSupport(id: string): HiddenSupportInstance {
-  return { instanceId: id, cardId: 'TEST-0300', artNo: 0, faceDown: true, peeked: false }
+function makeHiddenSupport(id: string): HiddenDeployedSupport {
+  return { instanceID: id, cardID: 'TEST-0300', artNo: 0, faceDown: true, peeked: false }
 }
 
 describe('getZoneSlots', () => {
@@ -49,8 +52,8 @@ describe('getZoneSlots', () => {
     it('returns frontend slots for "frontend"', () => {
       const slots = getZoneSlots(field, 'frontend')
       expect(slots).toHaveLength(3)
-      expect(slots[0]?.instanceId).toBe('f0')
-      expect(slots[1]?.instanceId).toBe('f1')
+      expect(slots[0]?.instanceID).toBe('f0')
+      expect(slots[1]?.instanceID).toBe('f1')
       expect(slots[2]).toBeNull()
     })
 
@@ -58,13 +61,13 @@ describe('getZoneSlots', () => {
       const slots = getZoneSlots(field, 'backend')
       expect(slots).toHaveLength(3)
       expect(slots[0]).toBeNull()
-      expect(slots[1]?.instanceId).toBe('b1')
+      expect(slots[1]?.instanceID).toBe('b1')
     })
 
     it('returns support slots for "support"', () => {
       const slots = getZoneSlots(field, 'support')
       expect(slots).toHaveLength(3)
-      expect(slots[0]?.instanceId).toBe('s0')
+      expect(slots[0]?.instanceID).toBe('s0')
     })
   })
 
@@ -80,18 +83,18 @@ describe('getZoneSlots', () => {
 
     it('returns frontend slots', () => {
       const slots = getZoneSlots(field, 'frontend')
-      expect(slots[0]?.instanceId).toBe('of0')
+      expect(slots[0]?.instanceID).toBe('of0')
       expect(slots[1]).toBeNull()
     })
 
     it('returns backend slots', () => {
       const slots = getZoneSlots(field, 'backend')
-      expect(slots[2]?.instanceId).toBe('ob2')
+      expect(slots[2]?.instanceID).toBe('ob2')
     })
 
-    it('returns support slots with HiddenSupportInstance', () => {
+    it('returns support slots with HiddenDeployedSupport', () => {
       const slots = getZoneSlots(field, 'support')
-      expect(slots[0]?.instanceId).toBe('os0')
+      expect(slots[0]?.instanceID).toBe('os0')
     })
   })
 

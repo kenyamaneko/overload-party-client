@@ -83,7 +83,7 @@ export function NpcFactionSelectPage() {
                       onClick={() => setSelectedNpcModel(npc.model)}
                       className={`op-panel op-select-item ${isSelected ? 'is-selected' : ''}`}
                     >
-                      <span className="op-opponent-name">{npc.model}</span>
+                      <span className="op-opponent-name">{npc.display_name}</span>
                       <span
                         className="op-badge clip-xs"
                         style={{

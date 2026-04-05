@@ -1,5 +1,5 @@
 import { useRef, type CSSProperties } from 'react'
-import type { ResourceInstance, SupportInstance, HiddenSupportInstance } from '@/types/game'
+import type { DeployedResource, DeployedSupport, HiddenDeployedSupport } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
 import { FieldCard, CardBack } from '@/components/card'
@@ -12,8 +12,8 @@ const cardSize: CSSProperties = {
 }
 
 interface FieldSlotProps {
-  resource?: ResourceInstance | null
-  support?: SupportInstance | HiddenSupportInstance | null
+  resource?: DeployedResource | null
+  support?: DeployedSupport | HiddenDeployedSupport | null
   zone: 'frontend' | 'backend' | 'support'
   index: number
   isOpponent?: boolean
@@ -64,11 +64,11 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
 
   // Support card
   if (zone === 'support') {
-    const sup = instance as SupportInstance | HiddenSupportInstance
+    const sup = instance as DeployedSupport | HiddenDeployedSupport
     const placeAnim = isOpponent ? 'card-place-opponent' : 'card-place'
 
     // Face-down: show CardBack
-    // SupportInstance uses faceUp (inverted), HiddenSupportInstance uses faceDown
+    // DeployedSupport uses faceUp (inverted); HiddenDeployedSupport uses faceDown
     const isFaceDown = 'faceUp' in sup ? !sup.faceUp : sup.faceDown
     if (isFaceDown) {
       return (
@@ -141,7 +141,7 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
             className="font-bold tracking-wider text-white"
             style={{ fontSize: 'calc(var(--gw) * 0.015)', textShadow: '0 1px 2px rgba(0,0,0,0.5)' }}
           >
-            S#{sup.cardID}
+            S#{sup.cardID ?? '?'}
           </div>
         </div>
       </div>
@@ -217,11 +217,11 @@ export function FieldSlot({ resource, support, zone, index, isOpponent, highligh
   }
 
   // Resource card
-  return <ResourceSlot res={instance as ResourceInstance} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} canAttack={canAttack} isSelected={isSelected} onSlotClick={onSlotClick} onLongPress={onLongPress} zone={zone} index={index} />
+  return <ResourceSlot res={instance as DeployedResource} isOpponent={isOpponent} placed={placed} hit={hit} dying={dying} canAttack={canAttack} isSelected={isSelected} onSlotClick={onSlotClick} onLongPress={onLongPress} zone={zone} index={index} />
 }
 
 function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelected, onSlotClick, onLongPress, zone, index }: {
-  res: ResourceInstance
+  res: DeployedResource
   isOpponent?: boolean
   placed?: boolean
   hit?: boolean

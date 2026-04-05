@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { FieldCard } from '../FieldCard'
-import type { ResourceInstance } from '@/types/game'
+import type { DeployedResource } from '@/types/game'
 import type { CardDefinition } from '@/types/card'
 import type { FactionTheme } from '@/lib/factions'
 
@@ -24,10 +24,10 @@ const theme: FactionTheme = {
   tint: 'rgba(255,145,0,0.06)',
 }
 
-function makeResource(overrides?: Partial<ResourceInstance>): ResourceInstance {
+function makeResource(overrides?: Partial<DeployedResource>): DeployedResource {
   return {
-    instanceId: 'res-1',
-    cardId: 'TEST-0042',
+    instanceID: 'res-1',
+    cardID: 'TEST-0042',
     artNo: 0,
     rank: 'small',
     instanceFamily: 'M',
@@ -44,8 +44,11 @@ function makeResource(overrides?: Partial<ResourceInstance>): ResourceInstance {
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
-    faceDown: false,
+    faceUp: true,
     elasticBonus: 0,
+    deployingTurnsLeft: 0,
+    effectUsedThisGame: false,
+    lastAttackTurn: 0,
     ...overrides,
   }
 }
@@ -58,17 +61,25 @@ function makeCardDef(overrides?: Partial<CardDefinition>): CardDefinition {
     faction: 'SHE',
     card_type: 'Compute',
     resizable: false, elastic: true,
+    deploy_turns: 2,
+    elastic_increment: 0,
+    free_tier: false,
+    cost_per_request: 0,
     stats: {
       throughput: 700,
       availability: 1400,
       maintenance_cost: 150,
-      deploy_turn: 2,
       sla_penalty: 400,
     },
     effect_text: '',
-    effect_id: '',
+    effects: [],
+    passive_effects: [],
+    platform_effects: [],
+    attachment_effects: [],
     restriction: 'unlimited',
     is_active: true,
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
     ...overrides,
   }
 }
@@ -83,9 +94,9 @@ describe('FieldCard', () => {
 
   it('falls back to card ID when cardDef is undefined', () => {
     render(
-      <FieldCard resource={makeResource({ cardId: 'TEST-0099' })} faction="SHE" theme={theme} />,
+      <FieldCard resource={makeResource({ cardID: 'TEST-0099' })} faction="SHE" theme={theme} />,
     )
-    // cardId appears in both titlebar and name fallback
+    // cardID appears in both titlebar and name fallback
     const matches = screen.getAllByText('#TEST-0099')
     expect(matches.length).toBe(2)
   })

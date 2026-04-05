@@ -1,4 +1,4 @@
-import type { HandCard as HandCardType } from '@/types/game'
+import type { UndeployedCard } from '@/types/game'
 import { useGW } from '@/hooks/useGW'
 import { HandCard } from './HandCard'
 
@@ -6,7 +6,7 @@ import { HandCard } from './HandCard'
 const CARD_W_RATIO = 0.162
 
 interface HandAreaProps {
-  cards: HandCardType[]
+  cards: UndeployedCard[]
   selectedId: string | null
   actionableIds?: Set<string>
   onCardSelect: (instanceId: string) => void
@@ -50,14 +50,14 @@ export function HandArea({ cards, selectedId, actionableIds, onCardSelect, onCar
             const angle = count > 1 ? offset * (totalSpread / (count - 1)) : 0
             const xShift = count > 1 ? offset * (totalOffset / (count - 1)) * gw : 0
             const yShift = Math.abs(offset) * gw * 0.015
-            const isSelected = selectedId === card.instanceId
+            const isSelected = selectedId === card.instanceID
             // 選択カードの z-index は変えない（実際の手札と同様、持ち上がるが手前には来ない）
             const zIndex = i + 1
             const liftY = isSelected ? gw * -0.05 : 0
 
             return (
               <div
-                key={card.instanceId}
+                key={card.instanceID}
                 className="absolute transition-[transform,z-index] duration-300"
                 style={{
                   left: `calc(50% - ${halfCardW * gw}px + ${xShift}px)`,
@@ -70,7 +70,7 @@ export function HandArea({ cards, selectedId, actionableIds, onCardSelect, onCar
                 <HandCard
                   card={card}
                   isSelected={isSelected}
-                  isActionable={actionableIds?.has(card.instanceId) ?? false}
+                  isActionable={actionableIds?.has(card.instanceID) ?? false}
                   onSelect={onCardSelect}
                   onLongPress={onCardLongPress}
                 />

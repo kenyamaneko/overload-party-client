@@ -1,17 +1,17 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useFlippedCards } from '../useFlippedCards'
-import type { Field, OpponentField, SupportInstance, HiddenSupportInstance } from '@/types/game'
+import type { Field, OpponentField, DeployedSupport, HiddenDeployedSupport } from '@/types/game'
 
-function makeSupport(id: string, faceUp: boolean): SupportInstance {
+function makeSupport(id: string, faceUp: boolean): DeployedSupport {
   return { instanceID: id, cardID: 'TEST-0100', artNo: 0, faceUp, deployOrder: 1, effectUsedThisTurn: false, deployingTurnsLeft: 0, effectUsedThisGame: false }
 }
 
-function makeHiddenSupport(id: string, faceDown: boolean): HiddenSupportInstance {
+function makeHiddenSupport(id: string, faceDown: boolean): HiddenDeployedSupport {
   return { instanceID: id, cardID: 'TEST-0200', artNo: 0, faceDown, peeked: false }
 }
 
-function makeField(supports: (SupportInstance | null)[]): Field {
+function makeField(supports: (DeployedSupport | null)[]): Field {
   return {
     frontend: [null, null, null],
     backend: [null, null, null],
@@ -19,7 +19,7 @@ function makeField(supports: (SupportInstance | null)[]): Field {
   }
 }
 
-function makeOpponentField(supports: (HiddenSupportInstance | null)[]): OpponentField {
+function makeOpponentField(supports: (HiddenDeployedSupport | null)[]): OpponentField {
   return {
     frontend: [null, null, null],
     backend: [null, null, null],
@@ -64,9 +64,9 @@ describe('useFlippedCards', () => {
   })
 
   // --------------------------------------------------------
-  // Player support cards (SupportInstance with faceUp)
+  // Player support cards (DeployedSupport with faceUp)
   // --------------------------------------------------------
-  describe('player support cards (SupportInstance)', () => {
+  describe('player support cards (DeployedSupport)', () => {
     it('detects flip when faceUp changes from false to true', () => {
       const fieldDown = makeField([makeSupport('s0', false), null, null])
       const fieldUp = makeField([makeSupport('s0', true), null, null])
@@ -117,9 +117,9 @@ describe('useFlippedCards', () => {
   })
 
   // --------------------------------------------------------
-  // Opponent support cards (HiddenSupportInstance with faceDown)
+  // Opponent support cards (HiddenDeployedSupport with faceDown)
   // --------------------------------------------------------
-  describe('opponent support cards (HiddenSupportInstance)', () => {
+  describe('opponent support cards (HiddenDeployedSupport)', () => {
     it('detects flip when faceDown changes from true to false', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true), null, null])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
@@ -171,7 +171,7 @@ describe('useFlippedCards', () => {
   // faceUp/faceDown equivalence
   // --------------------------------------------------------
   describe('faceUp/faceDown equivalence', () => {
-    it('treats SupportInstance faceUp=false as hidden', () => {
+    it('treats DeployedSupport faceUp=false as hidden', () => {
       const field1 = makeField([makeSupport('s0', false), null, null])
       const field2 = makeField([makeSupport('s0', true), null, null])
 
@@ -183,7 +183,7 @@ describe('useFlippedCards', () => {
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it('treats HiddenSupportInstance faceDown=true as hidden', () => {
+    it('treats HiddenDeployedSupport faceDown=true as hidden', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true), null, null])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
 
@@ -195,7 +195,7 @@ describe('useFlippedCards', () => {
       expect(result.current.has('os0')).toBe(true)
     })
 
-    it('treats SupportInstance faceUp=true as visible (not hidden)', () => {
+    it('treats DeployedSupport faceUp=true as visible (not hidden)', () => {
       const field1 = makeField([makeSupport('s0', true), null, null])
       const field2 = makeField([makeSupport('s0', true), null, null])
 
@@ -207,7 +207,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('treats HiddenSupportInstance faceDown=false as visible (not hidden)', () => {
+    it('treats HiddenDeployedSupport faceDown=false as visible (not hidden)', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
 
@@ -224,7 +224,7 @@ describe('useFlippedCards', () => {
   // Flip direction — only hidden→visible is detected
   // --------------------------------------------------------
   describe('flip direction', () => {
-    it('does not detect reverse flip for SupportInstance (faceUp true→false)', () => {
+    it('does not detect reverse flip for DeployedSupport (faceUp true→false)', () => {
       const fieldUp = makeField([makeSupport('s0', true), null, null])
       const fieldDown = makeField([makeSupport('s0', false), null, null])
 
@@ -235,7 +235,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('does not detect reverse flip for HiddenSupportInstance (faceDown false→true)', () => {
+    it('does not detect reverse flip for HiddenDeployedSupport (faceDown false→true)', () => {
       const fieldVisible = makeOpponentField([makeHiddenSupport('os0', false), null, null])
       const fieldHidden = makeOpponentField([makeHiddenSupport('os0', true), null, null])
 

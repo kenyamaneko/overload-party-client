@@ -54,17 +54,17 @@ export function useAttackSelection({
       const slot = getZoneSlots(myField, zone)[index]
       if (!slot) return
 
-      const { instanceId } = slot
-      if (!attackableIds.has(instanceId)) return
+      const { instanceID } = slot
+      if (!attackableIds.has(instanceID)) return
 
       // 同じカードを再クリックで選択解除
-      if (selectedAttackerId === instanceId) {
+      if (selectedAttackerId === instanceID) {
         clearAttackSelection()
         return
       }
 
-      setSelectedAttackerId(instanceId)
-      setAttackTargetIds(new Set(canAttackWith(instanceId)))
+      setSelectedAttackerId(instanceID)
+      setAttackTargetIds(new Set(canAttackWith(instanceID)))
     },
     [currentPhase, isMyTurn, isAnimating, myField, attackableIds, selectedAttackerId, canAttackWith, clearAttackSelection],
   )
@@ -74,9 +74,9 @@ export function useAttackSelection({
       if (!selectedAttackerId || !opponentField) return
 
       const slot = getZoneSlots(opponentField, zone)[index]
-      if (!slot || !attackTargetIds.has(slot.instanceId)) return
+      if (!slot || !attackTargetIds.has(slot.instanceID)) return
 
-      attack(selectedAttackerId, slot.instanceId)
+      attack(selectedAttackerId, slot.instanceID)
       clearAttackSelection()
     },
     [selectedAttackerId, attackTargetIds, opponentField, attack, clearAttackSelection],

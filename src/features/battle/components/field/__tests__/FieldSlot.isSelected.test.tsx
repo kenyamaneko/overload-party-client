@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, fireEvent } from '@testing-library/react'
 import { FieldSlot } from '../FieldSlot'
-import type { ResourceInstance } from '@/types/game'
+import type { DeployedResource } from '@/types/game'
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -42,7 +42,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
 // Helpers
 // ---------------------------------------------------------------------------
 
-function makeResource(instanceID: string): ResourceInstance {
+function makeResource(instanceID: string): DeployedResource {
   return {
     instanceID,
     cardID: 'TEST-0100',

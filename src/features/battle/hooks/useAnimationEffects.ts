@@ -5,7 +5,7 @@ import { playSE } from '@/lib/audio/audioManager'
 import type { AnimationEvent } from '../components/animations/AnimationLayer'
 import { AttackAnimation } from '../components/animations/AttackAnimation'
 import { DestroyAnimation } from '../components/animations/DestroyAnimation'
-import type { ResourceInstance } from '@/types/game'
+import type { DeployedResource } from '@/types/game'
 import type { CardDefinition } from '@/types/card'
 import type { ActionPerformedMessage } from '@/types/ws'
 
@@ -36,7 +36,7 @@ export function useAnimationEffects() {
   }, [])
 
   const findResource = useCallback(
-    (instanceID: string): ResourceInstance | null => {
+    (instanceID: string): DeployedResource | null => {
       const gs = useGameStore.getState().gameState
       if (!gs) return null
       const fields = [gs.myView.field, gs.oppView.field]
@@ -55,7 +55,7 @@ export function useAnimationEffects() {
   const enqueueAttackEffects = useCallback(
     (params: {
       action: ActionPerformedMessage
-      findResource: (id: string) => ResourceInstance | null
+      findResource: (id: string) => DeployedResource | null
       allCards: CardDefinition[]
     }) => {
       const { action, allCards } = params
@@ -64,7 +64,7 @@ export function useAnimationEffects() {
 
       // Compute damage from state diff
       const preTarget = targetId ? findResource(targetId) : null
-      let postTarget: ResourceInstance | null = null
+      let postTarget: DeployedResource | null = null
       if (targetId && action.state) {
         const postFields = [action.state.myView.field, action.state.oppView.field]
         for (const field of postFields) {

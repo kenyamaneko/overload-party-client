@@ -1,7 +1,7 @@
-import type { Field, OpponentField, ResourceInstance, SupportInstance, HiddenSupportInstance } from '@/types/game'
+import type { Field, OpponentField, DeployedResource, DeployedSupport, HiddenDeployedSupport } from '@/types/game'
 
 type AnyField = Field | OpponentField
-type AnySlot = ResourceInstance | SupportInstance | HiddenSupportInstance | null
+type AnySlot = DeployedResource | DeployedSupport | HiddenDeployedSupport | null
 
 /**
  * ゾーン名からフィールドのスロット配列を取得する。

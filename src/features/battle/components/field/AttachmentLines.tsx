@@ -15,12 +15,12 @@ export function AttachmentLines({ field, containerRef }: AttachmentLinesProps) {
   const rafRef = useRef(0)
 
   const links = useMemo(() => {
-    const result: { supportInstanceId: string; targetInstanceId: string }[] = []
+    const result: { supportInstanceID: string; targetInstanceID: string }[] = []
     for (const sup of field.support) {
-      if (sup?.targetInstanceId) {
+      if (sup?.targetInstanceID) {
         result.push({
-          supportInstanceId: sup.instanceId,
-          targetInstanceId: sup.targetInstanceId,
+          supportInstanceID: sup.instanceID,
+          targetInstanceID: sup.targetInstanceID,
         })
       }
     }
@@ -41,8 +41,8 @@ export function AttachmentLines({ field, containerRef }: AttachmentLinesProps) {
       const result: typeof lines = []
 
       for (const link of links) {
-        const srcEl = container.querySelector(`[data-instance-id="${link.supportInstanceId}"]`)
-        const tgtEl = container.querySelector(`[data-instance-id="${link.targetInstanceId}"]`)
+        const srcEl = container.querySelector(`[data-instance-id="${link.supportInstanceID}"]`)
+        const tgtEl = container.querySelector(`[data-instance-id="${link.targetInstanceID}"]`)
         if (!srcEl || !tgtEl) continue
 
         const srcRect = srcEl.getBoundingClientRect()

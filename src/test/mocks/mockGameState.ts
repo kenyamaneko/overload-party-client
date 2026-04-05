@@ -1,19 +1,19 @@
 import type {
   ClientGameState,
-  ResourceInstance,
-  SupportInstance,
+  DeployedResource,
+  DeployedSupport,
   OpponentView,
   OpponentField,
-  HandCard,
+  UndeployedCard,
 } from '@/types/game'
 
-function makeHandCard(instanceId: string, cardId: string): HandCard {
-  return { instanceId, cardId, artNo: 0 }
+function makeHandCard(instanceID: string, cardID: string): UndeployedCard {
+  return { instanceID, cardID, artNo: 0 }
 }
 
 function makeResource(
   id: string,
-  cardId: string,
+  cardID: string,
   rank: 'small' | 'medium' | 'large',
   curAV: number,
   maxAV: number,
@@ -22,10 +22,10 @@ function makeResource(
   curDV: number,
   maxDV: number,
   damage: number,
-): ResourceInstance {
+): DeployedResource {
   return {
-    instanceId: id,
-    cardId,
+    instanceID: id,
+    cardID,
     artNo: 0,
     rank,
     instanceFamily: rank === 'small' ? '' : 'M',
@@ -42,13 +42,16 @@ function makeResource(
     effectUsedThisTurn: false,
     deployedOnTurn: 1,
     deployOrder: 1,
-    faceDown: false,
+    faceUp: true,
     elasticBonus: 0,
+    deployingTurnsLeft: 0,
+    effectUsedThisGame: false,
+    lastAttackTurn: 0,
   }
 }
 
-function makeSupport(id: string, cardId: string, faceDown: boolean): SupportInstance {
-  return { instanceId: id, cardId, artNo: 0, faceDown, deployOrder: 1, effectUsedThisTurn: false }
+function makeSupport(id: string, cardID: string, faceUp: boolean): DeployedSupport {
+  return { instanceID: id, cardID, artNo: 0, faceUp, deployOrder: 1, effectUsedThisTurn: false, deployingTurnsLeft: 0, effectUsedThisGame: false }
 }
 
 function makeOpponent(hasField: boolean): OpponentView {
@@ -56,7 +59,7 @@ function makeOpponent(hasField: boolean): OpponentView {
     ? {
         frontend: [makeResource('of0', 'TK-0150', 'small', 600, 600, 0, 0, 0, 0, 250), null, null],
         backend: [makeResource('ob0', 'TK-0260', 'small', 350, 350, 180, 180, 120, 120, 0), null, null],
-        support: [{ instanceId: 'os0', cardId: 'TK-0300', artNo: 0, faceDown: true, peeked: false }, null, null],
+        support: [{ instanceID: 'os0', cardID: 'TK-0300', artNo: 0, faceDown: true, peeked: false }, null, null],
       }
     : { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] }
 
@@ -76,13 +79,13 @@ function makeOpponent(hasField: boolean): OpponentView {
 export const mockStates = {
   mainPhaseMyTurn(): ClientGameState {
     return {
-      gameId: 'mock-game-001',
+      gameID: 'mock-game-001',
       currentTurn: 3,
       currentPhase: 'main',
       activePlayer: 1,
       isMyTurn: true,
       turnStartedAt: '2026-01-01T00:00:00Z',
-      my: {
+      myView: {
         playerNum: 1,
         budget: 7500,
         insightPool: 1200,
@@ -94,7 +97,7 @@ export const mockStates = {
             null,
           ],
           backend: [makeResource('b0', 'TK-0205', 'small', 300, 300, 200, 200, 100, 100, 0), null, null],
-          support: [makeSupport('s0', 'SH-0302', true), null, null],
+          support: [makeSupport('s0', 'SH-0302', false), null, null],
         },
         hand: [
           makeHandCard('h1', 'SH-0115'),
@@ -106,19 +109,19 @@ export const mockStates = {
         trashCount: 2,
         trash: [],
       },
-      opponent: makeOpponent(true),
+      oppView: makeOpponent(true),
     }
   },
 
   battlePhaseMyTurn(): ClientGameState {
     return {
-      gameId: 'mock-game-001',
+      gameID: 'mock-game-001',
       currentTurn: 3,
       currentPhase: 'battle',
       activePlayer: 1,
       isMyTurn: true,
       turnStartedAt: '2026-01-01T00:00:00Z',
-      my: {
+      myView: {
         playerNum: 1,
         budget: 7500,
         insightPool: 800,
@@ -130,14 +133,14 @@ export const mockStates = {
             null,
           ],
           backend: [makeResource('b0', 'TK-0205', 'small', 300, 300, 0, 0, 100, 100, 0), null, null],
-          support: [makeSupport('s0', 'SH-0302', true), null, null],
+          support: [makeSupport('s0', 'SH-0302', false), null, null],
         },
         hand: [makeHandCard('h1', 'SH-0115'), makeHandCard('h2', 'TK-0210')],
         repoCount: 21,
         trashCount: 2,
         trash: [],
       },
-      opponent: makeOpponent(true),
+      oppView: makeOpponent(true),
     }
   },
 }

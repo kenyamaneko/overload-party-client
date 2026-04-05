@@ -88,17 +88,17 @@ export function SpectatingPage() {
     )
   }
 
-  const myField = gameState.my.field
-  const opponentField = gameState.opponent.field
-  const myBudget = gameState.my.budget
-  const myInsight = gameState.my.insightPool
-  const opponentBudget = gameState.opponent.budget
-  const opponentInsight = gameState.opponent.insightPool
-  const myRepoCount = gameState.my.repoCount
-  const myTrashCount = gameState.my.trashCount
-  const opponentRepoCount = gameState.opponent.repoCount
-  const opponentTrashCount = gameState.opponent.trashCount
-  const opponentHandCount = gameState.opponent.handCount
+  const myField = gameState.myView.field
+  const opponentField = gameState.oppView.field
+  const myBudget = gameState.myView.budget
+  const myInsight = gameState.myView.insightPool
+  const opponentBudget = gameState.oppView.budget
+  const opponentInsight = gameState.oppView.insightPool
+  const myRepoCount = gameState.myView.repoCount
+  const myTrashCount = gameState.myView.trashCount
+  const opponentRepoCount = gameState.oppView.repoCount
+  const opponentTrashCount = gameState.oppView.trashCount
+  const opponentHandCount = gameState.oppView.handCount
 
   return (
     <div className="h-full flex flex-col overflow-hidden relative bg-[var(--color-battle-bg)]">

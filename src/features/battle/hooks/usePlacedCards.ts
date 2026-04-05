@@ -7,13 +7,13 @@ import type { Field, OpponentField } from '@/types/game'
 function collectInstanceIds(field: Field | OpponentField): Set<string> {
   const ids = new Set<string>()
   for (const slot of field.frontend) {
-    if (slot) ids.add(slot.instanceId)
+    if (slot) ids.add(slot.instanceID)
   }
   for (const slot of field.backend) {
-    if (slot) ids.add(slot.instanceId)
+    if (slot) ids.add(slot.instanceID)
   }
   for (const slot of field.support) {
-    if (slot) ids.add(slot.instanceId)
+    if (slot) ids.add(slot.instanceID)
   }
   return ids
 }

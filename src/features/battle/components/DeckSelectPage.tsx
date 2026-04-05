@@ -50,7 +50,7 @@ export function DeckSelectPage() {
                 <div className="min-w-0">
                   <div className="op-deck-name">{deck.deck_name}</div>
                   <div className="op-deck-meta">
-                    {deck.card_entries?.reduce((sum, e) => sum + e.count, 0) ?? '—'}枚
+                    {deck.deck_cards?.reduce((sum, e) => sum + e.count, 0) ?? '—'}枚
                   </div>
                 </div>
                 {!deck.is_valid && (
