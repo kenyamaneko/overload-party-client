@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
 import type { CardPosition, DVDistribution } from '@/types/ws'
-import type { GameActionType, Rank } from '@kenyamaneko/overload-party-gamedata/constants'
+import type { GameActionType, Rank, WinReason } from '@kenyamaneko/overload-party-gamedata/constants'
 
 /** Hook providing game action helpers (delegates to WS client) */
 export function useBattleActions() {
@@ -69,8 +69,8 @@ export function useBattleActions() {
     sendAction('end_phase', {})
   }, [sendAction])
 
-  const forfeit = useCallback(() => {
-    sendAction('forfeit', {})
+  const forfeit = useCallback((reason: WinReason = 'surrender') => {
+    sendAction('forfeit', { reason })
   }, [sendAction])
 
   return { playCard, attack, scaleUp, distributeYield, discardHand, activateEffect, setReactive, endPhase, forfeit }
