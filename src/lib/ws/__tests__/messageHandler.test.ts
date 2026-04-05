@@ -26,13 +26,13 @@ const { playSE } = vi.mocked(
 )
 
 const mockGameState: ClientGameState = {
-  gameId: 'test-game-001',
+  gameID: 'test-game-001',
   currentTurn: 1,
   currentPhase: 'main' as const,
   activePlayer: 1,
   isMyTurn: true,
   turnStartedAt: '2026-01-01T00:00:00Z',
-  my: {
+  myView: {
     playerNum: 1,
     budget: 5000,
     insightPool: 0,
@@ -47,7 +47,7 @@ const mockGameState: ClientGameState = {
     trashCount: 0,
     trash: [],
   },
-  opponent: {
+  oppView: {
     playerNum: 2,
     budget: 5000,
     insightPool: 0,
@@ -383,28 +383,28 @@ describe('handleWSMessage', () => {
     it('should set turnControls in the store', () => {
       const envelope: WSEnvelope = {
         type: 'turn_controls',
-        data: { can_end_phase: true, discard_required: 0 },
+        data: { canEndPhase: true, discardRequired: 0 },
       }
 
       handleWSMessage(envelope)
 
       expect(useGameStore.getState().turnControls).toEqual({
-        can_end_phase: true,
-        discard_required: 0,
+        canEndPhase: true,
+        discardRequired: 0,
       })
     })
 
-    it('should update with discard_required when set', () => {
+    it('should update with discardRequired when set', () => {
       const envelope: WSEnvelope = {
         type: 'turn_controls',
-        data: { can_end_phase: false, discard_required: 2 },
+        data: { canEndPhase: false, discardRequired: 2 },
       }
 
       handleWSMessage(envelope)
 
       const tc = useGameStore.getState().turnControls
-      expect(tc?.can_end_phase).toBe(false)
-      expect(tc?.discard_required).toBe(2)
+      expect(tc?.canEndPhase).toBe(false)
+      expect(tc?.discardRequired).toBe(2)
     })
   })
 

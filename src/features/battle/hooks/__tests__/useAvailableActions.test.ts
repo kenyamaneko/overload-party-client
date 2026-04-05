@@ -3,16 +3,16 @@ import { renderHook } from '@testing-library/react'
 import { useGameStore } from '@/stores/gameStore'
 import { useAvailableActions } from '../useAvailableActions'
 import { mockStates } from '@/test/mocks/mockGameState'
-import type { AvailableAction, ClientGameState, TurnControls } from '@/types/game'
+import type { AvailableAction, ClientGameState, TurnControlsMessage } from '@/types/game'
 
-/** Helper: set game state with available_actions inside my */
+/** Helper: set game state with availableActions inside myView */
 function setStateWithActions(base: ClientGameState, actions: AvailableAction[]) {
-  const state = { ...base, my: { ...base.my, available_actions: actions } }
+  const state = { ...base, myView: { ...base.myView, availableActions: actions } }
   useGameStore.getState().updateGameState(state)
 }
 
 /** Helper: set turn controls */
-function setTurnControls(tc: TurnControls) {
+function setTurnControls(tc: TurnControlsMessage) {
   useGameStore.getState().setTurnControls(tc)
 }
 
@@ -42,7 +42,7 @@ describe('useAvailableActions', () => {
   describe('canPlayCard', () => {
     it('returns zones, targets, and choiceOptions for a playable card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0101', valid_zones: ['frontend_0', 'backend_0'], valid_targets: ['f0'], choice_options: ['optA'] },
+        { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0101', validZones: ['frontend_0', 'backend_0'], validTargets: ['f0'], choiceOptions: ['optA'] },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -64,7 +64,7 @@ describe('useAvailableActions', () => {
   describe('canAttackWith', () => {
     it('returns valid targets for an attacker', () => {
       setStateWithActions(mockStates.battlePhaseMyTurn(), [
-        { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0', 'of1'] },
+        { type: 'attack', sourceInstanceID: 'f0', validTargets: ['of0', 'of1'] },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -85,8 +85,8 @@ describe('useAvailableActions', () => {
   describe('canScaleUp', () => {
     it('returns options with needsFamily for a scaleable card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium', instance_family: 'M', needs_family: true },
-        { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium', instance_family: 'C', needs_family: true },
+        { type: 'scale_up', sourceInstanceID: 'f0', targetRank: 'medium', instanceFamily: 'M', needsFamily: true },
+        { type: 'scale_up', sourceInstanceID: 'f0', targetRank: 'medium', instanceFamily: 'C', needsFamily: true },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -110,7 +110,7 @@ describe('useAvailableActions', () => {
   describe('canUseEffect', () => {
     it('returns targets, targetType, and requiredCount', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'use_effect', source_instance_id: 's0', valid_targets: ['f0', 'f1'], effect_target_type: 'choice', required_count: 1 },
+        { type: 'use_effect', sourceInstanceID: 's0', validTargets: ['f0', 'f1'], effectTargetType: 'choice', requiredCount: 1 },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -132,7 +132,7 @@ describe('useAvailableActions', () => {
   describe('canMonetize', () => {
     it('returns remaining capacity for a monetizable card', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'monetize', source_instance_id: 'b0', remaining_capacity: 500 },
+        { type: 'monetize', sourceInstanceID: 'b0', remainingCapacity: 500 },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -141,8 +141,8 @@ describe('useAvailableActions', () => {
 
     it('returns correct capacity when multiple monetizable cards exist', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'monetize', source_instance_id: 'b0', remaining_capacity: 300 },
-        { type: 'monetize', source_instance_id: 'b1', remaining_capacity: 700 },
+        { type: 'monetize', sourceInstanceID: 'b0', remainingCapacity: 300 },
+        { type: 'monetize', sourceInstanceID: 'b1', remainingCapacity: 700 },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -162,18 +162,18 @@ describe('useAvailableActions', () => {
   // isActionable
   // --------------------------------------------------------
   describe('isActionable', () => {
-    it('returns true for hand_instance_id match', () => {
+    it('returns true for handInstanceID match', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0101' },
+        { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0101' },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.isActionable('h1')).toBe(true)
     })
 
-    it('returns true for source_instance_id match', () => {
+    it('returns true for sourceInstanceID match', () => {
       setStateWithActions(mockStates.battlePhaseMyTurn(), [
-        { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0'] },
+        { type: 'attack', sourceInstanceID: 'f0', validTargets: ['of0'] },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -194,7 +194,7 @@ describe('useAvailableActions', () => {
   describe('turnControls', () => {
     it('canEndPhase reflects turn_controls', () => {
       useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
-      setTurnControls({ can_end_phase: true, discard_required: 0 })
+      setTurnControls({ canEndPhase: true, discardRequired: 0 })
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canEndPhase).toBe(true)
@@ -202,7 +202,7 @@ describe('useAvailableActions', () => {
 
     it('discardRequired reflects turn_controls', () => {
       useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
-      setTurnControls({ can_end_phase: false, discard_required: 2 })
+      setTurnControls({ canEndPhase: false, discardRequired: 2 })
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.discardRequired).toBe(2)

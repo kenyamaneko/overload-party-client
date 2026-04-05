@@ -1,12 +1,12 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { ClientGameState, TurnControls } from '@/types/game'
+import type { ClientGameState, TurnControlsMessage } from '@/types/game'
 import type { GameOverMessage, ActionRejectedMessage, ActionPerformedMessage } from '@/types/ws'
 
 export interface GameState {
   currentGameId: string | null
   gameState: ClientGameState | null
-  turnControls: TurnControls | null
+  turnControls: TurnControlsMessage | null
   gameOver: GameOverMessage | null
   lastRejection: ActionRejectedMessage | null
   isInQueue: boolean
@@ -17,7 +17,7 @@ export interface GameState {
 
   setCurrentGameId: (gameId: string) => void
   updateGameState: (state: ClientGameState) => void
-  setTurnControls: (tc: TurnControls) => void
+  setTurnControls: (tc: TurnControlsMessage) => void
   setGameOver: (msg: GameOverMessage) => void
   setActionRejected: (msg: ActionRejectedMessage) => void
   clearRejection: () => void
@@ -34,7 +34,7 @@ export interface GameState {
 const initialState = {
   currentGameId: null as string | null,
   gameState: null as ClientGameState | null,
-  turnControls: null as TurnControls | null,
+  turnControls: null as TurnControlsMessage | null,
   gameOver: null as GameOverMessage | null,
   lastRejection: null as ActionRejectedMessage | null,
   isInQueue: false,
