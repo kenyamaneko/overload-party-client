@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 
 // ================================================================
 // Runtime structural validators for ClientGameState
-// (Zod is not installed — plain TypeScript runtime checks instead)
+// (Zod is not installed -- plain TypeScript runtime checks instead)
 // ================================================================
 
 interface ValidationResult {
@@ -55,13 +55,13 @@ function validatePlayerView(obj: unknown, path: string): string[] {
   if (!Array.isArray(p.hand)) {
     errors.push(`${path}.hand: expected array, got ${typeof p.hand}`)
   }
-  // available_actions is optional
-  if (p.available_actions !== undefined) {
-    if (!Array.isArray(p.available_actions)) {
-      errors.push(`${path}.available_actions: expected array, got ${typeof p.available_actions}`)
+  // availableActions is optional
+  if (p.availableActions !== undefined) {
+    if (!Array.isArray(p.availableActions)) {
+      errors.push(`${path}.availableActions: expected array, got ${typeof p.availableActions}`)
     } else {
-      (p.available_actions as unknown[]).forEach((a, i) => {
-        errors.push(...validateAvailableAction(a, `${path}.available_actions[${i}]`))
+      (p.availableActions as unknown[]).forEach((a, i) => {
+        errors.push(...validateAvailableAction(a, `${path}.availableActions[${i}]`))
       })
     }
   }
@@ -99,29 +99,29 @@ function validateClientGameState(obj: unknown): ValidationResult {
   const s = obj as Record<string, unknown>
 
   // Top-level required fields
-  if (typeof s.gameId !== 'string') errors.push('gameId: expected string')
+  if (typeof s.gameID !== 'string') errors.push('gameID: expected string')
   if (typeof s.currentTurn !== 'number') errors.push('currentTurn: expected number')
   if (typeof s.currentPhase !== 'string') errors.push('currentPhase: expected string')
   if (typeof s.activePlayer !== 'number') errors.push('activePlayer: expected number')
   if (typeof s.isMyTurn !== 'boolean') errors.push('isMyTurn: expected boolean')
 
-  // available_actions must NOT be at top level
-  if ('available_actions' in s) {
-    errors.push('available_actions: must not exist at top level (should be inside my)')
+  // availableActions must NOT be at top level
+  if ('availableActions' in s) {
+    errors.push('availableActions: must not exist at top level (should be inside myView)')
   }
 
-  // my (PlayerView)
-  if (s.my === undefined || s.my === null) {
-    errors.push('my: required field is missing')
+  // myView (PlayerView)
+  if (s.myView === undefined || s.myView === null) {
+    errors.push('myView: required field is missing')
   } else {
-    errors.push(...validatePlayerView(s.my, 'my'))
+    errors.push(...validatePlayerView(s.myView, 'myView'))
   }
 
-  // opponent (OpponentView)
-  if (s.opponent === undefined || s.opponent === null) {
-    errors.push('opponent: required field is missing')
+  // oppView (OpponentView)
+  if (s.oppView === undefined || s.oppView === null) {
+    errors.push('oppView: required field is missing')
   } else {
-    errors.push(...validateOpponentView(s.opponent, 'opponent'))
+    errors.push(...validateOpponentView(s.oppView, 'oppView'))
   }
 
   return { ok: errors.length === 0, errors }
@@ -132,25 +132,25 @@ function validateClientGameState(obj: unknown): ValidationResult {
 // ================================================================
 
 const VALID_PAYLOAD = {
-  gameId: 'g1',
+  gameID: 'g1',
   currentTurn: 3,
   currentPhase: 'main',
   activePlayer: 1,
   isMyTurn: true,
-  my: {
+  myView: {
     playerNum: 1,
     budget: 5000,
     insightPool: 0,
     timeBank: 480,
     field: { frontend: [null, null, null], backend: [null, null, null], support: [null, null, null] },
-    hand: [{ instanceId: 'h1', cardId: 'SH-0001', artNo: 0 }],
+    hand: [{ instanceID: 'h1', cardID: 'SH-0001', artNo: 0 }],
     repoCount: 25,
     trashCount: 0,
-    available_actions: [
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0001', valid_zones: ['frontend_0', 'backend_0'], cost: 400 },
+    availableActions: [
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0001', validZones: ['frontend_0', 'backend_0'], cost: 400 },
     ],
   },
-  opponent: {
+  oppView: {
     playerNum: 2,
     budget: 5000,
     insightPool: 0,
@@ -169,13 +169,13 @@ describe('ClientGameState structural validation', () => {
     expect(result.errors).toEqual([])
   })
 
-  it('accepts payload without available_actions (not active player)', () => {
+  it('accepts payload without availableActions (not active player)', () => {
     const payload = {
       ...VALID_PAYLOAD,
       isMyTurn: false,
-      my: {
-        ...VALID_PAYLOAD.my,
-        available_actions: undefined,
+      myView: {
+        ...VALID_PAYLOAD.myView,
+        availableActions: undefined,
       },
     }
     // Remove the key entirely (undefined won't trigger "in" check)
@@ -185,37 +185,37 @@ describe('ClientGameState structural validation', () => {
     expect(result.errors).toEqual([])
   })
 
-  it('rejects payload with available_actions at top level (old format)', () => {
+  it('rejects payload with availableActions at top level (old format)', () => {
     const badPayload = {
       ...VALID_PAYLOAD,
-      available_actions: [{ type: 'play_card' }],
+      availableActions: [{ type: 'play_card' }],
     }
     const result = validateClientGameState(badPayload)
     expect(result.ok).toBe(false)
-    expect(result.errors).toContain('available_actions: must not exist at top level (should be inside my)')
+    expect(result.errors).toContain('availableActions: must not exist at top level (should be inside myView)')
   })
 
-  it('rejects payload with missing my field', () => {
-    const { my: _my, ...rest } = VALID_PAYLOAD
+  it('rejects payload with missing myView field', () => {
+    const { myView: _myView, ...rest } = VALID_PAYLOAD
     const result = validateClientGameState(rest)
     expect(result.ok).toBe(false)
-    expect(result.errors).toContain('my: required field is missing')
+    expect(result.errors).toContain('myView: required field is missing')
   })
 
-  it('rejects payload with missing opponent field', () => {
-    const { opponent: _opponent, ...rest } = VALID_PAYLOAD
+  it('rejects payload with missing oppView field', () => {
+    const { oppView: _oppView, ...rest } = VALID_PAYLOAD
     const result = validateClientGameState(rest)
     expect(result.ok).toBe(false)
-    expect(result.errors).toContain('opponent: required field is missing')
+    expect(result.errors).toContain('oppView: required field is missing')
   })
 
-  it('accepts valid_zones with bare zone names (string[] is not further constrained)', () => {
+  it('accepts validZones with bare zone names (string[] is not further constrained)', () => {
     const payload = {
       ...VALID_PAYLOAD,
-      my: {
-        ...VALID_PAYLOAD.my,
-        available_actions: [
-          { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0001', valid_zones: ['frontend'], cost: 400 },
+      myView: {
+        ...VALID_PAYLOAD.myView,
+        availableActions: [
+          { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0001', validZones: ['frontend'], cost: 400 },
         ],
       },
     }
@@ -306,7 +306,7 @@ describe('ClientGameState structural validation', () => {
     it('accepts budget=0 (bankrupt)', () => {
       const payload = {
         ...VALID_PAYLOAD,
-        my: { ...VALID_PAYLOAD.my, budget: 0 },
+        myView: { ...VALID_PAYLOAD.myView, budget: 0 },
       }
       expect(validateClientGameState(payload).ok).toBe(true)
     })
@@ -318,7 +318,7 @@ describe('ClientGameState structural validation', () => {
     it('accepts large budget values', () => {
       const payload = {
         ...VALID_PAYLOAD,
-        my: { ...VALID_PAYLOAD.my, budget: 99999 },
+        myView: { ...VALID_PAYLOAD.myView, budget: 99999 },
       }
       expect(validateClientGameState(payload).ok).toBe(true)
     })
@@ -334,8 +334,8 @@ describe('ClientGameState structural validation', () => {
 
     it('accepts field with occupied resource slots', () => {
       const resource = {
-        instanceId: 'f0',
-        cardId: 'SH-0101',
+        instanceID: 'f0',
+        cardID: 'SH-0101',
         artNo: 0,
         rank: 'small',
         instanceFamily: '',
@@ -352,13 +352,16 @@ describe('ClientGameState structural validation', () => {
         effectUsedThisTurn: false,
         deployedOnTurn: 1,
         deployOrder: 1,
-        faceDown: false,
+        faceUp: true,
         elasticBonus: 0,
+        deployingTurnsLeft: 0,
+        effectUsedThisGame: false,
+        lastAttackTurn: 0,
       }
       const payload = {
         ...VALID_PAYLOAD,
-        my: {
-          ...VALID_PAYLOAD.my,
+        myView: {
+          ...VALID_PAYLOAD.myView,
           field: {
             frontend: [resource, null, null],
             backend: [null, null, null],
@@ -372,8 +375,8 @@ describe('ClientGameState structural validation', () => {
     it('rejects field with missing frontend', () => {
       const payload = {
         ...VALID_PAYLOAD,
-        my: {
-          ...VALID_PAYLOAD.my,
+        myView: {
+          ...VALID_PAYLOAD.myView,
           field: {
             backend: [null, null, null],
             support: [null, null, null],
@@ -387,23 +390,23 @@ describe('ClientGameState structural validation', () => {
   })
 
   // --------------------------------------------------------
-  // available_actions type variants
+  // availableActions type variants
   // --------------------------------------------------------
-  describe('available_actions type variants', () => {
+  describe('availableActions type variants', () => {
     const ALL_ACTION_TYPES = [
-      { type: 'play_card', hand_instance_id: 'h1', card_id: 'SH-0001' },
-      { type: 'attack', source_instance_id: 'f0', valid_targets: ['of0'] },
-      { type: 'scale_up', source_instance_id: 'f0', target_rank: 'medium', needs_family: false },
-      { type: 'monetize', source_instance_id: 'b0', remaining_capacity: 500 },
-      { type: 'use_effect', source_instance_id: 's0', effect_target_type: 'none', required_count: 0 },
-      { type: 'set_reactive', source_instance_id: 's1' },
-      { type: 'discard_hand', hand_instance_id: 'h7' },
+      { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0001' },
+      { type: 'attack', sourceInstanceID: 'f0', validTargets: ['of0'] },
+      { type: 'scale_up', sourceInstanceID: 'f0', targetRank: 'medium', needsFamily: false },
+      { type: 'monetize', sourceInstanceID: 'b0', remainingCapacity: 500 },
+      { type: 'use_effect', sourceInstanceID: 's0', effectTargetType: 'none', requiredCount: 0 },
+      { type: 'set_reactive', sourceInstanceID: 's1' },
+      { type: 'discard_hand', handInstanceID: 'h7' },
     ]
 
     it('accepts all action types together', () => {
       const payload = {
         ...VALID_PAYLOAD,
-        my: { ...VALID_PAYLOAD.my, available_actions: ALL_ACTION_TYPES },
+        myView: { ...VALID_PAYLOAD.myView, availableActions: ALL_ACTION_TYPES },
       }
       expect(validateClientGameState(payload).ok).toBe(true)
     })
@@ -412,7 +415,7 @@ describe('ClientGameState structural validation', () => {
       it(`accepts single ${action.type} action`, () => {
         const payload = {
           ...VALID_PAYLOAD,
-          my: { ...VALID_PAYLOAD.my, available_actions: [action] },
+          myView: { ...VALID_PAYLOAD.myView, availableActions: [action] },
         }
         expect(validateClientGameState(payload).ok).toBe(true)
       })
@@ -421,9 +424,9 @@ describe('ClientGameState structural validation', () => {
     it('rejects action without type field', () => {
       const payload = {
         ...VALID_PAYLOAD,
-        my: {
-          ...VALID_PAYLOAD.my,
-          available_actions: [{ hand_instance_id: 'h1' }],
+        myView: {
+          ...VALID_PAYLOAD.myView,
+          availableActions: [{ handInstanceID: 'h1' }],
         },
       }
       const result = validateClientGameState(payload)
@@ -431,10 +434,10 @@ describe('ClientGameState structural validation', () => {
       expect(result.errors.some((e) => e.includes('type'))).toBe(true)
     })
 
-    it('accepts empty available_actions array', () => {
+    it('accepts empty availableActions array', () => {
       const payload = {
         ...VALID_PAYLOAD,
-        my: { ...VALID_PAYLOAD.my, available_actions: [] },
+        myView: { ...VALID_PAYLOAD.myView, availableActions: [] },
       }
       expect(validateClientGameState(payload).ok).toBe(true)
     })
@@ -448,8 +451,8 @@ describe('ClientGameState structural validation', () => {
       const result = validateClientGameState(VALID_PAYLOAD)
       expect(result.ok).toBe(true)
       // Verify opponent structure uses handCount
-      expect(VALID_PAYLOAD.opponent.handCount).toBe(5)
-      expect((VALID_PAYLOAD.opponent as Record<string, unknown>).hand).toBeUndefined()
+      expect(VALID_PAYLOAD.oppView.handCount).toBe(5)
+      expect((VALID_PAYLOAD.oppView as Record<string, unknown>).hand).toBeUndefined()
     })
   })
 

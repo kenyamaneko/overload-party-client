@@ -33,8 +33,8 @@ export function PlayerInfoCard() {
     )
   }
 
-  const nextLevelExp = player.level_exp_required ?? 60 * player.level * player.level
-  const currentExp = player.level_exp_current ?? player.exp
+  const nextLevelExp = player.level_exp_required
+  const currentExp = player.level_exp_current
   const expPercent = nextLevelExp > 0
     ? Math.min(100, Math.round((currentExp / nextLevelExp) * 100))
     : 0

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { ServerSettings } from '@/types/settings'
+import type { UserSettings } from '@/types/settings'
 
 const mockGetSettings = vi.fn()
 const mockUpdateSettings = vi.fn()
@@ -14,7 +14,7 @@ vi.mock('@/lib/api/endpoints', () => ({
 // Import after mock setup
 import { useSettingsStore } from '@/stores/settingsStore'
 
-const serverDefaults: ServerSettings = {
+const serverDefaults: UserSettings = {
   player_id: 'p1',
   language: 'ja',
   bgm_volume: 50,
@@ -46,7 +46,7 @@ describe('settingsStore', () => {
   })
 
   it('fetchSettings should apply server settings with volume conversion', async () => {
-    const serverSettings: ServerSettings = {
+    const serverSettings: UserSettings = {
       ...serverDefaults,
       language: 'en',
       bgm_volume: 70,

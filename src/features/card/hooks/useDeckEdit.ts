@@ -1,84 +1,175 @@
 import { useState, useCallback, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useDeckStore } from '@/stores/deckStore'
 import { useCardStore } from '@/stores/cardStore'
-import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/constants'
+import { INITIAL_VALUES, restrictionCopyCount, type Restriction } from '@kenyamaneko/overload-party-gamedata/constants'
+import type { Deck, DeckCardEntry } from '@/types/card'
+
+function entriesToCounts(deck: Deck): Record<string, number> {
+  return (deck.deck_cards ?? []).reduce<Record<string, number>>(
+    (acc, e) => ({ ...acc, [e.card_id]: (acc[e.card_id] ?? 0) + e.count }),
+    {},
+  )
+}
 
 export function useDeckEdit(deckId: number) {
-  const navigate = useNavigate()
   const decks = useDeckStore((s) => s.decks)
   const updateDeck = useDeckStore((s) => s.updateDeck)
+  const deleteDeck = useDeckStore((s) => s.deleteDeck)
   const fetchDecks = useDeckStore((s) => s.fetchDecks)
   const ownedCards = useCardStore((s) => s.ownedCards)
+  const allCards = useCardStore((s) => s.allCards)
+  const fetchAllCards = useCardStore((s) => s.fetchAllCards)
   const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)
 
   const deck = decks.find((d) => d.deck_id === deckId)
-  const [cards, setCards] = useState<string[]>(deck?.card_ids ?? [])
-  const [name, setName] = useState(deck?.deck_name ?? '')
+
+  const [isEditing, setIsEditing] = useState(false)
+  const [deckName, setDeckName] = useState(deck?.deck_name ?? '')
+  const [cardCounts, setCardCounts] = useState<Record<string, number>>(
+    () => (deck ? entriesToCounts(deck) : {}),
+  )
+  const [isDirty, setIsDirty] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   useEffect(() => {
     if (decks.length === 0) fetchDecks()
     if (ownedCards.length === 0) fetchOwnedCards()
-  }, [decks.length, ownedCards.length, fetchDecks, fetchOwnedCards])
+    if (allCards.length === 0) fetchAllCards()
+  }, [decks.length, ownedCards.length, allCards.length, fetchDecks, fetchOwnedCards, fetchAllCards])
 
-  // Sync local state when deck data arrives from store
-  const deckIdFromStore = deck?.deck_id
+  // deck が外から更新されたら同期（ビューモード時のみ）
   useEffect(() => {
-    if (deck) {
-      setCards(deck.card_ids ?? [])
-      setName(deck.deck_name)
+    if (deck && !isEditing) {
+      setDeckName(deck.deck_name)
+      setCardCounts(entriesToCounts(deck))
+      setIsDirty(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deckIdFromStore])
+  }, [deck, isEditing])
+
+  const enterEditMode = useCallback(() => {
+    if (deck) {
+      setDeckName(deck.deck_name)
+      setCardCounts(entriesToCounts(deck))
+      setIsDirty(false)
+    }
+    setIsEditing(true)
+  }, [deck])
+
+  const cancelEditMode = useCallback(() => {
+    setIsEditing(false)
+    setIsDirty(false)
+    if (deck) {
+      setDeckName(deck.deck_name)
+      setCardCounts(entriesToCounts(deck))
+    }
+  }, [deck])
+
+  const totalCount = Object.values(cardCounts).reduce((sum, n) => sum + n, 0)
+  const isFull = totalCount >= INITIAL_VALUES.deckSize
+
+  const countInDeck = useCallback(
+    (cardId: string) => cardCounts[cardId] ?? 0,
+    [cardCounts],
+  )
+
+  const getMaxCopies = useCallback(
+    (cardId: string) => {
+      const def = allCards.find((c) => c.card_id === cardId)
+        ?? ownedCards.find((c) => c.card_id === cardId)
+      if (!def) return 0
+      return restrictionCopyCount(def.restriction as Restriction)
+    },
+    [allCards, ownedCards],
+  )
+
+  const canAdd = useCallback(
+    (cardId: string) => !isFull && (cardCounts[cardId] ?? 0) < getMaxCopies(cardId),
+    [cardCounts, isFull, getMaxCopies],
+  )
 
   const addCard = useCallback(
     (cardId: string) => {
-      if (cards.length >= INITIAL_VALUES.deckSize) return
-      setCards((prev) => [...prev, cardId])
+      if (!canAdd(cardId)) return
+      setCardCounts((prev) => ({
+        ...prev,
+        [cardId]: (prev[cardId] ?? 0) + 1,
+      }))
+      setIsDirty(true)
     },
-    [cards.length],
+    [canAdd],
   )
 
   const removeCard = useCallback((cardId: string) => {
-    setCards((prev) => {
-      const idx = prev.lastIndexOf(cardId)
-      if (idx === -1) return prev
-      return [...prev.slice(0, idx), ...prev.slice(idx + 1)]
+    setCardCounts((prev) => {
+      const current = prev[cardId] ?? 0
+      if (current <= 1) {
+        const next = { ...prev }
+        delete next[cardId]
+        return next
+      }
+      return { ...prev, [cardId]: current - 1 }
     })
+    setIsDirty(true)
   }, [])
 
-  const cardCountInDeck = useCallback(
-    (cardId: string) => cards.filter((c) => c === cardId).length,
-    [cards],
-  )
+  const handleNameChange = useCallback((name: string) => {
+    setDeckName(name)
+    setIsDirty(true)
+  }, [])
 
-  const save = useCallback(async () => {
+  const save = useCallback(async (): Promise<boolean> => {
     setIsSaving(true)
-    // Convert flat card_id list to DeckCardEntry[] (group by card_id, variant=0)
-    const countMap = new Map<string, number>()
-    for (const id of cards) {
-      countMap.set(id, (countMap.get(id) ?? 0) + 1)
+    try {
+      const cards: DeckCardEntry[] = Object.entries(cardCounts).map(([card_id, count]) => ({
+        card_id,
+        art_no: 0,
+        count,
+      }))
+      const result = await updateDeck(deckId, { deck_name: deckName, cards })
+      if (result) {
+        setIsDirty(false)
+        setIsEditing(false)
+        return true
+      }
+      return false
+    } finally {
+      setIsSaving(false)
     }
-    const deckCards = Array.from(countMap.entries()).map(([card_id, count]) => ({
-      card_id,
-      illustration_variant: 0,
-      count,
-    }))
-    await updateDeck(deckId, { deck_name: name, cards: deckCards })
-    setIsSaving(false)
-    navigate('/decks')
-  }, [deckId, name, cards, updateDeck, navigate])
+  }, [deckId, deckName, cardCounts, updateDeck])
+
+  const handleDelete = useCallback(async (): Promise<boolean> => {
+    setIsDeleting(true)
+    try {
+      return await deleteDeck(deckId)
+    } finally {
+      setIsDeleting(false)
+    }
+  }, [deckId, deleteDeck])
+
+  const deckEntries = Object.entries(cardCounts).map(([cardId, count]) => ({
+    cardId,
+    count,
+  }))
 
   return {
     deck,
-    cards,
-    name,
-    setName,
+    isEditing,
+    enterEditMode,
+    cancelEditMode,
+    deckName,
+    handleNameChange,
+    deckEntries,
     addCard,
     removeCard,
-    cardCountInDeck,
+    countInDeck,
+    canAdd,
+    totalCount,
+    isFull,
+    isDirty,
     save,
     isSaving,
+    handleDelete,
+    isDeleting,
   }
 }

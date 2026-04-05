@@ -18,10 +18,10 @@ const mockDeck = {
   is_valid: true,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
-  card_entries: [
-    { card_id: 'SH-0001', illustration_variant: 0, count: 3 },
-    { card_id: 'SH-0002', illustration_variant: 0, count: 2 },
-    { card_id: 'SH-0003', illustration_variant: 0, count: 3 },
+  deck_cards: [
+    { card_id: 'SH-0001', art_no: 0, count: 3 },
+    { card_id: 'SH-0002', art_no: 0, count: 2 },
+    { card_id: 'SH-0003', art_no: 0, count: 3 },
   ],
 }
 
@@ -46,7 +46,7 @@ describe('deckStore', () => {
   })
 
   describe('fetchDecks', () => {
-    it('should update decks with card_ids expanded from card_entries on success', async () => {
+    it('should update decks with card_ids expanded from deck_cards on success', async () => {
       vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: [mockDeck], status: 200 })
 
       const promise = useDeckStore.getState().fetchDecks()
@@ -72,7 +72,7 @@ describe('deckStore', () => {
 
       const result = await useDeckStore.getState().createDeck({
         deck_name: 'Test Deck',
-        cards: mockDeck.card_entries,
+        cards: mockDeck.deck_cards,
       })
 
       expect(result).toEqual(mockDeckExpanded)
@@ -103,7 +103,7 @@ describe('deckStore', () => {
 
       const result = await useDeckStore.getState().updateDeck(1, {
         deck_name: 'Updated Deck',
-        cards: mockDeck.card_entries,
+        cards: mockDeck.deck_cards,
       })
 
       expect(result).toEqual({ ...mockDeckExpanded, deck_name: 'Updated Deck' })
@@ -148,15 +148,15 @@ describe('deckStore', () => {
   })
 
   describe('expandCardIds', () => {
-    it('should expand card_entries into card_ids array', async () => {
+    it('should expand deck_cards into card_ids array', async () => {
       vi.mocked(api.getDecks).mockResolvedValue({
         ok: true,
         status: 200,
         data: [{
           ...mockDeck,
-          card_entries: [
-            { card_id: 'SH-0001', illustration_variant: 0, count: 3 },
-            { card_id: 'SH-0002', illustration_variant: 0, count: 2 },
+          deck_cards: [
+            { card_id: 'SH-0001', art_no: 0, count: 3 },
+            { card_id: 'SH-0002', art_no: 0, count: 2 },
           ],
         }],
       })

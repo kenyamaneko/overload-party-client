@@ -1,18 +1,18 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { ShopProduct, ShopCategory } from '@/types/shop'
+import type { ProductResponse, ShopCategory } from '@/types/shop'
 import { getProductCategory } from '@/types/shop'
 import { api } from '@/lib/api'
 
 export interface ShopState {
-  items: ShopProduct[]
+  items: ProductResponse[]
   selectedCategory: ShopCategory | 'all'
   isLoading: boolean
 
   fetchItems: () => Promise<void>
   setCategory: (cat: ShopCategory | 'all') => void
   purchase: (productId: string) => Promise<boolean>
-  filteredItems: () => ShopProduct[]
+  filteredItems: () => ProductResponse[]
 }
 
 export const useShopStore = create<ShopState>()(

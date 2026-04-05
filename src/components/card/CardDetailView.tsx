@@ -169,7 +169,7 @@ export function CardDetailView({ card, ownedCount }: CardDetailViewProps) {
                 <div className="flex flex-col items-center justify-center" style={{ width: '20%', gap: 1, borderLeft: '1px solid rgba(255,255,255,0.08)' }}>
                   <span style={{ fontSize: 8, color: '#aaa' }}>デプロイ</span>
                   <span style={{ fontSize: 8, color: '#aaa' }}>ターン</span>
-                  <span style={{ fontSize: 14, fontWeight: 800, color: '#ffa726', lineHeight: 1 }}>{card.stats.deploy_turn}</span>
+                  <span style={{ fontSize: 14, fontWeight: 800, color: '#ffa726', lineHeight: 1 }}>{card.deploy_turns}</span>
                 </div>
               </div>
               {/* Row 2: AV gauge(45%) + SLAペナルティ(35%) */}

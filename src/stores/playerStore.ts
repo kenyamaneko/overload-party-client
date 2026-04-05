@@ -1,14 +1,14 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { Player, AnnouncementItem, DailyTip, CloudNewsItem } from '@/types/api'
+import type { PlayerResponse, Announcement, DailyTip, NewsArticle } from '@/types/api'
 import { api } from '@/lib/api'
 import { mockAnnouncements, mockDailyTip } from '@/lib/api/mockData'
 
 export interface PlayerState {
-  player: Player | null
-  announcements: AnnouncementItem[]
+  player: PlayerResponse | null
+  announcements: Announcement[]
   dailyTip: DailyTip | null
-  cloudNews: CloudNewsItem[]
+  cloudNews: NewsArticle[]
   isLoading: boolean
 
   fetchPlayer: () => Promise<void>

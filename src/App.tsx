@@ -96,7 +96,7 @@ function AppContent() {
             <Route element={<AppShell />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/decks" element={<DeckListPage />} />
-              <Route path="/decks/:id/edit" element={<DeckEditPage />} />
+              <Route path="/decks/:id" element={<DeckEditPage />} />
               <Route path="/cards" element={<CardListPage />}>
                 <Route path=":cardId" element={<CardDetailPage />} />
               </Route>

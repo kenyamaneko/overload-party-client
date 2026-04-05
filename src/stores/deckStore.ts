@@ -4,13 +4,13 @@ import type { Deck, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import { api } from '@/lib/api'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
-/** Expand card_entries into card_ids if not already present */
+/** Expand deck_cards into card_ids if not already present */
 function expandCardIds(deck: Deck): Deck {
   if (deck.card_ids) return deck
-  if (!deck.card_entries) return deck
+  if (!deck.deck_cards) return deck
   return {
     ...deck,
-    card_ids: deck.card_entries.flatMap((e) => Array(e.count).fill(e.card_id) as string[]),
+    card_ids: deck.deck_cards.flatMap((e) => Array(e.count).fill(e.card_id) as string[]),
   }
 }
 

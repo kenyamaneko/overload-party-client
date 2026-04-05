@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { api } from '@/lib/api/endpoints'
-import type { ServerSettings } from '@/types/settings'
+import type { UserSettings } from '@/types/settings'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
 /** サーバーは 0-100、クライアントは 0-1 スケール */
@@ -45,7 +45,7 @@ function saveToServer(state: SettingsState): void {
   })
 }
 
-function applyServerSettings(s: ServerSettings): Partial<SettingsState> {
+function applyServerSettings(s: UserSettings): Partial<SettingsState> {
   return {
     language: (s.language === 'en' ? 'en' : 'ja') as 'ja' | 'en',
     bgmVolume: serverToClient(s.bgm_volume),

@@ -8,7 +8,7 @@ interface Props {
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string }> = {
   info:        { accent: '#7aa2f7', bg: 'rgba(122,162,247,0.06)', border: 'rgba(122,162,247,0.15)' },
-  event:       { accent: '#9ece6a', bg: 'rgba(158,206,106,0.06)', border: 'rgba(158,206,106,0.15)' },
+  warning:     { accent: '#9ece6a', bg: 'rgba(158,206,106,0.06)', border: 'rgba(158,206,106,0.15)' },
   maintenance: { accent: '#e0af68', bg: 'rgba(224,175,104,0.06)', border: 'rgba(224,175,104,0.15)' },
 }
 
@@ -81,7 +81,7 @@ export function AnnouncementsOverlay({ open, onClose }: Props) {
                           {t(`announcementBadge.${ann.type}`, ann.type.toUpperCase())}
                         </span>
                         <span className="text-[9px] op-text-dim">
-                          {new Date(ann.createdAt).toLocaleDateString('ja-JP')}
+                          {new Date(ann.published_at).toLocaleDateString('ja-JP')}
                         </span>
                       </div>
                       <h3 className="text-xs font-extrabold text-op-text mb-1">

@@ -116,7 +116,7 @@ export function ListCard({ card, className = '', style }: ListCardProps) {
               </div>
               <div className="flex items-baseline justify-center" style={{ width: '20%', gap: 1, borderLeft: '1px solid rgba(255,255,255,0.07)' }}>
                 <span style={{ fontSize: 5, letterSpacing: 0.5, color: '#444', fontWeight: 600 }}>DT</span>
-                <span style={{ fontSize: 6, fontWeight: 800, color: '#ffa726' }}>{card.stats.deploy_turn}</span>
+                <span style={{ fontSize: 6, fontWeight: 800, color: '#ffa726' }}>{card.deploy_turns}</span>
               </div>
             </div>
 

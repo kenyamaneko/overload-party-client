@@ -62,7 +62,7 @@ export function useCardList() {
         case 'name':
           return a.card_name.localeCompare(b.card_name)
         case 'cost':
-          return a.stats.deploy_turn - b.stats.deploy_turn
+          return a.deploy_turns - b.deploy_turns
         case 'throughput':
           return b.stats.throughput - a.stats.throughput
         default:

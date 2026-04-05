@@ -2,79 +2,36 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import type { Deck } from '@/types/card'
-import { useCardStore } from '@/stores/cardStore'
 
 interface DeckListItemProps {
   deck: Deck
-  onDelete: (id: number) => void
 }
 
-export function DeckListItem({ deck, onDelete }: DeckListItemProps) {
+export function DeckListItem({ deck }: DeckListItemProps) {
   const { t } = useTranslation('card')
   const navigate = useNavigate()
-  const ownedCards = useCardStore((s) => s.ownedCards)
-
-  // Compute faction distribution
-  const factionCounts: Record<string, number> = {}
-  if (deck.card_ids) {
-    for (const id of deck.card_ids) {
-      const def = ownedCards.find((c) => c.card_id === id)
-      if (def) {
-        factionCounts[def.faction] = (factionCounts[def.faction] ?? 0) + 1
-      }
-    }
-  }
 
   const total = deck.card_ids?.length ?? 0
-
-  const factionBarColors: Record<string, string> = {
-    SHE: 'bg-faction-she',
-    Tenki: 'bg-faction-tenki',
-    Sugar: 'bg-faction-sugar',
-    Tuners: 'bg-faction-tuners',
-    Neutral: 'bg-op-text/30',
-  }
 
   return (
     <motion.div
       whileTap={{ scale: 0.98 }}
       className="op-panel p-4"
     >
-      <div className="flex items-start justify-between mb-2">
-        <button
-          onClick={() => navigate(`/decks/${deck.deck_id}/edit`)}
-          className="text-left flex-1"
-        >
-          <h3 className="text-sm font-semibold text-op-text">{deck.deck_name}</h3>
-          <div className="flex items-center gap-2 text-xs text-op-text/50 mt-0.5">
-            <span>{t('deck.cardsCount', { count: total })}</span>
-            {deck.is_valid ? (
-              <span className="text-op-success">{t('deck.valid')}</span>
-            ) : (
-              <span className="text-op-error">{t('deck.invalid')}</span>
-            )}
-          </div>
-        </button>
-        <button
-          onClick={() => onDelete(deck.deck_id)}
-          className="text-op-error/60 hover:text-op-error text-xs px-2 py-1 transition-colors"
-        >
-          {t('common:delete')}
-        </button>
-      </div>
-
-      {/* Faction distribution bar */}
-      {total > 0 && (
-        <div className="h-1.5 rounded-full overflow-hidden flex">
-          {Object.entries(factionCounts).map(([faction, count]) => (
-            <div
-              key={faction}
-              className={factionBarColors[faction] ?? 'bg-op-text/20'}
-              style={{ width: `${(count / total) * 100}%` }}
-            />
-          ))}
+      <button
+        onClick={() => navigate(`/decks/${deck.deck_id}`)}
+        className="text-left w-full"
+      >
+        <h3 className="text-sm font-semibold text-op-text">{deck.deck_name}</h3>
+        <div className="flex items-center gap-2 text-xs text-op-text/50 mt-0.5">
+          <span>{t('deck.cardsCount', { count: total })}</span>
+          {deck.is_valid ? (
+            <span className="text-op-success">{t('deck.valid')}</span>
+          ) : (
+            <span className="text-op-error">{t('deck.invalid')}</span>
+          )}
         </div>
-      )}
+      </button>
     </motion.div>
   )
 }

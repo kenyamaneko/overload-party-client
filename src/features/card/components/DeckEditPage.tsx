@@ -1,14 +1,15 @@
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-import { Button } from '@/components'
 import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/constants'
+import { useCardList } from '../hooks/useCardList'
+import { CardFilterBar } from './CardFilterBar'
+import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
+import { DeckCardGrid } from './DeckCardGrid'
+import { DeckEntryList } from './DeckEntryList'
+import { DeckViewMode } from './DeckViewMode'
 import { useDeckEdit } from '../hooks/useDeckEdit'
-import { DeckCardPool } from './DeckCardPool'
-import { DeckComposition } from './DeckComposition'
-import { DeckValidation } from './DeckValidation'
 
 export function DeckEditPage() {
-  const { t } = useTranslation('card')
   const { id } = useParams()
   const navigate = useNavigate()
 
@@ -17,9 +18,9 @@ export function DeckEditPage() {
   if (!id || isNaN(deckId)) {
     return (
       <div className="min-h-screen p-6 flex flex-col items-center justify-center">
-        <p className="text-op-text/60">{t('deck.noDeckId')}</p>
+        <p className="text-op-text/60">デッキが見つかりません</p>
         <button onClick={() => navigate('/decks')} className="text-op-accent text-sm mt-2">
-          {t('deck.backToDecks')}
+          デッキ一覧に戻る
         </button>
       </div>
     )
@@ -29,70 +30,237 @@ export function DeckEditPage() {
 }
 
 function DeckEditor({ deckId }: { deckId: number }) {
-  const { t } = useTranslation('card')
   const navigate = useNavigate()
+
   const {
     deck,
-    cards,
-    name,
-    setName,
+    isEditing,
+    enterEditMode,
+    cancelEditMode,
+    deckName,
+    handleNameChange,
+    deckEntries,
     addCard,
     removeCard,
-    cardCountInDeck,
+    countInDeck,
+    canAdd,
+    totalCount,
+    isFull,
+    isDirty,
     save,
     isSaving,
+    handleDelete,
+    isDeleting,
   } = useDeckEdit(deckId)
+
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [showCancelDialog, setShowCancelDialog] = useState(false)
+
+  const {
+    cards,
+    isLoading,
+    factionFilter,
+    setFactionFilter,
+    typeFilter,
+    setTypeFilter,
+    ownershipFilter,
+    setOwnershipFilter,
+    sortKey,
+    setSortKey,
+    searchQuery,
+    setSearchQuery,
+  } = useCardList()
 
   if (!deck) {
     return (
-      <div className="min-h-screen p-6 flex flex-col items-center justify-center">
-        <p className="text-op-text/60">{t('deck.deckNotFound')}</p>
-        <button onClick={() => navigate('/decks')} className="text-op-accent text-sm mt-2">
-          {t('deck.backToDecks')}
-        </button>
+      <div className="flex items-center justify-center min-h-screen">
+        <p className="text-op-text/50 text-sm">デッキが見つかりません</p>
       </div>
     )
   }
 
+  const handleBack = () => {
+    if (isEditing && isDirty) {
+      setShowCancelDialog(true)
+      return
+    }
+    if (isEditing) {
+      cancelEditMode()
+      return
+    }
+    navigate('/decks')
+  }
+
+  const handleDeleteConfirm = async () => {
+    const ok = await handleDelete()
+    if (ok) navigate('/decks')
+    setShowDeleteDialog(false)
+  }
+
+  const handleCancelConfirm = () => {
+    setShowCancelDialog(false)
+    cancelEditMode()
+  }
+
   return (
-    <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">
-      {/* Header */}
-      <div className="flex items-center gap-3 pt-2">
-        <button
-          onClick={() => navigate('/decks')}
-          className="text-op-text/50 text-sm hover:text-op-text transition-colors"
-        >
-          &larr;
+    <div className="h-full flex flex-col text-op-text">
+
+      {/* ── ヘッダー ── */}
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-op-border flex-shrink-0">
+        <button className="op-icon-btn" onClick={handleBack}>
+          {isEditing ? (
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M1 1L11 11M11 1L1 11" stroke="#a9b1d6" strokeWidth="1.4" strokeLinecap="round"/>
+            </svg>
+          ) : (
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+              <path d="M8 1L3 6L8 11" stroke="#a9b1d6" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+          )}
         </button>
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="bg-transparent text-lg font-bold text-op-text border-b border-op-primary/20 focus:border-op-primary/50 outline-none flex-1"
-          placeholder={t('deck.deckNamePlaceholder')}
-        />
-        <Button size="sm" onClick={save} isLoading={isSaving}>
-          {t('common:save')}
-        </Button>
+
+        {isEditing ? (
+          <input
+            className="
+              bg-transparent text-sm font-bold text-op-text flex-1 min-w-0
+              border-b border-op-label focus:border-op-primary/50
+              outline-none pb-0.5
+            "
+            value={deckName}
+            onChange={(e) => handleNameChange(e.target.value)}
+            placeholder="デッキ名"
+          />
+        ) : (
+          <span className="text-sm font-bold text-op-text flex-1 min-w-0 truncate">
+            {deckName}
+          </span>
+        )}
+
+        {isEditing ? (
+          <button
+            onClick={save}
+            disabled={!isDirty || isSaving}
+            className={`
+              relative text-[9px] font-extrabold tracking-[1px] uppercase px-3 py-1
+              clip-xs transition-all duration-150
+              ${isDirty && !isSaving
+                ? 'bg-op-accent/20 text-op-accent border border-op-accent/40'
+                : 'bg-op-bg-darker text-op-label border border-op-border cursor-not-allowed'
+              }
+            `}
+          >
+            {isSaving ? '...' : '保存'}
+          </button>
+        ) : (
+          <div className="flex items-center gap-1.5">
+            <button className="op-icon-btn" onClick={enterEditMode}>
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                <path d="M9 2L11 4L4.5 10.5H2.5V8.5L9 2Z" stroke="#a9b1d6" strokeWidth="1.2" fill="none"/>
+                <path d="M7.5 3.5L9.5 5.5" stroke="#a9b1d6" strokeWidth="1.2"/>
+              </svg>
+            </button>
+            <button className="op-icon-btn" onClick={() => setShowDeleteDialog(true)}>
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+                <path d="M2 4h9M5 4V2.5h3V4M5.5 6v4M7.5 6v4M3 4l.75 7h5.5L10 4" stroke="#f7768e" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Validation */}
-      <DeckValidation cards={cards} />
+      {/* ── コンテンツ ── */}
+      {isEditing ? (
+        <>
+          {/* フィルターバー */}
+          <div className="flex-shrink-0 px-3 py-2 border-b border-op-border">
+            <CardFilterBar
+              factionFilter={factionFilter}
+              onFactionChange={setFactionFilter}
+              typeFilter={typeFilter}
+              onTypeChange={setTypeFilter}
+              ownershipFilter={ownershipFilter}
+              onOwnershipChange={setOwnershipFilter}
+              sortKey={sortKey}
+              onSortChange={setSortKey}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+            />
+          </div>
 
-      {/* Card Pool */}
-      <section>
-        <h2 className="text-xs font-semibold text-op-text/50 mb-2">{t('deck.cardPool')}</h2>
-        <DeckCardPool
-          onAdd={addCard}
-          cardCountInDeck={cardCountInDeck}
-          deckFull={cards.length >= INITIAL_VALUES.deckSize}
-        />
-      </section>
+          {/* 上下分割: カードプール / デッキ内容 */}
+          <div className="flex-1 flex flex-col overflow-hidden">
+            <div className="flex-[6] overflow-y-auto border-b border-op-border">
+              <DeckCardGrid
+                cards={cards}
+                isLoading={isLoading}
+                isFull={isFull}
+                countInDeck={countInDeck}
+                canAdd={canAdd}
+                onCardTap={addCard}
+              />
+            </div>
+            <div className="flex-[4] overflow-hidden flex flex-col">
+              <DeckEntryList
+                deckEntries={deckEntries}
+                totalCount={totalCount}
+                onAdd={addCard}
+                onRemove={removeCard}
+              />
+            </div>
+          </div>
+        </>
+      ) : (
+        <DeckViewMode deck={deck} deckEntries={deckEntries} />
+      )}
 
-      {/* Deck Composition */}
-      <section>
-        <DeckComposition cards={cards} onRemove={removeCard} />
-      </section>
+      {/* ── 削除確認ダイアログ ── */}
+      <GlassDialog
+        open={showDeleteDialog}
+        onClose={() => setShowDeleteDialog(false)}
+        accent="red"
+        title="デッキを削除しますか？"
+        actions={[
+          {
+            label: 'キャンセル',
+            variant: 'cancel',
+            onClick: () => setShowDeleteDialog(false),
+          },
+          {
+            label: isDeleting ? '...' : '削除する',
+            variant: 'danger',
+            onClick: handleDeleteConfirm,
+          },
+        ]}
+      >
+        <GlassDialogText>
+          「{deck.deck_name}」を削除します。この操作は元に戻せません。
+        </GlassDialogText>
+      </GlassDialog>
+
+      {/* ── 編集キャンセル確認ダイアログ ── */}
+      <GlassDialog
+        open={showCancelDialog}
+        onClose={() => setShowCancelDialog(false)}
+        accent="yellow"
+        title="変更を破棄しますか？"
+        actions={[
+          {
+            label: '編集を続ける',
+            variant: 'cancel',
+            onClick: () => setShowCancelDialog(false),
+          },
+          {
+            label: '破棄する',
+            variant: 'danger',
+            onClick: handleCancelConfirm,
+          },
+        ]}
+      >
+        <GlassDialogText>
+          保存されていない変更は失われます。
+        </GlassDialogText>
+      </GlassDialog>
+
     </div>
   )
 }

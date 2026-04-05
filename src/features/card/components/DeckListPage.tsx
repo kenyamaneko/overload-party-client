@@ -67,7 +67,6 @@ export function DeckListPage() {
             <DeckListItem
               key={deck.deck_id}
               deck={deck}
-              onDelete={setDeleteTarget}
             />
           ))}
         </div>

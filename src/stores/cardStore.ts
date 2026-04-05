@@ -1,19 +1,19 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { CardDefinition, OwnedCard } from '@/types/card'
+import type { CardDefinition, PlayerCardWithDef } from '@/types/card'
 import { api } from '@/lib/api'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
 export interface CardState {
   allCards: CardDefinition[]
-  ownedCards: OwnedCard[]
+  ownedCards: PlayerCardWithDef[]
   isLoading: boolean
 
   fetchAllCards: () => Promise<void>
   fetchOwnedCards: () => Promise<void>
   isOwned: (cardId: string) => boolean
   ownedCount: (cardId: string) => number
-  getOwnedCard: (cardId: string) => OwnedCard | undefined
+  getOwnedCard: (cardId: string) => PlayerCardWithDef | undefined
 }
 
 export const useCardStore = create<CardState>()(

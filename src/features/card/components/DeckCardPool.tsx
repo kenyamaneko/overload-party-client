@@ -41,7 +41,7 @@ export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolP
               {card.card_name}
               {card.resource_label && <span className="text-op-text/40 ml-1">{card.resource_label}</span>}
             </span>
-            <span className="text-[10px] text-op-text/50">C{card.stats.deploy_turn}</span>
+            <span className="text-[10px] text-op-text/50">C{card.deploy_turns}</span>
             <span className="text-[10px] text-op-accent">{inDeck}/{card.count}</span>
           </motion.button>
         )

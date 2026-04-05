@@ -17,19 +17,28 @@ const mockAllCards = [
     card_type: 'Compute' as const,
     resizable: true,
     elastic: false,
-    stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 },
+    deploy_turns: 400,
+    elastic_increment: 0,
+    free_tier: false,
+    cost_per_request: 0,
+    stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 },
     effect_text: '',
-    effect_id: '',
+    effects: [],
+    passive_effects: [],
+    platform_effects: [],
+    attachment_effects: [],
     restriction: 'unlimited' as const,
     is_active: true,
     resource_label: '',
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-01-01T00:00:00Z',
   },
 ]
 
 const mockOwnedCards = [
-  { card_id: 'SH-0001', illustration_variant: 0, count: 3, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
-  { card_id: 'SH-0001', illustration_variant: 1, count: 1, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, deploy_turn: 400, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
-  { card_id: 'TK-0001', illustration_variant: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Database' as const, resizable: false, elastic: true, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, deploy_turn: 300, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_id: 'SH-0001', art_no: 0, count: 3, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, deploy_turns: 400, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_id: 'SH-0001', art_no: 1, count: 1, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, deploy_turns: 400, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_id: 'TK-0001', art_no: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Database' as const, resizable: false, elastic: true, deploy_turns: 300, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
 ]
 
 describe('cardStore', () => {
@@ -109,7 +118,7 @@ describe('cardStore', () => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it('should sum counts across all illustration variants for the same card_id', () => {
+    it('should sum counts across all art variants for the same card_id', () => {
       expect(useCardStore.getState().ownedCount('SH-0001')).toBe(4)
     })
 
@@ -127,7 +136,7 @@ describe('cardStore', () => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it('should return the first matching OwnedCard', () => {
+    it('should return the first matching PlayerCardWithDef', () => {
       const card = useCardStore.getState().getOwnedCard('SH-0001')
       expect(card).toEqual(mockOwnedCards[0])
     })

@@ -46,7 +46,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'game_over': {
       const gs = useGameStore.getState().gameState
-      const isWinner = gs && gs.my.playerNum === envelope.data.winner_num
+      const isWinner = gs && gs.myView.playerNum === envelope.data.winner_num
       playSE(isWinner ? 'victory' : 'defeat')
       useGameStore.getState().setOpponentDisconnected(false)
       useGameStore.getState().setGameOver(envelope.data)

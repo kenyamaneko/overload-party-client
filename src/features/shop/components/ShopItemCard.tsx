@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import type { ShopProduct } from '@/types/shop'
+import type { ProductResponse } from '@/types/shop'
 
 interface ShopItemCardProps {
-  item: ShopProduct
+  item: ProductResponse
 }
 
 export function ShopItemCard({ item }: ShopItemCardProps) {
