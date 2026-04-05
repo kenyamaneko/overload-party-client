@@ -1,7 +1,8 @@
 import { useRef } from 'react'
 import type { UndeployedCard } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
-import { ListCard } from '@/components/card'
+import { CardSVG } from '@/components/card/CardSVG'
+import { toCardSVGData } from '@/components/card/cardUtils'
 
 interface HandCardProps {
   card: UndeployedCard
@@ -39,7 +40,6 @@ export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress
     onSelect(card.instanceID)
   }
 
-  // Glow: selected (bright cyan) > actionable (dim green)
   const glowShadow = isSelected
     ? '0 0 15px rgba(0, 200, 255, 0.6), 0 5px 20px rgba(0,0,0,0.5)'
     : isActionable
@@ -85,7 +85,7 @@ export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress
         />
       )}
 
-      <ListCard card={def} />
+      <CardSVG card={toCardSVGData(def)} artNo={card.artNo} style={{ width: '100%', height: '100%' }} />
     </button>
   )
 }

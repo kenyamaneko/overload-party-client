@@ -1,5 +1,8 @@
+import { useState } from 'react'
 import type { CardDefinition } from '@/types/card'
-import { CardDetailView } from './CardDetailView'
+import { CardSVG } from './CardSVG'
+import { CardEffectModal } from './CardEffectModal'
+import { toCardSVGData } from './cardUtils'
 
 interface CardDetailOverlayProps {
   card: CardDefinition
@@ -8,13 +11,16 @@ interface CardDetailOverlayProps {
 }
 
 /**
- * Full-screen overlay that shows a card detail view at a consistent size.
+ * Full-screen overlay that shows a card in large SVG format.
+ * Tapping the card opens the effect detail modal.
  *
- * This is the single source of truth for card detail display sizing.
  * Both the battle screen (long-press) and card list page use this component
  * to guarantee identical layout.
  */
-export function CardDetailOverlay({ card, ownedCount, onClose }: CardDetailOverlayProps) {
+export function CardDetailOverlay({ card, onClose }: CardDetailOverlayProps) {
+  const [showEffect, setShowEffect] = useState(false)
+  const svgData = toCardSVGData(card)
+
   return (
     <div
       className="absolute inset-0 flex items-center justify-center"
@@ -22,10 +28,10 @@ export function CardDetailOverlay({ card, ownedCount, onClose }: CardDetailOverl
     >
       <div className="absolute inset-0 bg-black/60" />
       <div
-        className="relative z-10 w-[90%]"
+        className="relative z-10 w-[90%] max-w-[320px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <CardDetailView card={card} ownedCount={ownedCount} />
+        <CardSVG card={svgData} width={320} onClick={() => setShowEffect(true)} />
         <button
           onClick={onClose}
           className="absolute font-mono font-bold"
@@ -44,9 +50,13 @@ export function CardDetailOverlay({ card, ownedCount, onClose }: CardDetailOverl
             justifyContent: 'center',
           }}
         >
-          ✕
+          {'\u2715'}
         </button>
       </div>
+
+      {showEffect && (
+        <CardEffectModal card={svgData} onClose={() => setShowEffect(false)} />
+      )}
     </div>
   )
 }

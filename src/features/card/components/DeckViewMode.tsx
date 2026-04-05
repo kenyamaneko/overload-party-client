@@ -1,7 +1,7 @@
 import { useCardStore } from '@/stores/cardStore'
-import { getCardImageUrl } from '@/lib/assets/cardImage'
-import { getFactionDisplay } from '@/lib/factions'
 import type { Deck } from '@/types/card'
+import { CardSVG } from '@/components/card/CardSVG'
+import { toCardSVGData } from '@/components/card/cardUtils'
 
 type DeckEntry = { cardId: string; count: number }
 
@@ -31,13 +31,13 @@ export function DeckViewMode({ deck, deckEntries }: Props) {
           )}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[9px] text-op-text/40 font-bold tracking-wider uppercase mb-0.5">カードスリーブ</p>
+          <p className="text-[9px] text-op-text/40 font-bold tracking-wider uppercase mb-0.5">{'\u30AB\u30FC\u30C9\u30B9\u30EA\u30FC\u30D6'}</p>
           <p className="text-xs font-bold text-op-text truncate">
-            {deck.sleeve_no != null ? `スリーブ #${deck.sleeve_no}` : '未設定'}
+            {deck.sleeve_no != null ? `\u30B9\u30EA\u30FC\u30D6 #${deck.sleeve_no}` : '\u672A\u8A2D\u5B9A'}
           </p>
         </div>
         <button className="text-[10px] font-bold text-op-accent px-2 py-1 border border-op-accent/25 bg-op-bg-darker flex-shrink-0" style={{ borderRadius: 2 }}>
-          変更
+          {'\u5909\u66F4'}
         </button>
       </div>
 
@@ -53,13 +53,13 @@ export function DeckViewMode({ deck, deckEntries }: Props) {
           ) : null}
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-[9px] text-op-text/40 font-bold tracking-wider uppercase mb-0.5">プレイマット</p>
+          <p className="text-[9px] text-op-text/40 font-bold tracking-wider uppercase mb-0.5">{'\u30D7\u30EC\u30A4\u30DE\u30C3\u30C8'}</p>
           <p className="text-xs font-bold text-op-text truncate">
-            {deck.playmat_no != null ? `マット #${deck.playmat_no}` : '未設定'}
+            {deck.playmat_no != null ? `\u30DE\u30C3\u30C8 #${deck.playmat_no}` : '\u672A\u8A2D\u5B9A'}
           </p>
         </div>
         <button className="text-[10px] font-bold text-op-accent px-2 py-1 border border-op-accent/25 bg-op-bg-darker flex-shrink-0" style={{ borderRadius: 2 }}>
-          変更
+          {'\u5909\u66F4'}
         </button>
       </div>
 
@@ -68,20 +68,9 @@ export function DeckViewMode({ deck, deckEntries }: Props) {
         {deckEntries.map(({ cardId, count }) => {
           const card = allCards.find((c) => c.card_id === cardId)
           if (!card) return null
-          const { border } = getFactionDisplay(card.faction)
           return (
-            <div
-              key={cardId}
-              className="relative aspect-[3/4] rounded overflow-hidden"
-              style={{ border: `2px solid ${border}` }}
-            >
-              <img
-                src={getCardImageUrl(cardId)}
-                alt={card.card_name}
-                className="w-full h-full object-cover"
-                draggable={false}
-                loading="lazy"
-              />
+            <div key={cardId} className="relative">
+              <CardSVG card={toCardSVGData(card)} />
               {count > 1 && (
                 <div className="absolute bottom-0 right-0 w-[14px] h-[14px] bg-op-accent flex items-center justify-center">
                   <span className="text-[9px] font-extrabold text-op-bg-dark leading-none">

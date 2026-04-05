@@ -2,7 +2,9 @@ import { useRef, type CSSProperties } from 'react'
 import type { DeployedResource, DeployedSupport, HiddenDeployedSupport } from '@/types/game'
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
-import { FieldCard, CardBack } from '@/components/card'
+import { CardBack } from '@/components/card'
+import { CardSVG } from '@/components/card/CardSVG'
+import { toCardSVGData, overrideWithDeployed } from '@/components/card/cardUtils'
 import { mixHexColor, mixBorderColor } from '@/components/card/colorUtils'
 import { PlaceParticles } from './PlaceParticles'
 
@@ -320,11 +322,10 @@ function ResourceSlot({ res, isOpponent, placed, hit, dying, canAttack, isSelect
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       >
-        <FieldCard
-          cardDef={def}
-          resource={res}
-          faction={def?.faction ?? 'Neutral'}
-          theme={theme}
+        <CardSVG
+          card={def ? overrideWithDeployed(toCardSVGData(def), res) : { id: res.cardID, name: '?', label: '?', faction: 'Neutral', resizable: false, elastic: false, effects: [{ title: null, body: '\u2014' }] }}
+          artNo={res.artNo}
+          style={{ width: '100%', height: '100%' }}
         />
 
         {/* Selected attacker glow (blue) */}

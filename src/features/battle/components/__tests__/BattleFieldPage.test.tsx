@@ -98,9 +98,7 @@ vi.mock('../hand/OpponentHand', () => ({
   OpponentHand: () => <div data-testid="opponent-hand" />,
 }))
 
-vi.mock('@/components/card/CardDetailOverlay', () => ({
-  CardDetailOverlay: () => null,
-}))
+// CardDetailOverlay is no longer imported by BattleFieldPage (replaced by CardEffectModal)
 
 vi.mock('@/lib/factions', () => ({
   getFactionDisplay: () => ({ name: 'NPC', border: '', theme: { primary: '', bg: '', surface: '', secondary: '', border: '', glow: '', tint: '' } }),
@@ -118,11 +116,31 @@ vi.mock('@/contexts/GameSizeContext', () => ({
 // Mock card components: render minimal DOM with data-testid
 // ---------------------------------------------------------------------------
 vi.mock('@/components/card', () => ({
-  ListCard: ({ card }: { card: { card_name: string } }) => (
-    <div data-testid={`list-card-${card.card_name}`}>{card.card_name}</div>
-  ),
-  FieldCard: () => <div data-testid="field-card" />,
   CardBack: () => <div data-testid="card-back" />,
+}))
+
+vi.mock('@/components/card/CardSVG', () => ({
+  CardSVG: ({ card, onClick }: { card: { id: string; name: string }; onClick?: () => void }) => (
+    <div data-testid={`card-svg-${card.id}`} onClick={onClick}>{card.name}</div>
+  ),
+}))
+
+vi.mock('@/components/card/cardUtils', () => ({
+  toCardSVGData: (card: { card_id: string; card_name: string }) => ({
+    id: card.card_id,
+    name: card.card_name,
+    label: '',
+    faction: 'Neutral',
+    resizable: false,
+    elastic: false,
+    effects: [{ title: null, body: '\u2014' }],
+  }),
+  overrideWithDeployed: (data: unknown) => data,
+}))
+
+vi.mock('@/components/card/CardEffectModal', () => ({
+  CardEffectModal: ({ card, onClose }: { card: unknown; onClose: () => void }) =>
+    card ? <div data-testid="card-effect-modal" onClick={onClose} /> : null,
 }))
 
 vi.mock('@/components/card/colorUtils', () => ({

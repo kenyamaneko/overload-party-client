@@ -21,7 +21,9 @@ import { ScreenShake } from './animations/ScreenShake'
 import { BattleStartBanner } from './animations/BattleStartBanner'
 import { OpponentDisconnectBanner } from './OpponentDisconnectBanner'
 import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
-import { CardDetailOverlay } from '@/components/card/CardDetailOverlay'
+import { CardEffectModal } from '@/components/card/CardEffectModal'
+import { CardSVG } from '@/components/card/CardSVG'
+import { toCardSVGData } from '@/components/card/cardUtils'
 import { useCardStore } from '@/stores/cardStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
@@ -499,8 +501,10 @@ export function BattleFieldPage() {
         {events.length > 0 && <AnimationLayer events={events} />}
         {drawInfo && <DrawOverlay drawCount={drawInfo.count} />}
         {deployPreviewCard && (
-          <div className="absolute inset-0 z-[85] pointer-events-none">
-            <CardDetailOverlay card={deployPreviewCard} onClose={() => {}} />
+          <div className="absolute inset-0 z-[85] pointer-events-none flex items-center justify-center">
+            <div className="w-[60%] max-w-[240px]">
+              <CardSVG card={toCardSVGData(deployPreviewCard)} width={240} />
+            </div>
           </div>
         )}
         {battleStart && (
@@ -602,12 +606,11 @@ export function BattleFieldPage() {
           <GlassDialogText>{t('field.surrenderConfirm')}</GlassDialogText>
         </GlassDialog>
 
-        {/* Card detail modal (long-press) */}
-        {detailCard && (
-          <div className="fixed inset-0 z-[90]">
-            <CardDetailOverlay card={detailCard} onClose={() => setDetailCardId(null)} />
-          </div>
-        )}
+        {/* Card effect modal (long-press) */}
+        <CardEffectModal
+          card={detailCard ? toCardSVGData(detailCard) : null}
+          onClose={() => setDetailCardId(null)}
+        />
       </div>
     </ScreenShake>
   )

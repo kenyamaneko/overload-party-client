@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import type { CardDefinition } from '@/types/card'
 import { useCardStore } from '@/stores/cardStore'
-import { ListCard } from '@/components/card'
+import { CardSVG } from '@/components/card/CardSVG'
+import { toCardSVGData } from '@/components/card/cardUtils'
 
 interface CardItemProps {
   card: CardDefinition
@@ -18,7 +19,7 @@ export function CardItem({ card }: CardItemProps) {
         owned ? 'opacity-100' : 'opacity-40'
       }`}
     >
-      <ListCard card={card} />
+      <CardSVG card={toCardSVGData(card)} />
     </button>
   )
 }
