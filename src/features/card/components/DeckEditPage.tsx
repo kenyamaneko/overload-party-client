@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
 import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/constants'
 import { useCardList } from '../hooks/useCardList'
@@ -10,6 +11,7 @@ import { DeckViewMode } from './DeckViewMode'
 import { useDeckEdit } from '../hooks/useDeckEdit'
 
 export function DeckEditPage() {
+  const { t } = useTranslation('card')
   const { id } = useParams()
   const navigate = useNavigate()
 
@@ -18,9 +20,9 @@ export function DeckEditPage() {
   if (!id || isNaN(deckId)) {
     return (
       <div className="min-h-screen p-6 flex flex-col items-center justify-center">
-        <p className="text-op-text/60">デッキが見つかりません</p>
+        <p className="text-op-text/60">{t('deck.deckNotFound')}</p>
         <button onClick={() => navigate('/decks')} className="text-op-accent text-sm mt-2">
-          デッキ一覧に戻る
+          {t('deck.backToDecks')}
         </button>
       </div>
     )
@@ -30,6 +32,7 @@ export function DeckEditPage() {
 }
 
 function DeckEditor({ deckId }: { deckId: number }) {
+  const { t } = useTranslation('card')
   const navigate = useNavigate()
 
   const {
@@ -74,7 +77,7 @@ function DeckEditor({ deckId }: { deckId: number }) {
   if (!deck) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <p className="text-op-text/50 text-sm">デッキが見つかりません</p>
+        <p className="text-op-text/50 text-sm">{t('deck.deckNotFound')}</p>
       </div>
     )
   }

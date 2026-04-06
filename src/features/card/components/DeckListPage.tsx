@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { BackButton } from '@/components/BackButton'
 import { useDeckStore } from '@/stores/deckStore'
 import { useCardStore } from '@/stores/cardStore'
-import { Button, LoadingSpinner, Modal } from '@/components'
+import { Button, LoadingSpinner } from '@/components'
 import { DeckListItem } from './DeckListItem'
 
 export function DeckListPage() {
@@ -12,11 +12,9 @@ export function DeckListPage() {
   const isLoading = useDeckStore((s) => s.isLoading)
   const fetchDecks = useDeckStore((s) => s.fetchDecks)
   const createDeck = useDeckStore((s) => s.createDeck)
-  const deleteDeck = useDeckStore((s) => s.deleteDeck)
   const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)
   const ownedCards = useCardStore((s) => s.ownedCards)
 
-  const [deleteTarget, setDeleteTarget] = useState<number | null>(null)
   const [isCreating, setIsCreating] = useState(false)
 
   useEffect(() => {
@@ -28,12 +26,6 @@ export function DeckListPage() {
     setIsCreating(true)
     await createDeck({ deck_name: `New Deck ${decks.length + 1}`, cards: [] })
     setIsCreating(false)
-  }
-
-  async function handleDelete() {
-    if (!deleteTarget) return
-    await deleteDeck(deleteTarget)
-    setDeleteTarget(null)
   }
 
   return (
@@ -75,24 +67,6 @@ export function DeckListPage() {
       <p className="text-center text-xs text-op-text/30">
         {t('deck.deckCount', { count: decks.length })}
       </p>
-
-      {/* Delete confirmation modal */}
-      <Modal isOpen={deleteTarget !== null} onClose={() => setDeleteTarget(null)}>
-        <div className="text-center">
-          <h3 className="text-lg font-semibold text-op-text mb-2">{t('deck.deleteTitle')}</h3>
-          <p className="text-sm text-op-text/60 mb-4">
-            {t('deck.deleteConfirm')}
-          </p>
-          <div className="flex gap-3 justify-center">
-            <Button variant="ghost" onClick={() => setDeleteTarget(null)}>
-              {t('common:cancel')}
-            </Button>
-            <Button onClick={handleDelete}>
-              {t('common:delete')}
-            </Button>
-          </div>
-        </div>
-      </Modal>
     </div>
   )
 }

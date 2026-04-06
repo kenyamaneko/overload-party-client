@@ -34,7 +34,8 @@ export const useDeckStore = create<DeckState>()(
         set({ isLoading: true }, undefined, 'deck/fetchDecks:start')
         const res = await api.getDecks()
         if (res.ok) {
-          set({ decks: (res.data ?? []).map(expandCardIds), isLoading: false }, undefined, 'deck/fetchDecks:ok')
+          const decks = (res.data ?? []).map(expandCardIds).sort((a, b) => a.deck_id - b.deck_id)
+          set({ decks, isLoading: false }, undefined, 'deck/fetchDecks:ok')
         } else {
           console.error('[DeckStore] fetchDecks failed:', res.error)
           showErrorDialog('common:error', 'card:deckFetchFailed')

@@ -1,7 +1,8 @@
 /** REST API response types */
 
 export type { FactionId, CloudNewsSource } from '@kenyamaneko/overload-party-gamedata/constants'
-export type { NpcModel } from '@kenyamaneko/overload-party-gamedata/models'
+import type { NpcModel } from '@kenyamaneko/overload-party-gamedata/models'
+export type { NpcModel }
 
 export type {
   PlayerResponse,
@@ -21,7 +22,6 @@ export interface HealthResponse {
 }
 
 // NpcModelsResponse は Gateway パススルーのラッパー。ローカル維持
-import type { NpcModel } from '@kenyamaneko/overload-party-gamedata/models'
 export interface NpcModelsResponse {
   models: NpcModel[]
 }
