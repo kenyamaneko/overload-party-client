@@ -4,7 +4,6 @@ import type { ClientGameState } from '@/types/game'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { useStampStore } from '@/stores/stampStore'
-import { useAuthStore } from '@/stores/authStore'
 import { handleWSMessage } from '@/lib/ws/messageHandler'
 
 vi.mock('@/stores/errorDialogStore', () => ({
@@ -84,9 +83,7 @@ describe('handleWSMessage', () => {
         type: 'match_found',
         data: {
           game_id: 'game-abc',
-          player1_id: 'p1',
-          player2_id: 'p2',
-        },
+                  },
       }
 
       handleWSMessage(envelope)
@@ -99,7 +96,7 @@ describe('handleWSMessage', () => {
     it('should play match_found SE', () => {
       const envelope: WSEnvelope = {
         type: 'match_found',
-        data: { game_id: 'game-abc', player1_id: 'p1', player2_id: 'p2' },
+        data: { game_id: 'game-abc' },
       }
 
       handleWSMessage(envelope)
@@ -155,7 +152,7 @@ describe('handleWSMessage', () => {
         type: 'game_over',
         data: {
           game_id: 'game-abc',
-          winner_num: 1,
+          winning_player_num: 1,
           win_reason: 'budget_zero',
         },
       }
@@ -164,7 +161,7 @@ describe('handleWSMessage', () => {
 
       expect(useGameStore.getState().gameOver).toEqual({
         game_id: 'game-abc',
-        winner_num: 1,
+        winning_player_num: 1,
         win_reason: 'budget_zero',
       })
     })
@@ -174,7 +171,7 @@ describe('handleWSMessage', () => {
 
       const envelope: WSEnvelope = {
         type: 'game_over',
-        data: { game_id: 'game-abc', winner_num: 1, win_reason: 'budget_zero' },
+        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' },
       }
 
       handleWSMessage(envelope)
@@ -187,7 +184,7 @@ describe('handleWSMessage', () => {
 
       const envelope: WSEnvelope = {
         type: 'game_over',
-        data: { game_id: 'game-abc', winner_num: 2, win_reason: 'budget_zero' },
+        data: { game_id: 'game-abc', winning_player_num: 2, win_reason: 'budget_zero' },
       }
 
       handleWSMessage(envelope)
@@ -221,17 +218,16 @@ describe('handleWSMessage', () => {
   describe('stamp_used', () => {
     beforeEach(() => {
       useStampStore.getState().clearStamp()
-      useAuthStore.getState().clearUser()
+      // Set game state so messageHandler can resolve myPlayerNum
+      useGameStore.getState().updateGameState(mockGameState)
     })
 
-    it('should show opponent stamp when player_id differs from my uid', () => {
-      useAuthStore.getState().setUser('my-uid', 'token', 'Me')
-
+    it('should show opponent stamp when player_num differs from my playerNum', () => {
       const envelope: WSEnvelope = {
         type: 'stamp_used',
         data: {
           game_id: 'game-abc',
-          player_id: 'opponent-uid',
+          player_num: 2,
           stamp_no: 3,
         },
       }
@@ -241,19 +237,17 @@ describe('handleWSMessage', () => {
       const { activeStamp } = useStampStore.getState()
       expect(activeStamp).toEqual({
         stampNo: 3,
-        playerId: 'opponent-uid',
+        playerId: '2',
         isOpponent: true,
       })
     })
 
-    it('should show my stamp when player_id matches my uid', () => {
-      useAuthStore.getState().setUser('my-uid', 'token', 'Me')
-
+    it('should show my stamp when player_num matches my playerNum', () => {
       const envelope: WSEnvelope = {
         type: 'stamp_used',
         data: {
           game_id: 'game-abc',
-          player_id: 'my-uid',
+          player_num: 1,
           stamp_no: 5,
         },
       }
@@ -263,17 +257,19 @@ describe('handleWSMessage', () => {
       const { activeStamp } = useStampStore.getState()
       expect(activeStamp).toEqual({
         stampNo: 5,
-        playerId: 'my-uid',
+        playerId: '1',
         isOpponent: false,
       })
     })
 
-    it('should treat stamp as opponent when uid is null', () => {
+    it('should treat stamp as opponent when gameState is null', () => {
+      useGameStore.getState().resetGame()
+
       const envelope: WSEnvelope = {
         type: 'stamp_used',
         data: {
           game_id: 'game-abc',
-          player_id: 'someone',
+          player_num: 2,
           stamp_no: 1,
         },
       }
@@ -436,7 +432,7 @@ describe('handleWSMessage', () => {
 
       const envelope: WSEnvelope = {
         type: 'game_over',
-        data: { game_id: 'game-abc', winner_num: 1, win_reason: 'disconnect' },
+        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'disconnect' },
       }
 
       handleWSMessage(envelope)

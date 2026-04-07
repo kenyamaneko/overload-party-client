@@ -193,8 +193,8 @@ describe('toCardSVGData', () => {
   it('parses effect_text', () => {
     const card = makeDataCard()
     const data = toCardSVGData(card)
-    expect(data.effects[0].title).toBe('Data Shield')
-    expect(data.effects[0].body).toBe('Reduces damage by 200')
+    expect(data.effects[0]!.title).toBe('Data Shield')
+    expect(data.effects[0]!.body).toBe('Reduces damage by 200')
   })
 
   it('maps unknown faction to Neutral', () => {

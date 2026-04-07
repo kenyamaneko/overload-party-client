@@ -19,9 +19,9 @@ const mockDeck = {
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
   deck_cards: [
-    { card_id: 'SH-0001', art_no: 0, count: 3 },
-    { card_id: 'SH-0002', art_no: 0, count: 2 },
-    { card_id: 'SH-0003', art_no: 0, count: 3 },
+    { player_id: 'player-1', deck_id: 1, card_id: 'SH-0001', art_no: 0, count: 3 },
+    { player_id: 'player-1', deck_id: 1, card_id: 'SH-0002', art_no: 0, count: 2 },
+    { player_id: 'player-1', deck_id: 1, card_id: 'SH-0003', art_no: 0, count: 3 },
   ],
 }
 
@@ -155,8 +155,8 @@ describe('deckStore', () => {
         data: [{
           ...mockDeck,
           deck_cards: [
-            { card_id: 'SH-0001', art_no: 0, count: 3 },
-            { card_id: 'SH-0002', art_no: 0, count: 2 },
+            { player_id: 'player-1', deck_id: 1, card_id: 'SH-0001', art_no: 0, count: 3 },
+            { player_id: 'player-1', deck_id: 1, card_id: 'SH-0002', art_no: 0, count: 2 },
           ],
         }],
       })

@@ -77,7 +77,7 @@ export function useBattleAnimations() {
     }
 
     if (action.action_type === 'battle_start') {
-      const d = action.action_data as BattleStartEventData
+      const d = action.action_data as unknown as BattleStartEventData
       setBattleStart({
         myName: d.my_name ?? 'You',
         myLevel: d.my_level ?? 1,
@@ -86,7 +86,7 @@ export function useBattleAnimations() {
         matchType: d.match_type ?? 'npc',
       })
     } else if (action.action_type === 'turn_start') {
-      const d = action.action_data as TurnStartEventData
+      const d = action.action_data as unknown as TurnStartEventData
       setTurnBanner({ isMyTurn: d.is_my_turn ?? false, turn: d.turn ?? 1 })
     }
 

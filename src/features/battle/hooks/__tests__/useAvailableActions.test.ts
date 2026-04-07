@@ -7,7 +7,7 @@ import type { AvailableAction, ClientGameState, TurnControlsMessage } from '@/ty
 
 /** Helper: set game state with availableActions inside myView */
 function setStateWithActions(base: ClientGameState, actions: AvailableAction[]) {
-  const state = { ...base, myView: { ...base.myView, availableActions: actions } }
+  const state = { ...base, myView: { ...base.myView, availableActions: actions } } as ClientGameState
   useGameStore.getState().updateGameState(state)
 }
 

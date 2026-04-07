@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams, useNavigate } from 'react-router-dom'
-import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/constants'
 import { useCardList } from '../hooks/useCardList'
 import { CardFilterBar } from './CardFilterBar'
 import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'

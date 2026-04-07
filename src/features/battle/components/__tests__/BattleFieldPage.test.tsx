@@ -908,7 +908,7 @@ describe('BattleFieldPage', () => {
     // Confirm surrender in the confirmation dialog
     const surrenderButtons = screen.getAllByText('Surrender')
     // The last "Surrender" button is the confirm action in the surrender dialog
-    fireEvent.click(surrenderButtons[surrenderButtons.length - 1])
+    fireEvent.click(surrenderButtons[surrenderButtons.length - 1]!)
 
     expect(mockForfeit).toHaveBeenCalledTimes(1)
   })

@@ -25,6 +25,7 @@
   },
   "stats": {
     "throughput": "スループット",
+    "yield": "データ処理量",
     "availability": "可用性",
     "maintenanceCost": "メンテナンスコスト",
     "deployCost": "デプロイコスト",

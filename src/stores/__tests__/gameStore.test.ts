@@ -40,7 +40,7 @@ describe('gameStore', () => {
   })
 
   it('should set game over', () => {
-    const gameOver = { game_id: 'test', winner_num: 1, win_reason: 'budget_zero' }
+    const gameOver = { game_id: 'test', winning_player_num: 1, win_reason: 'budget_zero' }
     useGameStore.getState().setGameOver(gameOver)
     expect(useGameStore.getState().gameOver).toEqual(gameOver)
   })

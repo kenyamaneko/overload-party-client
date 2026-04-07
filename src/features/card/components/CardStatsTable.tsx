@@ -8,8 +8,11 @@ interface CardStatsTableProps {
 export function CardStatsTable({ stats }: CardStatsTableProps) {
   const { t } = useTranslation('card')
 
-  const rows: { key: keyof CardStats; label: string; color: string }[] = [
-    { key: 'throughput', label: t('stats.throughput'), color: 'text-op-accent' },
+  const isCompute = 'throughput' in stats
+  const rows: { key: string; label: string; color: string }[] = [
+    ...(isCompute
+      ? [{ key: 'throughput', label: t('stats.throughput'), color: 'text-op-accent' }]
+      : [{ key: 'yield', label: t('stats.yield'), color: 'text-op-accent' }]),
     { key: 'availability', label: t('stats.availability'), color: 'text-op-success' },
     { key: 'maintenance_cost', label: t('stats.maintenanceCost'), color: 'text-op-warning' },
     { key: 'sla_penalty', label: t('stats.slaPenalty'), color: 'text-op-error' },
@@ -17,7 +20,7 @@ export function CardStatsTable({ stats }: CardStatsTableProps) {
   return (
     <div className="space-y-2">
       {rows.map((row) => {
-        const value = stats[row.key]
+        const value = (stats as unknown as Record<string, number>)[row.key] ?? 0
         const maxValue = 5
         return (
           <div key={row.key} className="flex items-center gap-3">

@@ -25,6 +25,7 @@
   },
   "stats": {
     "throughput": "Throughput",
+    "yield": "Yield",
     "availability": "Availability",
     "maintenanceCost": "Maintenance Cost",
     "deployCost": "Deploy Cost",

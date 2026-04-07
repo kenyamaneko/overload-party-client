@@ -2,7 +2,6 @@ import type { WSEnvelope } from '@/types/ws'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { useStampStore } from '@/stores/stampStore'
-import { useAuthStore } from '@/stores/authStore'
 import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
@@ -46,7 +45,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'game_over': {
       const gs = useGameStore.getState().gameState
-      const isWinner = gs && gs.myView.playerNum === envelope.data.winner_num
+      const isWinner = gs && gs.myView.playerNum === envelope.data.winning_player_num
       playSE(isWinner ? 'victory' : 'defeat')
       useGameStore.getState().setOpponentDisconnected(false)
       useGameStore.getState().setGameOver(envelope.data)
@@ -62,11 +61,11 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'stamp_used': {
       const stamp = envelope.data
-      const myUid = useAuthStore.getState().uid
+      const myPlayerNum = useGameStore.getState().gameState?.myView.playerNum
       useStampStore.getState().showStamp({
         stampNo: stamp.stamp_no,
-        playerId: stamp.player_id,
-        isOpponent: stamp.player_id !== myUid,
+        playerId: String(stamp.player_num),
+        isOpponent: stamp.player_num !== myPlayerNum,
       })
       break
     }
@@ -133,7 +132,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'spectate_ended': {
       const msg = envelope.data
-      useSpectateStore.getState().setGameOver(msg.winner_num, msg.win_reason)
+      useSpectateStore.getState().setGameOver(msg.winning_player_num, msg.win_reason)
       break
     }
 

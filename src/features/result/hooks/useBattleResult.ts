@@ -12,7 +12,7 @@ export function useBattleResult() {
 
   // Determine if I won
   const myPlayerNum = gameState?.myView.playerNum ?? 0
-  const isVictory = gameOver ? gameOver.winner_num === myPlayerNum : false
+  const isVictory = gameOver ? gameOver.winning_player_num === myPlayerNum : false
 
   const goHome = useCallback(() => {
     resetGame()
