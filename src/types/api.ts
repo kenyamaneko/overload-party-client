@@ -1,8 +1,8 @@
 /** REST API response types */
 
-export type { FactionId } from '@kenyamaneko/overload-party-gamedata/game-design'
-export type { CloudNewsSource } from '@kenyamaneko/overload-party-gamedata/newsfeed'
-import type { NpcModel } from '@kenyamaneko/overload-party-gamedata/models'
+export type { FactionId } from '@kenyamaneko/overload-party-game-design-constants'
+export type { CloudNewsSource } from '@kenyamaneko/overload-party-newsfeed-constants'
+import type { NpcModel } from '@kenyamaneko/overload-party-card-types'
 export type { NpcModel }
 
 export type {
@@ -13,7 +13,7 @@ export type {
   NewsArticle,
   VersionResponse,
   SelectFactionResponse,
-} from '@kenyamaneko/overload-party-api/models'
+} from '@kenyamaneko/overload-party-api-client'
 
 // HealthResponse はサーバーが正式な型を持たない運用エンドポイント。ローカル維持
 export interface HealthResponse {

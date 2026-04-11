@@ -1,7 +1,7 @@
-export type { ProductType } from '@kenyamaneko/overload-party-gamedata/shop'
-export type { ProductResponse, PurchaseRequest, PurchaseResponse } from '@kenyamaneko/overload-party-api/models'
+export type { ProductType } from '@kenyamaneko/overload-party-shop-constants'
+export type { ProductResponse, PurchaseRequest, PurchaseResponse } from '@kenyamaneko/overload-party-api-client'
 
-import type { ProductResponse } from '@kenyamaneko/overload-party-api/models'
+import type { ProductResponse } from '@kenyamaneko/overload-party-api-client'
 
 /** Display-side filter categories (derived from product type + content) */
 export type ShopCategory = 'pack' | 'cosmetic' | 'stamp' | 'premium'

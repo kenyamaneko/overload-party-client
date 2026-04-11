@@ -1,4 +1,4 @@
-import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/game-design'
+import { INITIAL_VALUES } from '@kenyamaneko/overload-party-game-design-constants'
 import { DeckEntryListItem } from './DeckEntryListItem'
 
 type DeckEntry = { cardId: string; count: number }

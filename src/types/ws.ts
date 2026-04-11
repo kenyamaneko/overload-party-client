@@ -2,14 +2,14 @@
 // WebSocket Protocol Types
 // ================================================================
 
-import type { Zone, InstanceFamily, Rank } from '@kenyamaneko/overload-party-gamedata/game-design'
-import type { EventDataMap } from '@kenyamaneko/overload-party-gamedata/eventData'
+import type { Zone, InstanceFamily, Rank } from '@kenyamaneko/overload-party-game-design-constants'
+import type { EventDataMap } from '@kenyamaneko/overload-party-game-state'
 import type { ClientGameState, TurnControlsMessage } from './game'
 
-// --- Re-exports from gamedata package ---
+// --- Re-exports from new split packages ---
 
-export type { GameActionType } from '@kenyamaneko/overload-party-gamedata/game-logic'
-export type { EventDataMap } from '@kenyamaneko/overload-party-gamedata/eventData'
+export type { GameActionType } from '@kenyamaneko/overload-party-game-logic-constants'
+export type { EventDataMap } from '@kenyamaneko/overload-party-game-state'
 
 export type {
   ErrorMessage,
@@ -29,7 +29,7 @@ export type {
   GameActionMessage,
   UseStampMessage,
   NPCBattleStartMessage,
-} from '@kenyamaneko/overload-party-api/wsMessages'
+} from '@kenyamaneko/overload-party-api-client'
 
 import type {
   ErrorMessage,
@@ -41,7 +41,7 @@ import type {
   SpectateEndedMessage,
   SpectateStampBroadcastMessage,
   SpectateErrorMessage,
-} from '@kenyamaneko/overload-party-api/wsMessages'
+} from '@kenyamaneko/overload-party-api-client'
 
 // --- Envelope ---
 
@@ -124,7 +124,7 @@ export interface SpectateJoinedMessage {
   state: ClientGameState
 }
 
-export type { BattleStartEventData, TurnStartEventData } from '@kenyamaneko/overload-party-gamedata/eventData'
+export type { BattleStartEventData, TurnStartEventData } from '@kenyamaneko/overload-party-game-state'
 
 // --- Action Request Types ---
 

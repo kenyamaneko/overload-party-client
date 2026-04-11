@@ -2,8 +2,8 @@ import { useCallback } from 'react'
 import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
 import type { CardPosition, DVDistribution } from '@/types/ws'
-import type { Rank } from '@kenyamaneko/overload-party-gamedata/game-design'
-import type { GameActionType, WinReason } from '@kenyamaneko/overload-party-gamedata/game-logic'
+import type { Rank } from '@kenyamaneko/overload-party-game-design-constants'
+import type { GameActionType, WinReason } from '@kenyamaneko/overload-party-game-logic-constants'
 
 /** Hook providing game action helpers (delegates to WS client) */
 export function useBattleActions() {

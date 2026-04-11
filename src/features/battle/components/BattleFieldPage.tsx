@@ -27,7 +27,7 @@ import { toCardSVGData } from '@/components/card/cardUtils'
 import { useCardStore } from '@/stores/cardStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
-import type { GamePhase } from '@kenyamaneko/overload-party-gamedata/game-logic'
+import type { GamePhase } from '@kenyamaneko/overload-party-game-logic-constants'
 
 /**
  * Area ratios (total = 100):
