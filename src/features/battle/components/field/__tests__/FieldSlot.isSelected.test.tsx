@@ -25,7 +25,7 @@ vi.mock('@/lib/factions', () => ({
   }),
 }))
 
-vi.mock('@kenyamaneko/overload-party-gamedata/constants', () => ({
+vi.mock('@kenyamaneko/overload-party-gamedata/game-design', () => ({
   isResourceType: () => true,
 }))
 

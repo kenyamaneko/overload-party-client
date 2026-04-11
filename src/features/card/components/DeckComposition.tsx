@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useCardStore } from '@/stores/cardStore'
-import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/constants'
+import { INITIAL_VALUES } from '@kenyamaneko/overload-party-gamedata/game-design'
 
 interface DeckCompositionProps {
   cards: string[]

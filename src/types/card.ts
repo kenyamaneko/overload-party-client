@@ -1,4 +1,4 @@
-export type { CardType } from '@kenyamaneko/overload-party-gamedata/constants'
+export type { CardType } from '@kenyamaneko/overload-party-gamedata/game-design'
 
 export type {
   CardDefinition,

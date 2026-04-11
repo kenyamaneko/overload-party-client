@@ -1,4 +1,4 @@
-export type { ProductType } from '@kenyamaneko/overload-party-gamedata/constants'
+export type { ProductType } from '@kenyamaneko/overload-party-gamedata/shop'
 export type { ProductResponse, PurchaseRequest, PurchaseResponse } from '@kenyamaneko/overload-party-api/models'
 
 import type { ProductResponse } from '@kenyamaneko/overload-party-api/models'

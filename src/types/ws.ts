@@ -2,13 +2,13 @@
 // WebSocket Protocol Types
 // ================================================================
 
-import type { Zone, InstanceFamily, Rank } from '@kenyamaneko/overload-party-gamedata/constants'
+import type { Zone, InstanceFamily, Rank } from '@kenyamaneko/overload-party-gamedata/game-design'
 import type { EventDataMap } from '@kenyamaneko/overload-party-gamedata/eventData'
 import type { ClientGameState, TurnControlsMessage } from './game'
 
 // --- Re-exports from gamedata package ---
 
-export type { GameActionType } from '@kenyamaneko/overload-party-gamedata/constants'
+export type { GameActionType } from '@kenyamaneko/overload-party-gamedata/game-logic'
 export type { EventDataMap } from '@kenyamaneko/overload-party-gamedata/eventData'
 
 export type {

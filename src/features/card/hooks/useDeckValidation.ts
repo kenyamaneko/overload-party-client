@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCardStore } from '@/stores/cardStore'
-import { INITIAL_VALUES, restrictionCopyCount, type Restriction } from '@kenyamaneko/overload-party-gamedata/constants'
+import { INITIAL_VALUES, restrictionCopyCount, type Restriction } from '@kenyamaneko/overload-party-gamedata/game-design'
 
 interface ValidationResult {
   isValid: boolean

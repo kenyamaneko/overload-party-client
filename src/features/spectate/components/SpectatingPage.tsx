@@ -9,7 +9,7 @@ import { FieldLayout } from '@/features/battle/components/field/FieldLayout'
 import { OpponentHand } from '@/features/battle/components/hand/OpponentHand'
 import { StampPalette } from '@/features/battle/components/stamps/StampPalette'
 import { StampOverlay } from '@/features/battle/components/stamps/StampOverlay'
-import type { GamePhase } from '@kenyamaneko/overload-party-gamedata/constants'
+import type { GamePhase } from '@kenyamaneko/overload-party-gamedata/game-logic'
 
 export function SpectatingPage() {
   const { gameId } = useParams<{ gameId: string }>()

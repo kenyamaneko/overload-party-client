@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { CARD_TYPES, type FactionId, type CardType } from '@kenyamaneko/overload-party-gamedata/constants'
+import { CARD_TYPES, type FactionId, type CardType } from '@kenyamaneko/overload-party-gamedata/game-design'
 import { FACTION_DISPLAY } from '@/lib/factions'
 import type { FactionKey } from '@/lib/factions'
 import type { SortKey, OwnershipFilter } from '../hooks/useCardList'

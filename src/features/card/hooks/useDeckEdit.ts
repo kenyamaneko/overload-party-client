@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import { useDeckStore } from '@/stores/deckStore'
 import { useCardStore } from '@/stores/cardStore'
-import { INITIAL_VALUES, restrictionCopyCount, type Restriction } from '@kenyamaneko/overload-party-gamedata/constants'
+import { INITIAL_VALUES, restrictionCopyCount, type Restriction } from '@kenyamaneko/overload-party-gamedata/game-design'
 import type { Deck, DeckCardEntry } from '@/types/card'
 
 function entriesToCounts(deck: Deck): Record<string, number> {

@@ -1,6 +1,7 @@
 /** REST API response types */
 
-export type { FactionId, CloudNewsSource } from '@kenyamaneko/overload-party-gamedata/constants'
+export type { FactionId } from '@kenyamaneko/overload-party-gamedata/game-design'
+export type { CloudNewsSource } from '@kenyamaneko/overload-party-gamedata/newsfeed'
 import type { NpcModel } from '@kenyamaneko/overload-party-gamedata/models'
 export type { NpcModel }
 

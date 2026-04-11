@@ -1,5 +1,5 @@
-import { SELECTABLE_FACTIONS } from '@kenyamaneko/overload-party-gamedata/constants'
-import type { FactionId } from '@kenyamaneko/overload-party-gamedata/constants'
+import { SELECTABLE_FACTIONS } from '@kenyamaneko/overload-party-gamedata/game-design'
+import type { FactionId } from '@kenyamaneko/overload-party-gamedata/game-design'
 
 export type FactionKey = FactionId | 'Neutral'
 

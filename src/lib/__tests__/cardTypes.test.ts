@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { CARD_TYPES } from '@kenyamaneko/overload-party-gamedata/constants'
+import { CARD_TYPES } from '@kenyamaneko/overload-party-gamedata/game-design'
 import {
   getCardTypeIcon,
   getCardTypeBadgeColor,

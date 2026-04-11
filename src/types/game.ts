@@ -2,7 +2,8 @@
 // Game State Types — re-exported from @kenyamaneko/overload-party-gamedata/models
 // ================================================================
 
-export type { GamePhase, Rank, InstanceFamily, EffectDuration, Zone } from '@kenyamaneko/overload-party-gamedata/constants'
+export type { Rank, InstanceFamily, Zone } from '@kenyamaneko/overload-party-gamedata/game-design'
+export type { GamePhase, EffectDuration } from '@kenyamaneko/overload-party-gamedata/game-logic'
 
 export type {
   ClientGameState,
