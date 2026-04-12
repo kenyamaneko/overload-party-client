@@ -24,6 +24,7 @@ function groupByFaction(models: NpcModel[]): { faction: string; models: NpcModel
   return groups
 }
 
+/** NpcFactionSelectPage は NPC 対戦時のファクション選択画面を表示します */
 export function NpcFactionSelectPage() {
   const navigate = useNavigate()
   const selectedNpcModel = useBattleStore((s) => s.selectedNpcModel)

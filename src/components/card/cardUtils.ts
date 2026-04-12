@@ -13,6 +13,7 @@ import type { StatsType, CardEffect, Faction } from './CardSVG'
 
 const DB_CARD_TYPES = new Set(['Database', 'ObjectStorage', 'CacheDB'])
 
+/** isDBType はカードタイプが DB/ストレージ系かどうかを判定します */
 export function isDBType(cardType: string): boolean {
   return DB_CARD_TYPES.has(cardType)
 }
@@ -22,6 +23,7 @@ export function isDBType(cardType: string): boolean {
 const ATTACH_CARD_TYPES = new Set(['Attachment'])
 const NO_STATS_CARD_TYPES = new Set(['Strategy', 'Platform', 'Reactive', 'Incident'])
 
+/** resolveStatsType はカードタイプに応じたステータス表示種別を返します */
 export function resolveStatsType(cardType: string): StatsType {
   if (NO_STATS_CARD_TYPES.has(cardType)) return 'none'
   if (ATTACH_CARD_TYPES.has(cardType)) return 'attach'
@@ -45,6 +47,7 @@ function isComputeStats(stats: CardStats): stats is ComputeStats {
 
 const EFFECT_TITLE_RE = /^\*\*(.+?):\*\*\s*([\s\S]*)$/
 
+/** parseEffectText はエフェクトテキストをタイトルと本文に分解します */
 export function parseEffectText(effectText: string): CardEffect[] {
   if (!effectText || effectText === '—') {
     return [{ title: null, body: '—' }]
@@ -89,6 +92,7 @@ export interface CardSVGData {
   effects: CardEffect[]
 }
 
+/** toCardSVGData は CardDefinition を CardSVG コンポーネント用データに変換します */
 export function toCardSVGData(card: CardDefinition): CardSVGData {
   const isDB = isDBType(card.card_type)
   const statsType = resolveStatsType(card.card_type)

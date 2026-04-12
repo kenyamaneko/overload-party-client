@@ -1,5 +1,5 @@
 // ================================================================
-// Game State Types — re-exported from @kenyamaneko/overload-party-game-state
+// ゲーム状態型 — @kenyamaneko/overload-party-game-state から再エクスポート
 // ================================================================
 
 export type { Rank, InstanceFamily, Zone } from '@kenyamaneko/overload-party-game-design-constants'

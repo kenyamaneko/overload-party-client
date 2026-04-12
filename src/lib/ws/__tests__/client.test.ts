@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createWSClient } from '@/lib/ws/client'
 
-// Mock WebSocket
+// WebSocket のモック
 class MockWebSocket {
   static CONNECTING = 0
   static OPEN = 1
@@ -21,7 +21,7 @@ class MockWebSocket {
   constructor(url: string) {
     this.url = url
     MockWebSocket.lastInstance = this
-    // Simulate async connection
+    // 非同期接続をシミュレート
     setTimeout(() => {
       this.readyState = MockWebSocket.OPEN
       this.onopen?.()
@@ -53,7 +53,7 @@ describe('createWSClient', () => {
 
     client.on('connected', handler)
     client.off('connected', handler)
-    // No error should occur
+    // エラーは発生しないはず
   })
 
   it('should connect and emit connected event', async () => {
@@ -63,7 +63,7 @@ describe('createWSClient', () => {
 
     client.connect('localhost:8080', 'test-token')
 
-    // Wait for async connection
+    // 非同期接続の完了を待機
     await vi.waitFor(() => {
       expect(onConnected).toHaveBeenCalledOnce()
     })
@@ -90,7 +90,7 @@ describe('createWSClient', () => {
 
   it('should have convenience send methods', () => {
     const client = createWSClient()
-    // These should not throw even when disconnected
+    // 切断中でもエラーが投げられないことを確認
     expect(() => client.sendMatchmakingStart(1)).not.toThrow()
     expect(() => client.sendMatchmakingCancel()).not.toThrow()
     expect(() => client.sendGameEnter('game-1', 1)).not.toThrow()
@@ -159,7 +159,7 @@ describe('reconnection', () => {
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
 
     client.disconnect()
-    // Should not trigger reconnecting
+    // reconnecting がトリガーされないことを確認
     expect(onReconnecting).not.toHaveBeenCalled()
   })
 
@@ -170,9 +170,9 @@ describe('reconnection', () => {
     client.connect('localhost:8080', 'test-token')
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
 
-    // Try to connect again
+    // 再接続を試行
     client.connect('localhost:8080', 'test-token')
-    // Should still only have been called once
+    // 1回しか呼ばれていないことを確認
     expect(onConnected).toHaveBeenCalledOnce()
   })
 })
@@ -187,7 +187,7 @@ describe('message handling', () => {
     client.connect('localhost:8080', 'test-token')
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
 
-    // Simulate receiving a server message
+    // サーバーメッセージの受信をシミュレート
     const envelope = { type: 'match_found', data: { game_id: 'g1', player1_id: 'p1', player2_id: 'p2' } }
     const wsInstance = MockWebSocket.lastInstance!
     wsInstance.onmessage?.({ data: JSON.stringify(envelope) })

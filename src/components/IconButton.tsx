@@ -7,6 +7,7 @@ interface IconButtonProps {
   badge?: boolean
 }
 
+/** IconButton はアイコンのみのボタンコンポーネントです */
 export function IconButton({ children, onClick, label, badge }: IconButtonProps) {
   return (
     <button

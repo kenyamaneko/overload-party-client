@@ -68,7 +68,6 @@ const defaultOptions = {
 
 function renderAttackSelection(overrides?: Partial<typeof defaultOptions>) {
   const opts = { ...defaultOptions, ...overrides }
-  // Reset mocks
   if (!overrides?.canAttackWith) opts.canAttackWith = vi.fn(defaultOptions.canAttackWith)
   if (!overrides?.attack) opts.attack = vi.fn()
   return renderHook(() => useAttackSelection(opts))
@@ -76,7 +75,6 @@ function renderAttackSelection(overrides?: Partial<typeof defaultOptions>) {
 
 describe('useAttackSelection', () => {
   // --------------------------------------------------------
-  // Initial state
   // --------------------------------------------------------
   it('starts with no attacker selected and empty targets', () => {
     const { result } = renderAttackSelection()
@@ -85,7 +83,6 @@ describe('useAttackSelection', () => {
   })
 
   // --------------------------------------------------------
-  // Selecting an attacker
   // --------------------------------------------------------
   describe('handleMyFieldClick — attacker selection', () => {
     it('selects an attackable card and populates targets', () => {
@@ -154,7 +151,6 @@ describe('useAttackSelection', () => {
   })
 
   // --------------------------------------------------------
-  // Phase/turn guards
   // --------------------------------------------------------
   describe('phase and turn guards', () => {
     it('ignores clicks when phase is not battle', () => {
@@ -189,17 +185,14 @@ describe('useAttackSelection', () => {
   })
 
   // --------------------------------------------------------
-  // Attacking a target
   // --------------------------------------------------------
   describe('handleOpponentFieldClick — executing attack', () => {
     it('calls attack callback and clears selection on valid target', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack })
 
-      // Select attacker
       act(() => result.current.handleMyFieldClick('frontend', 0))
 
-      // Click valid target
       act(() => result.current.handleOpponentFieldClick('frontend', 0))
 
       expect(attack).toHaveBeenCalledWith('f0', 'of0')
@@ -216,7 +209,7 @@ describe('useAttackSelection', () => {
       act(() => result.current.handleOpponentFieldClick('frontend', 1)) // of1 is not valid target
 
       expect(attack).not.toHaveBeenCalled()
-      // Selection should remain (player missed target, can retry)
+      // 選択は維持される（プレイヤーがターゲットを外した場合はリトライ可能）
       expect(result.current.selectedAttackerId).toBe('f0')
     })
 
@@ -242,7 +235,7 @@ describe('useAttackSelection', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack, opponentField: undefined })
 
-      // Manually set selected (via internal state won't work, but the guard checks opponentField)
+      // 手動で選択状態を設定（内部ステート経由では動かないが、ガードは opponentField をチェック）
       act(() => result.current.handleMyFieldClick('frontend', 0))
       act(() => result.current.handleOpponentFieldClick('frontend', 0))
       expect(attack).not.toHaveBeenCalled()
@@ -272,7 +265,7 @@ describe('useAttackSelection', () => {
   })
 
   // --------------------------------------------------------
-  // Auto-reset on phase/turn change
+  // フェーズ/ターン変更時に自動リセット
   // --------------------------------------------------------
   describe('auto-reset on phase/turn/isMyTurn change', () => {
     it('resets selection when phase changes', () => {
@@ -319,7 +312,6 @@ describe('useAttackSelection', () => {
   })
 
   // --------------------------------------------------------
-  // Unknown zone handling
   // --------------------------------------------------------
   it('handles unknown zone name gracefully (returns empty slots)', () => {
     const { result } = renderAttackSelection()

@@ -14,6 +14,7 @@ interface UseDeployFlowParams {
   handleMyFieldClick: (zone: string, index: number) => void
 }
 
+/** useDeployFlow はカードデプロイの段階的フローを管理するフックです */
 export function useDeployFlow({
   gameState,
   myField,

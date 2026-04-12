@@ -20,26 +20,21 @@ export function parseKs(source: string): KsCommand[] {
   for (const rawLine of lines) {
     const line = rawLine.trimEnd()
 
-    // Empty line → skip
     if (line.trim() === '') continue
 
-    // Comment
     if (line.trimStart().startsWith(';')) continue
 
-    // Label
     if (line.trimStart().startsWith('*')) {
       commands.push({ type: 'label', name: line.trimStart().slice(1).trim() })
       continue
     }
 
-    // Speaker
     if (line.trimStart().startsWith('#')) {
       const name = line.trimStart().slice(1).trim()
       commands.push({ type: 'speaker', name: name || null })
       continue
     }
 
-    // Parse line content (text + inline tags)
     parseLine(line.trimStart(), commands)
   }
 
@@ -65,10 +60,8 @@ function parseLine(line: string, commands: KsCommand[]): void {
   while (pos < line.length) {
     if (line[pos] === '[') {
       flushText()
-      // Find closing bracket
       const end = line.indexOf(']', pos)
       if (end === -1) {
-        // No closing bracket — treat rest as text
         textBuf += line.slice(pos)
         pos = line.length
       } else {
@@ -77,7 +70,6 @@ function parseLine(line: string, commands: KsCommand[]): void {
         if (tagStr === '/ruby') {
           activeRuby = null
         } else {
-          // Extract tag name
           const nameMatch = tagStr.match(/^(\S+)(.*)$/)
           if (nameMatch && nameMatch[1] === 'ruby') {
             const attrs = parseAttrs(nameMatch[2]!.trim())
@@ -100,7 +92,6 @@ function parseLine(line: string, commands: KsCommand[]): void {
 }
 
 function parseTag(tagStr: string): KsCommand | null {
-  // Split tag name and attributes
   // e.g. "chara_show name="kafka" position="center""
   const match = tagStr.match(/^(\S+)(.*)$/)
   if (!match) return null
@@ -201,7 +192,6 @@ function parseTag(tagStr: string): KsCommand | null {
       return { type: 'se', storage: attrs.storage ?? '' }
 
     default:
-      // Unknown tag — ignore
       return null
   }
 }
@@ -209,7 +199,6 @@ function parseTag(tagStr: string): KsCommand | null {
 /** Parse attribute string: name="value" name2="value2" */
 function parseAttrs(attrStr: string): Record<string, string> {
   const attrs: Record<string, string> = {}
-  // Match key="value" or key=value (no quotes)
   const regex = /(\w+)\s*=\s*"([^"]*)"|(\w+)\s*=\s*(\S+)/g
   let m
   while ((m = regex.exec(attrStr)) !== null) {

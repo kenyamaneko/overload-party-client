@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PageTransition, Button, Input } from '@/components'
 import { useAppStore } from '@/stores/appStore'
 
+/** SignupScreen はユーザー登録画面を表示します */
 export function SignupScreen() {
   const { t } = useTranslation('auth')
   const setScreen = useAppStore((s) => s.setScreen)

@@ -23,6 +23,7 @@ export interface FactionDisplay {
   theme: FactionTheme
 }
 
+/** FACTION_DISPLAY は各ファクションの表示設定マップです */
 export const FACTION_DISPLAY: Record<FactionKey, FactionDisplay> = {
   SHE: {
     name: 'SHE',
@@ -96,12 +97,13 @@ export const FACTION_DISPLAY: Record<FactionKey, FactionDisplay> = {
   },
 }
 
-/** Selectable factions with display info (excludes neutral) */
+/** 表示情報付き選択可能ファクション一覧（ニュートラルを除く） */
 export const SELECTABLE_FACTION_LIST = SELECTABLE_FACTIONS.map((id) => ({
   id,
   ...FACTION_DISPLAY[id],
 }))
 
+/** getFactionDisplay はファクション名から表示情報を取得します */
 export function getFactionDisplay(faction: string): FactionDisplay {
   return FACTION_DISPLAY[faction as FactionKey] ?? FACTION_DISPLAY.Neutral
 }

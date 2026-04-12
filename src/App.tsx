@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion'
 import { useWSConnection } from '@/hooks/useWSConnection'
 import { useAudio } from '@/hooks/useAudio'
+import { setAppNavigator } from '@/lib/navigator'
 import { useAuthStore } from '@/stores/authStore'
 import { useAppStore } from '@/stores/appStore'
 import { AppShell, GameScreenContainer, LoadingSpinner } from '@/components'
@@ -19,7 +20,7 @@ import { GameBackground } from '@/components/GameBackground'
 import { NavigationStoryPage } from '@/features/navigation/components'
 import { HomePage } from '@/features/home/components/HomePage'
 
-// Lazy-loaded pages for code splitting
+// コード分割用の遅延ロードページ
 const DevPage = lazy(() => import('@/features/home/components/DevPage').then((m) => ({ default: m.DevPage })))
 const CardListPage = lazy(() => import('@/features/card/components/CardListPage').then((m) => ({ default: m.CardListPage })))
 const CardDetailPage = lazy(() => import('@/features/card/components/CardDetailPage').then((m) => ({ default: m.CardDetailPage })))
@@ -40,6 +41,7 @@ const RulebookPage = lazy(() => import('@/features/settings/components/RulebookP
 const ScenarioListPage = lazy(() => import('@/features/story/components/ScenarioListPage').then((m) => ({ default: m.ScenarioListPage })))
 const StoryPage = lazy(() => import('@/features/story/components/StoryPage').then((m) => ({ default: m.StoryPage })))
 
+/** LazyFallback は遅延ロード中のフォールバック表示です */
 function LazyFallback() {
   return (
     <div className="h-full flex items-center justify-center relative z-[1]">
@@ -48,6 +50,7 @@ function LazyFallback() {
   )
 }
 
+/** OnboardingFlow はオンボーディング画面の切り替えを管理します */
 function OnboardingFlow() {
   const screen = useAppStore((s) => s.screen)
 
@@ -65,19 +68,27 @@ function OnboardingFlow() {
   )
 }
 
+/** AppContent はルーティングと WS 接続を含むアプリ本体です */
 function AppContent() {
   useWSConnection()
   useAudio()
+  const navigate = useNavigate()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding)
   const screen = useAppStore((s) => s.screen)
+
+  // WS message handler 等、React ツリー外から navigate を呼べるように登録する。
+  useEffect(() => {
+    setAppNavigator(navigate)
+    return () => setAppNavigator(null)
+  }, [navigate])
 
   return (
     <div className="h-full relative">
       <GameBackground />
       <Suspense fallback={<LazyFallback />}>
         <Routes>
-        {/* Onboarding flow — shown until onboarding completes */}
+        {/* オンボーディングフロー — 完了まで表示 */}
         <Route
           path="/"
           element={
@@ -87,12 +98,11 @@ function AppContent() {
           }
         />
 
-        {/* Authenticated routes — only registered when logged in.
-            When not authenticated, these don't exist so the catch-all
-            redirects to "/" which shows the onboarding flow. */}
+        {/* 認証済みルート — ログイン時のみ登録。未認証時はルートが存在せず、
+            キャッチオールが "/" にリダイレクトしてオンボーディングフローを表示する */}
         {isAuthenticated ? (
           <>
-            {/* Main app routes */}
+            {/* メインアプリルート */}
             <Route element={<AppShell />}>
               <Route path="/home" element={<HomePage />} />
               <Route path="/decks" element={<DeckListPage />} />
@@ -110,7 +120,7 @@ function AppContent() {
               <Route path="/rules" element={<RulebookPage />} />
             </Route>
 
-            {/* Fullscreen routes (no tab bar) */}
+            {/* フルスクリーンルート（タブバーなし） */}
             <Route path="/matchmaking" element={<MatchmakingPage />} />
             <Route path="/battle/:gameId" element={<BattleFieldPage />} />
             <Route path="/battle/result" element={<BattleResultPage />} />
@@ -120,7 +130,7 @@ function AppContent() {
           </>
         ) : null}
 
-        {/* Dev tools */}
+        {/* 開発ツール */}
         <Route path="/dev" element={<DevPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -130,6 +140,7 @@ function AppContent() {
   )
 }
 
+/** App はアプリケーションのルートコンポーネントです */
 export default function App() {
   return (
     <BrowserRouter>

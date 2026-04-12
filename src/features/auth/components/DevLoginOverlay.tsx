@@ -9,6 +9,7 @@ interface DevLoginOverlayProps {
   onLoginSuccess: () => void
 }
 
+/** DevLoginOverlay は開発環境用のログインオーバーレイを表示します */
 export function DevLoginOverlay({ onClose, onLoginSuccess }: DevLoginOverlayProps) {
   const { t } = useTranslation('auth')
   const [name, setName] = useState('')

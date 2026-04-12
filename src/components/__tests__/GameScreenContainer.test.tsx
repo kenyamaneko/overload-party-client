@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 
-// Mock useGameSize to return deterministic dimensions
+// 決定論的なサイズを返すよう useGameSize をモック
 const mockSize = { width: 360, height: 780 }
 vi.mock('@/hooks/useGameSize', () => ({
   useGameSize: () => ({
@@ -34,7 +34,7 @@ describe('GameScreenContainer', () => {
         <div data-testid="child">content</div>
       </GameScreenContainer>,
     )
-    // The game area div is the parent of the child
+    // ゲームエリア div は子要素の親
     const child = screen.getByTestId('child')
     const gameArea = child.parentElement!
     expect(gameArea.style.overflow).toBe('hidden')
@@ -67,7 +67,7 @@ describe('GameScreenContainer', () => {
         <div data-testid="child" />
       </GameScreenContainer>,
     )
-    // Outer wrapper is the grandparent of the child
+    // 外側ラッパーは子要素の祖父母
     const gameArea = screen.getByTestId('child').parentElement!
     const outerWrapper = gameArea.parentElement!
     expect(outerWrapper.style.overflow).toBe('hidden')

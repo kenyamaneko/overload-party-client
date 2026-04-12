@@ -3,6 +3,7 @@ import type { WSEnvelope } from '@/types/ws'
 import type { ClientGameState } from '@/types/game'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
+import { usePlayerStore } from '@/stores/playerStore'
 import { useStampStore } from '@/stores/stampStore'
 import { handleWSMessage } from '@/lib/ws/messageHandler'
 
@@ -14,6 +15,11 @@ vi.mock('@/lib/audio/audioManager', () => ({
   playSE: vi.fn(),
 }))
 
+vi.mock('@/lib/navigator', () => ({
+  navigateApp: vi.fn(),
+  setAppNavigator: vi.fn(),
+}))
+
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 const { showErrorDialog } = vi.mocked(
   await import('@/stores/errorDialogStore'),
@@ -22,6 +28,11 @@ const { showErrorDialog } = vi.mocked(
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 const { playSE } = vi.mocked(
   await import('@/lib/audio/audioManager'),
+)
+
+// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+const { navigateApp } = vi.mocked(
+  await import('@/lib/navigator'),
 )
 
 const mockGameState: ClientGameState = {
@@ -218,7 +229,7 @@ describe('handleWSMessage', () => {
   describe('stamp_used', () => {
     beforeEach(() => {
       useStampStore.getState().clearStamp()
-      // Set game state so messageHandler can resolve myPlayerNum
+      // messageHandler が myPlayerNum を解決できるようゲーム状態を設定
       useGameStore.getState().updateGameState(mockGameState)
     })
 
@@ -298,6 +309,32 @@ describe('handleWSMessage', () => {
       expect(connState.status).toBe('error')
       expect(connState.lastError).toBe('INVALID_ACTION: Action is not valid')
       expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'Action is not valid')
+    })
+
+    it('should clear queue state, navigate to /battle, and show matchmaking dialog on matchmaking_error', () => {
+      // プレイヤーがキュー待機中であることをシミュレート
+      useGameStore.getState().setInQueue(true)
+      useGameStore.getState().setPreparingBattle(true)
+
+      const envelope: WSEnvelope = {
+        type: 'error',
+        data: {
+          error_code: 'matchmaking_error',
+          message: 'matchmaking timed out',
+          retryable: true,
+        },
+      }
+
+      handleWSMessage(envelope)
+
+      const game = useGameStore.getState()
+      expect(game.isInQueue).toBe(false)
+      expect(game.isPreparingBattle).toBe(false)
+      expect(navigateApp).toHaveBeenCalledWith('/battle')
+      expect(showErrorDialog).toHaveBeenCalledWith(
+        'common:matchmakingFailed',
+        'matchmaking timed out',
+      )
     })
   })
 
@@ -455,6 +492,143 @@ describe('handleWSMessage', () => {
       const connState = useConnectionStore.getState()
       expect(connState.status).toBe('connected')
       expect(connState.lastError).toBeNull()
+    })
+  })
+
+  describe('faction_selection_complete', () => {
+    beforeEach(() => {
+      usePlayerStore.setState({
+        player: {
+          player_id: 'p1',
+          firebase_uid: 'f1',
+          username: 'test',
+          level: 1,
+          exp: 0,
+          is_premium: false,
+          created_at: '',
+          updated_at: '',
+          level_exp_current: 0,
+          level_exp_required: 100,
+        },
+        isFactionPending: true,
+      })
+    })
+
+    it('should update selected faction and clear pending flag', () => {
+      const envelope: WSEnvelope = {
+        type: 'faction_selection_complete',
+        data: { player_id: 'p1', faction: 'Tenki' },
+      }
+
+      handleWSMessage(envelope)
+
+      const playerState = usePlayerStore.getState()
+      expect(playerState.player?.selected_faction).toBe('Tenki')
+      expect(playerState.isFactionPending).toBe(false)
+    })
+
+    it('should show notification dialog', () => {
+      const envelope: WSEnvelope = {
+        type: 'faction_selection_complete',
+        data: { player_id: 'p1', faction: 'SHE' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(showErrorDialog).toHaveBeenCalledWith(
+        'common:factionSelectionComplete',
+        'common:factionSelectionCompleteDetail',
+      )
+    })
+
+    it('should navigate to home', () => {
+      const envelope: WSEnvelope = {
+        type: 'faction_selection_complete',
+        data: { player_id: 'p1', faction: 'SHE' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(navigateApp).toHaveBeenCalledWith('/')
+    })
+  })
+
+  describe('premium_update_complete', () => {
+    beforeEach(() => {
+      usePlayerStore.setState({
+        player: {
+          player_id: 'p1',
+          firebase_uid: 'f1',
+          username: 'test',
+          level: 1,
+          exp: 0,
+          is_premium: false,
+          created_at: '',
+          updated_at: '',
+          level_exp_current: 0,
+          level_exp_required: 100,
+        },
+      })
+    })
+
+    it('should update premium status in player store', () => {
+      const envelope: WSEnvelope = {
+        type: 'premium_update_complete',
+        data: {
+          player_id: 'p1',
+          is_premium: true,
+          premium_expires_at: '2027-01-01T00:00:00Z',
+        },
+      }
+
+      handleWSMessage(envelope)
+
+      const playerState = usePlayerStore.getState()
+      expect(playerState.player?.is_premium).toBe(true)
+      expect(playerState.player?.premium_expires_at).toBe('2027-01-01T00:00:00Z')
+    })
+
+    it('should show notification dialog', () => {
+      const envelope: WSEnvelope = {
+        type: 'premium_update_complete',
+        data: { player_id: 'p1', is_premium: true },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(showErrorDialog).toHaveBeenCalledWith(
+        'common:premiumUpdateComplete',
+        'common:premiumUpdateCompleteDetail',
+      )
+    })
+
+    it('should handle premium cancellation', () => {
+      usePlayerStore.setState({
+        player: {
+          player_id: 'p1',
+          firebase_uid: 'f1',
+          username: 'test',
+          level: 1,
+          exp: 0,
+          is_premium: true,
+          premium_expires_at: '2027-01-01T00:00:00Z',
+          created_at: '',
+          updated_at: '',
+          level_exp_current: 0,
+          level_exp_required: 100,
+        },
+      })
+
+      const envelope: WSEnvelope = {
+        type: 'premium_update_complete',
+        data: { player_id: 'p1', is_premium: false },
+      }
+
+      handleWSMessage(envelope)
+
+      const playerState = usePlayerStore.getState()
+      expect(playerState.player?.is_premium).toBe(false)
+      expect(playerState.player?.premium_expires_at).toBeUndefined()
     })
   })
 })

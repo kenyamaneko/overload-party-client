@@ -4,6 +4,7 @@ interface ExpGainAnimationProps {
   amount: number
 }
 
+/** ExpGainAnimation は経験値獲得アニメーションを表示します */
 export function ExpGainAnimation({ amount }: ExpGainAnimationProps) {
   return (
     <motion.span

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+/** AnimationEvent はバトルアニメーションイベントの型定義です */
 export interface AnimationEvent {
   id: string
   type: 'card_play' | 'attack' | 'destroy' | 'scale_up'

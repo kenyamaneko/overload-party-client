@@ -6,6 +6,7 @@ interface LevelUpOverlayProps {
   onDismiss: () => void
 }
 
+/** LevelUpOverlay はレベルアップ時のオーバーレイアニメーションを表示します */
 export function LevelUpOverlay({ isVisible, newLevel, onDismiss }: LevelUpOverlayProps) {
   return (
     <AnimatePresence>

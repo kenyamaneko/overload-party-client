@@ -7,6 +7,7 @@ import { parseKs } from '../parser'
 import { api } from '@/lib/api/endpoints'
 import { useScenarioStore } from '@/stores/scenarioStore'
 
+/** StoryPage はストーリー再生画面を表示します */
 export function StoryPage() {
   const { scenarioId } = useParams<{ scenarioId: string }>()
   const navigate = useNavigate()

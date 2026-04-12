@@ -6,6 +6,7 @@ import { useShopStore } from '@/stores/shopStore'
 import { assetUrl } from '@/lib/assets/assetUrl'
 import { PurchaseModal } from './PurchaseModal'
 
+/** ShopDetailPage はショップ商品の詳細画面を表示します */
 export function ShopDetailPage() {
   const { productId } = useParams<{ productId: string }>()
   const navigate = useNavigate()

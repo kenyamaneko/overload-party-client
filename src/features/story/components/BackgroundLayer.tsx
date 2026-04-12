@@ -6,6 +6,7 @@ interface BackgroundLayerProps {
   transition: 'fade' | 'none'
 }
 
+/** BackgroundLayer はストーリー画面の背景レイヤーを表示します */
 export function BackgroundLayer({ src, transition }: BackgroundLayerProps) {
   const duration = transition === 'fade' ? 0.6 : 0
 

@@ -44,7 +44,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
 })
 
 // ---------------------------------------------------------------------------
-// Helpers
+// ヘルパー
 // ---------------------------------------------------------------------------
 
 function makeResource(instanceID: string, overrides?: Partial<DeployedResource>): DeployedResource {
@@ -111,7 +111,7 @@ function findParticles(container: HTMLElement) {
 }
 
 // ---------------------------------------------------------------------------
-// Tests
+// テスト
 // ---------------------------------------------------------------------------
 
 describe('FieldSlot', () => {

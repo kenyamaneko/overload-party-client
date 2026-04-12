@@ -1,20 +1,22 @@
 import type { WSEnvelope } from '@/types/ws'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
+import { usePlayerStore } from '@/stores/playerStore'
 import { useStampStore } from '@/stores/stampStore'
 import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
+import { navigateApp } from '@/lib/navigator'
 
 /**
  * WebSocket メッセージを受信して適切な Zustand ストアを更新する。
  * Unity の GameManager.HandleMessage() に相当。
  */
 export function handleWSMessage(envelope: WSEnvelope): void {
-  // Log all incoming WS messages (dev only)
+  // 受信した WS メッセージを全て記録（dev のみ）
   if (import.meta.env.DEV) {
     if (envelope.type === 'pong') {
-      // pong is too noisy — skip
+      // pong はノイズが多いためスキップ
     } else if (envelope.type === 'action_performed') {
       const msg = envelope.data
       console.log(`[WS] << ${envelope.type}: ${msg.action_type}`, msg.action_data)
@@ -72,6 +74,18 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'error': {
       const err = envelope.data
+      // matchmaking_error は gateway 側のマッチング待機タイムアウト（既定 60s）で
+      // 発火する。待機中の UI 状態を畳んでからマッチング固有のダイアログを出す。
+      if (err.error_code === 'matchmaking_error') {
+        const game = useGameStore.getState()
+        game.setInQueue(false)
+        game.setPreparingBattle(false)
+        // 待機画面 (/matchmaking) に残したままダイアログを出すと、OK 後の遷移先が
+        // 不定になる。キュー離脱と同時に明示的に /battle へ戻す。
+        navigateApp('/battle')
+        showErrorDialog('common:matchmakingFailed', err.message)
+        break
+      }
       if (!err.retryable) {
         useConnectionStore.getState().setError(`${err.error_code}: ${err.message}`)
       }
@@ -143,7 +157,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
         spectatorId: msg.spectator_id,
         stampNo: msg.stamp_no,
       })
-      // Reuse the existing stamp overlay for display (isOpponent=false → bottom position)
+      // 既存のスタンプオーバーレイを再利用して表示（isOpponent=false → 下部表示）
       useStampStore.getState().showStamp({
         stampNo: msg.stamp_no,
         playerId: msg.spectator_id,
@@ -155,6 +169,21 @@ export function handleWSMessage(envelope: WSEnvelope): void {
     case 'spectate_error': {
       const err = envelope.data
       showErrorDialog('common:spectateError', err.message)
+      break
+    }
+
+    case 'faction_selection_complete': {
+      const msg = envelope.data
+      usePlayerStore.getState().setSelectedFaction(msg.faction)
+      showErrorDialog('common:factionSelectionComplete', `common:factionSelectionCompleteDetail`)
+      navigateApp('/')
+      break
+    }
+
+    case 'premium_update_complete': {
+      const msg = envelope.data
+      usePlayerStore.getState().setPremiumStatus(msg.is_premium, msg.premium_expires_at)
+      showErrorDialog('common:premiumUpdateComplete', 'common:premiumUpdateCompleteDetail')
       break
     }
   }

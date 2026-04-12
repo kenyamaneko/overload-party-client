@@ -4,6 +4,7 @@ import { useNavigationStore } from '@/stores/navigationStore'
 import { api } from '@/lib/api'
 import { Button } from '@/components'
 
+/** StageNameConfirm はオンボーディングの名前確認ステージを表示します */
 export function StageNameConfirm() {
   const { t } = useTranslation('navigation')
   const playerName = useNavigationStore((s) => s.playerName)

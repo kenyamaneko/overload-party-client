@@ -2,13 +2,14 @@ import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '@/stores/gameStore'
 
+/** useBattleField はバトルフィールドの状態とアクションを統合するフックです */
 export function useBattleField() {
   const navigate = useNavigate()
   const gameState = useGameStore((s) => s.gameState)
   const gameOver = useGameStore((s) => s.gameOver)
   const currentGameId = useGameStore((s) => s.currentGameId)
 
-  // Navigate to result on game over
+  // ゲーム終了時にリザルト画面に遷移
   useEffect(() => {
     if (gameOver) {
       navigate('/battle/result')

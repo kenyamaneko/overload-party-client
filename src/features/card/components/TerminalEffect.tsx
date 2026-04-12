@@ -8,6 +8,7 @@ interface TerminalEffectProps {
 const PROMPT = '$ cat effect.log'
 const TYPE_SPEED = 12 // ms per character
 
+/** TerminalEffect はターミナル風のテキストエフェクトを表示します */
 export function TerminalEffect({ effectText }: TerminalEffectProps) {
   const hasEffect = effectText.length > 0
   const fullText = hasEffect ? effectText : '(no output)'

@@ -8,6 +8,7 @@ interface CardItemProps {
   card: CardDefinition
 }
 
+/** CardItem はカード一覧内の個別カード項目を表示します */
 export function CardItem({ card }: CardItemProps) {
   const navigate = useNavigate()
   const owned = useCardStore((s) => s.isOwned(card.card_id))

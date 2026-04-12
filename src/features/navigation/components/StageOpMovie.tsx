@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/stores/appStore'
 import { Button } from '@/components'
 
+/** StageOpMovie はオンボーディングのオープニングムービーステージを表示します */
 export function StageOpMovie() {
   const { t } = useTranslation('navigation')
   const setOnboardingComplete = useAppStore((s) => s.setOnboardingComplete)

@@ -5,6 +5,7 @@ interface CardStatsTableProps {
   stats: CardStats
 }
 
+/** CardStatsTable はカードのステータス一覧テーブルを表示します */
 export function CardStatsTable({ stats }: CardStatsTableProps) {
   const { t } = useTranslation('card')
 

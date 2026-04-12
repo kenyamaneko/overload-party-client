@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PageTransition, Button, Input } from '@/components'
 import { useAppStore } from '@/stores/appStore'
 
+/** PasswordResetScreen はパスワードリセット画面を表示します */
 export function PasswordResetScreen() {
   const { t } = useTranslation('auth')
   const setScreen = useAppStore((s) => s.setScreen)

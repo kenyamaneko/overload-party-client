@@ -30,6 +30,7 @@ interface FieldSlotProps {
   onLongPress?: (cardId: string) => void
 }
 
+/** FieldSlot はバトルフィールドの個別スロットを表示します */
 export function FieldSlot({ resource, support, zone, index, isOpponent, highlight, placed, hit, dying, canAttack, isSelected, flipping, onSlotClick, onLongPress }: FieldSlotProps) {
   const instance = zone === 'support' ? support : resource
 

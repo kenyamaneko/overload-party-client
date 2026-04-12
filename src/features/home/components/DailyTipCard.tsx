@@ -1,6 +1,7 @@
 import { usePlayerStore } from '@/stores/playerStore'
 import { Panel } from '@/components/Panel'
 
+/** DailyTipCard はデイリー Tips カードを表示します */
 export function DailyTipCard() {
   const tip = usePlayerStore((s) => s.dailyTip)
 

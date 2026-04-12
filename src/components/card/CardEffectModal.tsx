@@ -9,7 +9,7 @@
 import { useEffect } from 'react'
 import type { Faction, CardEffect } from './CardSVG'
 
-// ------------------------------------------------------------------ types ---
+// ------------------------------------------------------------------ 型定義 ---
 
 export interface CardForModal {
   id: string
@@ -26,7 +26,7 @@ export interface CardEffectModalProps {
   onClose: () => void
 }
 
-// --------------------------------------------------------------- theme map ---
+// --------------------------------------------------------------- テーママップ ---
 
 interface ModalTheme {
   bg: string
@@ -73,7 +73,7 @@ const MODAL_THEMES: Record<string, ModalTheme> = {
   },
 }
 
-// ----------------------------------------------------------- component ---
+// ----------------------------------------------------------- コンポーネント ---
 
 export function CardEffectModal({ card, onClose }: CardEffectModalProps) {
   const isOpen = card !== null
@@ -122,7 +122,6 @@ export function CardEffectModal({ card, onClose }: CardEffectModalProps) {
           position: 'relative',
         }}
       >
-        {/* close button */}
         <button
           onClick={onClose}
           style={{
@@ -139,19 +138,16 @@ export function CardEffectModal({ card, onClose }: CardEffectModalProps) {
           {'\u2715'} CLOSE
         </button>
 
-        {/* card name */}
         <div style={{ fontSize: 15, fontWeight: 700, color: th.nameColor, marginBottom: 2 }}>
           {card.name}
         </div>
 
-        {/* card id */}
         <div style={{ fontSize: 9, color: th.idColor, marginBottom: 8 }}>
           {card.id}
         </div>
 
         <hr style={{ border: 'none', borderTop: `1px solid ${th.hrColor}`, margin: '8px 0', opacity: 0.35 }} />
 
-        {/* effects */}
         <div>
           {card.effects.map((eff, i) => (
             eff.body === '\u2014'
@@ -175,7 +171,6 @@ export function CardEffectModal({ card, onClose }: CardEffectModalProps) {
           ))}
         </div>
 
-        {/* footer: illustrator / flavor */}
         {(card.illustrator || card.flavor) && (
           <div
             style={{

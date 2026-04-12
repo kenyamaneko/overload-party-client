@@ -9,6 +9,7 @@ import { DeckEntryList } from './DeckEntryList'
 import { DeckViewMode } from './DeckViewMode'
 import { useDeckEdit } from '../hooks/useDeckEdit'
 
+/** DeckEditPage はデッキ編集画面を表示します */
 export function DeckEditPage() {
   const { t } = useTranslation('card')
   const { id } = useParams()

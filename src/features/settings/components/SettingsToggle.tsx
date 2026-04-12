@@ -4,6 +4,7 @@ interface SettingsToggleProps {
   onChange: (v: boolean) => void
 }
 
+/** SettingsToggle はトグル型の設定項目を表示します */
 export function SettingsToggle({ label, enabled, onChange }: SettingsToggleProps) {
   return (
     <div className="flex items-center justify-between px-4 py-3">

@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Button, LoadingSpinner } from '@/components'
 import { useMatchmaking } from '../hooks/useMatchmaking'
 
+/** MatchmakingPage はマッチメイキング待機画面を表示します */
 export function MatchmakingPage() {
   const { t } = useTranslation('matchmaking')
   const { elapsed, formatTime, cancel } = useMatchmaking()

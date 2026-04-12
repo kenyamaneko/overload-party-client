@@ -7,6 +7,7 @@ interface DeckListItemProps {
   deck: Deck
 }
 
+/** DeckListItem はデッキ一覧内の個別デッキ項目を表示します */
 export function DeckListItem({ deck }: DeckListItemProps) {
   const { t } = useTranslation('card')
   const navigate = useNavigate()

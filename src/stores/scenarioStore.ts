@@ -12,6 +12,7 @@ export interface ScenarioState {
   completeEpisode: (episodeId: string) => Promise<void>
 }
 
+/** useScenarioStore はシナリオエピソード一覧と完了状態を管理するストアです */
 export const useScenarioStore = create<ScenarioState>()(
   devtools(
     (set) => ({
@@ -35,7 +36,7 @@ export const useScenarioStore = create<ScenarioState>()(
           showErrorDialog('common:error', 'scenario:saveFailed')
           return
         }
-        // Re-fetch to update completion and newly unlocked episodes
+        // 完了状態と新たにアンロックされたエピソードを更新するために再取得
         const res = await api.getScenarios()
         if (res.ok && res.data) {
           set({ episodes: res.data.episodes }, undefined, 'scenario/completeEpisode:ok')

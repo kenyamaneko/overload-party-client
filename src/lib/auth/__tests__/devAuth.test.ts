@@ -3,7 +3,7 @@ import { devLogin, devLogout, restoreDevAuth } from '@/lib/auth/devAuth'
 import { useAuthStore } from '@/stores/authStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 
-// Mock the settings API call so devLogin/restoreDevAuth don't hit the network
+// devLogin/restoreDevAuth がネットワークアクセスしないよう設定 API をモック
 vi.mock('@/lib/api/endpoints', () => ({
   api: {
     getSettings: vi.fn().mockResolvedValue({ ok: true, data: null, status: 200 }),
@@ -11,7 +11,7 @@ vi.mock('@/lib/api/endpoints', () => ({
   },
 }))
 
-// Mock localStorage
+// localStorage のモック
 const localStorageMock = (() => {
   let store: Record<string, string> = {}
   return {
@@ -64,7 +64,7 @@ describe('devAuth', () => {
 
   it('should restore auth from localStorage', () => {
     devLogin('RestoredUser')
-    // Clear the store but keep localStorage
+    // ストアをクリアしつつ localStorage は維持
     useAuthStore.getState().clearUser()
     expect(useAuthStore.getState().isAuthenticated).toBe(false)
 
@@ -82,7 +82,7 @@ describe('devAuth', () => {
 
   it('should handle corrupted JSON gracefully', () => {
     localStorageMock.setItem('op_dev_auth', 'not-valid-json{')
-    // Re-mock getItem to return the corrupted data
+    // 破損データを返すよう getItem を再モック
     localStorageMock.getItem.mockReturnValueOnce('not-valid-json{')
 
     const restored = restoreDevAuth()

@@ -9,6 +9,7 @@ interface DevAuthData {
   token: string
 }
 
+/** devLogin は開発環境用のログイン処理を行います */
 export function devLogin(displayName: string): void {
   const uid = `dev-${Date.now()}`
   const token = `dev-token-${uid}`
@@ -18,11 +19,13 @@ export function devLogin(displayName: string): void {
   useSettingsStore.getState().fetchSettings()
 }
 
+/** devLogout は開発環境用のログアウト処理を行います */
 export function devLogout(): void {
   localStorage.removeItem(STORAGE_KEY)
   useAuthStore.getState().clearUser()
 }
 
+/** restoreDevAuth は localStorage から開発認証情報を復元します */
 export function restoreDevAuth(): boolean {
   const raw = localStorage.getItem(STORAGE_KEY)
   if (!raw) return false

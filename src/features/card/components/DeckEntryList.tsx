@@ -10,6 +10,7 @@ interface Props {
   onRemove: (cardId: string) => void
 }
 
+/** DeckEntryList はデッキ内カードのリスト表示を行います */
 export function DeckEntryList({ deckEntries, totalCount, onAdd, onRemove }: Props) {
   return (
     <div className="flex flex-col h-full">

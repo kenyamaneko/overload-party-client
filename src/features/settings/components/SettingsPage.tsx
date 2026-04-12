@@ -6,6 +6,7 @@ import { devLogout } from '@/lib/auth'
 import { SettingsSection } from './SettingsSection'
 import { SettingsToggle } from './SettingsToggle'
 
+/** SettingsPage は設定画面を表示します */
 export function SettingsPage() {
   const { t } = useTranslation('settings')
   const bgmVolume = useSettingsStore((s) => s.bgmVolume)

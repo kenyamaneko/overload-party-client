@@ -12,6 +12,7 @@ interface TextBoxProps {
   onTap: () => void
 }
 
+/** TextBox はストーリーのテキストボックスを表示します */
 export function TextBox({
   speakerName,
   speakerColor,

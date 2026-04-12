@@ -84,7 +84,7 @@ describe('StoryPlayer', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
     expect(screen.getByTestId('story-player')).toBeInTheDocument()
 
-    // Tap to skip typewriter (reveals all text instantly)
+    // タイプライターをスキップ（全テキストを即時表示）
     fireEvent.click(screen.getByTestId('textbox'))
 
     expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Welcome to the world.')
@@ -93,10 +93,10 @@ describe('StoryPlayer', () => {
   it('advances to next step on tap after text completes', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
-    // Skip typewriter + advance past step 1
+    // タイプライターをスキップ + ステップ1を超えて進行
     skipAndAdvance()
 
-    // Skip typewriter on step 2
+    // ステップ2でタイプライターをスキップ
     fireEvent.click(screen.getByTestId('textbox'))
 
     expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Choose wisely.')
@@ -105,28 +105,26 @@ describe('StoryPlayer', () => {
   it('calls onComplete after all steps are done', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
-    // Step 1: skip + advance
+    // ステップ1: スキップ + 進行
     skipAndAdvance()
 
-    // Step 2: skip + advance
+    // ステップ2: スキップ + 進行
     skipAndAdvance()
 
-    // Step 3: skip + advance
+    // ステップ3: スキップ + 進行
     skipAndAdvance()
 
-    // After last step, component should unmount (isComplete = true renders null)
+    // 最終ステップ後、コンポーネントはアンマウントされるはず（isComplete = true で null をレンダー）
     expect(screen.queryByTestId('story-player')).not.toBeInTheDocument()
   })
 
   it('skips typewriter on tap while typing', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
-    // Partially type
     act(() => {
       vi.advanceTimersByTime(30 * 3)
     })
 
-    // Tap to skip
     fireEvent.click(screen.getByTestId('textbox'))
 
     expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Welcome to the world.')

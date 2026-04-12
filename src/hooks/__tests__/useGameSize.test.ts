@@ -15,20 +15,20 @@ describe('calcGameSize', () => {
   })
 
   it('maintains 9:19.5 aspect ratio for a wide container (pillarbox)', () => {
-    // Container wider than 9:19.5 → width is constrained
+    // コンテナが 9:19.5 より横長 → 幅が制約される
     const { width, height } = calcGameSize(1920, 1080)
     expect(height).toBe(1080)
     expect(width).toBe(Math.floor(1080 * TARGET_RATIO))
-    // Verify ratio does not exceed target
+    // 比率がターゲットを超えないことを検証
     expect(width / height).toBeLessThanOrEqual(TARGET_RATIO + 0.001)
   })
 
   it('maintains 9:19.5 aspect ratio for a tall container (letterbox)', () => {
-    // Container much taller than 9:19.5 → width-constrained
+    // コンテナが 9:19.5 よりかなり縦長 → 幅制約
     const { width, height } = calcGameSize(300, 900)
     expect(width).toBe(300)
     expect(height).toBe(Math.floor(300 / TARGET_RATIO))
-    // Verify ratio does not exceed target
+    // 比率がターゲットを超えないことを検証
     expect(width / height).toBeLessThanOrEqual(TARGET_RATIO + 0.001)
   })
 

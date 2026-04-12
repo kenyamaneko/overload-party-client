@@ -7,6 +7,7 @@ interface ShopItemCardProps {
   item: ProductResponse
 }
 
+/** ShopItemCard はショップの商品カードを表示します */
 export function ShopItemCard({ item }: ShopItemCardProps) {
   const { t } = useTranslation('shop')
   const navigate = useNavigate()

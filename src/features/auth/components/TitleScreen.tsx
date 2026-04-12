@@ -7,6 +7,7 @@ import { PageTransition } from '@/components'
 import { DevLoginOverlay } from './DevLoginOverlay'
 import { useAssetSync } from '../hooks/useAssetSync'
 
+/** TitleScreen はタイトル画面を表示します */
 export function TitleScreen() {
   const { t } = useTranslation('auth')
   const [showLogin, setShowLogin] = useState(false)

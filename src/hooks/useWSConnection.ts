@@ -38,6 +38,12 @@ export function useWSConnection() {
     const onReconnecting = (attempt: number, max: number) => setReconnecting(attempt, max)
     const onError = (err: string) => {
       setError(err)
+      // プロトコルドリフト（JSON parse 失敗等）はリトライしても解決しないので
+      // セッション中でも必ずユーザーに通知する。
+      if (err.startsWith('protocol_error')) {
+        showErrorDialog('common:protocolError', 'common:protocolErrorDetail')
+        return
+      }
       // バトル/観戦中はリトライが走るのでダイアログを出さない。
       // 全リトライ失敗時は reconnect_failed で通知される。
       const { isInQueue, currentGameId } = useGameStore.getState()
@@ -85,13 +91,18 @@ export function useWSConnection() {
 
       // 既に接続済み or 接続中なら何もしない
       if (!wsClient.isConnected()) {
-        const { setConnecting } = useConnectionStore.getState()
+        const { setConnecting, setError } = useConnectionStore.getState()
         setConnecting()
         const host = import.meta.env.VITE_WS_HOST ?? 'localhost:9001'
         const token = useAuthStore.getState().idToken ?? ''
-        // wsClient の reconnect ロジックがリトライするので、UI 通知はイベント側で行う
+        // 初回 connect() が reject した場合、wsClient 内部の reconnect ループが別途
+        // error/reconnect_failed を emit するが、初回失敗時点で UI フィードバック
+        // を即座に出すためここでも dialog + store に反映しておく。
         wsClient.connect(host, token).catch((e) => {
-          console.error('[WS] initial connect failed:', e)
+          const message = e instanceof Error ? e.message : String(e)
+          console.error('[WS] initial connect failed:', message)
+          setError(message)
+          showErrorDialog('common:connectionFailed', 'common:connectionFailedDetail')
         })
       }
 

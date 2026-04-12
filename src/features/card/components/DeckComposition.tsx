@@ -7,11 +7,11 @@ interface DeckCompositionProps {
   onRemove: (cardId: string) => void
 }
 
+/** DeckComposition はデッキの構成情報を表示します */
 export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
   const { t } = useTranslation('card')
   const ownedCards = useCardStore((s) => s.ownedCards)
 
-  // Group by card_id with count
   const grouped = new Map<string, number>()
   for (const id of cards) {
     grouped.set(id, (grouped.get(id) ?? 0) + 1)
@@ -19,7 +19,6 @@ export function DeckComposition({ cards, onRemove }: DeckCompositionProps) {
 
   const entries = [...grouped.entries()].sort(([a], [b]) => a.localeCompare(b))
 
-  // Cost distribution
   const costDistribution = new Map<number, number>()
   for (const id of cards) {
     const def = ownedCards.find((c) => c.card_id === id)

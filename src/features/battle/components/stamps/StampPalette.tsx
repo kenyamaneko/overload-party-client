@@ -8,6 +8,7 @@ interface StampPaletteProps {
   onSend: (stampNo: number) => void
 }
 
+/** StampPalette はスタンプ選択パレットを表示します */
 export function StampPalette({ onSend }: StampPaletteProps) {
   const [isOpen, setIsOpen] = useState(false)
 

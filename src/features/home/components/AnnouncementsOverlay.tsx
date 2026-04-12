@@ -12,13 +12,13 @@ const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string }
   maintenance: { accent: '#e0af68', bg: 'rgba(224,175,104,0.06)', border: 'rgba(224,175,104,0.15)' },
 }
 
+/** AnnouncementsOverlay はお知らせ一覧のオーバーレイを表示します */
 export function AnnouncementsOverlay({ open, onClose }: Props) {
   const { t } = useTranslation('home')
   const announcements = usePlayerStore((s) => s.announcements)
 
   return (
     <>
-      {/* Backdrop */}
       <div
         className={`absolute inset-0 z-20 bg-[rgba(8,9,18,0.4)] transition-opacity duration-200 ease-out ${
           open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
@@ -37,7 +37,6 @@ export function AnnouncementsOverlay({ open, onClose }: Props) {
         <div className="relative flex-1 flex flex-col overflow-hidden clip-btn backdrop-blur-xl" style={{ background: 'rgba(14,16,32,0.7)' }}>
           {/* Border */}
           <div className="absolute inset-0 clip-btn border-[3px] border-op-label pointer-events-none z-[1]" />
-          {/* Top edge */}
           <div
             className="absolute top-0 left-3 right-0 h-px pointer-events-none z-[2]"
             style={{ background: 'linear-gradient(90deg, rgba(122,162,247,0.7), rgba(122,162,247,0.2), transparent)', animation: 'edge-pulse 2s ease-in-out infinite' }}

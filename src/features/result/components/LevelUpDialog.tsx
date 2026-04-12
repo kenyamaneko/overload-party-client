@@ -6,6 +6,7 @@ interface LevelUpDialogProps {
   onClose: () => void
 }
 
+/** LevelUpDialog はレベルアップ通知ダイアログを表示します */
 export function LevelUpDialog({ level, onClose }: LevelUpDialogProps) {
   const { t } = useTranslation('result')
 

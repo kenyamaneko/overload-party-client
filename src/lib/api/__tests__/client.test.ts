@@ -4,7 +4,7 @@ import { apiGet, apiPost } from '@/lib/api/client'
 const mockFetch = vi.fn()
 vi.stubGlobal('fetch', mockFetch)
 
-// Mock import.meta.env
+// import.meta.env のモック
 vi.stubGlobal('import.meta', { env: { VITE_API_BASE_URL: 'http://test:8080' } })
 
 describe('apiGet', () => {
@@ -87,7 +87,7 @@ describe('Authorization header', () => {
   })
 
   it('should include Authorization header when token exists', async () => {
-    // Mock authStore to return a token
+    // トークンを返すよう authStore をモック
     const { useAuthStore } = await import('@/stores/authStore')
     useAuthStore.setState({ idToken: 'test-firebase-token' })
 
@@ -108,7 +108,7 @@ describe('Authorization header', () => {
       }),
     )
 
-    // Reset
+    // リセット
     useAuthStore.setState({ idToken: null })
   })
 

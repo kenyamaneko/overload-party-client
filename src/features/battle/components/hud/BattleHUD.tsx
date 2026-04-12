@@ -19,6 +19,7 @@ const phaseLabels: Record<string, string> = {
   selecting: 'Selecting',
 }
 
+/** BattleHUD はバトル中の HUD を表示します */
 export function BattleHUD({ turn, phase, isMyTurn, myBudget, myInsight, opponentBudget, opponentInsight }: BattleHUDProps) {
   return (
     <div className="flex items-center justify-between px-3 py-2 bg-op-bg-darker/80 backdrop-blur-sm border-b border-op-primary/10">

@@ -14,7 +14,7 @@ vi.mock('react-i18next', () => ({
   }),
 }))
 
-// Mock framer-motion to render plain divs (avoid animation timing issues)
+// framer-motion をモックして plain div をレンダー（アニメーションタイミングの問題を回避）
 vi.mock('framer-motion', () => ({
   motion: {
     div: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {

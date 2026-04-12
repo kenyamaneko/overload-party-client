@@ -4,6 +4,7 @@ import { usePlayerStore } from '@/stores/playerStore'
 import { useCardStore } from '@/stores/cardStore'
 import { useDeckStore } from '@/stores/deckStore'
 
+/** useHomeData はホーム画面に必要なデータの取得を管理するフックです */
 export function useHomeData() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const fetchAll = usePlayerStore((s) => s.fetchAll)

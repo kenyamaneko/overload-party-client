@@ -10,14 +10,19 @@ export interface PlayerState {
   dailyTip: DailyTip | null
   cloudNews: NewsArticle[]
   isLoading: boolean
+  isFactionPending: boolean
 
   fetchPlayer: () => Promise<void>
   fetchAnnouncements: () => Promise<void>
   fetchDailyTip: () => Promise<void>
   fetchCloudNews: () => Promise<void>
   fetchAll: () => Promise<void>
+  setFactionPending: (pending: boolean) => void
+  setSelectedFaction: (faction: string) => void
+  setPremiumStatus: (isPremium: boolean, premiumExpiresAt?: string) => void
 }
 
+/** usePlayerStore はプレイヤー情報とホーム画面データを管理するストアです */
 export const usePlayerStore = create<PlayerState>()(
   devtools(
     (set) => ({
@@ -26,6 +31,7 @@ export const usePlayerStore = create<PlayerState>()(
       dailyTip: null,
       cloudNews: [],
       isLoading: false,
+      isFactionPending: false,
 
       fetchPlayer: async () => {
         const res = await api.getPlayer()
@@ -74,6 +80,32 @@ export const usePlayerStore = create<PlayerState>()(
         ])
         set({ isLoading: false }, undefined, 'player/fetchAll:done')
       },
+
+      setFactionPending: (pending) =>
+        set({ isFactionPending: pending }, undefined, 'player/setFactionPending'),
+
+      setSelectedFaction: (faction) =>
+        set(
+          (state) => ({
+            player: state.player
+              ? { ...state.player, selected_faction: faction }
+              : state.player,
+            isFactionPending: false,
+          }),
+          undefined,
+          'player/setSelectedFaction',
+        ),
+
+      setPremiumStatus: (isPremium, premiumExpiresAt) =>
+        set(
+          (state) => ({
+            player: state.player
+              ? { ...state.player, is_premium: isPremium, premium_expires_at: premiumExpiresAt }
+              : state.player,
+          }),
+          undefined,
+          'player/setPremiumStatus',
+        ),
     }),
     { name: 'PlayerStore' },
   ),

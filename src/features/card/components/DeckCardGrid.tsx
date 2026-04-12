@@ -11,6 +11,7 @@ interface Props {
   onCardTap: (cardId: string) => void
 }
 
+/** DeckCardGrid はデッキ内カードのグリッド表示を行います */
 export function DeckCardGrid({
   cards,
   isLoading,

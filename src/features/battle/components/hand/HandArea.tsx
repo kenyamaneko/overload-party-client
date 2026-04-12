@@ -13,6 +13,7 @@ interface HandAreaProps {
   onCardLongPress?: (instanceId: string) => void
 }
 
+/** HandArea はプレイヤーの手札エリアを表示します */
 export function HandArea({ cards, selectedId, actionableIds, onCardSelect, onCardLongPress }: HandAreaProps) {
   const gw = useGW()
 

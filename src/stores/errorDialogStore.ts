@@ -8,6 +8,7 @@ interface ErrorDialogState {
   clearError: () => void
 }
 
+/** useErrorDialogStore はエラーダイアログの表示状態を管理するストアです */
 export const useErrorDialogStore = create<ErrorDialogState>((set) => ({
   open: false,
   titleKey: '',

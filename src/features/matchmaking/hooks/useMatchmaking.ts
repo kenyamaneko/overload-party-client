@@ -4,6 +4,7 @@ import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
 import { wsClient } from '@/lib/ws'
 
+/** useMatchmaking はマッチメイキングの開始/キャンセルを管理するフックです */
 export function useMatchmaking() {
   const navigate = useNavigate()
   const currentGameId = useGameStore((s) => s.currentGameId)
@@ -13,14 +14,14 @@ export function useMatchmaking() {
   const timerRef = useRef<ReturnType<typeof setInterval>>(undefined)
 
   // matchmaking_start is sent by handleStart (event handler) before navigating here.
-  // This effect only handles cleanup: send matchmaking_cancel on unmount.
+  // アンマウント時に matchmaking_cancel を送信するクリーンアップ専用 effect
   useEffect(() => {
     return () => {
       wsClient.sendMatchmakingCancel()
     }
   }, [])
 
-  // Elapsed timer
+  // 経過時間タイマー
   useEffect(() => {
     timerRef.current = setInterval(() => {
       setElapsed((prev) => prev + 1)
@@ -30,7 +31,7 @@ export function useMatchmaking() {
     }
   }, [])
 
-  // Watch for match found
+  // match_found を監視
   useEffect(() => {
     if (currentGameId) {
       navigate(`/battle/${currentGameId}`)

@@ -11,7 +11,7 @@ let currentBGMTrack: BGMTrack | null = null
 // SE のプリロードキャッシュ
 const seCache = new Map<SESound, Howl>()
 
-/** 指定した SE 群を事前にロードする */
+/** 指定した SE 群を事前にロードします */
 export function preloadSE(sounds: SESound[]) {
   for (const sound of sounds) {
     if (seCache.has(sound)) continue
@@ -24,13 +24,13 @@ export function preloadSE(sounds: SESound[]) {
   }
 }
 
-/** Play BGM with crossfade */
+/** BGM をクロスフェード再生します */
 export function playBGM(track: BGMTrack) {
   if (currentBGMTrack === track && currentBGM?.playing()) return
 
   const volume = useSettingsStore.getState().bgmVolume
 
-  // Fade out current
+  // 現在の BGM をフェードアウト
   if (currentBGM) {
     const old = currentBGM
     old.fade(volume, 0, 500)
@@ -51,7 +51,7 @@ export function playBGM(track: BGMTrack) {
   currentBGMTrack = track
 }
 
-/** Stop current BGM */
+/** 再生中の BGM を停止します */
 export function stopBGM() {
   if (currentBGM) {
     currentBGM.fade(currentBGM.volume() as number, 0, 300)
@@ -63,14 +63,14 @@ export function stopBGM() {
   }
 }
 
-/** Update BGM volume in real time */
+/** BGM ボリュームをリアルタイム更新します */
 export function setBGMVolume(volume: number) {
   if (currentBGM) {
     currentBGM.volume(volume)
   }
 }
 
-/** Play a one-shot SE */
+/** SE をワンショット再生します */
 export function playSE(sound: SESound) {
   const volume = useSettingsStore.getState().seVolume
 
@@ -89,7 +89,7 @@ export function playSE(sound: SESound) {
   seCache.set(sound, se)
 }
 
-/** Mute/unmute all audio */
+/** 全オーディオのミュート/アンミュートを切り替えます */
 export function setMuted(muted: boolean) {
   Howler.mute(muted)
 }

@@ -9,6 +9,7 @@ import type { DeployedResource } from '@/types/game'
 import type { CardDefinition } from '@/types/card'
 import type { ActionPerformedMessage } from '@/types/ws'
 
+/** useAnimationEffects はアニメーションイベントに応じたエフェクトを管理するフックです */
 export function useAnimationEffects() {
   const [events, setEvents] = useState<AnimationEvent[]>([])
   const [hitIds, setHitIds] = useState<Set<string>>(new Set())
@@ -62,7 +63,7 @@ export function useAnimationEffects() {
       const data = (action as ActionPerformedMessage<'attack'>).action_data
       const targetId = data.targetId
 
-      // Compute damage from state diff
+      // ステート差分からダメージを算出
       const preTarget = targetId ? findResource(targetId) : null
       let postTarget: DeployedResource | null = null
       if (targetId && action.state) {
@@ -81,7 +82,7 @@ export function useAnimationEffects() {
         : preTarget?.currentAV ?? 0
       const destroyed = postTarget === null || (postTarget?.currentAV ?? 0) <= 0
 
-      // Mark target as hit
+      // ターゲットを被弾としてマーク
       if (targetId) {
         setHitIds(new Set([targetId]))
         clearTimeout(hitTimerRef.current)
@@ -90,7 +91,7 @@ export function useAnimationEffects() {
 
       triggerShake(150)
 
-      // Attack slash + damage number
+      // 攻撃スラッシュ + ダメージ数値
       const atkEventId = `atk-${++eventCounterRef.current}`
       enqueue({
         id: atkEventId,
@@ -101,7 +102,7 @@ export function useAnimationEffects() {
         }),
       })
 
-      // If target was destroyed, queue destroy effect after a small delay
+      // ターゲットが破壊された場合、短い遅延後に破壊エフェクトをキューに追加
       if (destroyed && targetId) {
         destroyTimerRef.current = setTimeout(() => {
           playSE('destroy')

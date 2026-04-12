@@ -74,6 +74,7 @@ function EpisodeCard({ episode }: { episode: EpisodeWithStatus }) {
   )
 }
 
+/** ScenarioListPage はシナリオ一覧画面を表示します */
 export function ScenarioListPage() {
   const { t } = useTranslation('scenario')
   const { episodes, isLoading, fetchEpisodes } = useScenarioStore()

@@ -4,6 +4,7 @@ import { PageTransition, Button } from '@/components'
 import { api } from '@/lib/api'
 import { useAppStore } from '@/stores/appStore'
 
+/** MaintenanceScreen はメンテナンス画面を表示します */
 export function MaintenanceScreen() {
   const { t } = useTranslation('auth')
   const message = useAppStore((s) => s.maintenanceMessage)

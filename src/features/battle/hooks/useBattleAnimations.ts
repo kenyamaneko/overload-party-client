@@ -32,6 +32,7 @@ const ACTION_DELAYS: Record<string, number> = {
   turn_start: 2100,
 }
 
+/** useBattleAnimations はバトルアニメーションキューを管理するフックです */
 export function useBattleAnimations() {
   const queue = useGameStore((s) => s.actionQueue)
   const dequeue = useGameStore((s) => s.dequeueAction)
@@ -70,7 +71,7 @@ export function useBattleAnimations() {
     const delay = ACTION_DELAYS[action.action_type] ?? 500
 
     // ─── Banner events ───
-    // Apply state update immediately for banners so the UI updates before the banner renders.
+    // バナー表示前に UI を更新するため、ステート更新を即座に適用
     if (action.action_type === 'battle_start' || action.action_type === 'turn_start') {
       triggerDrawIfNeeded(action.state)
       updateGameState(action.state)
@@ -99,9 +100,9 @@ export function useBattleAnimations() {
     if (action.action_type === 'play_card') {
       triggerDrawIfNeeded(action.state)
       updateGameState(action.state)
-      // Wait for deploy animation (ring + particles) to settle
+      // デプロイアニメーション（リング + パーティクル）の完了を待機
       await new Promise((r) => setTimeout(r, 700))
-      // Show card detail preview for 1 second
+      // カード詳細プレビューを1秒間表示
       const d = action.action_data as unknown as PlayCardEventData
       if (d.cardId) {
         setDeployPreview({ cardId: d.cardId })
@@ -111,7 +112,7 @@ export function useBattleAnimations() {
     } else {
       await new Promise((r) => setTimeout(r, delay))
 
-      // Clear banners after their display duration
+      // 表示期間後にバナーをクリア
       if (action.action_type === 'battle_start') setBattleStart(null)
       if (action.action_type === 'turn_start') setTurnBanner(null)
 
@@ -122,7 +123,7 @@ export function useBattleAnimations() {
     setCurrentAction(null)
     processingRef.current = false
 
-    // Process next action or finish
+    // 次のアクションを処理するか完了
     const remaining = useGameStore.getState().actionQueue
     if (remaining.length > 0) {
       processNext()

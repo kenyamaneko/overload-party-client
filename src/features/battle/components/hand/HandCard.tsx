@@ -12,6 +12,7 @@ interface HandCardProps {
   onLongPress?: (instanceId: string) => void
 }
 
+/** HandCard は手札の個別カードを表示します */
 export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress }: HandCardProps) {
   const allCards = useCardStore((s) => s.allCards)
   const def = allCards.find((c) => c.card_id === card.cardID)

@@ -22,6 +22,7 @@ interface UseAttackSelectionResult {
   clearAttackSelection: () => void
 }
 
+/** useAttackSelection は攻撃対象選択を管理するフックです */
 export function useAttackSelection({
   currentPhase,
   currentTurn,

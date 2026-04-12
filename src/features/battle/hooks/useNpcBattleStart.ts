@@ -16,7 +16,7 @@ export function useNpcBattleStart() {
   const waitingForGame = useRef(false)
   const { isConnecting, connectAndRun, cancelConnect } = useWSConnect()
 
-  // Navigate when npc_battle_created sets currentGameId
+  // npc_battle_created が currentGameId を設定したら画面遷移
   useEffect(() => {
     if (waitingForGame.current && currentGameId) {
       waitingForGame.current = false
@@ -25,7 +25,7 @@ export function useNpcBattleStart() {
     }
   }, [currentGameId, navigate])
 
-  // Reset loading state on WS error
+  // WS エラー時にローディング状態をリセット
   useEffect(() => {
     const handler = (envelope: WSEnvelope) => {
       if (waitingForGame.current && envelope.type === 'error') {

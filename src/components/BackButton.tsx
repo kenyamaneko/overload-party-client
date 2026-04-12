@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 
+/** BackButton はホーム画面への戻るボタンを表示します */
 export function BackButton() {
   const navigate = useNavigate()
   return (

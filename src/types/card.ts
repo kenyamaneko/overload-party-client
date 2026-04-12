@@ -1,3 +1,6 @@
+import type { CardStats } from '@kenyamaneko/overload-party-card-types'
+import type { CardType, FactionId, Restriction } from '@kenyamaneko/overload-party-game-design-constants'
+
 export type { CardType } from '@kenyamaneko/overload-party-game-design-constants'
 
 export type {
@@ -7,18 +10,66 @@ export type {
   DataStats,
 } from '@kenyamaneko/overload-party-card-types'
 
-export type {
-  PlayerCardWithDef,
-  DeckCardEntry,
-  DeckCard,
-  DeckCreateRequest,
-  DeckUpdateRequest,
-} from '@kenyamaneko/overload-party-api-client'
+/** PlayerCardWithDef はカード定義フィールドを付与した所持カードの API レスポンス型です */
+export interface PlayerCardWithDef {
+  card_id: string
+  art_no: number
+  count: number
+  card_name: string
+  resource_label: string
+  faction: FactionId | 'Neutral'
+  card_type: CardType
+  deploy_turns: number
+  resizable: boolean
+  elastic: boolean
+  stats: CardStats
+  effect_text?: string
+  restriction: Restriction
+}
 
-import type { Deck as _Deck } from '@kenyamaneko/overload-party-api-client'
+/** DeckCardEntry はデッキ作成/更新リクエスト内のカードエントリです */
+export interface DeckCardEntry {
+  card_id: string
+  art_no: number
+  count: number
+}
 
-// Deck: client 拡張フィールド card_ids を追加
-export interface Deck extends _Deck {
-  /** Client-side derived field: card IDs expanded from deck_cards */
+/** DeckCard はデッキ内の単一カードエントリです */
+export interface DeckCard {
+  player_id: string
+  deck_id: number
+  card_id: string
+  art_no: number
+  count: number
+}
+
+/** DeckCreateRequest は POST /decks のリクエストボディです */
+export interface DeckCreateRequest {
+  deck_name: string
+  cards: DeckCardEntry[]
+  playmat_no?: number
+  sleeve_no?: number
+}
+
+/** DeckUpdateRequest は PUT /decks/:id のリクエストボディです */
+export interface DeckUpdateRequest {
+  deck_name: string
+  cards: DeckCardEntry[]
+  playmat_no?: number
+  sleeve_no?: number
+}
+
+/** Deck は gateway レスポンス型に client 固有の派生フィールド card_ids を追加した拡張。 */
+export interface Deck {
+  player_id: string
+  deck_id: number
+  deck_name: string
+  is_valid: boolean
+  playmat_no?: number
+  sleeve_no?: number
+  created_at: string
+  updated_at: string
+  deck_cards?: DeckCard[]
+  /** クライアント側派生フィールド: deck_cards から展開した card ID 配列 */
   card_ids?: string[]
 }

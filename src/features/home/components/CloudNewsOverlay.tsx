@@ -15,13 +15,13 @@ const SOURCE_STYLES: Record<CloudNewsSource, { color: string; bg: string; border
   'other':        { color: '#b388ff', bg: 'rgba(179,136,255,0.08)', border: 'rgba(179,136,255,0.15)', label: 'TOPIC' },
 }
 
+/** CloudNewsOverlay はクラウドニュース一覧のオーバーレイを表示します */
 export function CloudNewsOverlay({ open, onClose }: Props) {
   const { t } = useTranslation('home')
   const cloudNews = usePlayerStore((s) => s.cloudNews)
 
   return (
     <>
-      {/* Backdrop */}
       <div
         className={`absolute inset-0 z-20 bg-[rgba(8,9,18,0.4)] transition-opacity duration-200 ease-out ${
           open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
@@ -40,7 +40,6 @@ export function CloudNewsOverlay({ open, onClose }: Props) {
         <div className="relative flex-1 flex flex-col overflow-hidden clip-btn backdrop-blur-xl" style={{ background: 'rgba(14,16,32,0.7)' }}>
           {/* Border */}
           <div className="absolute inset-0 clip-btn border-[3px] border-op-label pointer-events-none z-[1]" />
-          {/* Top edge */}
           <div
             className="absolute top-0 left-3 right-0 h-px pointer-events-none z-[2]"
             style={{ background: 'linear-gradient(90deg, rgba(158,206,106,0.7), rgba(158,206,106,0.2), transparent)', animation: 'edge-pulse 2s ease-in-out infinite' }}

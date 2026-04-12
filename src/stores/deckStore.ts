@@ -4,7 +4,7 @@ import type { Deck, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import { api } from '@/lib/api'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
-/** Expand deck_cards into card_ids if not already present */
+/** deck_cards から card_ids を展開します（未展開の場合のみ） */
 function expandCardIds(deck: Deck): Deck {
   if (deck.card_ids) return deck
   if (!deck.deck_cards) return deck
@@ -24,6 +24,7 @@ export interface DeckState {
   deleteDeck: (id: number) => Promise<boolean>
 }
 
+/** useDeckStore はデッキ一覧と CRUD 操作を管理するストアです */
 export const useDeckStore = create<DeckState>()(
   devtools(
     (set, get) => ({

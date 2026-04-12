@@ -1,7 +1,7 @@
 import { type ReactNode } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
-// ── Types ───────────────────────────────────────────────
+// ── 型定義 ───────────────────────────────────────────────
 
 export interface GlassDialogAction {
   label: string
@@ -19,7 +19,7 @@ interface GlassDialogProps {
   actions: GlassDialogAction[]
 }
 
-// ── Accent colors ───────────────────────────────────────
+// ── アクセントカラー ───────────────────────────────────────
 
 const ACCENT_COLORS = {
   blue: '#64b5f6',
@@ -28,7 +28,7 @@ const ACCENT_COLORS = {
   green: '#4caf50',
 } as const
 
-// ── Button variant styles ───────────────────────────────
+// ── ボタンバリアントスタイル ───────────────────────────────
 
 const BTN_STYLES: Record<GlassDialogAction['variant'], { bg: string; border: string; color: string; hoverBg: string; hoverBorder: string }> = {
   cancel: {
@@ -61,7 +61,7 @@ const BTN_STYLES: Record<GlassDialogAction['variant'], { bg: string; border: str
   },
 }
 
-// ── Main component ──────────────────────────────────────
+// ── メインコンポーネント ──────────────────────────────────
 
 export function GlassDialog({ open, onClose, accent = 'blue', icon, title, children, actions }: GlassDialogProps) {
   const accentColor = ACCENT_COLORS[accent]
@@ -77,10 +77,8 @@ export function GlassDialog({ open, onClose, accent = 'blue', icon, title, child
           className="fixed inset-0 z-50 flex items-center justify-center p-5"
           onClick={onClose}
         >
-          {/* Backdrop */}
           <div className="absolute inset-0 bg-black/75" />
 
-          {/* Dialog */}
           <motion.div
             initial={{ scale: 0.95, y: 10, opacity: 0 }}
             animate={{ scale: 1, y: 0, opacity: 1 }}
@@ -89,20 +87,16 @@ export function GlassDialog({ open, onClose, accent = 'blue', icon, title, child
             className="relative w-[340px] overflow-hidden clip-btn bg-op-panel/90 backdrop-blur-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Border overlay */}
             <div className="absolute inset-0 pointer-events-none clip-btn border-[3px] border-op-label" />
 
-            {/* Accent top edge */}
             <div
               className="absolute top-0 right-0 h-px pointer-events-none animate-[edge-pulse_2s_ease-in-out_infinite]"
               style={{ left: 12, background: `linear-gradient(90deg, ${accentColor}, ${accentColor}40, transparent)` }}
             />
 
-            {/* Corner decorations */}
             <div className="op-corner-tl" style={{ borderColor: `${accentColor}60` }} />
             <div className="op-corner-br" style={{ borderColor: `${accentColor}30` }} />
 
-            {/* Body */}
             <div className="px-5.5 pt-6 pb-5">
               {icon && <div className="text-[28px] mb-3.5">{icon}</div>}
               <div className="text-base font-black text-white leading-snug" style={{ fontFamily: "'Noto Sans JP', sans-serif", marginBottom: children ? 8 : 0 }}>
@@ -111,7 +105,6 @@ export function GlassDialog({ open, onClose, accent = 'blue', icon, title, child
               {children}
             </div>
 
-            {/* Actions */}
             <div className="flex gap-2 px-5.5 pb-5">
               {actions.map((action) => {
                 const s = BTN_STYLES[action.variant]
@@ -156,9 +149,9 @@ export function GlassDialog({ open, onClose, accent = 'blue', icon, title, child
   )
 }
 
-// ── Sub-components ──────────────────────────────────────
+// ── サブコンポーネント ──────────────────────────────────
 
-/** Description text block inside GlassDialog. */
+/** GlassDialog 内の説明テキストブロック */
 export function GlassDialogText({ children }: { children: ReactNode }) {
   return (
     <p className="text-[13px] leading-[1.8] text-white/60 mb-1.5" style={{ fontFamily: "'Noto Sans JP', sans-serif" }}>
@@ -167,7 +160,7 @@ export function GlassDialogText({ children }: { children: ReactNode }) {
   )
 }
 
-/** Detail row with label-value pairs. */
+/** ラベル-値ペアの詳細行 */
 export function GlassDialogDetail({ items }: { items: { label: string; value: string; color?: string }[] }) {
   return (
     <div className="relative flex gap-4 clip-sm bg-white/3 mt-3" style={{ padding: '10px 14px' }}>
@@ -182,7 +175,7 @@ export function GlassDialogDetail({ items }: { items: { label: string; value: st
   )
 }
 
-/** Card preview inside GlassDialog (for deploy/attack confirmations). */
+/** GlassDialog 内のカードプレビュー（デプロイ/攻撃確認用） */
 export function GlassDialogCardPreview({
   icon,
   iconBg,

@@ -3,6 +3,7 @@ import { useConnectionStore } from '@/stores/connectionStore'
 import { useGameStore } from '@/stores/gameStore'
 import { mockStates } from '@/test/mocks/mockGameState'
 
+/** DevPage は開発者向けデバッグ画面を表示します */
 export function DevPage() {
   const auth = useAuthStore()
   const connection = useConnectionStore()

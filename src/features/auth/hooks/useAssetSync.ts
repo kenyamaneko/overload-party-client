@@ -8,8 +8,10 @@ import {
   type AssetSyncProgress,
 } from '@/lib/assets/assetManifest'
 
+/** AssetSyncStatus はアセット同期の進行状態型です */
 export type AssetSyncStatus = 'checking' | 'downloading' | 'ready' | 'error'
 
+/** useAssetSync はアセットの同期処理を管理するフックです */
 export function useAssetSync() {
   const [status, setStatus] = useState<AssetSyncStatus>('checking')
   const [progress, setProgress] = useState<AssetSyncProgress>({ current: 0, total: 0 })

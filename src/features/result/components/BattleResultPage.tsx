@@ -5,6 +5,7 @@ import { useBattleResult } from '../hooks/useBattleResult'
 import { useLevelUpCheck } from '../hooks/useLevelUpCheck'
 import { LevelUpDialog } from './LevelUpDialog'
 
+/** BattleResultPage はバトル結果画面を表示します */
 export function BattleResultPage() {
   const { t } = useTranslation('result')
   const { isVictory, winReason, goHome, rematch } = useBattleResult()
@@ -32,7 +33,6 @@ export function BattleResultPage() {
           <p className="text-sm text-op-text/50">{winReason}</p>
         )}
 
-        {/* Actions */}
         <div className="flex gap-3">
           <Button variant="secondary" onClick={goHome}>
             {t('home')}

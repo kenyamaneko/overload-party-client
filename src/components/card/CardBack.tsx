@@ -13,7 +13,7 @@ interface CardBackProps {
   style?: CSSProperties
 }
 
-/* ─── Size tokens ─── */
+/* ─── サイズトークン ─── */
 const SIZES = {
   sm: {
     grid: 12,
@@ -37,7 +37,7 @@ const SIZES = {
   },
 } as const
 
-/* ─── SVG trace paths (only rendered at md size) ─── */
+/* ─── SVG トレースパス（md サイズのみ描画） ─── */
 const TRACE_SVG = (
   <svg
     className="absolute inset-0 w-full h-full pointer-events-none"
@@ -61,14 +61,15 @@ const TRACE_SVG = (
   </svg>
 )
 
-/* ─── Noise SVG data URI ─── */
+/* ─── ノイズ SVG データ URI ─── */
 const NOISE_URI =
   "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")"
 
+/** CardBack は回路基板テーマのカード裏面を描画します */
 export function CardBack({ size = 'sm', className = '', style }: CardBackProps) {
   const t = SIZES[size]
 
-  /* ── Outer container ── */
+  /* ── 外側コンテナ ── */
   const containerStyle: CSSProperties =
     size === 'sm'
       ? {
@@ -94,7 +95,6 @@ export function CardBack({ size = 'sm', className = '', style }: CardBackProps) 
         boxShadow: '0 0 15px rgba(0,200,255,0.08), inset 0 0 30px rgba(0,200,255,0.03)',
       }}
     >
-      {/* 1. Circuit grid */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -106,7 +106,6 @@ export function CardBack({ size = 'sm', className = '', style }: CardBackProps) 
         }}
       />
 
-      {/* 1b. Grid node dots */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -115,16 +114,13 @@ export function CardBack({ size = 'sm', className = '', style }: CardBackProps) 
         }}
       />
 
-      {/* 2. Trace SVG (md only) */}
       {t.showTraces && TRACE_SVG}
 
-      {/* 3. Noise texture */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{ backgroundImage: NOISE_URI, opacity: 0.03 }}
       />
 
-      {/* 4. Vignette */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
@@ -132,7 +128,6 @@ export function CardBack({ size = 'sm', className = '', style }: CardBackProps) 
         }}
       />
 
-      {/* 5. Inner border */}
       <div
         className="absolute pointer-events-none"
         style={{
@@ -142,13 +137,11 @@ export function CardBack({ size = 'sm', className = '', style }: CardBackProps) 
         }}
       />
 
-      {/* 6. Corner brackets */}
       <CornerBracket position="tl" length={t.corner} thickness={t.cornerThick} inset={t.innerBorder} />
       <CornerBracket position="tr" length={t.corner} thickness={t.cornerThick} inset={t.innerBorder} />
       <CornerBracket position="bl" length={t.corner} thickness={t.cornerThick} inset={t.innerBorder} />
       <CornerBracket position="br" length={t.corner} thickness={t.cornerThick} inset={t.innerBorder} />
 
-      {/* 7. Center logo */}
       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
         {size === 'md' && (
           <span
@@ -173,7 +166,6 @@ export function CardBack({ size = 'sm', className = '', style }: CardBackProps) 
         </span>
       </div>
 
-      {/* 8. Scanline */}
       <div
         className="absolute left-0 w-full pointer-events-none"
         style={{
@@ -187,7 +179,7 @@ export function CardBack({ size = 'sm', className = '', style }: CardBackProps) 
   )
 }
 
-/* ─── Corner bracket helper ─── */
+/* ─── 角括弧ヘルパー ─── */
 type Corner = 'tl' | 'tr' | 'bl' | 'br'
 
 function CornerBracket({ position, length, thickness, inset }: { position: Corner; length: number; thickness: number; inset: number }) {

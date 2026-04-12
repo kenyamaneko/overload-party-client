@@ -19,6 +19,7 @@ interface CardFilterBarProps {
 
 const selectClass = 'bg-op-bg-darker text-op-text text-xs clip-sm px-2 py-1.5 outline-none'
 
+/** CardFilterBar はカード一覧のフィルターバーを表示します */
 export function CardFilterBar({
   factionFilter,
   onFactionChange,

@@ -18,7 +18,7 @@ export type AssetSyncResult = {
   errorCount: number
 }
 
-/** CDN から manifest.json を取得 */
+/** CDN から manifest.json を取得します */
 export async function fetchManifest(): Promise<AssetManifest> {
   const url = assetUrl('/manifest.json')
   const res = await fetch(url, { cache: 'no-cache' })

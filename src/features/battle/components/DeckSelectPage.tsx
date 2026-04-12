@@ -5,6 +5,7 @@ import { SectionLabel } from '@/components/SectionLabel'
 import { ConnectingDialog } from '@/components/ConnectingDialog'
 import { useDeckSelect } from '../hooks/useDeckSelect'
 
+/** DeckSelectPage はバトル前のデッキ選択画面を表示します */
 export function DeckSelectPage() {
   const { t } = useTranslation(['battle', 'common'])
   const navigate = useNavigate()

@@ -11,6 +11,7 @@ function entriesToCounts(deck: Deck): Record<string, number> {
   )
 }
 
+/** useDeckEdit はデッキ編集のロジックを管理するフックです */
 export function useDeckEdit(deckId: number) {
   const decks = useDeckStore((s) => s.decks)
   const updateDeck = useDeckStore((s) => s.updateDeck)

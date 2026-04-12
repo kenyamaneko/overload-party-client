@@ -16,6 +16,7 @@ const factionStripe: Record<string, string> = {
   Neutral: 'border-l-op-text/30',
 }
 
+/** DeckCardPool はデッキ編集時のカードプールを表示します */
 export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolProps) {
   const ownedCards = useCardStore((s) => s.ownedCards)
 

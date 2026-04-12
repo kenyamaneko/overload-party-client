@@ -11,6 +11,7 @@ import { CloudNewsOverlay } from './CloudNewsOverlay'
 import { IconButton } from '@/components/IconButton'
 import { usePlayerStore } from '@/stores/playerStore'
 
+/** HomePage はホーム画面を表示します */
 export function HomePage() {
   useHomeData()
   const navigate = useNavigate()

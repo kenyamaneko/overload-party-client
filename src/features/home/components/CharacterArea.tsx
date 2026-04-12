@@ -9,6 +9,7 @@ const FACTION_COLORS: Record<string, { color: string; glow: string }> = {
 
 const DEFAULT_FACTION = { color: '#3b82f6', glow: 'rgba(59,130,246,0.08)' }
 
+/** CharacterArea はホーム画面のキャラクター表示エリアです */
 export function CharacterArea() {
   const player = usePlayerStore((s) => s.player)
   const faction = player?.selected_faction

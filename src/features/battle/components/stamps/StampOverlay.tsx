@@ -6,6 +6,7 @@ import { playSE } from '@/lib/audio/audioManager'
 
 const DISPLAY_DURATION_MS = 2500
 
+/** StampOverlay はスタンプ表示オーバーレイを管理します */
 export function StampOverlay() {
   const activeStamp = useStampStore((s) => s.activeStamp)
   const clearStamp = useStampStore((s) => s.clearStamp)

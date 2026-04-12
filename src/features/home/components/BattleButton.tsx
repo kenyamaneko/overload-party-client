@@ -2,6 +2,7 @@ import { useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 
+/** BattleButton はバトルへ遷移するボタンを表示します */
 export function BattleButton() {
   const { t } = useTranslation('home')
   const navigate = useNavigate()

@@ -3,10 +3,9 @@ import type { CardDefinition, Deck } from '@/types/card'
 
 const mockTs = '2026-01-01T00:00:00Z'
 
-// ── Mock Cards ────────────────────────────────────
+// ── モックカード ────────────────────────────────────
 
 export const mockCards: CardDefinition[] = [
-  // SHE faction
   {
     card_id: 'SH-0001',
     card_name: 'EC2 Instance',
@@ -82,7 +81,6 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
     created_at: mockTs, updated_at: mockTs,
   },
-  // Tenki faction
   {
     card_id: 'TK-0001',
     card_name: 'Compute Engine',
@@ -158,7 +156,6 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
     created_at: mockTs, updated_at: mockTs,
   },
-  // Sugar faction
   {
     card_id: 'SG-0001',
     card_name: 'Virtual Machine',
@@ -234,7 +231,6 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
     created_at: mockTs, updated_at: mockTs,
   },
-  // Tuners faction
   {
     card_id: 'TN-0001',
     card_name: 'Droplet',
@@ -310,7 +306,6 @@ export const mockCards: CardDefinition[] = [
     resource_label: '',
     created_at: mockTs, updated_at: mockTs,
   },
-  // Neutral
   {
     card_id: 'NT-0001',
     card_name: 'Kubernetes Pod',
@@ -388,9 +383,8 @@ export const mockCards: CardDefinition[] = [
   },
 ]
 
-// mockOwnedCards removed — server now returns enriched data via /api/v1/player/cards
 
-// ── Mock Decks ────────────────────────────────────
+// ── モックデッキ ────────────────────────────────────
 
 export const mockDecks: Deck[] = [
   {
@@ -422,7 +416,7 @@ export const mockDecks: Deck[] = [
   },
 ]
 
-// ── Mock Announcements ────────────────────────────
+// ── モックお知らせ ────────────────────────────────
 
 export const mockAnnouncements: Announcement[] = [
   {
@@ -448,7 +442,7 @@ export const mockAnnouncements: Announcement[] = [
   },
 ]
 
-// ── Mock Daily Tip ────────────────────────────────
+// ── モックデイリーTip ────────────────────────────────
 
 export const mockDailyTip: DailyTip = {
   id: 'tip-1',

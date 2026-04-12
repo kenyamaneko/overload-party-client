@@ -77,7 +77,7 @@ export function BattleFieldPage() {
   const { isAnimating, currentAction, events, shaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview } = useBattleAnimations()
   const allCards = useCardStore((s) => s.allCards)
 
-  // Actionable hand card IDs (cards that have at least one available action)
+  // アクション実行可能な手札カード ID（1つ以上の利用可能アクションを持つカード）
   const actionableHandIds = useMemo<Set<string>>(() => {
     if (!isMyTurn || isAnimating) return new Set()
     const ids = new Set<string>()
@@ -87,7 +87,7 @@ export function BattleFieldPage() {
     return ids
   }, [isMyTurn, isAnimating, myHand, isActionable])
 
-  // Card detail modal state (shown on long-press)
+  // カード詳細モーダルの状態（長押しで表示）
   const [detailCardId, setDetailCardId] = useState<string | null>(null)
 
   const handleCardLongPress = useCallback((instanceId: string) => {
@@ -107,7 +107,7 @@ export function BattleFieldPage() {
 
   const { isReconnecting, reconnectAttempt } = useBattleReconnect(currentGameId, selectedDeckId)
 
-  // Detect newly placed cards for both fields
+  // 両フィールドの新規配置カードを検出
   const opponentPlacedIds = usePlacedCards(opponentField)
   const myAutoPlacedIds = usePlacedCards(myField)
 

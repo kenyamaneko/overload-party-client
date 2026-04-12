@@ -19,6 +19,7 @@ export interface BattleState {
   reset: () => void
 }
 
+/** useBattleStore はバトルモード選択と NPC モデルを管理するストアです */
 export const useBattleStore = create<BattleState>()(
   devtools(
     (set) => ({

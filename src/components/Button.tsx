@@ -25,6 +25,7 @@ interface ButtonProps {
   onClick?: () => void
 }
 
+/** Button は汎用ボタンコンポーネントです */
 export function Button({
   variant = 'default',
   size = 'md',

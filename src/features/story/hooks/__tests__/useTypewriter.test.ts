@@ -81,13 +81,11 @@ describe('useTypewriter', () => {
   it('reset starts typing new text from the beginning', () => {
     const { result } = renderHook(() => useTypewriter(seg('Old')))
 
-    // Skip to end
     act(() => {
       result.current.skipToEnd()
     })
     expect(joinSegments(result.current.displayedSegments)).toBe('Old')
 
-    // Reset with new text
     act(() => {
       result.current.reset(seg('New'))
     })
@@ -106,7 +104,7 @@ describe('useTypewriter', () => {
     act(() => {
       vi.advanceTimersByTime(30)
     })
-    // Should not have advanced yet at 30ms with speed=50
+    // speed=50 で 30ms 時点ではまだ進行していないはず
     expect(joinSegments(result.current.displayedSegments)).toBe('')
 
     act(() => {
@@ -120,7 +118,6 @@ describe('useTypewriter', () => {
       useTypewriter(seg('A。B'), { speed: 30, punctuationPause: 150 }),
     )
 
-    // Type 'A' at 30ms
     act(() => {
       vi.advanceTimersByTime(30)
     })
@@ -130,7 +127,7 @@ describe('useTypewriter', () => {
     act(() => {
       vi.advanceTimersByTime(30)
     })
-    // Only 60ms total after 'A', should not have typed '。' yet
+    // 'A' から合計 60ms では '。' はまだ入力されていないはず
     expect(joinSegments(result.current.displayedSegments)).toBe('A')
 
     act(() => {
@@ -144,7 +141,6 @@ describe('useTypewriter', () => {
       useTypewriter(seg('A、B'), { speed: 30, punctuationPause: 150 }),
     )
 
-    // Type 'A'
     act(() => {
       vi.advanceTimersByTime(30)
     })

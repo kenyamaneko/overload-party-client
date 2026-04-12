@@ -5,6 +5,7 @@ interface SettingsSectionProps {
   children: ReactNode
 }
 
+/** SettingsSection は設定画面のセクションを表示します */
 export function SettingsSection({ title, children }: SettingsSectionProps) {
   return (
     <section>

@@ -22,11 +22,11 @@ export function useFlippedCards(field: Field | OpponentField | null, duration = 
 
     for (const slot of field.support) {
       if (!slot) continue
-      // Determine if currently hidden: DeployedSupport uses faceUp, HiddenDeployedSupport uses faceDown
+      // 現在非表示かどうか判定: DeployedSupport は faceUp、HiddenDeployedSupport は faceDown を使用
       const isHidden = 'faceUp' in slot ? !slot.faceUp : slot.faceDown
       currentMap.set(slot.instanceID, isHidden)
 
-      // Was hidden before, now visible -> flip detected
+      // 以前は非表示で今は表示 → フリップ検出
       const prevHidden = prevHiddenRef.current.get(slot.instanceID)
       if (prevHidden === true && !isHidden) {
         newFlipped.add(slot.instanceID)

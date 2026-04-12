@@ -11,7 +11,7 @@
 
 import { getCardImageUrl } from '@/lib/assets/cardImage'
 
-// ------------------------------------------------------------------ types ---
+// ------------------------------------------------------------------ 型定義 ---
 
 export type Faction = 'SHE' | 'Tenki' | 'Sugar' | 'Tuners' | 'Neutral'
 
@@ -49,7 +49,7 @@ export interface CardSVGProps {
   style?: React.CSSProperties
 }
 
-// --------------------------------------------------------------- theme map ---
+// --------------------------------------------------------------- テーママップ ---
 
 interface FactionTheme {
   frame: string
@@ -105,7 +105,7 @@ const THEMES: Record<string, FactionTheme> = {
   },
 }
 
-// --------------------------------------------------------- layout constants ---
+// --------------------------------------------------------- レイアウト定数 ---
 
 const W = 152
 const IN = 5
@@ -128,7 +128,7 @@ const CARD_H = Y_FOOT + FOOT_H + 6
 const bx = IN + 2
 const bw = W - IN * 2 - 4
 
-// ------------------------------------------------------- sub-components ---
+// ------------------------------------------------------- サブコンポーネント ---
 
 function FactionLogo({ faction, cx, cy }: { faction: string; cx: number; cy: number }) {
   if (faction === 'SHE') {
@@ -278,7 +278,7 @@ function StatsBlock({
   )
 }
 
-// ---------------------------------------------------------------- main ---
+// ---------------------------------------------------------------- メイン ---
 
 export function CardSVG({
   card,
@@ -313,22 +313,17 @@ export function CardSVG({
         </clipPath>
       </defs>
 
-      {/* outer frame */}
       <rect x={0} y={0} width={W} height={CARD_H} rx={10} fill={th.frame} stroke={th.frameStroke} strokeWidth="1.5" />
-      {/* inner white body */}
       <rect x={IN} y={IN} width={W - IN * 2} height={CARD_H - IN * 2} rx={7} fill="#FFFEF8" />
 
-      {/* header band */}
       <rect x={IN} y={Y_HDR} width={W - IN * 2} height={HDR_H + 2} rx={7} fill={th.header} />
       <rect x={IN} y={Y_HDR + HDR_H - 4} width={W - IN * 2} height={4} fill={th.header} />
       <text x={14} y={Y_HDR + 15} fontFamily="sans-serif" fontSize={11} fontWeight="700" fill="#FFF">{dispName}</text>
       <FactionLogo faction={card.faction} cx={W - 14} cy={Y_HDR + 11} />
 
-      {/* badge band */}
       <rect x={IN} y={Y_BADGE} width={W - IN * 2} height={BADGE_H} fill="rgba(255,255,255,0.92)" />
       <BadgeRow label={card.label} resizable={card.resizable} elastic={card.elastic} th={th} badgeY={Y_BADGE} />
 
-      {/* illustration area */}
       <rect x={bx} y={Y_ILL} width={bw} height={ILL_H} rx={3} fill={th.illBg} stroke={th.illBorder} strokeWidth="0.6" />
       <image
         href={getCardImageUrl(card.id, artNo)}
@@ -340,10 +335,8 @@ export function CardSVG({
         clipPath={`url(#${clipId})`}
       />
 
-      {/* effect row */}
       <EffectRow effects={card.effects} th={th} y={Y_EFF} />
 
-      {/* stats */}
       <StatsBlock
         statsType={statsType}
         isDB={card.isDB ?? false}
@@ -355,7 +348,6 @@ export function CardSVG({
         y={Y_STATS}
       />
 
-      {/* footer */}
       <rect x={IN} y={Y_FOOT} width={W - IN * 2} height={CARD_H - IN - Y_FOOT} rx={7} fill={th.footBg} />
       <rect x={IN} y={Y_FOOT} width={W - IN * 2} height={5} fill={th.footBg} />
       <text x={W / 2} y={Y_FOOT + 9} fontFamily="sans-serif" fontSize={4.5} fill={th.footText} textAnchor="middle">{card.id}  /  Overload Party</text>

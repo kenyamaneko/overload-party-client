@@ -63,6 +63,7 @@ function sliceSegments(segments: TextSegment[], steps: number): TextSegment[] {
   return result
 }
 
+/** useTypewriter はタイプライター風テキスト表示を管理するフックです */
 export function useTypewriter(
   initialSegments: TextSegment[],
   options: UseTypewriterOptions = {},

@@ -29,6 +29,7 @@ const ONBOARDING_KEY = 'op_onboarding_complete'
 const readOnboardingFlag = () => localStorage.getItem(ONBOARDING_KEY) === 'true'
 const writeOnboardingFlag = () => localStorage.setItem(ONBOARDING_KEY, 'true')
 
+/** useAppStore はアプリ画面状態とオンボーディング完了フラグを管理するストアです */
 export const useAppStore = create<AppState>()(
   devtools(
     (set) => ({

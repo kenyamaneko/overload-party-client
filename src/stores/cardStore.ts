@@ -16,6 +16,7 @@ export interface CardState {
   getOwnedCard: (cardId: string) => PlayerCardWithDef | undefined
 }
 
+/** useCardStore はカード定義と所持カードを管理するストアです */
 export const useCardStore = create<CardState>()(
   devtools(
     (set, get) => ({
@@ -50,7 +51,6 @@ export const useCardStore = create<CardState>()(
       },
 
       ownedCount: (cardId) => {
-        // Sum counts across all illustration variants for this card_id
         return get().ownedCards
           .filter((c) => c.card_id === cardId)
           .reduce((sum, c) => sum + c.count, 0)

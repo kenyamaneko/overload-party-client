@@ -16,6 +16,7 @@ export interface ConnectionState {
   setError: (error: string) => void
 }
 
+/** useConnectionStore は WebSocket 接続状態を管理するストアです */
 export const useConnectionStore = create<ConnectionState>()(
   devtools(
     (set) => ({

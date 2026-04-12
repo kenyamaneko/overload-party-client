@@ -4,6 +4,7 @@ interface CardPlayAnimationProps {
   cardName: string
 }
 
+/** CardPlayAnimation はカードプレイ時のアニメーションを表示します */
 export function CardPlayAnimation({ cardName }: CardPlayAnimationProps) {
   return (
     <motion.div

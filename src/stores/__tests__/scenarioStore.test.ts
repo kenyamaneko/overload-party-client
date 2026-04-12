@@ -103,7 +103,7 @@ describe('scenarioStore', () => {
     })
 
     it('should not update episodes when completeScenario fails', async () => {
-      // Pre-populate store with episodes
+      // ストアにエピソードを事前投入
       useScenarioStore.setState({ episodes: mockEpisodes })
 
       vi.mocked(api.completeScenario).mockResolvedValue({

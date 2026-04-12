@@ -1,4 +1,4 @@
-/** Register service worker for asset caching */
+/** アセットキャッシュ用の Service Worker を登録します */
 export async function registerServiceWorker() {
   if ('serviceWorker' in navigator) {
     try {

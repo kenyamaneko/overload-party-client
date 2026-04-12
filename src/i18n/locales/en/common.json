@@ -20,5 +20,17 @@
   "connectionFailedDetail": "Failed to connect to the server. Please check your network connection and try again.",
   "actionRejected": "Action Rejected",
   "error": "Error",
-  "spectateError": "Spectate Error"
+  "spectateError": "Spectate Error",
+  "tokenExpired": "Session Expired",
+  "tokenExpiredDetail": "Your session has expired. Please sign in again.",
+  "loadFailed": "Load Failed",
+  "loadFailedDetail": "Failed to load data. Please try again later.",
+  "protocolError": "Protocol Error",
+  "protocolErrorDetail": "Unable to parse a message from the server. Please update the app to the latest version.",
+  "matchmakingFailed": "Matchmaking failed",
+  "factionSelectionComplete": "Faction Selection Complete",
+  "factionSelectionCompleteDetail": "Your faction selection has been processed",
+  "factionSelecting": "Selecting faction...",
+  "premiumUpdateComplete": "Premium Updated",
+  "premiumUpdateCompleteDetail": "Your premium status has been updated"
 }

@@ -39,7 +39,7 @@ vi.mock('@/lib/cardTypes', async (importOriginal) => {
 })
 
 // ---------------------------------------------------------------------------
-// Helpers
+// ヘルパー
 // ---------------------------------------------------------------------------
 
 function makeResource(instanceID: string): DeployedResource {

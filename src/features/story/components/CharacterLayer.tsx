@@ -41,6 +41,7 @@ const transitionVariants: Record<
   },
 }
 
+/** CharacterLayer はストーリー画面のキャラクターレイヤーを表示します */
 export function CharacterLayer({ characters, characterDefs, transition }: CharacterLayerProps) {
   const variants = transitionVariants[transition]
 

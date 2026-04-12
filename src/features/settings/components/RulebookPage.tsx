@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
 import { BackButton } from '@/components/BackButton'
 
+/** RulebookPage はルールブック画面を表示します */
 export function RulebookPage() {
   const { t } = useTranslation('settings')
   const [openIndex, setOpenIndex] = useState<number | null>(0)

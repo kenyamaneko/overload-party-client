@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigationStore } from '@/stores/navigationStore'
 import { Button, Input } from '@/components'
 
+/** StageNameInput はオンボーディングの名前入力ステージを表示します */
 export function StageNameInput() {
   const { t } = useTranslation('navigation')
   const playerName = useNavigationStore((s) => s.playerName)

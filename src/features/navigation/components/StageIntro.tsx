@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useNavigationStore } from '@/stores/navigationStore'
 
+/** StageIntro はオンボーディングのイントロステージを表示します */
 export function StageIntro() {
   const { t } = useTranslation('navigation')
   const nextStage = useNavigationStore((s) => s.nextStage)

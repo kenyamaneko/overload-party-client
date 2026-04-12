@@ -60,7 +60,7 @@ export function AttachmentLines({ field, containerRef }: AttachmentLinesProps) {
     }
 
     compute()
-    // Re-compute after card placement animation settles
+    // カード配置アニメーション完了後に再計算
     const timer = setTimeout(compute, 300)
 
     const observer = new ResizeObserver(() => {

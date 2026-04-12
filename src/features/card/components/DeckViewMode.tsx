@@ -10,6 +10,7 @@ interface Props {
   deckEntries: DeckEntry[]
 }
 
+/** DeckViewMode はデッキ表示モード切り替えを管理します */
 export function DeckViewMode({ deck, deckEntries }: Props) {
   const allCards = useCardStore((s) => s.allCards)
 

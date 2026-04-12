@@ -8,6 +8,7 @@ const items = [
   { key: 'shopButton',  to: '/shop' },
 ] as const
 
+/** SubButtons はホーム画面のサブメニューボタン群を表示します */
 export function SubButtons() {
   const { t } = useTranslation('home')
   const navigate = useNavigate()

@@ -7,6 +7,7 @@ interface PanelProps {
   edgeColor?: string
 }
 
+/** Panel はパネルコンポーネントです */
 export function Panel({ children, className = '', style, edgeColor }: PanelProps) {
   return (
     <div className={`op-panel ${className}`} style={style}>

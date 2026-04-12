@@ -7,6 +7,7 @@ import { StageNameConfirm } from './StageNameConfirm'
 import { StageFactionSelect } from './StageFactionSelect'
 import { StageOpMovie } from './StageOpMovie'
 
+/** NavigationStoryPage はナビゲーションストーリー画面を表示します */
 export function NavigationStoryPage() {
   const stage = useNavigationStore((s) => s.stage)
 

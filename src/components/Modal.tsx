@@ -10,6 +10,7 @@ interface ModalProps {
 
 const clipPath = 'polygon(12px 0%, 100% 0%, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0% 100%, 0% 12px)'
 
+/** Modal は汎用モーダルダイアログコンポーネントです */
 export function Modal({ isOpen, onClose, children, title }: ModalProps) {
   return (
     <AnimatePresence>
@@ -31,14 +32,11 @@ export function Modal({ isOpen, onClose, children, title }: ModalProps) {
             style={{ clipPath, background: '#1a1c30' }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Border overlay */}
             <div className="absolute inset-0 pointer-events-none" style={{ clipPath, border: '1px solid #2e3260' }} />
-            {/* Top edge */}
             <div
               className="absolute top-0 right-0 h-px pointer-events-none"
               style={{ left: 12, background: 'linear-gradient(90deg, rgba(122,162,247,0.6), rgba(122,162,247,0.15), transparent)', animation: 'edge-pulse 2s ease-in-out infinite' }}
             />
-            {/* Corner decorations */}
             <div className="absolute top-0 left-0 pointer-events-none" style={{ width: 12, height: 12, borderTop: '1px solid rgba(122,162,247,0.3)', borderLeft: '1px solid rgba(122,162,247,0.3)' }} />
             <div className="absolute bottom-0 right-0 pointer-events-none" style={{ width: 12, height: 12, borderBottom: '1px solid rgba(122,162,247,0.15)', borderRight: '1px solid rgba(122,162,247,0.15)' }} />
 

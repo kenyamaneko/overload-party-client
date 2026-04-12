@@ -16,10 +16,12 @@ export type SESound =
   | 'match_found'
   | 'stamp'
 
+/** getBGMUrl は BGM トラック名から音声ファイル URL を返します */
 export function getBGMUrl(track: BGMTrack): string {
   return assetUrl(`/audio/bgm/${track}.mp3`)
 }
 
+/** getSEUrl は SE 名から音声ファイル URL を返します */
 export function getSEUrl(sound: SESound): string {
   return assetUrl(`/audio/se/${sound}.mp3`)
 }

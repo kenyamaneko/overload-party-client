@@ -7,6 +7,7 @@ interface InputProps extends Omit<ComponentProps<'input'>, 'ref'> {
 
 const clipPath = 'polygon(6px 0%, 100% 0%, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0% 100%, 0% 6px)'
 
+/** Input はテキスト入力コンポーネントです */
 export function Input({ label, error, className = '', id, ...props }: InputProps) {
   const inputId = id ?? label?.toLowerCase().replace(/\s+/g, '-')
 

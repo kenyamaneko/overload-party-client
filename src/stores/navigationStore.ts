@@ -18,6 +18,7 @@ export interface NavigationState {
   reset: () => void
 }
 
+/** useNavigationStore はオンボーディングナビゲーション状態を管理するストアです */
 export const useNavigationStore = create<NavigationState>()(
   devtools(
     (set, get) => ({

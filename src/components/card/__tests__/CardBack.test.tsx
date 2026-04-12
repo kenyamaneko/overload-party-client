@@ -41,7 +41,7 @@ describe('CardBack', () => {
 
   it('renders scanline element', () => {
     const { container } = render(<CardBack />)
-    // Scanline div has card-scanline animation
+    // スキャンライン div が card-scanline アニメーションを持つことを確認
     const scanline = Array.from(container.querySelectorAll('div')).find(
       (el) => el.style.animation?.includes('card-scanline'),
     )

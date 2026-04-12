@@ -1,12 +1,43 @@
+import type { ProductType } from '@kenyamaneko/overload-party-shop-constants'
+
 export type { ProductType } from '@kenyamaneko/overload-party-shop-constants'
-export type { ProductResponse, PurchaseRequest, PurchaseResponse } from '@kenyamaneko/overload-party-api-client'
 
-import type { ProductResponse } from '@kenyamaneko/overload-party-api-client'
+/** ProductResponse はショップの購入可能商品の API レスポンス型です */
+export interface ProductResponse {
+  product_id: string
+  name: string
+  type: ProductType
+  price: number
+  content: Record<string, unknown>
+  description?: string
+  image_url?: string
+  is_active: boolean
+  is_owned: boolean
+}
 
-/** Display-side filter categories (derived from product type + content) */
+/** PurchaseRequest は POST /shop/purchase のリクエストボディです */
+export interface PurchaseRequest {
+  product_id: string
+  platform: string
+  purchase_token: string
+}
+
+/** PurchaseResponse は POST /shop/purchase の API レスポンス型です */
+export interface PurchaseResponse {
+  message: string
+  product_id: string
+}
+
+/** SubscribeResponse は POST /shop/subscribe の API レスポンス型です */
+export interface SubscribeResponse {
+  message: string
+  expires_at: string
+}
+
+/** 表示側フィルターカテゴリ（商品タイプ + コンテンツから派生） */
 export type ShopCategory = 'pack' | 'cosmetic' | 'stamp' | 'premium'
 
-/** Derive display category from product type + content */
+/** 商品タイプ + コンテンツから表示カテゴリを判定 */
 export function getProductCategory(product: ProductResponse): ShopCategory {
   switch (product.type) {
     case 'faction_set':

@@ -7,6 +7,7 @@ interface ConnectingDialogProps {
   onCancel?: () => void
 }
 
+/** ConnectingDialog は接続中のダイアログを表示します */
 export function ConnectingDialog({ open, onCancel }: ConnectingDialogProps) {
   const { t } = useTranslation('common')
 

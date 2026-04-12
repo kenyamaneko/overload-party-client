@@ -3,6 +3,7 @@ import { PageTransition } from '@/components'
 import { LoadingSpinner } from '@/components'
 import { useSplashCheck } from '@/features/auth/hooks/useSplashCheck'
 
+/** SplashScreen はスプラッシュ画面を表示します */
 export function SplashScreen() {
   const { t } = useTranslation('auth')
   useSplashCheck()

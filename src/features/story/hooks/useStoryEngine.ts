@@ -10,6 +10,7 @@ import type {
 import { playBGM, stopBGM, playSE } from '@/lib/audio/audioManager'
 import type { BGMTrack, SESound } from '@/lib/audio/audioManager'
 
+/** StoryEngineState はストーリーエンジンの状態型です */
 export interface StoryEngineState {
   /** Current text segments being displayed */
   displaySegments: TextSegment[]
@@ -43,6 +44,7 @@ export interface StoryEngineState {
   setAdvanceMode: (mode: AdvanceMode) => void
 }
 
+/** useStoryEngine はストーリースクリプトの解析と再生を管理するフックです */
 export function useStoryEngine(
   commands: KsCommand[],
   _onComplete: () => void,
@@ -50,7 +52,7 @@ export function useStoryEngine(
   const [pc, setPc] = useState(0)
   const [advanceMode, setAdvanceMode] = useState<AdvanceMode>('manual')
 
-  // Mutable state rebuilt each render by executing commands from current pc
+  // 現在の pc からコマンドを実行してレンダーごとに再構築されるミュータブルステート
   const state = useMemo(() => {
     return executeFrom(commands, pc)
   }, [commands, pc])
@@ -66,7 +68,7 @@ export function useStoryEngine(
     return map
   }, [commands])
 
-  // Fire audio side effects when page changes (state reference changes with pc)
+  // ページ変更時にオーディオの副作用を発火（ステート参照が pc で変化）
   useEffect(() => {
     for (const cmd of state.pendingAudio) {
       if (cmd.type === 'bgm') {
@@ -81,7 +83,7 @@ export function useStoryEngine(
 
   const advance = useCallback(() => {
     if (state.isComplete || state.isChoicePhase) return
-    // Move pc to after the [p] or [l] that stopped us
+    // 停止した [p] または [l] の次に pc を移動
     setPc(state.nextPc)
   }, [state])
 
@@ -160,7 +162,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
   const audioCmds: AudioCmd[] = []
   let pc = startPc
 
-  // First, scan all chara_new from the beginning to collect character definitions
+  // まず先頭から chara_new を全スキャンしてキャラクター定義を収集
   for (const cmd of commands) {
     if (cmd.type === 'chara_new') {
       const sprites: Record<string, string> = { default: cmd.storage }
@@ -178,7 +180,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
     }
   }
 
-  // Also scan backward from startPc to recover persistent state
+  // startPc から後方にもスキャンして永続状態を復元
   // (background, visible characters, speaker) from prior commands
   for (let i = 0; i < startPc; i++) {
     const cmd = commands[i]
@@ -222,7 +224,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
     }
   }
 
-  // Execute from startPc forward
+  // startPc から前方に実行
   while (pc < commands.length) {
     const cmd = commands[pc]
     if (!cmd) break
@@ -239,7 +241,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
         break
 
       case 'p':
-        // Blocking — stop here. Next advance starts after this command.
+        // ブロッキング — ここで停止。次の advance はこのコマンドの後から開始
         return snapshot({
           textSegments, speaker, speakerColor, background, bgTransition,
           charTransition, characters, charDefs, glinkChoices, audioCmds,
@@ -247,7 +249,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
         })
 
       case 'l':
-        // Blocking — wait for click, then continue (with newline)
+        // ブロッキング — クリック待ち、その後続行（改行付き）
         return snapshot({
           textSegments, speaker, speakerColor, background, bgTransition,
           charTransition, characters, charDefs, glinkChoices, audioCmds,
@@ -255,7 +257,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
         })
 
       case 's':
-        // Stop — typically waiting for glink choices
+        // 停止 — 通常は glink 選択肢の待機中
         return snapshot({
           textSegments, speaker, speakerColor, background, bgTransition,
           charTransition, characters, charDefs, glinkChoices, audioCmds,
@@ -279,12 +281,12 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
       }
 
       case 'label':
-        // Labels are just markers — skip
+        // ラベルはマーカーのみ — スキップ
         pc++
         break
 
       case 'jump': {
-        // Find label and jump
+        // ラベルを検索してジャンプ
         const target = cmd.target.replace(/^\*/, '')
         let found = false
         for (let i = 0; i < commands.length; i++) {
@@ -311,7 +313,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
         break
 
       case 'chara_new':
-        // Already processed in initial scan
+        // 初回スキャンで処理済み
         pc++
         break
 
@@ -363,7 +365,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
         break
 
       case 'wait':
-        // For now, skip waits (could be implemented with a timer later)
+        // 暫定的に wait をスキップ（将来タイマーで実装可能）
         pc++
         break
 
@@ -386,7 +388,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
     }
   }
 
-  // Reached end of script
+  // スクリプトの終端に到達
   return snapshot({
     textSegments, speaker, speakerColor, background, bgTransition,
     charTransition, characters, charDefs, glinkChoices, audioCmds,

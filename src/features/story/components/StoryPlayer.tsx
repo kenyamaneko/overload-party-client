@@ -13,6 +13,7 @@ interface StoryPlayerProps {
   onComplete: () => void
 }
 
+/** StoryPlayer はストーリースクリプトの再生エンジン UI です */
 export function StoryPlayer({ commands, onComplete }: StoryPlayerProps) {
   const engine = useStoryEngine(commands, onComplete)
   const {
@@ -37,7 +38,7 @@ export function StoryPlayer({ commands, onComplete }: StoryPlayerProps) {
     speed: advanceMode === 'skip' ? 0 : 30,
   })
 
-  // When displaySegments changes (new step), reset typewriter
+  // displaySegments が変わったら（新ステップ）タイプライターをリセット
   const flatText = useMemo(() => displaySegments.map((s) => s.text).join(''), [displaySegments])
   const prevFlatRef = useRef(flatText)
   useEffect(() => {
@@ -63,7 +64,7 @@ export function StoryPlayer({ commands, onComplete }: StoryPlayerProps) {
     }
   }, [advanceMode, isTyping, isChoicePhase, isComplete, advance])
 
-  // In skip mode, immediately complete typewriter
+  // スキップモード時はタイプライターを即時完了
   useEffect(() => {
     if (advanceMode === 'skip' && isTyping) {
       skipToEnd()

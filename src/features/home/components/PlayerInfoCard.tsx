@@ -4,7 +4,9 @@ import { usePlayerStore } from '@/stores/playerStore'
 import { api } from '@/lib/api'
 import type { BattleLimitResponse } from '@/types/api'
 import { Panel } from '@/components/Panel'
+import { showErrorDialog } from '@/stores/errorDialogStore'
 
+/** PlayerInfoCard はプレイヤーの基本情報カードを表示します */
 export function PlayerInfoCard() {
   const { t } = useTranslation('home')
   const player = usePlayerStore((s) => s.player)
@@ -12,8 +14,14 @@ export function PlayerInfoCard() {
 
   useEffect(() => {
     if (!player) return
+    // 失敗時は stale state で描画し続けるのではなく、必ずエラーを露出させる。
     api.getBattleLimit().then((res) => {
-      if (res.ok && res.data) setBattleLimit(res.data)
+      if (res.ok && res.data) {
+        setBattleLimit(res.data)
+        return
+      }
+      console.error('[PlayerInfoCard] getBattleLimit failed:', res.error)
+      showErrorDialog('common:loadFailed', res.error ?? 'common:loadFailedDetail')
     })
   }, [player])
 

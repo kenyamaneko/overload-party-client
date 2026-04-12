@@ -12,7 +12,7 @@ import type { CardDefinition } from '@/types/card'
 import type { DeployedResource } from '@/types/game'
 
 // ---------------------------------------------------------------------------
-// Helpers
+// ヘルパー
 // ---------------------------------------------------------------------------
 
 const mockTs = '2026-01-01T00:00:00Z'
@@ -97,7 +97,7 @@ function makeResource(overrides?: Partial<DeployedResource>): DeployedResource {
 }
 
 // ---------------------------------------------------------------------------
-// Tests
+// テスト
 // ---------------------------------------------------------------------------
 
 describe('isDBType', () => {

@@ -8,6 +8,7 @@ const sizeMap = {
   lg: 'size-12',
 } as const
 
+/** LoadingSpinner はローディングスピナーを表示します */
 export function LoadingSpinner({ size = 'md' }: LoadingSpinnerProps) {
   return (
     <div

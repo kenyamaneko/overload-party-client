@@ -4,6 +4,7 @@ import type { AvailableAction } from '@/types/game'
 
 const EMPTY: AvailableAction[] = []
 
+/** useAvailableActions は現在実行可能なアクション一覧を算出するフックです */
 export function useAvailableActions() {
   const actions = useGameStore((s) => s.gameState?.myView.availableActions) ?? EMPTY
   const turnControls = useGameStore((s) => s.turnControls)

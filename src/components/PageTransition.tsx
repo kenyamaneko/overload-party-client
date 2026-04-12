@@ -5,6 +5,7 @@ interface PageTransitionProps {
   children: ReactNode
 }
 
+/** PageTransition はページ遷移アニメーションのラッパーです */
 export function PageTransition({ children }: PageTransitionProps) {
   return (
     <motion.div

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useCardStore } from '@/stores/cardStore'
 import { CardDetailOverlay } from '@/components/card'
 
+/** CardDetailPage はカード詳細画面を表示します */
 export function CardDetailPage() {
   const { t } = useTranslation('card')
   const { cardId } = useParams()

@@ -44,6 +44,7 @@ const initialState = {
   opponentDisconnected: false,
 }
 
+/** useGameStore はゲーム進行状態を管理するストアです */
 export const useGameStore = create<GameState>()(
   devtools(
     (set, get) => ({

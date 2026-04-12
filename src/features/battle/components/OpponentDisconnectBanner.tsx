@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useGameStore } from '@/stores/gameStore'
 
+/** OpponentDisconnectBanner は相手プレイヤーの切断を通知するバナーです */
 export function OpponentDisconnectBanner() {
   const { t } = useTranslation('battle')
   const show = useGameStore((s) => s.opponentDisconnected)

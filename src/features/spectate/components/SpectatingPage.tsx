@@ -11,6 +11,7 @@ import { StampPalette } from '@/features/battle/components/stamps/StampPalette'
 import { StampOverlay } from '@/features/battle/components/stamps/StampOverlay'
 import type { GamePhase } from '@kenyamaneko/overload-party-game-logic-constants'
 
+/** SpectatingPage は観戦中のゲーム画面を表示します */
 export function SpectatingPage() {
   const { gameId } = useParams<{ gameId: string }>()
   const navigate = useNavigate()
@@ -35,7 +36,7 @@ export function SpectatingPage() {
     end: t('phase.end'),
   }
 
-  // Connect WS and send spectate_join when the page mounts
+  // ページマウント時に WS 接続して spectate_join を送信
   useEffect(() => {
     if (!gameId) return
     // needsWS を true にして useWSConnection に接続させる
@@ -50,7 +51,7 @@ export function SpectatingPage() {
     }
   }, [gameId, requestSpectating, connectAndRun, stopSpectating])
 
-  // Navigate back to list when game ends (after a short delay to show result)
+  // ゲーム終了時にリスト画面に戻る（結果表示のための短い遅延後）
   const navigatedRef = useRef(false)
   useEffect(() => {
     if (gameOver && !navigatedRef.current) {

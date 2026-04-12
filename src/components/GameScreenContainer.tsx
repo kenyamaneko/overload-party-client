@@ -6,6 +6,7 @@ interface GameScreenContainerProps {
   children: ReactNode
 }
 
+/** GameScreenContainer は 9:19.5 アスペクト比のゲーム画面コンテナです */
 export function GameScreenContainer({ children }: GameScreenContainerProps) {
   const { width, height, ref } = useGameSize()
 

@@ -10,6 +10,7 @@ interface FactionCardProps {
   onClick: () => void
 }
 
+/** FactionCard はファクション選択カードを表示します */
 export function FactionCard({ name, description, color, isSelected, onClick }: FactionCardProps) {
   return (
     <motion.button

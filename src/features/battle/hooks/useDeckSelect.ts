@@ -6,6 +6,7 @@ import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
 import { useWSConnect } from '@/hooks/useWSConnect'
 
+/** useDeckSelect はバトル前のデッキ選択ロジックを管理するフックです */
 export function useDeckSelect() {
   const navigate = useNavigate()
   const selectedMode = useBattleStore((s) => s.selectedMode)

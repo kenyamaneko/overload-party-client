@@ -3,13 +3,11 @@ import { renderHook, act } from '@testing-library/react'
 import { useGameStore } from '@/stores/gameStore'
 import { mockStates } from '@/test/mocks/mockGameState'
 
-// Mock cardStore
 vi.mock('@/stores/cardStore', () => ({
   useCardStore: (selector: (s: { allCards: unknown[] }) => unknown) =>
     selector({ allCards: [] }),
 }))
 
-// Mock audio
 vi.mock('@/lib/audio/audioManager', () => ({
   playSE: vi.fn(),
 }))
@@ -19,7 +17,6 @@ const { playSE } = vi.mocked(
   await import('@/lib/audio/audioManager'),
 )
 
-// Mock factions
 vi.mock('@/lib/factions', () => ({
   getFactionDisplay: () => ({
     gradient: '',
@@ -28,7 +25,6 @@ vi.mock('@/lib/factions', () => ({
   }),
 }))
 
-// Import after mocks
 import { useBattleAnimations } from '../useBattleAnimations'
 
 describe('useBattleAnimations', () => {
@@ -70,7 +66,7 @@ describe('useBattleAnimations', () => {
       useGameStore.getState().enqueueAction(action)
     })
 
-    // Wait for processNext to start
+    // processNext の開始を待機
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0)
     })
@@ -93,7 +89,7 @@ describe('useBattleAnimations', () => {
       useGameStore.getState().enqueueAction(action)
     })
 
-    // Wait for processNext and the play_card delay (2000ms)
+    // processNext と play_card の遅延（2000ms）を待機
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
@@ -124,25 +120,25 @@ describe('useBattleAnimations', () => {
       useGameStore.getState().enqueueAction(action2)
     })
 
-    // Start processing
+    // 処理開始
     await act(async () => {
       await vi.advanceTimersByTimeAsync(0)
     })
 
     expect(result.current.isAnimating).toBe(true)
 
-    // After first action's delay (play_card = 2000ms), action1 is dequeued
+    // 最初のアクションの遅延後（play_card = 2000ms）、action1 がデキューされる
     // but action2 is still in the queue being processed by recursive processNext
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
 
-    // Should still be animating (processing second action)
+    // まだアニメーション中のはず（2番目のアクションを処理中）
     expect(result.current.isAnimating).toBe(true)
     // action1 dequeued, action2 still in queue (being processed)
     expect(useGameStore.getState().actionQueue).toHaveLength(1)
 
-    // After second action's delay (scale_up = 2000ms)
+    // 2番目のアクションの遅延後（scale_up = 2000ms）
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
@@ -231,12 +227,12 @@ describe('useBattleAnimations', () => {
       useGameStore.getState().setPendingFinalState(pendingState)
     })
 
-    // Process action (end_phase = 2000ms)
+    // アクション処理（end_phase = 2000ms）
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
 
-    // Pending state should be applied
+    // pending ステートが適用されるはず
     expect(useGameStore.getState().gameState).toEqual(pendingState)
     expect(useGameStore.getState().pendingFinalState).toBeNull()
   })

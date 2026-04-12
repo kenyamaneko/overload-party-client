@@ -12,6 +12,7 @@ interface Props {
   onTap: (cardId: string) => void
 }
 
+/** DeckCardItem はデッキ編集画面の個別カード項目を表示します */
 export function DeckCardItem({ card, count, addable, dimmed, onTap }: Props) {
   const { border } = getFactionDisplay(card.faction)
 

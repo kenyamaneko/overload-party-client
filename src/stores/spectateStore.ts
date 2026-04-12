@@ -44,6 +44,7 @@ const initialState = {
   activeStamp: null,
 }
 
+/** useSpectateStore は観戦状態を管理するストアです */
 export const useSpectateStore = create<SpectateState>()(
   devtools(
     (set) => ({

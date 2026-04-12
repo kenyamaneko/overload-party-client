@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { useTranslation, Trans } from 'react-i18next'
 import { useNavigationStore } from '@/stores/navigationStore'
+import { usePlayerStore } from '@/stores/playerStore'
 import { api } from '@/lib/api'
 import { SELECTABLE_FACTION_LIST, getFactionDisplay } from '@/lib/factions'
 import { Button, Modal } from '@/components'
 import { FactionCard } from './FactionCard'
 import type { FactionId } from '@kenyamaneko/overload-party-game-design-constants'
 
+/** StageFactionSelect はオンボーディングのファクション選択ステージを表示します */
 export function StageFactionSelect() {
   const { t } = useTranslation('navigation')
   const selectedFaction = useNavigationStore((s) => s.selectedFaction)
@@ -15,12 +17,14 @@ export function StageFactionSelect() {
   const nextStage = useNavigationStore((s) => s.nextStage)
   const isSubmitting = useNavigationStore((s) => s.isSubmitting)
   const setSubmitting = useNavigationStore((s) => s.setSubmitting)
+  const isFactionPending = usePlayerStore((s) => s.isFactionPending)
   const [pendingFaction, setPendingFaction] = useState<FactionId | null>(null)
 
   async function handleConfirm() {
     if (!pendingFaction) return
     setSubmitting(true)
     setFaction(pendingFaction)
+    usePlayerStore.getState().setFactionPending(true)
     await api.selectFaction(pendingFaction)
     setSubmitting(false)
     setPendingFaction(null)
@@ -52,6 +56,12 @@ export function StageFactionSelect() {
           />
         ))}
       </div>
+
+      {isFactionPending && (
+        <p className="text-op-text-secondary text-sm animate-pulse mb-4">
+          {t('common:factionSelecting')}
+        </p>
+      )}
 
       <Modal
         isOpen={pendingFaction !== null}

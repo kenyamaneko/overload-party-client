@@ -10,6 +10,7 @@ interface ModeSelectCardProps {
   onSelect: (mode: BattleMode) => void
 }
 
+/** ModeSelectCard はバトルモード選択カードを表示します */
 export function ModeSelectCard({ mode, title, description, icon, isSelected, onSelect }: ModeSelectCardProps) {
   return (
     <motion.button

@@ -14,6 +14,7 @@ const categoryKeys: { key: ShopCategory | 'all'; labelKey: string }[] = [
   { key: 'premium', labelKey: 'categories.premium' },
 ]
 
+/** ShopPage はショップ画面を表示します */
 export function ShopPage() {
   const { t } = useTranslation('shop')
 

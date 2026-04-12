@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useBattleStore } from '@/stores/battleStore'
 import { Button } from '@/components'
 
+/** BattleTopPage はバトルモード選択画面を表示します */
 export function BattleTopPage() {
   const { t } = useTranslation('battle')
   const navigate = useNavigate()

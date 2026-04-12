@@ -1,7 +1,7 @@
 import type { WSEnvelope } from '@/types/ws'
 
 // ================================================================
-// Configuration
+// 設定
 // ================================================================
 
 export interface WSClientConfig {
@@ -19,7 +19,7 @@ const DEFAULT_CONFIG: Required<WSClientConfig> = {
 }
 
 // ================================================================
-// Event types
+// イベント型定義
 // ================================================================
 
 export type WSEventMap = {
@@ -34,7 +34,7 @@ export type WSEventMap = {
 type EventName = keyof WSEventMap
 
 // ================================================================
-// Client interface
+// クライアントインターフェース
 // ================================================================
 
 export interface WSClient {
@@ -45,7 +45,7 @@ export interface WSClient {
   off: <E extends EventName>(event: E, handler: WSEventMap[E]) => void
   isConnected: () => boolean
 
-  // Convenience send helpers
+  // 送信ヘルパー
   sendMatchmakingStart: (deckId: number) => void
   sendMatchmakingCancel: () => void
   sendNPCBattleStart: (deckId: number, npcModel: string) => void
@@ -54,20 +54,20 @@ export interface WSClient {
   sendStamp: (gameId: string, stampNo: number) => void
   sendPing: () => void
 
-  // Spectate helpers
+  // 観戦ヘルパー
   sendSpectateJoin: (gameId: string) => void
   sendSpectateLeave: (gameId: string) => void
   sendSpectateStamp: (gameId: string, stampNo: number) => void
 }
 
 // ================================================================
-// Factory
+// ファクトリ
 // ================================================================
 
 export function createWSClient(userConfig?: WSClientConfig): WSClient {
   const config = { ...DEFAULT_CONFIG, ...userConfig }
 
-  // --- State ---
+  // --- 状態 ---
   let ws: WebSocket | null = null
   let host = ''
   let token = ''
@@ -77,7 +77,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
   let connectionTimer: ReturnType<typeof setTimeout> | null = null
 
-  // --- Event listeners ---
+  // --- イベントリスナー ---
   const listeners: { [E in EventName]: Set<WSEventMap[E]> } = {
     connected: new Set(),
     disconnected: new Set(),
@@ -87,7 +87,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     reconnect_failed: new Set(),
   }
 
-  // Pending connect() promise callbacks — rejected on disconnect() to prevent leak
+  // connect() の pending Promise コールバック — disconnect() 時に reject してリーク防止
   let pendingConnect: { resolve: () => void; reject: (err: Error) => void } | null = null
 
   function emit<E extends EventName>(event: E, ...args: Parameters<WSEventMap[E]>) {
@@ -96,7 +96,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     )
   }
 
-  // --- Connection ---
+  // --- 接続 ---
   function cleanupSocket() {
     if (ws) {
       ws.onopen = null
@@ -125,7 +125,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
 
     ws = new WebSocket(url)
 
-    // Connection timeout
+    // 接続タイムアウト
     connectionTimer = setTimeout(() => {
       if (ws && ws.readyState !== WebSocket.OPEN) {
         console.error('[WS] Connection timed out.')
@@ -158,7 +158,12 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
         const envelope = JSON.parse(json) as WSEnvelope
         emit('message', envelope)
       } catch (e) {
-        console.error(`[WS] Failed to parse message: ${e}`)
+        // JSON パース失敗はプロトコルドリフト（サーバー/クライアントの型不一致）の
+        // シグナル。握りつぶさずに error イベントとして emit し、UI 側でユーザーに
+        // 通知する。
+        const message = e instanceof Error ? e.message : String(e)
+        console.error(`[WS] Failed to parse message: ${message}`)
+        emit('error', `protocol_error: ${message}`)
       }
     }
 
@@ -173,7 +178,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
       if (connectionTimer) clearTimeout(connectionTimer)
       emit('disconnected', `${event.code}: ${event.reason}`)
 
-      // Reset reconnect counter only if the connection was stable (>5s)
+      // 安定した接続（5秒以上）だった場合のみ reconnect カウンタをリセット
       const wasStable = connectedAt.time > 0 && (Date.now() - connectedAt.time) > 5000
       if (wasStable) {
         reconnectAttempt = 0
@@ -211,7 +216,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     }, delay)
   }
 
-  // --- Send ---
+  // --- 送信 ---
   function send(type: string, data?: unknown) {
     if (!ws || ws.readyState !== WebSocket.OPEN) {
       console.warn(`[WS] Cannot send '${type}': not connected.`)
@@ -235,7 +240,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
   }
 
   function createConnectPromise(): Promise<void> {
-    // If there's already a pending promise, return one that shares the same fate
+    // 既に pending な Promise がある場合は同じ結果を共有する Promise を返す
     if (pendingConnect) {
       return new Promise((resolve, reject) => {
         const prev = pendingConnect!
@@ -250,7 +255,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     })
   }
 
-  // --- Public API ---
+  // --- 公開 API ---
   return {
     connect(h: string, firebaseToken: string): Promise<void> {
       if (ws && ws.readyState === WebSocket.OPEN) {
@@ -295,7 +300,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
 
     isConnected: () => ws !== null && ws.readyState === WebSocket.OPEN,
 
-    // Convenience helpers
+    // 送信ヘルパー
     sendMatchmakingStart: (deckId) => send('matchmaking_start', { deck_id: deckId }),
     sendMatchmakingCancel: () => send('matchmaking_cancel'),
     sendNPCBattleStart: (deckId, npcModel) => send('npc_battle_start', { deck_id: deckId, npc_model: npcModel }),
@@ -306,7 +311,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
       send('use_stamp', { game_id: gameId, stamp_no: stampNo }),
     sendPing: () => send('ping'),
 
-    // Spectate helpers
+    // 観戦ヘルパー
     sendSpectateJoin: (gameId) => send('spectate_join', { game_id: gameId }),
     sendSpectateLeave: (gameId) => send('spectate_leave', { game_id: gameId }),
     sendSpectateStamp: (gameId, stampNo) =>

@@ -55,6 +55,7 @@ function applyServerSettings(s: UserSettings): Partial<SettingsState> {
   }
 }
 
+/** useSettingsStore はユーザー設定を管理し、変更をサーバーに同期するストアです */
 export const useSettingsStore = create<SettingsState>()(
   devtools(
     (set, get) => ({

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { PageTransition, Button } from '@/components'
 import { useAppStore } from '@/stores/appStore'
 
+/** ForceUpdateScreen は強制アップデート画面を表示します */
 export function ForceUpdateScreen() {
   const { t } = useTranslation('auth')
   const storeUrl = useAppStore((s) => s.storeUrl)

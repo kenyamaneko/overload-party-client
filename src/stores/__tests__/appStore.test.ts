@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { useAppStore } from '@/stores/appStore'
 
-// Mock localStorage
+// localStorage のモック
 const localStorageMock = (() => {
   let store: Record<string, string> = {}
   return {

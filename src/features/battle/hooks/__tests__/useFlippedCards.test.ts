@@ -37,7 +37,6 @@ describe('useFlippedCards', () => {
   })
 
   // --------------------------------------------------------
-  // Initial state
   // --------------------------------------------------------
   describe('initial state', () => {
     it('returns empty set for null field', () => {

@@ -11,6 +11,7 @@ interface ChoiceOverlayProps {
   onSelect: (index: number) => void
 }
 
+/** ChoiceOverlay はストーリーの選択肢オーバーレイを表示します */
 export function ChoiceOverlay({ choices, onSelect }: ChoiceOverlayProps) {
 
   return (

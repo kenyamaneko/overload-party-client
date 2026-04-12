@@ -2,7 +2,7 @@
 
 クラウドインフラをテーマにした対戦型デジタルカードゲームのフロントエンドクライアント。
 
-## Tech Stack
+## 技術スタック
 
 | カテゴリ | 技術 |
 |---------|------|
@@ -19,9 +19,7 @@
 | Auth | Firebase Authentication（Dev Auth で代替中） |
 | Testing | Vitest + React Testing Library |
 
-> MVP は React + Capacitor で開発速度を優先する。将来的に演出面で不足があれば Unity への移行を検討。
-
-## Repository Structure
+## リポジトリ構成
 
 ```
 overload-party-client/
@@ -63,15 +61,23 @@ overload-party-client/
 └── package.json
 ```
 
-## Related Repositories
+## 通信先
 
-- **Server**: [overload-party-server](https://github.com/kenyamaneko/overload-party-server)
+クライアントは Gateway (port 9001) のみと通信する。他サービスはすべて Gateway 経由。
 
-## Setup
+## セットアップ
 
 ```bash
+# GitHub Packages にログイン済みであること（.npmrc で @kenyamaneko スコープは
+# https://npm.pkg.github.com に向く）。PAT を ~/.npmrc に登録する:
+#   //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT
+
 # 依存インストール
 npm install
+
+# 環境変数ファイル作成
+cp .env.example .env.local
+# VITE_WS_HOST / VITE_API_BASE_URL をローカル gateway に合わせる
 
 # 開発サーバー起動
 npm run dev
@@ -85,21 +91,21 @@ npx cap sync android
 npx cap open android
 ```
 
-## Development
+## 開発
 
-### サーバー起動
+### Gateway 起動
 
 ```bash
-cd ../overload-party-server
-go run cmd/server/main.go
+cd ../overload-party-gateway
+make run
 ```
 
-### WebSocket接続先
+### 接続先
 
-| 環境 | URL |
-|------|-----|
-| ローカル | `ws://localhost:8080/ws/game` |
-| 開発 | `wss://dev.overload-party.example.com/ws/game` |
+| 環境 | REST | WebSocket |
+|------|------|-----------|
+| ローカル | `http://localhost:9001` | `ws://localhost:9001/ws` |
+| 開発 | `https://overloadparty-dev.keyandnotes.com` | `wss://overloadparty-dev.keyandnotes.com/ws` |
 
 ### 主要コマンド
 
@@ -112,11 +118,3 @@ go run cmd/server/main.go
 | `npm run lint` | ESLint 実行 |
 | `npx cap sync` | Capacitor ネイティブプロジェクトの同期 |
 
----
-
-## Frontend Roadmap
-
-- [ ] Firebase Authentication 連携（Dev Auth → Firebase Auth 移行）
-- [ ] チュートリアル
-- [ ] ベータテスト
-- [ ] 本番リリース

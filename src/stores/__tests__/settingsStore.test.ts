@@ -11,7 +11,7 @@ vi.mock('@/lib/api/endpoints', () => ({
   },
 }))
 
-// Import after mock setup
+// モック設定後にインポート
 import { useSettingsStore } from '@/stores/settingsStore'
 
 const serverDefaults: UserSettings = {
@@ -26,7 +26,7 @@ const serverDefaults: UserSettings = {
 describe('settingsStore', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    // Reset store to initial values
+    // ストアを初期値にリセット
     useSettingsStore.setState({
       bgmVolume: 0.5,
       seVolume: 0.5,

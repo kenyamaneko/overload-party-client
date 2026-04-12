@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 
+/** AppShell はタブバー付きレイアウトのシェルコンポーネントです */
 export function AppShell() {
   return (
     <div className="h-full relative text-op-text flex flex-col">

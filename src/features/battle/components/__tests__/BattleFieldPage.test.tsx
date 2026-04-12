@@ -488,7 +488,7 @@ function getMyFieldContainer(container: HTMLElement): HTMLElement {
 }
 
 // ---------------------------------------------------------------------------
-// Tests
+// テスト
 // ---------------------------------------------------------------------------
 
 describe('BattleFieldPage', () => {

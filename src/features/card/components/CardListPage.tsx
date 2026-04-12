@@ -6,6 +6,7 @@ import { useCardList } from '../hooks/useCardList'
 import { CardFilterBar } from './CardFilterBar'
 import { CardItem } from './CardItem'
 
+/** CardListPage はカード一覧画面を表示します */
 export function CardListPage() {
   const { t } = useTranslation('card')
   const {

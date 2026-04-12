@@ -9,6 +9,7 @@ interface Props {
   onRemove: (cardId: string) => void
 }
 
+/** DeckEntryListItem はデッキ内カードのリスト項目を表示します */
 export function DeckEntryListItem({ cardId, count, onAdd, onRemove }: Props) {
   const allCards = useCardStore((s) => s.allCards)
   const card = allCards.find((c) => c.card_id === cardId)

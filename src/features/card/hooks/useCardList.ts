@@ -3,9 +3,12 @@ import { useCardStore } from '@/stores/cardStore'
 import type { CardType } from '@/types/card'
 import type { FactionId } from '@/types/api'
 
+/** SortKey はカード一覧のソートキー型です */
 export type SortKey = 'card_id' | 'name' | 'cost' | 'throughput'
+/** OwnershipFilter はカード一覧の所持フィルター型です */
 export type OwnershipFilter = 'all' | 'owned' | 'not_owned'
 
+/** useCardList はカード一覧のフィルタリングとソートを管理するフックです */
 export function useCardList() {
   const allCards = useCardStore((s) => s.allCards)
   const isOwned = useCardStore((s) => s.isOwned)
@@ -29,24 +32,20 @@ export function useCardList() {
   const filteredCards = useMemo(() => {
     let cards = [...allCards]
 
-    // Faction filter
     if (factionFilter !== 'all') {
       cards = cards.filter((c) => c.faction === factionFilter)
     }
 
-    // Type filter
     if (typeFilter !== 'all') {
       cards = cards.filter((c) => c.card_type === typeFilter)
     }
 
-    // Ownership filter
     if (ownershipFilter === 'owned') {
       cards = cards.filter((c) => isOwned(c.card_id))
     } else if (ownershipFilter === 'not_owned') {
       cards = cards.filter((c) => !isOwned(c.card_id))
     }
 
-    // Search
     if (searchQuery) {
       const q = searchQuery.toLowerCase()
       cards = cards.filter(
@@ -56,7 +55,6 @@ export function useCardList() {
       )
     }
 
-    // Sort
     cards.sort((a, b) => {
       switch (sortKey) {
         case 'name':

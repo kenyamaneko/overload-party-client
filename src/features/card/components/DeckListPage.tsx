@@ -6,6 +6,7 @@ import { useCardStore } from '@/stores/cardStore'
 import { Button, LoadingSpinner } from '@/components'
 import { DeckListItem } from './DeckListItem'
 
+/** DeckListPage はデッキ一覧画面を表示します */
 export function DeckListPage() {
   const { t } = useTranslation('card')
   const decks = useDeckStore((s) => s.decks)

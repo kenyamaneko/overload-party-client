@@ -15,6 +15,7 @@ export interface ShopState {
   filteredItems: () => ProductResponse[]
 }
 
+/** useShopStore はショップ商品一覧とカテゴリフィルターを管理するストアです */
 export const useShopStore = create<ShopState>()(
   devtools(
     (set, get) => ({

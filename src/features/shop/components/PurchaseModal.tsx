@@ -9,6 +9,7 @@ interface PurchaseModalProps {
   onConfirm: () => void
 }
 
+/** PurchaseModal は購入確認モーダルを表示します */
 export function PurchaseModal({ item, isOpen, onClose, onConfirm }: PurchaseModalProps) {
   const { t } = useTranslation('shop')
   if (!item) return null

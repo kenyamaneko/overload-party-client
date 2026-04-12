@@ -5,6 +5,7 @@ interface DeckValidationProps {
   cards: string[]
 }
 
+/** DeckValidation はデッキのバリデーション状態を表示します */
 export function DeckValidation({ cards }: DeckValidationProps) {
   const { t } = useTranslation('card')
   const { isValid, errors } = useDeckValidation(cards)

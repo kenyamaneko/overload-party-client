@@ -6,6 +6,7 @@ import type { SpectateGameInfo } from '@/stores/spectateStore'
 
 const REFRESH_INTERVAL_MS = 30_000
 
+/** SpectateListPage は観戦可能なゲーム一覧を表示します */
 export function SpectateListPage() {
   const { t } = useTranslation('battle')
   const navigate = useNavigate()

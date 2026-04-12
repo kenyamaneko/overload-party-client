@@ -1,49 +1,111 @@
 // ================================================================
-// WebSocket Protocol Types
+// WebSocket プロトコル型
 // ================================================================
 
 import type { Zone, InstanceFamily, Rank } from '@kenyamaneko/overload-party-game-design-constants'
 import type { EventDataMap } from '@kenyamaneko/overload-party-game-state'
 import type { ClientGameState, TurnControlsMessage } from './game'
 
-// --- Re-exports from new split packages ---
+// --- 上流パッケージからの再エクスポート ---
 
 export type { GameActionType } from '@kenyamaneko/overload-party-game-logic-constants'
 export type { EventDataMap } from '@kenyamaneko/overload-party-game-state'
+export type { BattleStartEventData, TurnStartEventData } from '@kenyamaneko/overload-party-game-state'
 
-export type {
-  ErrorMessage,
-  MatchFoundMessage,
-  GameOverMessage,
-  ActionRejectedMessage,
-  StampUsedMessage,
-  NPCBattleCreatedMessage,
-  SpectateJoinedMessage as SpectateJoinedMessageBase,
-  SpectateEndedMessage,
-  SpectateStampBroadcastMessage,
-  SpectateErrorMessage,
-  OpponentDisconnectedMessage,
-  OpponentReconnectedMessage,
-  MatchmakingStartMessage,
-  GameEnterMessage,
-  GameActionMessage,
-  UseStampMessage,
-  NPCBattleStartMessage,
-} from '@kenyamaneko/overload-party-api-client'
+// --- WS サーバー→クライアント メッセージペイロード ---
 
-import type {
-  ErrorMessage,
-  MatchFoundMessage,
-  GameOverMessage,
-  ActionRejectedMessage,
-  StampUsedMessage,
-  NPCBattleCreatedMessage,
-  SpectateEndedMessage,
-  SpectateStampBroadcastMessage,
-  SpectateErrorMessage,
-} from '@kenyamaneko/overload-party-api-client'
+export interface ErrorMessage {
+  error_code: string
+  message: string
+  retryable: boolean
+}
 
-// --- Envelope ---
+export interface MatchFoundMessage {
+  game_id: string
+}
+
+export interface GameOverMessage {
+  game_id: string
+  winning_player_num: number
+  win_reason: string
+}
+
+export interface ActionRejectedMessage {
+  game_id: string
+  action_type: string
+  reason: string
+}
+
+export interface StampUsedMessage {
+  game_id: string
+  player_num: number
+  stamp_no: number
+}
+
+export interface NPCBattleCreatedMessage {
+  game_id: string
+}
+
+export interface SpectateEndedMessage {
+  game_id: string
+  winning_player_num: number
+  win_reason: string
+}
+
+export interface SpectateStampBroadcastMessage {
+  game_id: string
+  spectator_id: string
+  stamp_no: number
+}
+
+export interface SpectateErrorMessage {
+  error_code: string
+  message: string
+}
+
+export type OpponentDisconnectedMessage = Record<string, never>
+
+export type OpponentReconnectedMessage = Record<string, never>
+
+export interface FactionSelectionCompleteMessage {
+  player_id: string
+  faction: string
+}
+
+export interface PremiumUpdateCompleteMessage {
+  player_id: string
+  is_premium: boolean
+  premium_expires_at?: string
+}
+
+// --- WS クライアント→サーバー メッセージペイロード ---
+
+export interface MatchmakingStartMessage {
+  deck_id: number
+}
+
+export interface GameEnterMessage {
+  game_id: string
+  deck_id: number
+}
+
+export interface GameActionMessage {
+  game_id: string
+  action_type: string
+  data: Record<string, unknown>
+}
+
+export interface UseStampMessage {
+  game_id: string
+  stamp_no: number
+}
+
+export interface NPCBattleStartMessage {
+  deck_id: number
+  npc_model: string
+}
+
+// --- エンベロープ ---
 
 export type WSEnvelope =
   | { type: 'match_found'; data: MatchFoundMessage }
@@ -67,6 +129,8 @@ export type WSEnvelope =
   | { type: 'spectate_error'; data: SpectateErrorMessage }
   | { type: 'opponent_disconnected' }
   | { type: 'opponent_reconnected' }
+  | { type: 'faction_selection_complete'; data: FactionSelectionCompleteMessage }
+  | { type: 'premium_update_complete'; data: PremiumUpdateCompleteMessage }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
 export interface UnknownEnvelope {
@@ -74,7 +138,7 @@ export interface UnknownEnvelope {
   data?: unknown
 }
 
-// --- Client-specific types ---
+// --- クライアント固有型 ---
 
 export type ClientMessageType =
   | 'matchmaking_start'
@@ -101,6 +165,8 @@ export type ServerMessageType =
   | 'npc_battle_created'
   | 'opponent_disconnected'
   | 'opponent_reconnected'
+  | 'faction_selection_complete'
+  | 'premium_update_complete'
   | 'pong'
 
 /** game_entered はパッケージに含まれないクライアント固有のメッセージ */
@@ -108,7 +174,7 @@ export interface GameEnteredMessage {
   game_id: string
 }
 
-/** パッケージの ActionPerformedMessage を拡張: state を ClientGameState に型付け */
+/** ActionPerformedMessage はサーバー由来の汎用型を client の ClientGameState で型付けし直した拡張版 */
 export interface ActionPerformedMessage<T extends string = string> {
   sequence: number
   action_type: T
@@ -116,7 +182,7 @@ export interface ActionPerformedMessage<T extends string = string> {
   state: ClientGameState
 }
 
-/** パッケージの SpectateJoinedMessage を拡張: state を ClientGameState に型付け */
+/** SpectateJoinedMessage はサーバー由来の汎用型を client の ClientGameState で型付けし直した拡張版 */
 export interface SpectateJoinedMessage {
   game_id: string
   player1_id: string
@@ -124,9 +190,7 @@ export interface SpectateJoinedMessage {
   state: ClientGameState
 }
 
-export type { BattleStartEventData, TurnStartEventData } from '@kenyamaneko/overload-party-game-state'
-
-// --- Action Request Types ---
+// --- アクション要求型 ---
 
 export interface CardPosition {
   zone: Zone

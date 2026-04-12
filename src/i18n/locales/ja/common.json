@@ -20,5 +20,17 @@
   "connectionFailedDetail": "サーバーへの接続に失敗しました。ネットワーク接続を確認して、もう一度お試しください。",
   "actionRejected": "操作が拒否されました",
   "error": "エラー",
-  "spectateError": "観戦エラー"
+  "spectateError": "観戦エラー",
+  "tokenExpired": "セッション切れ",
+  "tokenExpiredDetail": "セッションの有効期限が切れました。再度ログインしてください。",
+  "loadFailed": "読み込み失敗",
+  "loadFailedDetail": "データの取得に失敗しました。しばらくしてから再度お試しください。",
+  "protocolError": "通信エラー",
+  "protocolErrorDetail": "サーバーからのメッセージを解釈できませんでした。アプリを最新版に更新してください。",
+  "matchmakingFailed": "マッチングに失敗しました",
+  "factionSelectionComplete": "ファクション選択完了",
+  "factionSelectionCompleteDetail": "ファクション選択が完了しました",
+  "factionSelecting": "ファクション選択中...",
+  "premiumUpdateComplete": "プレミアム更新完了",
+  "premiumUpdateCompleteDetail": "プレミアムステータスが更新されました"
 }

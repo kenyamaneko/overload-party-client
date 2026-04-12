@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 
 // ================================================================
-// Runtime structural validators for ClientGameState
+// ClientGameState のランタイム構造バリデーター
 // (Zod is not installed -- plain TypeScript runtime checks instead)
 // ================================================================
 
@@ -98,7 +98,7 @@ function validateClientGameState(obj: unknown): ValidationResult {
 
   const s = obj as Record<string, unknown>
 
-  // Top-level required fields
+  // トップレベル必須フィールド
   if (typeof s.gameID !== 'string') errors.push('gameID: expected string')
   if (typeof s.currentTurn !== 'number') errors.push('currentTurn: expected number')
   if (typeof s.currentPhase !== 'string') errors.push('currentPhase: expected string')
@@ -128,7 +128,7 @@ function validateClientGameState(obj: unknown): ValidationResult {
 }
 
 // ================================================================
-// Tests
+// テスト
 // ================================================================
 
 const VALID_PAYLOAD = {
@@ -233,12 +233,12 @@ describe('ClientGameState structural validation', () => {
   it('reports multiple errors at once', () => {
     const result = validateClientGameState({})
     expect(result.ok).toBe(false)
-    // Should report errors for all missing top-level fields
+    // 全欠損トップレベルフィールドについてエラーを報告するはず
     expect(result.errors.length).toBeGreaterThanOrEqual(5)
   })
 
   // --------------------------------------------------------
-  // Phase validation
+  // フェーズバリデーション
   // --------------------------------------------------------
   describe('phase validation', () => {
     const VALID_PHASES = ['draw', 'main', 'battle', 'end']
@@ -254,13 +254,13 @@ describe('ClientGameState structural validation', () => {
     it('accepts unknown phase strings (validation is structural, not semantic)', () => {
       const payload = { ...VALID_PAYLOAD, currentPhase: 'unknown_phase' }
       const result = validateClientGameState(payload)
-      // Structural validator only checks type=string, not enum
+      // 構造バリデーターは type=string のみチェックし enum はチェックしない
       expect(result.ok).toBe(true)
     })
   })
 
   // --------------------------------------------------------
-  // Turn boundary values
+  // ターン境界値
   // --------------------------------------------------------
   describe('turn boundary values', () => {
     it('accepts currentTurn=1 (first turn)', () => {
@@ -300,7 +300,7 @@ describe('ClientGameState structural validation', () => {
   })
 
   // --------------------------------------------------------
-  // Budget boundary values
+  // バジェット境界値
   // --------------------------------------------------------
   describe('budget boundary values', () => {
     it('accepts budget=0 (bankrupt)', () => {
@@ -325,7 +325,7 @@ describe('ClientGameState structural validation', () => {
   })
 
   // --------------------------------------------------------
-  // Field structure: slots count
+  // フィールド構造: スロット数
   // --------------------------------------------------------
   describe('field slot structure', () => {
     it('accepts exactly 3 slots per zone', () => {
@@ -444,13 +444,13 @@ describe('ClientGameState structural validation', () => {
   })
 
   // --------------------------------------------------------
-  // Opponent view: handCount vs hand
+  // 対戦相手ビュー: handCount vs hand
   // --------------------------------------------------------
   describe('opponent information hiding', () => {
     it('opponent has handCount (number), not hand (array)', () => {
       const result = validateClientGameState(VALID_PAYLOAD)
       expect(result.ok).toBe(true)
-      // Verify opponent structure uses handCount
+      // 対戦相手構造が handCount を使用していることを検証
       expect(VALID_PAYLOAD.oppView.handCount).toBe(5)
       expect((VALID_PAYLOAD.oppView as Record<string, unknown>).hand).toBeUndefined()
     })

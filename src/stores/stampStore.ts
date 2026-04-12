@@ -4,7 +4,7 @@ import { devtools } from 'zustand/middleware'
 export interface ActiveStamp {
   stampNo: number
   playerId: string
-  /** true = opponent's stamp, false = my stamp */
+  /** true = 相手のスタンプ、false = 自分のスタンプ */
   isOpponent: boolean
 }
 
@@ -14,6 +14,7 @@ interface StampState {
   clearStamp: () => void
 }
 
+/** useStampStore はスタンプ表示状態を管理するストアです */
 export const useStampStore = create<StampState>()(
   devtools(
     (set) => ({

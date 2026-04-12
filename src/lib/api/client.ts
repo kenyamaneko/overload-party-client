@@ -1,4 +1,5 @@
 import { useAuthStore } from '@/stores/authStore'
+import { showErrorDialog } from '@/stores/errorDialogStore'
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:9001'
 
@@ -31,8 +32,11 @@ async function request<T>(
     clearTimeout(timer)
 
     if (!res.ok) {
-      // 401 はトークン失効を意味するため、ユーザー情報をクリアしてログアウト状態へ遷移させる
+      // 401 はトークン失効を意味するため、ユーザーにダイアログで通知した上で
+      // ユーザー情報をクリアしてログアウト状態へ遷移させる。
+      // 握りつぶさずに必ず UI に露出させること（CLAUDE.md "エラーは握りつぶさない"）。
       if (res.status === 401) {
+        showErrorDialog('common:tokenExpired', 'common:tokenExpiredDetail')
         useAuthStore.getState().clearUser()
       }
       return { ok: false, error: `HTTP ${res.status}`, status: res.status }
@@ -46,9 +50,11 @@ async function request<T>(
   }
 }
 
+/** apiGet は認証トークン付きの GET リクエストを送信します */
 export const apiGet = <T>(path: string, timeoutMs?: number): Promise<ApiResponse<T>> =>
   request<T>(path, {}, timeoutMs)
 
+/** apiPost は認証トークン付きの POST リクエストを送信します */
 export const apiPost = <T>(
   path: string,
   body?: unknown,
@@ -60,6 +66,7 @@ export const apiPost = <T>(
     timeoutMs,
   )
 
+/** apiPut は認証トークン付きの PUT リクエストを送信します */
 export const apiPut = <T>(
   path: string,
   body?: unknown,
@@ -71,5 +78,6 @@ export const apiPut = <T>(
     timeoutMs,
   )
 
+/** apiDelete は認証トークン付きの DELETE リクエストを送信します */
 export const apiDelete = <T>(path: string, timeoutMs?: number): Promise<ApiResponse<T>> =>
   request<T>(path, { method: 'DELETE' }, timeoutMs)

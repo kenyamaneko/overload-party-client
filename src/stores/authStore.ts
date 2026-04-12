@@ -14,6 +14,7 @@ export interface AuthState {
   setLoading: (loading: boolean) => void
 }
 
+/** useAuthStore は Firebase 認証状態を管理するストアです */
 export const useAuthStore = create<AuthState>()(
   devtools(
     (set) => ({

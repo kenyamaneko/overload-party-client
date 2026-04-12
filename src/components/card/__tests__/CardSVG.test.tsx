@@ -151,7 +151,7 @@ describe('CardSVG', () => {
   it('renders different themes per faction', () => {
     const { container: sheCont } = render(<CardSVG card={makeCardData({ faction: 'SHE' })} />)
     const { container: tenkiCont } = render(<CardSVG card={makeCardData({ faction: 'Tenki' })} />)
-    // Compare the serialized SVG content — different factions produce different colors
+    // シリアライズされた SVG 内容を比較 — 異なるファクションは異なるカラーを生成
     expect(sheCont.innerHTML).not.toBe(tenkiCont.innerHTML)
   })
 })
