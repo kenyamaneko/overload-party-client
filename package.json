@@ -18,7 +18,7 @@
     "@capacitor/core": "^8.1.0",
     "@capacitor/ios": "^8.1.0",
     "@kenyamaneko/overload-party-card-types": "^0.1.0",
-    "@kenyamaneko/overload-party-game-design-constants": "^0.1.0",
+    "@kenyamaneko/overload-party-game-design-constants": "^0.1.2",
     "@kenyamaneko/overload-party-game-logic-constants": "^0.1.0",
     "@kenyamaneko/overload-party-game-state": "^0.1.0",
     "@kenyamaneko/overload-party-newsfeed-constants": "^0.1.0",
