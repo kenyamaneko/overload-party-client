@@ -1,6 +1,7 @@
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
-import { restrictionCopyCount, type Restriction } from '@kenyamaneko/overload-party-game-design-constants'
+import { type Restriction } from '@kenyamaneko/overload-party-game-design-constants'
+import { restrictionCopyCount } from '@/features/card/restriction'
 
 interface Props {
   cardId: string
