@@ -10,7 +10,7 @@ interface Props {
 const SOURCE_STYLES: Record<CloudNewsSource, { color: string; bg: string; border: string; label: string }> = {
   'aws':          { color: '#ff9100', bg: 'rgba(255,145,0,0.08)',  border: 'rgba(255,145,0,0.15)',  label: 'AWS' },
   'azure':        { color: '#7aa2f7', bg: 'rgba(122,162,247,0.08)', border: 'rgba(122,162,247,0.15)', label: 'AZURE' },
-  'google-cloud': { color: '#9ece6a', bg: 'rgba(158,206,106,0.08)', border: 'rgba(158,206,106,0.15)', label: 'GCP' },
+  'google-cloud': { color: '#9ece6a', bg: 'rgba(158,206,106,0.08)', border: 'rgba(158,206,106,0.15)', label: 'Google Cloud' },
   'oci':          { color: '#f7768e', bg: 'rgba(247,118,142,0.08)', border: 'rgba(247,118,142,0.15)', label: 'OCI' },
   'other':        { color: '#b388ff', bg: 'rgba(179,136,255,0.08)', border: 'rgba(179,136,255,0.15)', label: 'TOPIC' },
 }
