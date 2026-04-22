@@ -4,35 +4,12 @@ import { BattleFieldPage } from '../BattleFieldPage'
 import type { ClientGameState, AvailableAction, Field, OpponentField, UndeployedCard } from '@/types/game'
 
 // ---------------------------------------------------------------------------
-// Mock i18n
+// Mock i18n — key をそのまま返し、テストは翻訳キーでアサートする
+// （翻訳の文言変更でテストが壊れないようにするため）
 // ---------------------------------------------------------------------------
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'field.loading': 'Loading...',
-        'field.opponent': 'OPPONENT',
-        'field.you': 'YOU',
-        'field.toBattle': 'To Battle',
-        'field.endTurn': 'End Turn',
-        'field.endPhase': 'End Phase',
-        'field.skipBattleTitle': 'Skip Battle?',
-        'field.skipBattleConfirm': 'Are you sure?',
-        'field.confirmEndTurn': 'Confirm',
-        'field.settings': 'Settings',
-        'field.surrender': 'Surrender',
-        'field.surrenderTitle': 'Surrender?',
-        'field.surrenderConfirm': 'You will lose this match.',
-        'phase.draw': 'Draw',
-        'phase.main': 'Main',
-        'phase.battle': 'Battle',
-        'phase.end': 'End',
-        'battleStart.npcBattle': 'NPC Battle',
-        'battleStart.pvpMatch': 'PvP Match',
-        'common:cancel': 'Cancel',
-      }
-      return translations[key] ?? key
-    },
+    t: (key: string) => key,
   }),
 }))
 
@@ -702,8 +679,8 @@ describe('BattleFieldPage', () => {
 
     // In main phase, two buttons should be visible:
     // "To Battle" and "End Turn"
-    expect(screen.getByText('To Battle')).toBeInTheDocument()
-    expect(screen.getByText('End Turn')).toBeInTheDocument()
+    expect(screen.getByText('field.toBattle')).toBeInTheDocument()
+    expect(screen.getByText('field.endTurn')).toBeInTheDocument()
   })
 
   it('end phase button visible in battle phase', () => {
@@ -714,9 +691,9 @@ describe('BattleFieldPage', () => {
     render(<BattleFieldPage />)
 
     // In battle phase, a single "End Turn" button should be visible
-    expect(screen.getByText('End Turn')).toBeInTheDocument()
+    expect(screen.getByText('field.endTurn')).toBeInTheDocument()
     // "To Battle" should NOT be present in battle phase
-    expect(screen.queryByText('To Battle')).not.toBeInTheDocument()
+    expect(screen.queryByText('field.toBattle')).not.toBeInTheDocument()
   })
 
   // -------------------------------------------------------------------------
@@ -838,7 +815,7 @@ describe('BattleFieldPage', () => {
       isMyTurn: false,
     }
     render(<BattleFieldPage />)
-    expect(screen.getByText('Loading...')).toBeInTheDocument()
+    expect(screen.getByText('field.loading')).toBeInTheDocument()
   })
 
   // -------------------------------------------------------------------------
@@ -849,8 +826,8 @@ describe('BattleFieldPage', () => {
     setBattleFieldReturn(gs)
     setAvailableActions([], false)
     render(<BattleFieldPage />)
-    expect(screen.queryByText('To Battle')).not.toBeInTheDocument()
-    expect(screen.queryByText('End Turn')).not.toBeInTheDocument()
+    expect(screen.queryByText('field.toBattle')).not.toBeInTheDocument()
+    expect(screen.queryByText('field.endTurn')).not.toBeInTheDocument()
   })
 
   // -------------------------------------------------------------------------
@@ -862,7 +839,7 @@ describe('BattleFieldPage', () => {
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
     render(<BattleFieldPage />)
-    expect(screen.queryByText('To Battle')).not.toBeInTheDocument()
+    expect(screen.queryByText('field.toBattle')).not.toBeInTheDocument()
   })
 
   // -------------------------------------------------------------------------
@@ -873,8 +850,8 @@ describe('BattleFieldPage', () => {
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
     render(<BattleFieldPage />)
-    fireEvent.click(screen.getByText('End Turn'))
-    expect(screen.getByText('Are you sure?')).toBeInTheDocument()
+    fireEvent.click(screen.getByText('field.endTurn'))
+    expect(screen.getByText('field.skipBattleConfirm')).toBeInTheDocument()
   })
 
   // -------------------------------------------------------------------------
@@ -885,7 +862,7 @@ describe('BattleFieldPage', () => {
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
     render(<BattleFieldPage />)
-    fireEvent.click(screen.getByText('To Battle'))
+    fireEvent.click(screen.getByText('field.toBattle'))
     expect(mockEndPhase).toHaveBeenCalledTimes(1)
   })
 
@@ -899,14 +876,14 @@ describe('BattleFieldPage', () => {
     render(<BattleFieldPage />)
 
     // Open battle menu via gear button
-    const gearButton = screen.getByLabelText('Settings')
+    const gearButton = screen.getByLabelText('field.settings')
     fireEvent.click(gearButton)
 
     // Click surrender in the menu
-    fireEvent.click(screen.getByText('Surrender'))
+    fireEvent.click(screen.getByText('field.surrender'))
 
     // Confirm surrender in the confirmation dialog
-    const surrenderButtons = screen.getAllByText('Surrender')
+    const surrenderButtons = screen.getAllByText('field.surrender')
     // The last "Surrender" button is the confirm action in the surrender dialog
     fireEvent.click(surrenderButtons[surrenderButtons.length - 1]!)
 

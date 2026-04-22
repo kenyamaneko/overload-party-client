@@ -1,16 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 
+// key をそのまま返し、テストは翻訳キーでアサートする
+// （翻訳の文言変更でテストが壊れないようにするため）
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'ui.auto': 'AUTO',
-        'ui.skip': 'SKIP',
-        'ui.tapToContinue': 'Tap to continue',
-      }
-      return translations[key] ?? key
-    },
+    t: (key: string) => key,
   }),
 }))
 

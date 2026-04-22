@@ -2,25 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import type { KsCommand } from '../../types'
 
+// key をそのまま返し、テストは翻訳キーでアサートする
+// （翻訳の文言変更でテストが壊れないようにするため）
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) => {
-      const translations: Record<string, string> = {
-        'step1.text': 'Welcome to the world.',
-        'step2.text': 'Choose wisely.',
-        'step3.text': 'The end.',
-        'choice.prompt': 'What do you want?',
-        'choice.optionA': 'Option A',
-        'choice.optionB': 'Option B',
-        'choice.responseA': 'You chose A!',
-        'choice.responseB': 'You chose B!',
-        'characters.uni': 'Uni',
-        'ui.auto': 'AUTO',
-        'ui.skip': 'SKIP',
-        'ui.tapToContinue': 'Tap to continue',
-      }
-      return translations[key] ?? key
-    },
+    t: (key: string) => key,
   }),
 }))
 
