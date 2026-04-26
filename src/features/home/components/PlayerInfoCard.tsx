@@ -64,7 +64,7 @@ export function PlayerInfoCard() {
         {/* Name + Level + XP */}
         <div className="flex-1 min-w-0">
           <span className="block truncate text-xs font-extrabold text-white/90 mb-1">
-            {player.username}
+            {player.name ?? ''}
           </span>
           <div className="flex items-center gap-2">
             <span className="text-[9px] font-extrabold tracking-wider text-op-accent shrink-0">

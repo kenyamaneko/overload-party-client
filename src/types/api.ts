@@ -15,11 +15,14 @@ export interface VersionResponse {
   storeUrl: string
 }
 
-/** PlayerResponse は GET /player の API レスポンス型です */
+/** PlayerResponse は GET /player の API レスポンス型です。
+ * name はオンボード途中までは null。表示名はオンボード内 name 入力ステップで
+ * `PUT /api/v1/onboarding/name` 経由で確定する。
+ */
 export interface PlayerResponse {
   player_id: string
   firebase_uid: string
-  username: string
+  name?: string
   level: number
   exp: number
   is_premium: boolean
@@ -30,6 +33,35 @@ export interface PlayerResponse {
   updated_at: string
   level_exp_current: number
   level_exp_required: number
+}
+
+/** OnboardingStatusResponse は GET /onboarding/status の API レスポンス型です */
+export interface OnboardingStatusResponse {
+  player_id: string
+  onboarded: boolean
+  completed_at?: string
+}
+
+/** OnboardingCheckpoint はオンボーディング再開時の次の演出位置を表します。
+ * account の Name / SelectedFaction nullable 状態と完了マークから派生する。
+ */
+export type OnboardingCheckpoint = 'started' | 'name_set' | 'faction_set' | 'completed'
+
+/** OnboardingResumeResponse は GET /onboarding/resume の API レスポンス型です */
+export interface OnboardingResumeResponse {
+  player_id: string
+  next_checkpoint: OnboardingCheckpoint
+}
+
+/** OnboardingScriptResponse は GET /onboarding/script の API レスポンス型です */
+export interface OnboardingScriptResponse {
+  script: string
+}
+
+/** OnboardingCompleteResponse は POST /onboarding/complete の API レスポンス型です */
+export interface OnboardingCompleteResponse {
+  message: string
+  player_id: string
 }
 
 /** BattleLimitResponse は GET /player/battle-limit の API レスポンス型です */

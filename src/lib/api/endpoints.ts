@@ -1,4 +1,4 @@
-import type { HealthResponse, VersionResponse, PlayerResponse, SelectFactionResponse, BattleLimitResponse, Announcement, DailyTip, NewsArticle, NpcModelsResponse } from '@/types/api'
+import type { HealthResponse, VersionResponse, PlayerResponse, SelectFactionResponse, BattleLimitResponse, Announcement, DailyTip, NewsArticle, NpcModelsResponse, OnboardingStatusResponse, OnboardingResumeResponse, OnboardingScriptResponse, OnboardingCompleteResponse } from '@/types/api'
 import type { CardDefinition, PlayerCardWithDef, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import type { UserSettings, UpdateSettingsRequest } from '@/types/settings'
 import type { EpisodeWithStatus } from '@/types/scenario'
@@ -10,13 +10,20 @@ export const api = {
   health: () => apiGet<HealthResponse>('/health'),
   version: () => apiGet<VersionResponse>('/api/v1/version'),
 
-  register: (username: string) => apiPost<PlayerResponse>('/api/v1/auth/register', { username }),
+  register: () => apiPost<PlayerResponse>('/api/v1/auth/register'),
   login: () => apiPost<PlayerResponse>('/api/v1/auth/login'),
 
   getPlayer: () => apiGet<PlayerResponse>('/api/v1/player'),
   getBattleLimit: () => apiGet<BattleLimitResponse>('/api/v1/player/battle-limit'),
   selectFaction: (faction: string) => apiPost<SelectFactionResponse>('/api/v1/player/select-faction', { faction }),
   setPlayerName: (name: string) => apiPut<PlayerResponse>('/api/v1/player/name', { name }),
+
+  getOnboardingStatus: () => apiGet<OnboardingStatusResponse>('/api/v1/onboarding/status'),
+  getOnboardingScript: (lang: string) => apiGet<OnboardingScriptResponse>(`/api/v1/onboarding/script?lang=${lang}`),
+  getOnboardingResume: () => apiGet<OnboardingResumeResponse>('/api/v1/onboarding/resume'),
+  setOnboardingName: (name: string) => apiPut<void>('/api/v1/onboarding/name', { name }),
+  completeOnboarding: (initialFactionId: string) =>
+    apiPost<OnboardingCompleteResponse>('/api/v1/onboarding/complete', { initial_faction_id: initialFactionId }),
 
   getAnnouncements: () => apiGet<Announcement[]>('/api/v1/announcements'),
   getDailyTip: () => apiGet<DailyTip>('/api/v1/daily'),

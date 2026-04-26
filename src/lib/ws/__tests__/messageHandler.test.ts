@@ -501,7 +501,7 @@ describe('handleWSMessage', () => {
         player: {
           player_id: 'p1',
           firebase_uid: 'f1',
-          username: 'test',
+          name: 'test',
           level: 1,
           exp: 0,
           is_premium: false,
@@ -559,7 +559,7 @@ describe('handleWSMessage', () => {
         player: {
           player_id: 'p1',
           firebase_uid: 'f1',
-          username: 'test',
+          name: 'test',
           level: 1,
           exp: 0,
           is_premium: false,
@@ -607,7 +607,7 @@ describe('handleWSMessage', () => {
         player: {
           player_id: 'p1',
           firebase_uid: 'f1',
-          username: 'test',
+          name: 'test',
           level: 1,
           exp: 0,
           is_premium: true,

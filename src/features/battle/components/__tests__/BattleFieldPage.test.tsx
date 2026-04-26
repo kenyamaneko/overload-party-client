@@ -265,8 +265,8 @@ vi.mock('@/stores/battleStore', () => ({
 }))
 
 vi.mock('@/stores/playerStore', () => ({
-  usePlayerStore: (selector: (s: { player: { username: string; level: number } }) => unknown) =>
-    selector({ player: { username: 'TestPlayer', level: 5 } }),
+  usePlayerStore: (selector: (s: { player: { name: string; level: number } }) => unknown) =>
+    selector({ player: { name: 'TestPlayer', level: 5 } }),
 }))
 
 // ---------------------------------------------------------------------------
