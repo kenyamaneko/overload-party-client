@@ -1,7 +1,6 @@
 import type { WSEnvelope } from '@/types/ws'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
-import { usePlayerStore } from '@/stores/playerStore'
 import { useStampStore } from '@/stores/stampStore'
 import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
@@ -172,19 +171,5 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       break
     }
 
-    case 'faction_selection_complete': {
-      const msg = envelope.data
-      usePlayerStore.getState().setSelectedFaction(msg.faction)
-      showErrorDialog('common:factionSelectionComplete', `common:factionSelectionCompleteDetail`)
-      navigateApp('/')
-      break
-    }
-
-    case 'premium_update_complete': {
-      const msg = envelope.data
-      usePlayerStore.getState().setPremiumStatus(msg.is_premium, msg.premium_expires_at)
-      showErrorDialog('common:premiumUpdateComplete', 'common:premiumUpdateCompleteDetail')
-      break
-    }
   }
 }

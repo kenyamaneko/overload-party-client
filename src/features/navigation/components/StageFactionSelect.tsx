@@ -25,9 +25,9 @@ export function StageFactionSelect() {
     setSubmitting(true)
     setFaction(pendingFaction)
     usePlayerStore.getState().setFactionPending(true)
-    // オンボード完了は initial faction 確定と一体で起きるため、shop 経由の
-    // selectFaction ではなく onboarding/complete を呼ぶ (player-onboarded を発行する経路)。
-    await api.completeOnboarding(pendingFaction)
+    // faction 選択完了を scenario へ伝える。完了 publish は scenario の最終演出読了時に
+    // 呼ばれる別 API (completeOnboarding) の責務で、本ステップでは進行のみ進める。
+    await api.setOnboardingFaction(pendingFaction)
     setSubmitting(false)
     setPendingFaction(null)
     nextStage()

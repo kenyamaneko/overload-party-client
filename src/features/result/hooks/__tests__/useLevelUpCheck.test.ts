@@ -14,7 +14,7 @@ describe('useLevelUpCheck', () => {
     vi.clearAllMocks()
     vi.useFakeTimers()
     usePlayerStore.setState({
-      player: { player_id: 'p1', firebase_uid: 'f1', name: 'test', level: 5, exp: 100, is_premium: false, created_at: '', updated_at: '', level_exp_current: 100, level_exp_required: 300 },
+      player: { player_id: 'p1', firebase_uid: 'f1', name: 'test', level: 5, exp: 100, is_premium: false, onboarding_status: 'completed', created_at: '', updated_at: '', level_exp_current: 100, level_exp_required: 300 },
     })
   })
 
@@ -30,7 +30,7 @@ describe('useLevelUpCheck', () => {
 
   const playerData = (level: number) => ({
     ok: true,
-    data: { player_id: 'p1', firebase_uid: 'f1', name: 'test', level, exp: 200, is_premium: false, created_at: '', updated_at: '', level_exp_current: 200, level_exp_required: 300 },
+    data: { player_id: 'p1', firebase_uid: 'f1', name: 'test', level, exp: 200, is_premium: false, onboarding_status: 'completed', created_at: '', updated_at: '', level_exp_current: 200, level_exp_required: 300 },
     status: 200,
   })
 

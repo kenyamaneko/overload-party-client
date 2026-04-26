@@ -9,14 +9,14 @@ import { showErrorDialog } from '@/stores/errorDialogStore'
 import { PageTransition } from '@/components'
 import { DevLoginOverlay } from './DevLoginOverlay'
 import { useAssetSync } from '../hooks/useAssetSync'
-import type { OnboardingCheckpoint } from '@/types/api'
+import type { OnboardingStatus } from '@/types/api'
 
-/** resumeStageMap は account の業務真実から導出された checkpoint を
+/** resumeStageMap は account の onboarding_status を
  * クライアント側のオンボード演出 stage 番号に対応付ける。
  * `completed` は演出を再生せずホームへ遷移するため map 対象外。
  */
-const resumeStageMap: Record<Exclude<OnboardingCheckpoint, 'completed'>, NavigationStage> = {
-  started: 1,
+const resumeStageMap: Record<Exclude<OnboardingStatus, 'completed'>, NavigationStage> = {
+  not_started: 1,
   name_set: 4,
   faction_set: 5,
 }
@@ -33,23 +33,23 @@ export function TitleScreen() {
 
   const isReady = status === 'ready' || status === 'error'
 
-  /** resumeOrEnter は account の業務真実から導出された checkpoint に従って
-   * 次の画面・演出 stage に遷移する。クライアントの localStorage フラグは
-   * UX キャッシュに過ぎず、サーバー側 (account.Player + scenario.player_onboarding)
-   * を SSoT として真偽を取り直す。
+  /** resumeOrEnter は account.Player.onboarding_status に従って次の画面・演出 stage に
+   * 遷移する。クライアントの localStorage フラグは UX キャッシュに過ぎず、
+   * account を SSoT として真偽を取り直す。
    */
   async function resumeOrEnter() {
-    const res = await api.getOnboardingResume()
+    const res = await api.getPlayer()
     if (!res.ok || !res.data) {
-      console.error('[TitleScreen] getOnboardingResume failed:', res.error)
+      console.error('[TitleScreen] getPlayer failed:', res.error)
       showErrorDialog('common:loadFailed', res.error ?? 'common:loadFailedDetail')
       return
     }
-    if (res.data.next_checkpoint === 'completed') {
+    const status = res.data.onboarding_status
+    if (status === 'completed') {
       setOnboardingComplete()
       return
     }
-    setStage(resumeStageMap[res.data.next_checkpoint])
+    setStage(resumeStageMap[status])
     setScreen('navigation_story')
   }
 

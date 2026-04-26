@@ -67,17 +67,6 @@ export type OpponentDisconnectedMessage = Record<string, never>
 
 export type OpponentReconnectedMessage = Record<string, never>
 
-export interface FactionSelectionCompleteMessage {
-  player_id: string
-  faction: string
-}
-
-export interface PremiumUpdateCompleteMessage {
-  player_id: string
-  is_premium: boolean
-  premium_expires_at?: string
-}
-
 // --- WS クライアント→サーバー メッセージペイロード ---
 
 export interface MatchmakingStartMessage {
@@ -129,8 +118,6 @@ export type WSEnvelope =
   | { type: 'spectate_error'; data: SpectateErrorMessage }
   | { type: 'opponent_disconnected' }
   | { type: 'opponent_reconnected' }
-  | { type: 'faction_selection_complete'; data: FactionSelectionCompleteMessage }
-  | { type: 'premium_update_complete'; data: PremiumUpdateCompleteMessage }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
 export interface UnknownEnvelope {
@@ -165,8 +152,6 @@ export type ServerMessageType =
   | 'npc_battle_created'
   | 'opponent_disconnected'
   | 'opponent_reconnected'
-  | 'faction_selection_complete'
-  | 'premium_update_complete'
   | 'pong'
 
 /** game_entered はパッケージに含まれないクライアント固有のメッセージ */
