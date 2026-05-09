@@ -67,10 +67,14 @@ overload-party-client/
 
 ## セットアップ
 
+`@kenyamaneko/*` 名前空間の npm パッケージは Cloudsmith (`keyandnotes/overload-party-npm`) から取得する。
+ローカルでは個人 entitlement token を `~/.npmrc` に登録する（リポ直下 `.npmrc` には書かない）。
+
 ```bash
-# GitHub Packages にログイン済みであること（.npmrc で @kenyamaneko スコープは
-# https://npm.pkg.github.com に向く）。PAT を ~/.npmrc に登録する:
-#   //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT
+# 1. Cloudsmith Web UI (https://cloudsmith.io) で keyandnotes org の
+#    overload-party-npm リポ向けに個人 entitlement token を発行する。
+# 2. ~/.npmrc に Cloudsmith の auth token を追記する:
+#    //npm.cloudsmith.io/keyandnotes/overload-party-npm/:_authToken=YOUR_CLOUDSMITH_TOKEN
 
 # 依存インストール
 npm install
