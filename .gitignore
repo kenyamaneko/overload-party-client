@@ -24,7 +24,6 @@ pnpm-debug.log*
 
 # Claude Code
 .claude/
-CLAUDE.md
 
 # Editor
 .idea
