@@ -20,7 +20,7 @@ jobs:
 
       - run: npm ci
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.COMMON_PKG_FETCH }}
 
       - name: Lint
         run: npm run lint
