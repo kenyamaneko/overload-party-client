@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useEffectEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useBattleStore } from '@/stores/battleStore'
 import { useGameStore } from '@/stores/gameStore'
@@ -16,14 +16,18 @@ export function useNpcBattleStart() {
   const waitingForGame = useRef(false)
   const { isConnecting, connectAndRun, cancelConnect } = useWSConnect()
 
-  // npc_battle_created が currentGameId を設定したら画面遷移
+  // navigate 失敗 / StrictMode 残留時に loading 状態が残らないよう setIsStarting(false) を明示する
+  const handleGameCreated = useEffectEvent(() => {
+    waitingForGame.current = false
+    setIsStarting(false)
+    if (currentGameId) navigate(`/battle/${currentGameId}`)
+  })
+
   useEffect(() => {
     if (waitingForGame.current && currentGameId) {
-      waitingForGame.current = false
-      setIsStarting(false)
-      navigate(`/battle/${currentGameId}`)
+      handleGameCreated()
     }
-  }, [currentGameId, navigate])
+  }, [currentGameId])
 
   // WS エラー時にローディング状態をリセット
   useEffect(() => {

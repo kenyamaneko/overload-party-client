@@ -94,7 +94,7 @@ export function CardEffectModal({ card, onClose }: CardEffectModalProps) {
 
   if (!isOpen) return null
 
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+   
   const th = (MODAL_THEMES[card.faction] ?? MODAL_THEMES['Neutral'])!
 
   return (

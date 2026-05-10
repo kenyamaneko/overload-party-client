@@ -12,7 +12,7 @@ vi.mock('@/lib/audio/audioManager', () => ({
   playSE: vi.fn(),
 }))
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+ 
 const { playSE } = vi.mocked(
   await import('@/lib/audio/audioManager'),
 )

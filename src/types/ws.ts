@@ -3,14 +3,52 @@
 // ================================================================
 
 import type { Zone, InstanceFamily, Rank } from '@kenyamaneko/overload-party-game-design-constants'
-import type { EventDataMap } from '@kenyamaneko/overload-party-game-state'
+import type {
+  PlayCardEventData,
+  AttachCardEventData,
+  AttackEventData,
+  ScaleUpEventData,
+  MonetizeEventData,
+  DiscardHandEventData,
+  UseEffectEventData,
+  PhaseChangeEventData,
+  PhaseEndEventData,
+  TurnEndEventData,
+  BattleStartEventData,
+  TurnStartEventData,
+  ReactiveRevealedEventData,
+  SelectSlotEventData,
+  GameOverEventData,
+} from '@kenyamaneko/overload-party-game-state'
 import type { ClientGameState, TurnControlsMessage } from './game'
 
 // --- 上流パッケージからの再エクスポート ---
 
 export type { GameActionType } from '@kenyamaneko/overload-party-game-logic-constants'
-export type { EventDataMap } from '@kenyamaneko/overload-party-game-state'
 export type { BattleStartEventData, TurnStartEventData } from '@kenyamaneko/overload-party-game-state'
+
+/**
+ * EventDataMap は action_type のリテラル文字列をサーバ生成の `*EventData` 型へ写像する。
+ * v0.1.2 で上流パッケージから EventDataMap export が削除されたため、client 側で局所定義し
+ * `ActionPerformedMessage<T>.action_data` の条件型解決を維持する。
+ */
+export interface EventDataMap {
+  play_card: PlayCardEventData
+  attach_card: AttachCardEventData
+  attack: AttackEventData
+  scale_up: ScaleUpEventData
+  monetize: MonetizeEventData
+  discard_hand: DiscardHandEventData
+  use_effect: UseEffectEventData
+  phase_change: PhaseChangeEventData
+  phase_end: PhaseEndEventData
+  turn_end: TurnEndEventData
+  battle_start: BattleStartEventData
+  turn_start: TurnStartEventData
+  reactive_revealed: ReactiveRevealedEventData
+  select_slot: SelectSlotEventData
+  game_over: GameOverEventData
+}
 
 // --- WS サーバー→クライアント メッセージペイロード ---
 

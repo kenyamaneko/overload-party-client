@@ -9,6 +9,7 @@ const DISPLAY_DURATION_MS = 2500
 /** StampOverlay はスタンプ表示オーバーレイを管理します */
 export function StampOverlay() {
   const activeStamp = useStampStore((s) => s.activeStamp)
+  const sequence = useStampStore((s) => s.sequence)
   const clearStamp = useStampStore((s) => s.clearStamp)
 
   useEffect(() => {
@@ -22,7 +23,7 @@ export function StampOverlay() {
     <AnimatePresence>
       {activeStamp && (
         <motion.div
-          key={`${activeStamp.playerId}-${activeStamp.stampNo}-${Date.now()}`}
+          key={`${activeStamp.playerId}-${activeStamp.stampNo}-${sequence}`}
           className="fixed z-50 pointer-events-none flex items-center justify-center"
           style={{
             inset: 0,

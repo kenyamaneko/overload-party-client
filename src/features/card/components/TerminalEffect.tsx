@@ -12,22 +12,21 @@ const TYPE_SPEED = 12 // ms per character
 export function TerminalEffect({ effectText }: TerminalEffectProps) {
   const hasEffect = effectText.length > 0
   const fullText = hasEffect ? effectText : '(no output)'
+  // fullText 変化時に typewriter を巻き戻すため、render 中に prev と比較して state をリセット
+  const [prevFullText, setPrevFullText] = useState(fullText)
   const [displayLen, setDisplayLen] = useState(0)
-  const [doneTyping, setDoneTyping] = useState(false)
-
-  useEffect(() => {
+  if (prevFullText !== fullText) {
+    setPrevFullText(fullText)
     setDisplayLen(0)
-    setDoneTyping(false)
-  }, [fullText])
+  }
+  // doneTyping は派生値なので state にせず計算で出す
+  const doneTyping = displayLen >= fullText.length
 
   useEffect(() => {
-    if (displayLen >= fullText.length) {
-      setDoneTyping(true)
-      return
-    }
+    if (doneTyping) return
     const timer = setTimeout(() => setDisplayLen((l) => l + 1), TYPE_SPEED)
     return () => clearTimeout(timer)
-  }, [displayLen, fullText])
+  }, [displayLen, doneTyping])
 
   return (
     <div className="h-full flex flex-col clip-sm overflow-hidden bg-[#0d1117]">

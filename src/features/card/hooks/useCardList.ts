@@ -8,6 +8,15 @@ export type SortKey = 'card_id' | 'name' | 'cost' | 'throughput'
 /** OwnershipFilter はカード一覧の所持フィルター型です */
 export type OwnershipFilter = 'all' | 'owned' | 'not_owned'
 
+/** extractThroughputOrYield は opaque stats から ComputeStats.throughput または DataStats.yield を取得します */
+function extractThroughputOrYield(stats: { [key: string]: unknown }): number {
+  const throughput = stats.throughput
+  if (typeof throughput === 'number') return throughput
+  const yieldVal = stats.yield
+  if (typeof yieldVal === 'number') return yieldVal
+  throw new Error('stats must have either throughput (Compute) or yield (Data) field')
+}
+
 /** useCardList はカード一覧のフィルタリングとソートを管理するフックです */
 export function useCardList() {
   const allCards = useCardStore((s) => s.allCards)
@@ -51,7 +60,8 @@ export function useCardList() {
       cards = cards.filter(
         (c) =>
           c.card_name.toLowerCase().includes(q) ||
-          c.effect_text.toLowerCase().includes(q),
+          // openapi schema で effect_text は optional のため未設定は空扱いとする。
+          (c.effect_text ?? '').toLowerCase().includes(q),
       )
     }
 
@@ -62,8 +72,9 @@ export function useCardList() {
         case 'cost':
           return a.deploy_turns - b.deploy_turns
         case 'throughput': {
-          const aVal = 'throughput' in a.stats ? a.stats.throughput : a.stats.yield
-          const bVal = 'throughput' in b.stats ? b.stats.throughput : b.stats.yield
+          // openapi の opaque stats を ComputeStats / DataStats いずれかに narrow するため数値抽出。
+          const aVal = extractThroughputOrYield(a.stats)
+          const bVal = extractThroughputOrYield(b.stats)
           return bVal - aVal
         }
         default:

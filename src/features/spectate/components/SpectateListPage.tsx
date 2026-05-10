@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useEffectEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { api } from '@/lib/api/endpoints'
@@ -15,7 +15,7 @@ export function SpectateListPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  const fetchGames = useCallback(async () => {
+  const refresh = useEffectEvent(async () => {
     const res = await api.getSpectateGames()
     if (res.ok && res.data) {
       setGames(res.data)
@@ -24,13 +24,13 @@ export function SpectateListPage() {
       setError(res.error ?? 'Failed to load games')
     }
     setLoading(false)
-  }, [])
+  })
 
   useEffect(() => {
-    fetchGames()
-    const timer = setInterval(fetchGames, REFRESH_INTERVAL_MS)
+    refresh()
+    const timer = setInterval(refresh, REFRESH_INTERVAL_MS)
     return () => clearInterval(timer)
-  }, [fetchGames])
+  }, [])
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">

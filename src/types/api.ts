@@ -1,11 +1,14 @@
 /** REST API レスポンス型（クライアント↔ゲートウェイ契約） */
 
-import type { NpcModel } from '@kenyamaneko/overload-party-card-types'
-import type { CloudNewsSource } from '@kenyamaneko/overload-party-newsfeed-constants'
+import type { NpcModelEntry as NpcModel } from '@kenyamaneko/overload-party-game-state'
 
 export type { FactionId } from '@kenyamaneko/overload-party-game-design-constants'
-export type { CloudNewsSource } from '@kenyamaneko/overload-party-newsfeed-constants'
 export type { NpcModel }
+
+/** CloudNewsSource はクラウドニュース記事の出典タグ。
+ * newsfeed-constants-npm が GitHub Packages のままで Cloudsmith 移行待ちのため、
+ * 移行完了までは client 側で同 SSoT 値 (data/newsfeed_constants.yaml) を inline する。 */
+export type CloudNewsSource = 'aws' | 'google-cloud' | 'azure' | 'oci' | 'other'
 
 /** VersionResponse は GET /version の API レスポンス型です */
 export interface VersionResponse {

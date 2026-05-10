@@ -17,16 +17,29 @@ export function StoryPage() {
   const lang = i18n.language.startsWith('ja') ? 'ja' : 'en'
   const [source, setSource] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  // scenarioId / lang 変化時に source/isLoading を render 中にリセットする (effect 内 setState による
+  // cascading render を回避)。scenarioId 欠損時は isLoading を即時 false にして navigate(-1) を促す。
+  const fetchKey = `${scenarioId ?? ''}::${lang}`
+  const [prevFetchKey, setPrevFetchKey] = useState(fetchKey)
+  if (prevFetchKey !== fetchKey) {
+    setPrevFetchKey(fetchKey)
+    setSource(null)
+    setIsLoading(scenarioId !== undefined)
+  }
 
   useEffect(() => {
     if (!scenarioId) return
-    setIsLoading(true)
+    let cancelled = false
     api.getScenarioScript(scenarioId, lang).then((res) => {
+      if (cancelled) return
       if (res.ok && res.data) {
         setSource(res.data.script)
       }
       setIsLoading(false)
     })
+    return () => {
+      cancelled = true
+    }
   }, [scenarioId, lang])
 
   const commands = useMemo(() => {

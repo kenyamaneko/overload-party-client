@@ -1,14 +1,18 @@
-import type { CardStats } from '@kenyamaneko/overload-party-card-types'
+import type { ComputeStats, DataStats } from '@kenyamaneko/overload-party-api-card'
 import type { CardType, FactionId, Restriction } from '@kenyamaneko/overload-party-game-design-constants'
 
 export type { CardType } from '@kenyamaneko/overload-party-game-design-constants'
 
 export type {
   CardDefinition,
-  CardStats,
   ComputeStats,
   DataStats,
-} from '@kenyamaneko/overload-party-card-types'
+} from '@kenyamaneko/overload-party-api-card'
+
+/** CardStats は Compute / Data いずれかの実装スタッツ。openapi の `stats` は
+ * additionalProperties オブジェクトとして公開されるため、client 側で union
+ * を組み直して型安全に扱う。 */
+export type CardStats = ComputeStats | DataStats
 
 /** PlayerCardWithDef はカード定義フィールドを付与した所持カードの API レスポンス型です */
 export interface PlayerCardWithDef {

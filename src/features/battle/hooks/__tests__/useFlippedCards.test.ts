@@ -11,18 +11,18 @@ function makeHiddenSupport(id: string, faceDown: boolean): HiddenDeployedSupport
   return { instanceID: id, cardID: 'TEST-0200', artNo: 0, faceDown, peeked: false }
 }
 
-function makeField(supports: (DeployedSupport | null)[]): Field {
+function makeField(supports: DeployedSupport[]): Field {
   return {
-    frontend: [null, null, null],
-    backend: [null, null, null],
+    frontend: [],
+    backend: [],
     support: supports,
   }
 }
 
-function makeOpponentField(supports: (HiddenDeployedSupport | null)[]): OpponentField {
+function makeOpponentField(supports: HiddenDeployedSupport[]): OpponentField {
   return {
-    frontend: [null, null, null],
-    backend: [null, null, null],
+    frontend: [],
+    backend: [],
     support: supports,
   }
 }
@@ -45,18 +45,18 @@ describe('useFlippedCards', () => {
     })
 
     it('returns empty set for field with all empty slots', () => {
-      const { result } = renderHook(() => useFlippedCards(makeField([null, null, null])))
+      const { result } = renderHook(() => useFlippedCards(makeField([])))
       expect(result.current.size).toBe(0)
     })
 
     it('returns empty set on first render even if cards are face-up', () => {
-      const field = makeField([makeSupport('s0', true), null, null])
+      const field = makeField([makeSupport('s0', true)])
       const { result } = renderHook(() => useFlippedCards(field))
       expect(result.current.size).toBe(0)
     })
 
     it('returns empty set on first render when cards are face-down', () => {
-      const field = makeField([makeSupport('s0', false), null, null])
+      const field = makeField([makeSupport('s0', false)])
       const { result } = renderHook(() => useFlippedCards(field))
       expect(result.current.size).toBe(0)
     })
@@ -67,8 +67,8 @@ describe('useFlippedCards', () => {
   // --------------------------------------------------------
   describe('player support cards (DeployedSupport)', () => {
     it('detects flip when faceUp changes from false to true', () => {
-      const fieldDown = makeField([makeSupport('s0', false), null, null])
-      const fieldUp = makeField([makeSupport('s0', true), null, null])
+      const fieldDown = makeField([makeSupport('s0', false)])
+      const fieldUp = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: fieldDown as Field },
@@ -80,8 +80,8 @@ describe('useFlippedCards', () => {
     })
 
     it('does not detect flip when faceUp stays false', () => {
-      const field1 = makeField([makeSupport('s0', false), null, null])
-      const field2 = makeField([makeSupport('s0', false), null, null])
+      const field1 = makeField([makeSupport('s0', false)])
+      const field2 = makeField([makeSupport('s0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -91,8 +91,8 @@ describe('useFlippedCards', () => {
     })
 
     it('does not detect flip when faceUp stays true', () => {
-      const field1 = makeField([makeSupport('s0', true), null, null])
-      const field2 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([makeSupport('s0', true)])
+      const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -120,8 +120,8 @@ describe('useFlippedCards', () => {
   // --------------------------------------------------------
   describe('opponent support cards (HiddenDeployedSupport)', () => {
     it('detects flip when faceDown changes from true to false', () => {
-      const field1 = makeOpponentField([makeHiddenSupport('os0', true), null, null])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
+      const field1 = makeOpponentField([makeHiddenSupport('os0', true)])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -131,8 +131,8 @@ describe('useFlippedCards', () => {
     })
 
     it('does not detect flip when faceDown stays true', () => {
-      const field1 = makeOpponentField([makeHiddenSupport('os0', true), null, null])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', true), null, null])
+      const field1 = makeOpponentField([makeHiddenSupport('os0', true)])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -142,8 +142,8 @@ describe('useFlippedCards', () => {
     })
 
     it('does not detect flip when faceDown stays false', () => {
-      const field1 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
+      const field1 = makeOpponentField([makeHiddenSupport('os0', false)])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -171,8 +171,8 @@ describe('useFlippedCards', () => {
   // --------------------------------------------------------
   describe('faceUp/faceDown equivalence', () => {
     it('treats DeployedSupport faceUp=false as hidden', () => {
-      const field1 = makeField([makeSupport('s0', false), null, null])
-      const field2 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([makeSupport('s0', false)])
+      const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -183,8 +183,8 @@ describe('useFlippedCards', () => {
     })
 
     it('treats HiddenDeployedSupport faceDown=true as hidden', () => {
-      const field1 = makeOpponentField([makeHiddenSupport('os0', true), null, null])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
+      const field1 = makeOpponentField([makeHiddenSupport('os0', true)])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -195,8 +195,8 @@ describe('useFlippedCards', () => {
     })
 
     it('treats DeployedSupport faceUp=true as visible (not hidden)', () => {
-      const field1 = makeField([makeSupport('s0', true), null, null])
-      const field2 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([makeSupport('s0', true)])
+      const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -207,8 +207,8 @@ describe('useFlippedCards', () => {
     })
 
     it('treats HiddenDeployedSupport faceDown=false as visible (not hidden)', () => {
-      const field1 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
+      const field1 = makeOpponentField([makeHiddenSupport('os0', false)])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -224,8 +224,8 @@ describe('useFlippedCards', () => {
   // --------------------------------------------------------
   describe('flip direction', () => {
     it('does not detect reverse flip for DeployedSupport (faceUp true→false)', () => {
-      const fieldUp = makeField([makeSupport('s0', true), null, null])
-      const fieldDown = makeField([makeSupport('s0', false), null, null])
+      const fieldUp = makeField([makeSupport('s0', true)])
+      const fieldDown = makeField([makeSupport('s0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: fieldUp as Field },
@@ -235,8 +235,8 @@ describe('useFlippedCards', () => {
     })
 
     it('does not detect reverse flip for HiddenDeployedSupport (faceDown false→true)', () => {
-      const fieldVisible = makeOpponentField([makeHiddenSupport('os0', false), null, null])
-      const fieldHidden = makeOpponentField([makeHiddenSupport('os0', true), null, null])
+      const fieldVisible = makeOpponentField([makeHiddenSupport('os0', false)])
+      const fieldHidden = makeOpponentField([makeHiddenSupport('os0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: fieldVisible as OpponentField },
@@ -251,8 +251,8 @@ describe('useFlippedCards', () => {
   // --------------------------------------------------------
   describe('multiple simultaneous flips', () => {
     it('detects two cards flipping at the same time', () => {
-      const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false), null])
-      const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true), null])
+      const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false)])
+      const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -279,8 +279,8 @@ describe('useFlippedCards', () => {
     })
 
     it('detects multiple opponent cards flipping at once', () => {
-      const field1 = makeOpponentField([makeHiddenSupport('os0', true), makeHiddenSupport('os1', true), null])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', false), makeHiddenSupport('os1', false), null])
+      const field1 = makeOpponentField([makeHiddenSupport('os0', true), makeHiddenSupport('os1', true)])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', false), makeHiddenSupport('os1', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -298,8 +298,8 @@ describe('useFlippedCards', () => {
   // --------------------------------------------------------
   describe('auto-clear behavior', () => {
     it('flipped IDs are present immediately after the flip', () => {
-      const field1 = makeField([makeSupport('s0', false), null, null])
-      const field2 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([makeSupport('s0', false)])
+      const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -309,8 +309,8 @@ describe('useFlippedCards', () => {
     })
 
     it('clears flipped IDs after the default duration (600ms)', () => {
-      const field1 = makeField([makeSupport('s0', false), null, null])
-      const field2 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([makeSupport('s0', false)])
+      const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -323,8 +323,8 @@ describe('useFlippedCards', () => {
     })
 
     it('uses custom duration when provided', () => {
-      const field1 = makeField([makeSupport('s0', false), null, null])
-      const field2 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([makeSupport('s0', false)])
+      const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field, 200), {
         initialProps: { field: field1 as Field },
@@ -337,8 +337,8 @@ describe('useFlippedCards', () => {
     })
 
     it('flipped IDs persist before the duration elapses', () => {
-      const field1 = makeField([makeSupport('s0', false), null, null])
-      const field2 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([makeSupport('s0', false)])
+      const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field, 1000), {
         initialProps: { field: field1 as Field },
@@ -353,8 +353,8 @@ describe('useFlippedCards', () => {
     })
 
     it('clears all simultaneously flipped IDs at once', () => {
-      const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false), null])
-      const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true), null])
+      const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false)])
+      const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -372,8 +372,8 @@ describe('useFlippedCards', () => {
   // --------------------------------------------------------
   describe('card lifecycle', () => {
     it('does not flag a newly appearing face-up card as flipped', () => {
-      const field1 = makeField([null, null, null])
-      const field2 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([])
+      const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -383,8 +383,8 @@ describe('useFlippedCards', () => {
     })
 
     it('does not flag a newly appearing face-down card as flipped', () => {
-      const field1 = makeField([null, null, null])
-      const field2 = makeField([makeSupport('s0', false), null, null])
+      const field1 = makeField([])
+      const field2 = makeField([makeSupport('s0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -394,8 +394,8 @@ describe('useFlippedCards', () => {
     })
 
     it('does not flag a newly appearing visible opponent card as flipped', () => {
-      const field1 = makeOpponentField([null, null, null])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', false), null, null])
+      const field1 = makeOpponentField([])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -405,8 +405,8 @@ describe('useFlippedCards', () => {
     })
 
     it('does not flag a newly appearing hidden opponent card as flipped', () => {
-      const field1 = makeOpponentField([null, null, null])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', true), null, null])
+      const field1 = makeOpponentField([])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -416,9 +416,9 @@ describe('useFlippedCards', () => {
     })
 
     it('does not flag card that was removed and re-added as face-up', () => {
-      const field1 = makeField([makeSupport('s0', false), null, null])
-      const fieldEmpty = makeField([null, null, null])
-      const field3 = makeField([makeSupport('s0', true), null, null])
+      const field1 = makeField([makeSupport('s0', false)])
+      const fieldEmpty = makeField([])
+      const field3 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -433,9 +433,9 @@ describe('useFlippedCards', () => {
 
     it('detects flip for a card replaced with a different ID', () => {
       // Slot has card A (hidden), then card B (hidden), then card B flips to visible
-      const field1 = makeField([makeSupport('sA', false), null, null])
-      const field2 = makeField([makeSupport('sB', false), null, null])
-      const field3 = makeField([makeSupport('sB', true), null, null])
+      const field1 = makeField([makeSupport('sA', false)])
+      const field2 = makeField([makeSupport('sB', false)])
+      const field3 = makeField([makeSupport('sB', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -450,9 +450,9 @@ describe('useFlippedCards', () => {
 
     it('tracks hidden state from a newly deployed face-down card for future flip detection', () => {
       // Empty -> deploy face-down -> flip face-up
-      const fieldEmpty = makeField([null, null, null])
-      const fieldDeployed = makeField([makeSupport('s0', false), null, null])
-      const fieldFlipped = makeField([makeSupport('s0', true), null, null])
+      const fieldEmpty = makeField([])
+      const fieldDeployed = makeField([makeSupport('s0', false)])
+      const fieldFlipped = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: fieldEmpty as Field },
@@ -466,7 +466,7 @@ describe('useFlippedCards', () => {
     })
 
     it('handles field transitioning from null to populated', () => {
-      const populated = makeField([makeSupport('s0', false), null, null])
+      const populated = makeField([makeSupport('s0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: null as Field | null },

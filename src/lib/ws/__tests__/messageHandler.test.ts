@@ -19,17 +19,17 @@ vi.mock('@/lib/navigator', () => ({
   setAppNavigator: vi.fn(),
 }))
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+ 
 const { showErrorDialog } = vi.mocked(
   await import('@/stores/errorDialogStore'),
 )
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+ 
 const { playSE } = vi.mocked(
   await import('@/lib/audio/audioManager'),
 )
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports
+ 
 const { navigateApp } = vi.mocked(
   await import('@/lib/navigator'),
 )

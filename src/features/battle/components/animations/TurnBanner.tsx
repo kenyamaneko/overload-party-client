@@ -11,15 +11,19 @@ interface TurnBannerProps {
  * Blue accent for player's turn, red for opponent's turn.
  * Auto-dismisses after 2 seconds.
  */
+/** バナー表示時間 (ms) — 親側で `key` 切替によりインスタンスを再生成して再表示する */
+const BANNER_DURATION_MS = 2100
+
 export function TurnBanner({ isMyTurn, turnNumber }: TurnBannerProps) {
   const { t } = useTranslation('battle')
   const [visible, setVisible] = useState(true)
 
+  // 親側で turn ごとに `key` を切り替え新規マウントするため、
+  // visible は初期値 true で開始し timeout のみで非表示に切り替える。
   useEffect(() => {
-    setVisible(true)
-    const timer = setTimeout(() => setVisible(false), 2100)
+    const timer = setTimeout(() => setVisible(false), BANNER_DURATION_MS)
     return () => clearTimeout(timer)
-  }, [isMyTurn, turnNumber])
+  }, [])
 
   if (!visible) return null
 
