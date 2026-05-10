@@ -540,7 +540,7 @@ describe('BattleFieldPage', () => {
   // Test 2: does not highlight occupied slots even in valid zones
   // -------------------------------------------------------------------------
   it('does not highlight occupied slots even in valid zones', () => {
-    // frontend_0 is occupied, frontend_1 and frontend_2 are empty
+    // frontend_0 is occupied, frontend_1 and frontend_2 are empty (server sends null gaps)
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],

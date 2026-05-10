@@ -288,7 +288,7 @@ export function CardSVG({
   className,
   style,
 }: CardSVGProps) {
-  // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+   
   const th = (THEMES[card.faction] ?? THEMES['Neutral'])!
 
   const statsType: StatsType = card.statsType

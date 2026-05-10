@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react'
+import { useState, useCallback, useRef, useEffect, useEffectEvent } from 'react'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
@@ -29,10 +29,13 @@ export function useWSConnect() {
     showErrorDialog('common:connectionFailed', 'common:connectionFailedDetail')
   }, [])
 
-  useEffect(() => {
+  // connectionStatus の変化に応じた副作用（保留中アクションの実行 / 失敗ハンドリング）を
+  // useEffectEvent でラップする。これにより effect 本体は副作用呼び出しのみとなり、
+  // setState は同期的に effect 内で呼ばれない。
+  const onStatusChange = useEffectEvent((status: string) => {
     if (!pendingAction.current) return
 
-    if (connectionStatus === 'connected') {
+    if (status === 'connected') {
       const action = pendingAction.current
       pendingAction.current = null
       onFailure.current = null
@@ -40,10 +43,14 @@ export function useWSConnect() {
       timeoutTimer.current = undefined
       setIsConnecting(false)
       action()
-    } else if (connectionStatus === 'error') {
+    } else if (status === 'error') {
       handleFailure()
     }
-  }, [connectionStatus, handleFailure])
+  })
+
+  useEffect(() => {
+    onStatusChange(connectionStatus)
+  }, [connectionStatus])
 
   const connectAndRun = useCallback((action: () => void, failureRollback?: () => void) => {
     if (useConnectionStore.getState().status === 'connected') {

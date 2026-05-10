@@ -44,29 +44,27 @@ describe('getZoneSlots', () => {
   // --------------------------------------------------------
   describe('with player Field', () => {
     const field: Field = {
-      frontend: [makeResource('f0'), makeResource('f1'), null],
-      backend: [null, makeResource('b1'), null],
-      support: [makeSupport('s0'), null, null],
+      frontend: [makeResource('f0'), makeResource('f1')],
+      backend: [makeResource('b1')],
+      support: [makeSupport('s0')],
     }
 
     it('returns frontend slots for "frontend"', () => {
       const slots = getZoneSlots(field, 'frontend')
-      expect(slots).toHaveLength(3)
+      expect(slots).toHaveLength(2)
       expect(slots[0]?.instanceID).toBe('f0')
       expect(slots[1]?.instanceID).toBe('f1')
-      expect(slots[2]).toBeNull()
     })
 
     it('returns backend slots for "backend"', () => {
       const slots = getZoneSlots(field, 'backend')
-      expect(slots).toHaveLength(3)
-      expect(slots[0]).toBeNull()
-      expect(slots[1]?.instanceID).toBe('b1')
+      expect(slots).toHaveLength(1)
+      expect(slots[0]?.instanceID).toBe('b1')
     })
 
     it('returns support slots for "support"', () => {
       const slots = getZoneSlots(field, 'support')
-      expect(slots).toHaveLength(3)
+      expect(slots).toHaveLength(1)
       expect(slots[0]?.instanceID).toBe('s0')
     })
   })
@@ -76,24 +74,26 @@ describe('getZoneSlots', () => {
   // --------------------------------------------------------
   describe('with OpponentField', () => {
     const field: OpponentField = {
-      frontend: [makeResource('of0'), null, null],
-      backend: [null, null, makeResource('ob2')],
-      support: [makeHiddenSupport('os0'), null, null],
+      frontend: [makeResource('of0')],
+      backend: [makeResource('ob2')],
+      support: [makeHiddenSupport('os0')],
     }
 
     it('returns frontend slots', () => {
       const slots = getZoneSlots(field, 'frontend')
+      expect(slots).toHaveLength(1)
       expect(slots[0]?.instanceID).toBe('of0')
-      expect(slots[1]).toBeNull()
     })
 
     it('returns backend slots', () => {
       const slots = getZoneSlots(field, 'backend')
-      expect(slots[2]?.instanceID).toBe('ob2')
+      expect(slots).toHaveLength(1)
+      expect(slots[0]?.instanceID).toBe('ob2')
     })
 
     it('returns support slots with HiddenDeployedSupport', () => {
       const slots = getZoneSlots(field, 'support')
+      expect(slots).toHaveLength(1)
       expect(slots[0]?.instanceID).toBe('os0')
     })
   })
@@ -103,9 +103,9 @@ describe('getZoneSlots', () => {
   // --------------------------------------------------------
   describe('unknown zone', () => {
     const field: Field = {
-      frontend: [makeResource('f0'), null, null],
-      backend: [null, null, null],
-      support: [null, null, null],
+      frontend: [makeResource('f0')],
+      backend: [],
+      support: [],
     }
 
     it('returns empty array for unknown zone name', () => {
@@ -123,20 +123,19 @@ describe('getZoneSlots', () => {
   })
 
   // --------------------------------------------------------
-  // Empty field (all null)
+  // Empty field (no deployed cards in any zone)
   // --------------------------------------------------------
   describe('empty field', () => {
     const field: Field = {
-      frontend: [null, null, null],
-      backend: [null, null, null],
-      support: [null, null, null],
+      frontend: [],
+      backend: [],
+      support: [],
     }
 
-    it('returns 3-element array of nulls for each zone', () => {
+    it('returns empty array for each zone', () => {
       for (const zone of ['frontend', 'backend', 'support']) {
         const slots = getZoneSlots(field, zone)
-        expect(slots).toHaveLength(3)
-        expect(slots.every((s) => s === null)).toBe(true)
+        expect(slots).toHaveLength(0)
       }
     })
   })
@@ -168,9 +167,9 @@ describe('getZoneSlots', () => {
   // --------------------------------------------------------
   it('returns the same array reference as field property', () => {
     const field: Field = {
-      frontend: [makeResource('f0'), null, null],
-      backend: [null, null, null],
-      support: [null, null, null],
+      frontend: [makeResource('f0')],
+      backend: [],
+      support: [],
     }
 
     expect(getZoneSlots(field, 'frontend')).toBe(field.frontend)

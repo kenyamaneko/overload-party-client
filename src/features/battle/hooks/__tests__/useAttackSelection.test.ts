@@ -34,19 +34,19 @@ function makeResource(id: string, overrides?: Partial<DeployedResource>): Deploy
   }
 }
 
-function makeMyField(frontends: (DeployedResource | null)[] = [null, null, null]): Field {
+function makeMyField(frontends: DeployedResource[] = []): Field {
   return {
     frontend: frontends,
-    backend: [null, null, null],
-    support: [null, null, null],
+    backend: [],
+    support: [],
   }
 }
 
-function makeOpponentField(frontends: (DeployedResource | null)[] = [null, null, null]): OpponentField {
+function makeOpponentField(frontends: DeployedResource[] = []): OpponentField {
   return {
     frontend: frontends,
-    backend: [null, null, null],
-    support: [null, null, null],
+    backend: [],
+    support: [],
   }
 }
 
@@ -55,8 +55,8 @@ const defaultOptions = {
   currentTurn: 3,
   isMyTurn: true,
   isAnimating: false,
-  myField: makeMyField([makeResource('f0'), makeResource('f1'), null]),
-  opponentField: makeOpponentField([makeResource('of0'), makeResource('of1'), null]),
+  myField: makeMyField([makeResource('f0'), makeResource('f1')]),
+  opponentField: makeOpponentField([makeResource('of0'), makeResource('of1')]),
   attackableIds: new Set(['f0', 'f1']),
   canAttackWith: vi.fn((id: string) => {
     if (id === 'f0') return ['of0', 'of1']
@@ -133,13 +133,14 @@ describe('useAttackSelection', () => {
 
     it('ignores click on empty slot', () => {
       const { result } = renderAttackSelection()
-      act(() => result.current.handleMyFieldClick('frontend', 2)) // null slot
+      // index 2 is beyond the deployed cards array (frontend has only f0/f1 at 0/1)
+      act(() => result.current.handleMyFieldClick('frontend', 2))
       expect(result.current.selectedAttackerId).toBeNull()
     })
 
     it('ignores click on backend zone (only frontend can attack)', () => {
       const myField = makeMyField()
-      myField.backend = [makeResource('b0'), null, null]
+      myField.backend = [makeResource('b0')]
       const { result } = renderAttackSelection({
         myField,
         attackableIds: new Set(), // backend cards can't attack

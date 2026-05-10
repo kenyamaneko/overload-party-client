@@ -34,9 +34,9 @@ function makeResource(instanceID: string) {
 
 function emptyField(): Field {
   return {
-    frontend: [null, null, null],
-    backend: [null, null, null],
-    support: [null, null, null],
+    frontend: [],
+    backend: [],
+    support: [],
   }
 }
 
@@ -72,7 +72,7 @@ describe('usePlacedCards', () => {
     // Place a card in frontend slot 0
     const field2: Field = {
       ...emptyField(),
-      frontend: [makeResource('res-1'), null, null],
+      frontend: [makeResource('res-1')],
     }
     rerender({ field: field2 })
 
@@ -89,7 +89,7 @@ describe('usePlacedCards', () => {
 
     const field2: Field = {
       ...emptyField(),
-      backend: [null, makeResource('be-1'), null],
+      backend: [makeResource('be-1')],
     }
     rerender({ field: field2 })
 
@@ -105,7 +105,7 @@ describe('usePlacedCards', () => {
 
     const field2: Field = {
       ...emptyField(),
-      support: [{ instanceID: 'sup-1', cardID: 'TEST-0300', artNo: 0, faceUp: false, deployOrder: 1, effectUsedThisTurn: false, deployingTurnsLeft: 0, effectUsedThisGame: false }, null, null],
+      support: [{ instanceID: 'sup-1', cardID: 'TEST-0300', artNo: 0, faceUp: false, deployOrder: 1, effectUsedThisTurn: false, deployingTurnsLeft: 0, effectUsedThisGame: false }],
     }
     rerender({ field: field2 })
 
@@ -115,7 +115,7 @@ describe('usePlacedCards', () => {
   it('does not flag existing cards as newly placed', () => {
     const fieldWithCard: Field = {
       ...emptyField(),
-      frontend: [makeResource('res-1'), null, null],
+      frontend: [makeResource('res-1')],
     }
     const { result, rerender } = renderHook(
       ({ field }) => usePlacedCards(field),
@@ -145,7 +145,7 @@ describe('usePlacedCards', () => {
 
     const field2: Field = {
       ...emptyField(),
-      frontend: [makeResource('res-1'), null, null],
+      frontend: [makeResource('res-1')],
     }
     rerender({ field: field2 })
     expect(result.current.has('res-1')).toBe(true)
@@ -164,9 +164,9 @@ describe('usePlacedCards', () => {
     )
 
     const field2: Field = {
-      frontend: [makeResource('fe-1'), null, null],
-      backend: [makeResource('be-1'), null, null],
-      support: [null, null, null],
+      frontend: [makeResource('fe-1')],
+      backend: [makeResource('be-1')],
+      support: [],
     }
     rerender({ field: field2 })
 
@@ -177,9 +177,9 @@ describe('usePlacedCards', () => {
 
   it('works with opponent field (HiddenDeployedSupport)', () => {
     const oppField1: OpponentField = {
-      frontend: [null, null, null],
-      backend: [null, null, null],
-      support: [null, null, null],
+      frontend: [],
+      backend: [],
+      support: [],
     }
     const { result, rerender } = renderHook(
       ({ field }) => usePlacedCards(field),
@@ -187,9 +187,9 @@ describe('usePlacedCards', () => {
     )
 
     const oppField2: OpponentField = {
-      frontend: [makeResource('opp-fe-1'), null, null],
-      backend: [null, null, null],
-      support: [{ instanceID: 'opp-sup-1', cardID: 'TEST-0300', artNo: 0, faceDown: true, peeked: false }, null, null],
+      frontend: [makeResource('opp-fe-1')],
+      backend: [],
+      support: [{ instanceID: 'opp-sup-1', cardID: 'TEST-0300', artNo: 0, faceDown: true, peeked: false }],
     }
     rerender({ field: oppField2 })
 

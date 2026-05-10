@@ -9,6 +9,9 @@ vi.mock('@/lib/api', () => ({
   },
 }))
 
+// openapi で free_tier は int64 として公開されているため数値で表現する。
+const FREE_TIER_DISABLED = 0
+
 const mockAllCards = [
   {
     card_id: 'SH-0001',
@@ -19,11 +22,12 @@ const mockAllCards = [
     elastic: false,
     deploy_turns: 400,
     elastic_increment: 0,
-    free_tier: false,
+    free_tier: FREE_TIER_DISABLED,
     cost_per_request: 0,
     stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 },
     effect_text: '',
-    effects: [],
+    // openapi で effects は opaque object として公開される。テストでは内容を assert していないので空オブジェクトで十分。
+    effects: {},
     passive_effects: [],
     platform_effects: [],
     attachment_effects: [],
@@ -35,10 +39,11 @@ const mockAllCards = [
   },
 ]
 
+// 旧 card_type='Database' は新 schema で card_type='Data' + subtype='Database' に分割された。
 const mockOwnedCards = [
   { card_id: 'SH-0001', art_no: 0, count: 3, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, deploy_turns: 400, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
   { card_id: 'SH-0001', art_no: 1, count: 1, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, deploy_turns: 400, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
-  { card_id: 'TK-0001', art_no: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Database' as const, resizable: false, elastic: true, deploy_turns: 300, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_id: 'TK-0001', art_no: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Data' as const, subtype: 'Database', resizable: false, elastic: true, deploy_turns: 300, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
 ]
 
 describe('cardStore', () => {

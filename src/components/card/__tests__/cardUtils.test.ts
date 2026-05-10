@@ -16,12 +16,16 @@ import type { DeployedResource } from '@/types/game'
 // ---------------------------------------------------------------------------
 
 const mockTs = '2026-01-01T00:00:00Z'
-const baseArrays = {
-  effects: [] as string[],
-  passive_effects: [] as string[],
-  platform_effects: [] as string[],
-  attachment_effects: [] as string[],
+// openapi-typescript は effects を opaque object として公開する。
+// テストで内容を assert していないので空オブジェクトで十分。
+const baseEffects = {
+  effects: {},
+  passive_effects: [],
+  platform_effects: [],
+  attachment_effects: [],
 }
+// free_tier は openapi で int64 として宣言されているので 0/1 で表現する。
+const FREE_TIER_DISABLED = 0
 
 function makeComputeCard(overrides?: Partial<CardDefinition>): CardDefinition {
   return {
@@ -33,10 +37,10 @@ function makeComputeCard(overrides?: Partial<CardDefinition>): CardDefinition {
     deploy_turns: 1,
     resizable: true,
     elastic: false,
-    free_tier: false,
+    free_tier: FREE_TIER_DISABLED,
     stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 },
     effect_text: '',
-    ...baseArrays,
+    ...baseEffects,
     restriction: 'unlimited',
     is_active: true,
     created_at: mockTs,
@@ -51,14 +55,16 @@ function makeDataCard(overrides?: Partial<CardDefinition>): CardDefinition {
     card_name: 'Test Database',
     resource_label: 'Database',
     faction: 'Tenki',
-    card_type: 'Database',
+    // 旧 'Database' 値は新 schema で card_type='Data' + subtype='Database' に分割された。
+    card_type: 'Data',
+    subtype: 'Database',
     deploy_turns: 2,
     resizable: false,
     elastic: true,
-    free_tier: false,
+    free_tier: FREE_TIER_DISABLED,
     stats: { yield: 500, availability: 1300, maintenance_cost: 100, sla_penalty: 300 },
     effect_text: '**Data Shield:** Reduces damage by 200',
-    ...baseArrays,
+    ...baseEffects,
     restriction: 'unlimited',
     is_active: true,
     created_at: mockTs,
@@ -101,17 +107,20 @@ function makeResource(overrides?: Partial<DeployedResource>): DeployedResource {
 // ---------------------------------------------------------------------------
 
 describe('isDBType', () => {
-  it('returns true for Database', () => {
-    expect(isDBType('Database')).toBe(true)
+  it('returns true for Data + Database subtype', () => {
+    expect(isDBType('Data', 'Database')).toBe(true)
   })
-  it('returns true for ObjectStorage', () => {
-    expect(isDBType('ObjectStorage')).toBe(true)
+  it('returns true for Data + ObjectStorage subtype', () => {
+    expect(isDBType('Data', 'ObjectStorage')).toBe(true)
   })
-  it('returns true for CacheDB', () => {
-    expect(isDBType('CacheDB')).toBe(true)
+  it('returns true for Data + CacheDB subtype', () => {
+    expect(isDBType('Data', 'CacheDB')).toBe(true)
   })
   it('returns false for Compute', () => {
     expect(isDBType('Compute')).toBe(false)
+  })
+  it('returns false for Data without subtype', () => {
+    expect(isDBType('Data')).toBe(false)
   })
 })
 
@@ -119,8 +128,8 @@ describe('resolveStatsType', () => {
   it('returns full for Compute', () => {
     expect(resolveStatsType('Compute')).toBe('full')
   })
-  it('returns full for Database', () => {
-    expect(resolveStatsType('Database')).toBe('full')
+  it('returns full for Data', () => {
+    expect(resolveStatsType('Data')).toBe('full')
   })
   it('returns attach for Attachment', () => {
     expect(resolveStatsType('Attachment')).toBe('attach')

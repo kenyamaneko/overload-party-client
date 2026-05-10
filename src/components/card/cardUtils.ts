@@ -11,11 +11,15 @@ import type { StatsType, CardEffect, Faction } from './CardSVG'
 
 // -------------------------------------------------- DB系タイプ判定 ---
 
-const DB_CARD_TYPES = new Set(['Database', 'ObjectStorage', 'CacheDB'])
+// game-design-constants v0.1.5 で card_type は 7 値 union に縮約され、
+// 旧 Database / ObjectStorage / CacheDB は subtype フィールドへ移動した。
+const DB_SUBTYPES = new Set(['Database', 'ObjectStorage', 'CacheDB'])
 
-/** isDBType はカードタイプが DB/ストレージ系かどうかを判定します */
-export function isDBType(cardType: string): boolean {
-  return DB_CARD_TYPES.has(cardType)
+/** isDBType はカードが DB/ストレージ系か (card_type=Data かつ DB 系 subtype) を判定します */
+export function isDBType(cardType: string, subtype?: string): boolean {
+  if (cardType !== 'Data') return false
+  if (subtype === undefined) return false
+  return DB_SUBTYPES.has(subtype)
 }
 
 // -------------------------------------------------- statsType 判定 ---
@@ -36,10 +40,31 @@ export function resolveLabel(card: CardDefinition): string {
   return card.resource_label || card.card_type
 }
 
-// ------------------------------------------ CardStats 型ガード ---
+// ------------------------------------------ CardStats narrow ---
 
+// openapi-typescript は stats を `{[key: string]: unknown}` (RawMessage) として
+// 公開する。client 側で ComputeStats / DataStats union に narrow するための型ガード。
 function isComputeStats(stats: CardStats): stats is ComputeStats {
   return 'throughput' in stats
+}
+
+/** narrowStats は opaque stats を ComputeStats | DataStats union として検証・narrow します */
+function narrowStats(stats: { [key: string]: unknown }): CardStats {
+  const hasThroughput = typeof stats.throughput === 'number'
+  const hasYield = typeof stats.yield === 'number'
+  if (!hasThroughput && !hasYield) {
+    throw new Error('stats must have either throughput (Compute) or yield (Data) field')
+  }
+  if (typeof stats.availability !== 'number') {
+    throw new Error('stats.availability must be a number')
+  }
+  if (typeof stats.maintenance_cost !== 'number') {
+    throw new Error('stats.maintenance_cost must be a number')
+  }
+  if (typeof stats.sla_penalty !== 'number') {
+    throw new Error('stats.sla_penalty must be a number')
+  }
+  return stats as unknown as CardStats
 }
 
 // ------------------------------------------ effect_text パーサ ---
@@ -94,25 +119,27 @@ export interface CardSVGData {
 
 /** toCardSVGData は CardDefinition を CardSVG コンポーネント用データに変換します */
 export function toCardSVGData(card: CardDefinition): CardSVGData {
-  const isDB = isDBType(card.card_type)
+  const isDB = isDBType(card.card_type, card.subtype)
   const statsType = resolveStatsType(card.card_type)
-  const effects = parseEffectText(card.effect_text)
+  // openapi schema では effect_text は optional だが、UI では空文字を no-effect として扱う。
+  const effects = parseEffectText(card.effect_text ?? '')
+  const stats = narrowStats(card.stats)
 
   let tp: number
   let av: number
   let maintenance: number
   let sla: number
 
-  if (isComputeStats(card.stats)) {
-    tp = card.stats.throughput
-    av = card.stats.availability
-    maintenance = card.stats.maintenance_cost
-    sla = card.stats.sla_penalty
+  if (isComputeStats(stats)) {
+    tp = stats.throughput
+    av = stats.availability
+    maintenance = stats.maintenance_cost
+    sla = stats.sla_penalty
   } else {
-    tp = card.stats.yield
-    av = card.stats.availability
-    maintenance = card.stats.maintenance_cost
-    sla = card.stats.sla_penalty
+    tp = stats.yield
+    av = stats.availability
+    maintenance = stats.maintenance_cost
+    sla = stats.sla_penalty
   }
 
   return {
@@ -149,8 +176,9 @@ export function calcMaxStats(cards: CardDefinition[]): { maxTp: number; maxAv: n
   let maxTp = 1
   let maxAv = 1
   for (const c of cards) {
-    const tp = isComputeStats(c.stats) ? c.stats.throughput : c.stats.yield
-    const av = c.stats.availability
+    const stats = narrowStats(c.stats)
+    const tp = isComputeStats(stats) ? stats.throughput : stats.yield
+    const av = stats.availability
     if (tp > maxTp) maxTp = tp
     if (av > maxAv) maxAv = av
   }

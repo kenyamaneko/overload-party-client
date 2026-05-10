@@ -27,11 +27,19 @@ export function AttachmentLines({ field, containerRef }: AttachmentLinesProps) {
     return result
   }, [field.support])
 
-  useEffect(() => {
-    if (links.length === 0 || !containerRef.current) {
+  // links が空のときは render 中に lines を空へ調整する。
+  // effect の早期 return で setLines([]) する代わりに、
+  // 「props 変更時の state 調整」パターンで cascade レンダリングを回避する。
+  const [prevLinks, setPrevLinks] = useState(links)
+  if (prevLinks !== links) {
+    setPrevLinks(links)
+    if (links.length === 0 && lines.length > 0) {
       setLines([])
-      return
     }
+  }
+
+  useEffect(() => {
+    if (links.length === 0 || !containerRef.current) return
 
     const compute = () => {
       const container = containerRef.current

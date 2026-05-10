@@ -15,11 +15,11 @@ interface HandCardProps {
 /** HandCard は手札の個別カードを表示します */
 export function HandCard({ card, isSelected, isActionable, onSelect, onLongPress }: HandCardProps) {
   const allCards = useCardStore((s) => s.allCards)
-  const def = allCards.find((c) => c.card_id === card.cardID)
-  if (!def) return null
-
   const longPressTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const didLongPress = useRef(false)
+
+  const def = allCards.find((c) => c.card_id === card.cardID)
+  if (!def) return null
 
   const handlePointerDown = () => {
     didLongPress.current = false

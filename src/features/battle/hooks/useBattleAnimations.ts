@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef, useEffectEvent } from 'react'
 import { useGameStore } from '@/stores/gameStore'
 import { useCardStore } from '@/stores/cardStore'
 import { playSE } from '@/lib/audio/audioManager'
@@ -43,10 +43,13 @@ export function useBattleAnimations() {
   const [isAnimating, setIsAnimating] = useState(false)
   const [currentAction, setCurrentAction] = useState<ActionPerformedMessage | null>(null)
   const processingRef = useRef(false)
+  // 同一キュー処理中の再帰呼び出しを TDZ なしで扱うための参照。
+  // useCallback の依存サイクルを切るために宣言と代入を分離する。
+  const processNextRef = useRef<() => void>(() => {})
 
   const {
     events, enqueue, onComplete,
-    shaking, triggerShake,
+    shaking,
     hitIds, dyingIds,
     deployPreview, setDeployPreview,
     enqueueAttackEffects, findResource,
@@ -126,16 +129,23 @@ export function useBattleAnimations() {
     // 次のアクションを処理するか完了
     const remaining = useGameStore.getState().actionQueue
     if (remaining.length > 0) {
-      processNext()
+      processNextRef.current()
     } else {
       setIsAnimating(false)
       applyPendingState()
     }
   }, [
     dequeue, updateGameState, applyPendingState, allCards,
-    enqueue, onComplete, triggerShake, triggerDrawIfNeeded, findResource,
+    triggerDrawIfNeeded, findResource,
     enqueueAttackEffects, setBattleStart, setTurnBanner, setDeployPreview,
   ])
+
+  // ref を最新の processNext に追従させる。
+  // commit 後に同期で更新するため layout effect を用い、
+  // 再帰呼び出し時点では常に最新版が呼ばれる。
+  useEffect(() => {
+    processNextRef.current = processNext
+  }, [processNext])
 
   useEffect(() => {
     return () => {
@@ -144,11 +154,15 @@ export function useBattleAnimations() {
     }
   }, [clearEffectTimers, clearDrawTimers])
 
+  // queue 増加を契機にした processNext 実行は副作用呼び出しのみで完結するため
+  // useEffectEvent でラップし effect 内の setState 警告を避ける。
+  const startProcessing = useEffectEvent(() => {
+    if (!processingRef.current) processNext()
+  })
+
   useEffect(() => {
-    if (queue.length > 0 && !processingRef.current) {
-      processNext()
-    }
-  }, [queue.length, processNext])
+    if (queue.length > 0) startProcessing()
+  }, [queue.length])
 
   return { isAnimating, currentAction, events, enqueue, onComplete, shaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview }
 }

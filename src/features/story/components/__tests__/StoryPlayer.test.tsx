@@ -13,15 +13,15 @@ vi.mock('react-i18next', () => ({
 vi.mock('framer-motion', () => ({
   motion: {
     div: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
-      const { initial, animate, exit, transition, whileTap, ...rest } = props
+      const { initial: _initial, animate: _animate, exit: _exit, transition: _transition, whileTap: _whileTap, ...rest } = props
       return <div {...(rest as React.HTMLAttributes<HTMLDivElement>)}>{children}</div>
     },
     img: (props: Record<string, unknown>) => {
-      const { initial, animate, exit, transition, ...rest } = props
+      const { initial: _initial, animate: _animate, exit: _exit, transition: _transition, ...rest } = props
       return <img {...(rest as React.ImgHTMLAttributes<HTMLImageElement>)} />
     },
     button: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
-      const { initial, animate, transition, whileTap, ...rest } = props
+      const { initial: _initial, animate: _animate, transition: _transition, whileTap: _whileTap, ...rest } = props
       return <button {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}>{children}</button>
     },
   },

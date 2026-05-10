@@ -13,7 +13,7 @@ vi.mock('react-i18next', () => ({
 vi.mock('framer-motion', () => ({
   motion: {
     div: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
-      const { initial, animate, transition, whileTap, ...rest } = props
+      const { initial: _initial, animate: _animate, transition: _transition, whileTap: _whileTap, ...rest } = props
       return <div {...(rest as React.HTMLAttributes<HTMLDivElement>)}>{children}</div>
     },
   },

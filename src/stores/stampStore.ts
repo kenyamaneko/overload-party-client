@@ -10,6 +10,8 @@ export interface ActiveStamp {
 
 interface StampState {
   activeStamp: ActiveStamp | null
+  /** 同じスタンプを連続表示する場合に React の key を切り替えるための単調増加シーケンス */
+  sequence: number
   showStamp: (stamp: ActiveStamp) => void
   clearStamp: () => void
 }
@@ -19,9 +21,14 @@ export const useStampStore = create<StampState>()(
   devtools(
     (set) => ({
       activeStamp: null,
+      sequence: 0,
 
       showStamp: (stamp) =>
-        set({ activeStamp: stamp }, undefined, 'stamp/show'),
+        set(
+          (state) => ({ activeStamp: stamp, sequence: state.sequence + 1 }),
+          undefined,
+          'stamp/show',
+        ),
 
       clearStamp: () =>
         set({ activeStamp: null }, undefined, 'stamp/clear'),

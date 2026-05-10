@@ -71,8 +71,12 @@ export function useTypewriter(
   const { speed = 30, punctuationPause = 150, onComplete } = options
   const [segments, setSegments] = useState(initialSegments)
   const [stepIndex, setStepIndex] = useState(0)
+  // onComplete を ref に格納し、後続の effect 依存配列から除外することで
+  // コールバック差し替えだけで typewriter が再実行されるのを防ぐ
   const onCompleteRef = useRef(onComplete)
-  onCompleteRef.current = onComplete
+  useEffect(() => {
+    onCompleteRef.current = onComplete
+  }, [onComplete])
 
   const total = useMemo(() => totalSteps(segments), [segments])
   const isTyping = stepIndex < total

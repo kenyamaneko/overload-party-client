@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from 'react'
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useBattleField } from '../hooks/useBattleField'
 import { useBattleActions } from '../hooks/useBattleActions'
@@ -120,7 +120,7 @@ export function BattleFieldPage() {
     if (currentPhase !== 'battle' || !isMyTurn || isAnimating) return new Set()
     const ids = new Set<string>()
     for (const a of actions) {
-      if (a.type === 'attack') ids.add(a.sourceInstanceID)
+      if (a.type === 'attack' && a.sourceInstanceID !== undefined) ids.add(a.sourceInstanceID)
     }
     return ids
   }, [currentPhase, isMyTurn, isAnimating, actions])
@@ -143,16 +143,16 @@ export function BattleFieldPage() {
     attack,
   })
 
-  // メインフェーズでバトルフェーズをスキップする場合のフラグ。
-  // "ターン終了" を押した際に main → battle → end と2回 endPhase を自動送信するために使用。
-  const [skipBattle, setSkipBattle] = useState(false)
+  // "ターン終了" を押した際に main → battle → end と2回 endPhase を自動送信するためのフラグ。
+  // 描画には使わないため state ではなく ref を用いて再レンダリングを防ぐ。
+  const skipBattleRef = useRef(false)
 
   useEffect(() => {
-    if (skipBattle && currentPhase === 'battle' && isMyTurn) {
-      setSkipBattle(false)
+    if (skipBattleRef.current && currentPhase === 'battle' && isMyTurn) {
+      skipBattleRef.current = false
       endPhase()
     }
-  }, [skipBattle, currentPhase, isMyTurn, endPhase])
+  }, [currentPhase, isMyTurn, endPhase])
 
   // Banner display is now driven entirely by the action queue
   // (battle_start / turn_start from useBattleAnimations)
@@ -199,7 +199,7 @@ export function BattleFieldPage() {
 
   const handleConfirmSkip = useCallback(() => {
     setShowSkipDialog(false)
-    setSkipBattle(true)
+    skipBattleRef.current = true
     endPhase()
   }, [endPhase])
 

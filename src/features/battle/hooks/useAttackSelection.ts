@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback } from 'react'
 import type { Field, OpponentField } from '@/types/game'
 import { getZoneSlots } from '@/lib/battle/fieldUtils'
 
@@ -37,11 +37,23 @@ export function useAttackSelection({
   const [selectedAttackerId, setSelectedAttackerId] = useState<string | null>(null)
   const [attackTargetIds, setAttackTargetIds] = useState<Set<string>>(new Set())
 
-  // フェーズ・ターンが変わったら選択をリセット
-  useEffect(() => {
+  // フェーズ・ターン・自分の手番が切り替わったら選択を破棄する。
+  // 「props 変更時の state リセット」パターン: render 中に前回値を比較して即時 setState を呼ぶ。
+  // React が同じレンダリングサイクルで反映するため effect 内 setState のような cascade レンダリングを起こさない。
+  const [prevSelectionKey, setPrevSelectionKey] = useState<{ phase: string | null; turn: number; isMyTurn: boolean }>({
+    phase: currentPhase,
+    turn: currentTurn,
+    isMyTurn,
+  })
+  if (
+    prevSelectionKey.phase !== currentPhase ||
+    prevSelectionKey.turn !== currentTurn ||
+    prevSelectionKey.isMyTurn !== isMyTurn
+  ) {
+    setPrevSelectionKey({ phase: currentPhase, turn: currentTurn, isMyTurn })
     setSelectedAttackerId(null)
     setAttackTargetIds(new Set())
-  }, [currentPhase, currentTurn, isMyTurn])
+  }
 
   const clearAttackSelection = useCallback(() => {
     setSelectedAttackerId(null)

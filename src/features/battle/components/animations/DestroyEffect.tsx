@@ -1,8 +1,48 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useState } from 'react'
 
 interface DestroyEffectProps {
   color: string
   onDone: () => void
+}
+
+const PARTICLE_COUNT = 20
+const PARTICLE_BASE_DIST = 50
+const PARTICLE_DIST_RANGE = 80
+const PARTICLE_BASE_SIZE = 3
+const PARTICLE_SIZE_RANGE = 8
+const PARTICLE_ANGLE_JITTER = 0.5
+const PARTICLE_DELAY_MAX = 0.1
+const PARTICLE_ROTATION_MAX = 360
+const WHITE_EVERY = 3
+const ROUND_EVERY = 2
+
+interface DebrisParticle {
+  tx: number
+  ty: number
+  size: number
+  delay: number
+  rotation: number
+  isWhite: boolean
+  isRound: boolean
+}
+
+/** 爆発時のデブリパーティクルを乱数を一度だけ評価して生成する */
+function generateParticles(): DebrisParticle[] {
+  return Array.from({ length: PARTICLE_COUNT }, (_, i) => {
+    const angle =
+      (Math.PI * 2 / PARTICLE_COUNT) * i + (Math.random() - 0.5) * PARTICLE_ANGLE_JITTER
+    const dist = PARTICLE_BASE_DIST + Math.random() * PARTICLE_DIST_RANGE
+    const size = PARTICLE_BASE_SIZE + Math.random() * PARTICLE_SIZE_RANGE
+    return {
+      tx: Math.cos(angle) * dist,
+      ty: Math.sin(angle) * dist,
+      size,
+      delay: Math.random() * PARTICLE_DELAY_MAX,
+      rotation: Math.random() * PARTICLE_ROTATION_MAX,
+      isWhite: i % WHITE_EVERY === 0,
+      isRound: i % ROUND_EVERY !== 0,
+    }
+  })
 }
 
 /**
@@ -15,25 +55,9 @@ export function DestroyEffect({ color, onDone }: DestroyEffectProps) {
     return () => clearTimeout(t)
   }, [onDone])
 
-  const particles = useMemo(
-    () =>
-      Array.from({ length: 20 }, (_, i) => {
-        const angle =
-          (Math.PI * 2 / 20) * i + (Math.random() - 0.5) * 0.5
-        const dist = 50 + Math.random() * 80
-        const size = 3 + Math.random() * 8
-        return {
-          tx: Math.cos(angle) * dist,
-          ty: Math.sin(angle) * dist,
-          size,
-          delay: Math.random() * 0.1,
-          rotation: Math.random() * 360,
-          isWhite: i % 3 === 0,
-          isRound: i % 2 !== 0,
-        }
-      }),
-    [],
-  )
+  // useState の初期化関数はマウント時に 1 度だけ実行されるため、
+  // Math.random を render に持ち込まずパーティクル位置を確定できる。
+  const [particles] = useState<DebrisParticle[]>(generateParticles)
 
   return (
     <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
