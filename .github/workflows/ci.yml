@@ -36,7 +36,7 @@ jobs:
         run: npm run lint
 
       - name: Type check
-        run: tsc -b
+        run: npx tsc -b
 
       - name: Test
         run: npm run test:run
