@@ -1,6 +1,6 @@
-import type { ProductType } from '@kenyamaneko/overload-party-shop-constants'
+import type { ProductType } from '@kenyamaneko/overload-party-api-shop'
 
-export type { ProductType } from '@kenyamaneko/overload-party-shop-constants'
+export type { ProductType } from '@kenyamaneko/overload-party-api-shop'
 
 /** ProductResponse はショップの購入可能商品の API レスポンス型です */
 export interface ProductResponse {
