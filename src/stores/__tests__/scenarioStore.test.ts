@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useScenarioStore } from '@/stores/scenarioStore'
 import { api } from '@/lib/api/endpoints'
-import type { EpisodeWithStatus } from '@/types/scenario'
+import type { EpisodeWithStatus } from '@kenyamaneko/overload-party-api-scenario'
 
 vi.mock('@/lib/api/endpoints', () => ({
   api: {
@@ -30,7 +30,7 @@ const mockEpisodes: EpisodeWithStatus[] = [
     thumbnail_url: null,
     is_unlocked: false,
     is_completed: false,
-    lock_reasons: [{ type: 'level', required: 6, current: 2 }],
+    lock_reasons: [{ type: 'level', required_level: 6, current_level: 2 }],
   },
 ]
 

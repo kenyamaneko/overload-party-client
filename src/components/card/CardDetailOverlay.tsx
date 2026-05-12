@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { CardDefinition } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
 import { CardSVG } from './CardSVG'
 import { CardEffectModal } from './CardEffectModal'
 import { toCardSVGData } from './cardUtils'

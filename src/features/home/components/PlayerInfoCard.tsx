@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
 import { api } from '@/lib/api'
-import type { BattleLimitResponse } from '@/types/api'
+import type { BattleLimitResponse } from '@kenyamaneko/overload-party-api-account'
 import { Panel } from '@/components/Panel'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 

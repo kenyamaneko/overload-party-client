@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { FactionId } from '@/types/api'
+import type { FactionId } from '@kenyamaneko/overload-party-game-design-constants'
 
 export type NavigationStage = 1 | 2 | 3 | 4 | 5
 

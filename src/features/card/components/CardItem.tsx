@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import type { CardDefinition } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
 import { useCardStore } from '@/stores/cardStore'
 import { CardSVG } from '@/components/card/CardSVG'
 import { toCardSVGData } from '@/components/card/cardUtils'

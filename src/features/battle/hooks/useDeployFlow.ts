@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useMemo } from 'react'
 import type { ClientGameState, Field, Zone } from '@/types/game'
-import type { CardDefinition } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
 import { getZoneSlots } from '@/lib/battle/fieldUtils'
 
 interface UseDeployFlowParams {

@@ -6,7 +6,7 @@ import { Button } from '@/components'
 import { SectionLabel } from '@/components/SectionLabel'
 import { ConnectingDialog } from '@/components/ConnectingDialog'
 import { useNpcBattleStart } from '../hooks/useNpcBattleStart'
-import type { NpcModel } from '@/types/api'
+import type { NpcModelEntry as NpcModel } from '@kenyamaneko/overload-party-game-state'
 
 /** Group NPC models by faction, preserving server order. */
 function groupByFaction(models: NpcModel[]): { faction: string; models: NpcModel[] }[] {

@@ -1,6 +1,6 @@
 import { LoadingSpinner } from '@/components'
 import { DeckCardItem } from './DeckCardItem'
-import type { CardDefinition } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
 
 interface Props {
   cards: CardDefinition[]

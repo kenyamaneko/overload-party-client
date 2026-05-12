@@ -1,5 +1,6 @@
 import type { AnnouncementSummary } from '@kenyamaneko/overload-party-api-support'
-import type { CardDefinition, Deck } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
+import type { Deck } from '@/types/card'
 
 const mockTs = '2026-01-01T00:00:00Z'
 

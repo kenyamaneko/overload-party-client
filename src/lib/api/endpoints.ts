@@ -1,12 +1,17 @@
-import type { HealthResponse, VersionResponse, PlayerResponse, SelectFactionResponse, BattleLimitResponse, NpcModelsResponse, OnboardingScriptResponse, OnboardingCompleteResponse } from '@/types/api'
-import type {
-  AnnouncementListResponse,
-} from '@kenyamaneko/overload-party-api-support'
+import type { HealthResponse, VersionResponse, SelectFactionResponse, NpcModelsResponse } from '@/types/api'
+import type { PlayerResponse, BattleLimitResponse } from '@kenyamaneko/overload-party-api-account'
+import type { AnnouncementListResponse } from '@kenyamaneko/overload-party-api-support'
 import type { NewsListResponse, NewsDetail } from '@kenyamaneko/overload-party-api-news'
 import type { CardWithOwnership } from '@kenyamaneko/overload-party-api-card'
+import type {
+  EpisodesListResponse,
+  ScenarioScriptResponse,
+  ScenarioCompleteResponse,
+  OnboardingScriptResponse,
+  OnboardingCompleteResponse,
+} from '@kenyamaneko/overload-party-api-scenario'
 import type { PlayerCardWithDef, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import type { UserSettings, UpdateSettingsRequest } from '@/types/settings'
-import type { EpisodeWithStatus } from '@/types/scenario'
 import type { SpectateGameInfo } from '@/stores/spectateStore'
 import { apiGet, apiPost, apiPut, apiDelete } from './client'
 
@@ -51,10 +56,10 @@ export const api = {
 
   getSpectateGames: () => apiGet<SpectateGameInfo[]>('/api/v1/spectate/games'),
 
-  getScenarios: () => apiGet<{ episodes: EpisodeWithStatus[] }>('/api/v1/scenarios/episodes'),
+  getScenarios: () => apiGet<EpisodesListResponse>('/api/v1/scenarios/episodes'),
   getScenarioScript: (episodeId: string, lang: string) =>
-    apiGet<{ episode_id: string; script: string }>(`/api/v1/scenarios/episodes/${episodeId}/script?lang=${lang}`),
+    apiGet<ScenarioScriptResponse>(`/api/v1/scenarios/episodes/${episodeId}/script?lang=${lang}`),
   completeScenario: (episodeId: string) =>
-    apiPost<{ message: string; episode_id: string }>(`/api/v1/scenarios/episodes/${episodeId}/complete`),
+    apiPost<ScenarioCompleteResponse>(`/api/v1/scenarios/episodes/${episodeId}/complete`),
 
 }

@@ -1,6 +1,9 @@
-import type { ProductType } from '@kenyamaneko/overload-party-api-shop'
+/** client 固有派生型を置く。
+ *
+ * 各サービスの公開型は `@kenyamaneko/overload-party-api-shop` を消費側で
+ * 直接 import する (中間 re-export は置かない)。 */
 
-export type { ProductType } from '@kenyamaneko/overload-party-api-shop'
+import type { ProductType } from '@kenyamaneko/overload-party-api-shop'
 
 /** ProductResponse はショップの購入可能商品の API レスポンス型です */
 export interface ProductResponse {
