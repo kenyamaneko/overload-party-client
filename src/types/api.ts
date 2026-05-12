@@ -64,33 +64,6 @@ export interface BattleLimitResponse {
   can_battle: boolean
 }
 
-/** NewsArticle はニュース記事の API レスポンス型です */
-export interface NewsArticle {
-  article_id: string
-  source: CloudNewsSource
-  title: string
-  summary?: string
-  tags: string[]
-  published_at?: string
-  fetched_at: string
-}
-
-/** Announcement は単一のお知らせエントリを表します */
-export interface Announcement {
-  id: string
-  title: string
-  body: string
-  type: 'info' | 'warning' | 'maintenance'
-  published_at: string
-  expires_at?: string
-}
-
-/** DailyTip はデイリー Tips のエントリを表します */
-export interface DailyTip {
-  id: string
-  text: string
-}
-
 /** SelectFactionResponse は POST /player/select-faction の API レスポンス型です */
 export interface SelectFactionResponse {
   message: string

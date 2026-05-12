@@ -8,8 +8,9 @@ interface Props {
 
 const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string }> = {
   info:        { accent: '#7aa2f7', bg: 'rgba(122,162,247,0.06)', border: 'rgba(122,162,247,0.15)' },
-  warning:     { accent: '#9ece6a', bg: 'rgba(158,206,106,0.06)', border: 'rgba(158,206,106,0.15)' },
+  event:       { accent: '#9ece6a', bg: 'rgba(158,206,106,0.06)', border: 'rgba(158,206,106,0.15)' },
   maintenance: { accent: '#e0af68', bg: 'rgba(224,175,104,0.06)', border: 'rgba(224,175,104,0.15)' },
+  update:      { accent: '#b388ff', bg: 'rgba(179,136,255,0.06)', border: 'rgba(179,136,255,0.15)' },
 }
 
 /** AnnouncementsOverlay はお知らせ一覧のオーバーレイを表示します */
@@ -67,7 +68,7 @@ export function AnnouncementsOverlay({ open, onClose }: Props) {
                   const tc = TYPE_COLORS[ann.type] ?? { accent: '#7aa2f7', bg: 'rgba(122,162,247,0.06)', border: 'rgba(122,162,247,0.15)' }
                   return (
                     <div
-                      key={ann.id}
+                      key={ann.announcement_id}
                       className="relative clip-sm px-3.5 py-3"
                       style={{ background: tc.bg }}
                     >
@@ -83,12 +84,9 @@ export function AnnouncementsOverlay({ open, onClose }: Props) {
                           {new Date(ann.published_at).toLocaleDateString('ja-JP')}
                         </span>
                       </div>
-                      <h3 className="text-xs font-extrabold text-op-text mb-1">
+                      <h3 className="text-xs font-extrabold text-op-text">
                         {ann.title}
                       </h3>
-                      <p className="text-[10px] op-text-muted leading-[1.7]">
-                        {ann.body}
-                      </p>
                     </div>
                   )
                 })}

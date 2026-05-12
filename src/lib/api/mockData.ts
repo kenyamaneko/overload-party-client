@@ -1,4 +1,4 @@
-import type { Announcement, DailyTip } from '@/types/api'
+import type { AnnouncementSummary } from '@kenyamaneko/overload-party-api-support'
 import type { CardDefinition, Deck } from '@/types/card'
 
 const mockTs = '2026-01-01T00:00:00Z'
@@ -418,33 +418,23 @@ export const mockDecks: Deck[] = [
 
 // ── モックお知らせ ────────────────────────────────
 
-export const mockAnnouncements: Announcement[] = [
+export const mockAnnouncements: AnnouncementSummary[] = [
   {
-    id: 'ann-1',
+    announcement_id: 1,
     title: 'オープンβテスト開始！',
-    body: 'Overload Party のオープンβテストが始まりました。バグ報告はDiscordまで。',
     type: 'info',
     published_at: '2026-02-20T00:00:00Z',
   },
   {
-    id: 'ann-2',
+    announcement_id: 2,
     title: '新カード追加イベント',
-    body: '2月末に新しいニュートラルカード5枚が追加予定です。お楽しみに！',
-    type: 'warning',
+    type: 'event',
     published_at: '2026-02-18T00:00:00Z',
   },
   {
-    id: 'ann-3',
+    announcement_id: 3,
     title: '緊急メンテナンスのお知らせ',
-    body: '2/25 02:00-04:00 にサーバーメンテナンスを実施します。',
     type: 'maintenance',
     published_at: '2026-02-22T00:00:00Z',
   },
 ]
-
-// ── モックデイリーTip ────────────────────────────────
-
-export const mockDailyTip: DailyTip = {
-  id: 'tip-1',
-  text: 'FEリソースの可用性が0になると相手のDVが加算されます。サポートカードで守りを固めましょう！',
-}

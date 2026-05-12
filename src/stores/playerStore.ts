@@ -1,20 +1,20 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { PlayerResponse, Announcement, DailyTip, NewsArticle } from '@/types/api'
+import type { PlayerResponse } from '@/types/api'
+import type { AnnouncementSummary } from '@kenyamaneko/overload-party-api-support'
+import type { NewsListItem } from '@kenyamaneko/overload-party-api-news'
 import { api } from '@/lib/api'
-import { mockAnnouncements, mockDailyTip } from '@/lib/api/mockData'
+import { mockAnnouncements } from '@/lib/api/mockData'
 
 export interface PlayerState {
   player: PlayerResponse | null
-  announcements: Announcement[]
-  dailyTip: DailyTip | null
-  cloudNews: NewsArticle[]
+  announcements: AnnouncementSummary[]
+  cloudNews: NewsListItem[]
   isLoading: boolean
   isFactionPending: boolean
 
   fetchPlayer: () => Promise<void>
   fetchAnnouncements: () => Promise<void>
-  fetchDailyTip: () => Promise<void>
   fetchCloudNews: () => Promise<void>
   fetchAll: () => Promise<void>
   setFactionPending: (pending: boolean) => void
@@ -28,7 +28,6 @@ export const usePlayerStore = create<PlayerState>()(
     (set) => ({
       player: null,
       announcements: [],
-      dailyTip: null,
       cloudNews: [],
       isLoading: false,
       isFactionPending: false,
@@ -45,25 +44,16 @@ export const usePlayerStore = create<PlayerState>()(
       fetchAnnouncements: async () => {
         const res = await api.getAnnouncements()
         if (res.ok && res.data) {
-          set({ announcements: res.data }, undefined, 'player/fetchAnnouncements:ok')
+          set({ announcements: res.data.announcements }, undefined, 'player/fetchAnnouncements:ok')
         } else {
           set({ announcements: mockAnnouncements }, undefined, 'player/fetchAnnouncements:mock')
-        }
-      },
-
-      fetchDailyTip: async () => {
-        const res = await api.getDailyTip()
-        if (res.ok && res.data) {
-          set({ dailyTip: res.data }, undefined, 'player/fetchDailyTip:ok')
-        } else {
-          set({ dailyTip: mockDailyTip }, undefined, 'player/fetchDailyTip:mock')
         }
       },
 
       fetchCloudNews: async () => {
         const res = await api.getCloudNews()
         if (res.ok && res.data) {
-          set({ cloudNews: res.data }, undefined, 'player/fetchCloudNews:ok')
+          set({ cloudNews: res.data.articles }, undefined, 'player/fetchCloudNews:ok')
         } else {
           console.error('[PlayerStore] fetchCloudNews failed:', res.error)
         }
@@ -75,7 +65,6 @@ export const usePlayerStore = create<PlayerState>()(
         await Promise.all([
           store.fetchPlayer(),
           store.fetchAnnouncements(),
-          store.fetchDailyTip(),
           store.fetchCloudNews(),
         ])
         set({ isLoading: false }, undefined, 'player/fetchAll:done')
