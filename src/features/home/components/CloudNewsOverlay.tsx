@@ -90,9 +90,7 @@ export function CloudNewsOverlay({ open, onClose }: Props) {
                             {item.title}
                           </p>
                           <span className="text-[8px] op-text-dim">
-                            {item.published_at
-                              ? new Date(item.published_at).toLocaleDateString('ja-JP')
-                              : new Date(item.fetched_at).toLocaleDateString('ja-JP')}
+                            {new Date(item.published_at).toLocaleDateString('ja-JP')}
                           </span>
                         </div>
                       </div>

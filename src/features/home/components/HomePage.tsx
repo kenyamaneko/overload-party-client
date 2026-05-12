@@ -5,7 +5,6 @@ import { PlayerInfoCard } from './PlayerInfoCard'
 import { CharacterArea } from './CharacterArea'
 import { BattleButton } from './BattleButton'
 import { SubButtons } from './SubButtons'
-import { DailyTipCard } from './DailyTipCard'
 import { AnnouncementsOverlay } from './AnnouncementsOverlay'
 import { CloudNewsOverlay } from './CloudNewsOverlay'
 import { IconButton } from '@/components/IconButton'
@@ -71,11 +70,6 @@ export function HomePage() {
         <BattleButton />
         <div style={{ height: 16 }} />
         <SubButtons />
-      </div>
-
-      {/* Daily Tip */}
-      <div className="shrink-0 relative z-[2]" style={{ padding: '8px 16px 18px' }}>
-        <DailyTipCard />
       </div>
 
       {/* Overlays */}
