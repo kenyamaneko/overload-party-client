@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion'
 import { getFactionDisplay } from '@/lib/factions'
-import type { CardDefinition } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
 import { CardSVG } from '@/components/card/CardSVG'
 import { toCardSVGData } from '@/components/card/cardUtils'
 

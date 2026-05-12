@@ -6,9 +6,6 @@
 
 import type { NpcModelEntry as NpcModel } from '@kenyamaneko/overload-party-game-state'
 
-export type { FactionId } from '@kenyamaneko/overload-party-game-design-constants'
-export type { NpcModel }
-
 /** VersionResponse は GET /api/v1/version の API レスポンス型 */
 export interface VersionResponse {
   minimumVersion: string

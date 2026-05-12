@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { NpcModel } from '@/types/api'
+import type { NpcModelEntry as NpcModel } from '@kenyamaneko/overload-party-game-state'
 import { api } from '@/lib/api'
 
 export type BattleMode = 'pvp' | 'npc' | 'spectate'

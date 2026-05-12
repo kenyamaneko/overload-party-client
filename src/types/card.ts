@@ -1,13 +1,11 @@
+/** client 固有派生型を置く。
+ *
+ * 各サービスの公開型は `@kenyamaneko/overload-party-api-card` を消費側で
+ * 直接 import する (中間 re-export は置かない)。本ファイルに残るのは
+ * api-card に存在しない client 派生型 (CardStats union / Deck の card_ids 等) のみ。 */
+
 import type { ComputeStats, DataStats } from '@kenyamaneko/overload-party-api-card'
 import type { CardType, FactionId, Restriction } from '@kenyamaneko/overload-party-game-design-constants'
-
-export type { CardType } from '@kenyamaneko/overload-party-game-design-constants'
-
-export type {
-  CardDefinition,
-  ComputeStats,
-  DataStats,
-} from '@kenyamaneko/overload-party-api-card'
 
 /** CardStats は Compute / Data いずれかの実装スタッツ。openapi の `stats` は
  * additionalProperties オブジェクトとして公開されるため、client 側で union

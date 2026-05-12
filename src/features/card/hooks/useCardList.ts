@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect } from 'react'
 import { useCardStore } from '@/stores/cardStore'
-import type { CardType } from '@/types/card'
-import type { FactionId } from '@/types/api'
+import type { CardType, FactionId } from '@kenyamaneko/overload-party-game-design-constants'
 
 /** SortKey はカード一覧のソートキー型です */
 export type SortKey = 'card_id' | 'name' | 'cost' | 'throughput'

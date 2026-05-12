@@ -8,7 +8,7 @@ import {
   overrideWithDeployed,
   calcMaxStats,
 } from '../cardUtils'
-import type { CardDefinition } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
 import type { DeployedResource } from '@/types/game'
 
 // ---------------------------------------------------------------------------

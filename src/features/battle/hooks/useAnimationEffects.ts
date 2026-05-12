@@ -6,7 +6,7 @@ import type { AnimationEvent } from '../components/animations/AnimationLayer'
 import { AttackAnimation } from '../components/animations/AttackAnimation'
 import { DestroyAnimation } from '../components/animations/DestroyAnimation'
 import type { DeployedResource } from '@/types/game'
-import type { CardDefinition } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
 import type { ActionPerformedMessage } from '@/types/ws'
 
 /** useAnimationEffects はアニメーションイベントに応じたエフェクトを管理するフックです */

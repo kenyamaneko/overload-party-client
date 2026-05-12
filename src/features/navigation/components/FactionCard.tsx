@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import type { FactionId } from '@/types/api'
+import type { FactionId } from '@kenyamaneko/overload-party-game-design-constants'
 
 interface FactionCardProps {
   id: FactionId

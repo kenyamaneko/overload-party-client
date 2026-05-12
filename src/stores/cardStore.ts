@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { CardDefinition, PlayerCardWithDef } from '@/types/card'
+import type { CardDefinition } from '@kenyamaneko/overload-party-api-card'
+import type { PlayerCardWithDef } from '@/types/card'
 import { api } from '@/lib/api'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 

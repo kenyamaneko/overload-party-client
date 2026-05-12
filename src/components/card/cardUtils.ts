@@ -5,7 +5,8 @@
  * ゲームデータの CardDefinition を CardSVG コンポーネントが受け取る形式に変換する。
  */
 
-import type { CardDefinition, CardStats, ComputeStats } from '@/types/card'
+import type { CardDefinition, ComputeStats } from '@kenyamaneko/overload-party-api-card'
+import type { CardStats } from '@/types/card'
 import type { DeployedResource } from '@/types/game'
 import type { StatsType, CardEffect, Faction } from './CardSVG'
 
