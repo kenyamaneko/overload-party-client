@@ -77,7 +77,7 @@ export const usePlayerStore = create<PlayerState>()(
         set(
           (state) => ({
             player: state.player
-              ? { ...state.player, selected_faction: faction }
+              ? { ...state.player, initial_faction: faction }
               : state.player,
             isFactionPending: false,
           }),

@@ -55,11 +55,11 @@ function EpisodeCard({ episode }: { episode: EpisodeWithStatus }) {
               <p key={i}>
                 {reason.type === 'level' &&
                   t('lockReason.level', {
-                    required: reason.required,
-                    current: reason.current,
+                    required: reason.required_level,
+                    current: reason.current_level,
                   })}
                 {reason.type === 'faction' &&
-                  t('lockReason.faction', { required: reason.required })}
+                  t('lockReason.faction', { required: reason.required_faction })}
                 {reason.type === 'episode' && t('lockReason.episode')}
               </p>
             ))}
