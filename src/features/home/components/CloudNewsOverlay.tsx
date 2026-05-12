@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
-import type { CloudNewsSource } from '@/types/api'
+import type { Source as CloudNewsSource } from '@kenyamaneko/overload-party-api-news'
 
 interface Props {
   open: boolean

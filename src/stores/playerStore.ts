@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { PlayerResponse } from '@/types/api'
+import type { PlayerResponse } from '@kenyamaneko/overload-party-api-account'
 import type { AnnouncementSummary } from '@kenyamaneko/overload-party-api-support'
 import type { NewsListItem } from '@kenyamaneko/overload-party-api-news'
 import { api } from '@/lib/api'

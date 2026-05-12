@@ -9,7 +9,7 @@ import { showErrorDialog } from '@/stores/errorDialogStore'
 import { PageTransition } from '@/components'
 import { DevLoginOverlay } from './DevLoginOverlay'
 import { useAssetSync } from '../hooks/useAssetSync'
-import type { OnboardingStatus } from '@/types/api'
+import type { OnboardingStatus } from '@kenyamaneko/overload-party-api-account'
 
 /** resumeStageMap は account の onboarding_status を
  * クライアント側のオンボード演出 stage 番号に対応付ける。

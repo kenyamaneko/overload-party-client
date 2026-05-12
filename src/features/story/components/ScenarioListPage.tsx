@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { BackButton } from '@/components/BackButton'
 import { PageTransition, LoadingSpinner } from '@/components'
 import { useScenarioStore } from '@/stores/scenarioStore'
-import type { EpisodeWithStatus } from '@/types/scenario'
+import type { EpisodeWithStatus } from '@kenyamaneko/overload-party-api-scenario'
 
 const FACTION_COLORS: Record<string, string> = {
   SHE: 'from-blue-500/30 to-blue-900/60',

@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useScenarioStore } from '@/stores/scenarioStore'
 import { api } from '@/lib/api/endpoints'
-import type { EpisodeWithStatus } from '@/types/scenario'
+import type { EpisodeWithStatus } from '@kenyamaneko/overload-party-api-scenario'
 
 vi.mock('@/lib/api/endpoints', () => ({
   api: {

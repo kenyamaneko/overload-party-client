@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import type { EpisodeWithStatus } from '@/types/scenario'
+import type { EpisodeWithStatus } from '@kenyamaneko/overload-party-api-scenario'
 import { api } from '@/lib/api/endpoints'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
