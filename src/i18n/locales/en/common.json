@@ -20,7 +20,6 @@
   "connectionFailedDetail": "Failed to connect to the server. Please check your network connection and try again.",
   "actionRejected": "Action Rejected",
   "error": "Error",
-  "spectateError": "Spectate Error",
   "tokenExpired": "Session Expired",
   "tokenExpiredDetail": "Your session has expired. Please sign in again.",
   "loadFailed": "Load Failed",

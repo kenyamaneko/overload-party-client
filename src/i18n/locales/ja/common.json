@@ -20,7 +20,6 @@
   "connectionFailedDetail": "サーバーへの接続に失敗しました。ネットワーク接続を確認して、もう一度お試しください。",
   "actionRejected": "操作が拒否されました",
   "error": "エラー",
-  "spectateError": "観戦エラー",
   "tokenExpired": "セッション切れ",
   "tokenExpiredDetail": "セッションの有効期限が切れました。再度ログインしてください。",
   "loadFailed": "読み込み失敗",

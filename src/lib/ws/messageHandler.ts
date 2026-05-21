@@ -2,7 +2,6 @@ import type { WSEnvelope } from '@/types/ws'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { useStampStore } from '@/stores/stampStore'
-import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
 import { navigateApp } from '@/lib/navigator'
@@ -132,44 +131,7 @@ export function handleWSMessage(envelope: WSEnvelope): void {
     case 'pong':
       break
 
-    case 'spectate_joined': {
-      const msg = envelope.data
-      useSpectateStore.getState().startSpectating(msg.game_id, msg.player1_id, msg.player2_id)
-      useSpectateStore.getState().updateGameState(msg.state)
+    default:
       break
-    }
-
-    case 'spectate_update':
-      useSpectateStore.getState().updateGameState(envelope.data)
-      break
-
-    case 'spectate_ended': {
-      const msg = envelope.data
-      useSpectateStore.getState().setGameOver(msg.winning_player_num, msg.win_reason)
-      break
-    }
-
-    case 'spectate_stamp_broadcast': {
-      const msg = envelope.data
-      useSpectateStore.getState().setActiveStamp({
-        gameId: msg.game_id,
-        spectatorId: msg.spectator_id,
-        stampNo: msg.stamp_no,
-      })
-      // 既存のスタンプオーバーレイを再利用して表示（isOpponent=false → 下部表示）
-      useStampStore.getState().showStamp({
-        stampNo: msg.stamp_no,
-        playerId: msg.spectator_id,
-        isOpponent: false,
-      })
-      break
-    }
-
-    case 'spectate_error': {
-      const err = envelope.data
-      showErrorDialog('common:spectateError', err.message)
-      break
-    }
-
   }
 }

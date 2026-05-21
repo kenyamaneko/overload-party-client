@@ -3,10 +3,8 @@
   "selectMode": "バトルモードを選択",
   "modes": {
     "pvp": { "title": "PvP マッチ", "description": "他のプレイヤーとオンライン対戦" },
-    "npc": { "title": "NPC バトル", "description": "AIと練習対戦" },
-    "spectate": { "title": "観戦", "description": "進行中の試合を観戦" }
+    "npc": { "title": "NPC バトル", "description": "AIと練習対戦" }
   },
-  "watchMatch": "観戦する",
   "selectDeck": "デッキ選択",
   "deckSelect": {
     "pageTitle": "デッキ選択",
@@ -61,17 +59,5 @@
   "battleStart": {
     "npcBattle": "NPC BATTLE",
     "pvpMatch": "PVP MATCH"
-  },
-  "spectate": {
-    "listTitle": "観戦",
-    "loading": "読み込み中...",
-    "noGames": "現在観戦できるゲームがありません",
-    "gameId": "ゲームID",
-    "players": "プレイヤー",
-    "watching": "SPECTATING",
-    "back": "一覧に戻る",
-    "gameEnded": "ゲーム終了",
-    "winner": "勝者",
-    "returningToList": "一覧ページに戻ります..."
   }
 }

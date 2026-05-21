@@ -12,7 +12,6 @@ import type {
 } from '@kenyamaneko/overload-party-api-scenario'
 import type { PlayerCardWithDef, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import type { UserSettings, UpdateSettingsRequest } from '@/types/settings'
-import type { SpectateGameInfo } from '@/stores/spectateStore'
 import { apiGet, apiPost, apiPut, apiDelete } from './client'
 
 /** api はゲートウェイ REST API のエンドポイント定義オブジェクトです */
@@ -53,8 +52,6 @@ export const api = {
   getNpcModels: () => apiGet<NpcModelsResponse>('/api/v1/npc/models'),
 
   getShopProducts: () => apiGet<{ products: import('@/types/shop').ProductResponse[] }>('/api/v1/shop/products'),
-
-  getSpectateGames: () => apiGet<SpectateGameInfo[]>('/api/v1/spectate/games'),
 
   getScenarios: () => apiGet<EpisodesListResponse>('/api/v1/scenarios/episodes'),
   getScenarioScript: (episodeId: string, lang: string) =>

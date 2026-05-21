@@ -790,8 +790,6 @@ body {
   color: rgba(247, 118, 142, 0.35);
 }
 
-/* Sub mode buttons (NPC / 観戦) — op-panel ベース, clip-sm */
-
 /* Selectable item — op-panel ベース, shared between deck & opponent */
 .op-select-item {
   width: 100%;

@@ -46,14 +46,9 @@ export function BattleTopPage() {
       </div>
 
       {/* Sub modes */}
-      <div className="flex gap-1.5">
-        <Button className="flex-1" onClick={handleNpc}>
-          NPC
-        </Button>
-        <Button className="flex-1" onClick={() => navigate('/spectate')}>
-          {t('modes.spectate.title')}
-        </Button>
-      </div>
+      <Button className="w-full" onClick={handleNpc}>
+        NPC
+      </Button>
     </div>
   )
 }

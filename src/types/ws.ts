@@ -84,23 +84,6 @@ export interface NPCBattleCreatedMessage {
   game_id: string
 }
 
-export interface SpectateEndedMessage {
-  game_id: string
-  winning_player_num: number
-  win_reason: string
-}
-
-export interface SpectateStampBroadcastMessage {
-  game_id: string
-  spectator_id: string
-  stamp_no: number
-}
-
-export interface SpectateErrorMessage {
-  error_code: string
-  message: string
-}
-
 export type OpponentDisconnectedMessage = Record<string, never>
 
 export type OpponentReconnectedMessage = Record<string, never>
@@ -149,11 +132,6 @@ export type WSEnvelope =
   | { type: 'turn_controls'; data: TurnControlsMessage }
   | { type: 'npc_battle_created'; data: NPCBattleCreatedMessage }
   | { type: 'pong' }
-  | { type: 'spectate_joined'; data: SpectateJoinedMessage }
-  | { type: 'spectate_update'; data: ClientGameState }
-  | { type: 'spectate_ended'; data: SpectateEndedMessage }
-  | { type: 'spectate_stamp_broadcast'; data: SpectateStampBroadcastMessage }
-  | { type: 'spectate_error'; data: SpectateErrorMessage }
   | { type: 'opponent_disconnected' }
   | { type: 'opponent_reconnected' }
 
@@ -202,14 +180,6 @@ export interface ActionPerformedMessage<T extends string = string> {
   sequence: number
   action_type: T
   action_data: T extends keyof EventDataMap ? EventDataMap[T] : Record<string, unknown>
-  state: ClientGameState
-}
-
-/** SpectateJoinedMessage はサーバー由来の汎用型を client の ClientGameState で型付けし直した拡張版 */
-export interface SpectateJoinedMessage {
-  game_id: string
-  player1_id: string
-  player2_id: string
   state: ClientGameState
 }
 

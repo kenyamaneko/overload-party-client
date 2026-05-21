@@ -53,11 +53,6 @@ export interface WSClient {
   sendGameAction: (gameId: string, actionType: string, data?: unknown) => void
   sendStamp: (gameId: string, stampNo: number) => void
   sendPing: () => void
-
-  // 観戦ヘルパー
-  sendSpectateJoin: (gameId: string) => void
-  sendSpectateLeave: (gameId: string) => void
-  sendSpectateStamp: (gameId: string, stampNo: number) => void
 }
 
 // ================================================================
@@ -310,11 +305,5 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     sendStamp: (gameId, stampNo) =>
       send('use_stamp', { game_id: gameId, stamp_no: stampNo }),
     sendPing: () => send('ping'),
-
-    // 観戦ヘルパー
-    sendSpectateJoin: (gameId) => send('spectate_join', { game_id: gameId }),
-    sendSpectateLeave: (gameId) => send('spectate_leave', { game_id: gameId }),
-    sendSpectateStamp: (gameId, stampNo) =>
-      send('spectate_stamp', { game_id: gameId, stamp_no: stampNo }),
   }
 }
