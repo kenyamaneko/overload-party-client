@@ -54,11 +54,9 @@ stateDiagram-v2
         [*] --> BattleModeSelect
         BattleModeSelect --> PvPMenu: PvP
         BattleModeSelect --> NPCMenu: NPC
-        BattleModeSelect --> SpectateMenu: 観戦
 
         PvPMenu --> DeckSelectPvP: モード選択後
         NPCMenu --> DeckSelectNPC: 相手選択後
-        SpectateMenu --> Spectating: 観戦開始
     }
 
     DeckSelectPvP --> Matchmaking: デッキ確定
@@ -120,7 +118,7 @@ stateDiagram-v2
 | 3 | パスワードリセット画面 | PasswordReset | メールアドレス入力 |
 | 4 | ナビゲーションストーリー | NavigationStory | 初回ログイン時（カフカ導入 → 名前入力 → 陣営選択 → 動機選択） |
 | 5 | ホーム画面（TOP） | Home | メインハブ |
-| 6 | バトルTOP画面 | BattleTop | PvP/NPC/観戦 |
+| 6 | バトルTOP画面 | BattleTop | PvP/NPC |
 | 7 | デッキ選択画面（バトル前） | DeckSelect | バトル前のデッキ選択 |
 | 8 | マッチング待機画面 | Matchmaking | PvPマッチング中 |
 | 9 | バトルフィールド画面 | InGame | ゲーム本体 |

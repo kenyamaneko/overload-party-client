@@ -32,8 +32,6 @@ const NpcFactionSelectPage = lazy(() => import('@/features/battle/components/Npc
 const BattleFieldPage = lazy(() => import('@/features/battle/components/BattleFieldPage').then((m) => ({ default: m.BattleFieldPage })))
 const MatchmakingPage = lazy(() => import('@/features/matchmaking/components/MatchmakingPage').then((m) => ({ default: m.MatchmakingPage })))
 const BattleResultPage = lazy(() => import('@/features/result/components/BattleResultPage').then((m) => ({ default: m.BattleResultPage })))
-const SpectateListPage = lazy(() => import('@/features/spectate/components/SpectateListPage').then((m) => ({ default: m.SpectateListPage })))
-const SpectatingPage = lazy(() => import('@/features/spectate/components/SpectatingPage').then((m) => ({ default: m.SpectatingPage })))
 const ShopPage = lazy(() => import('@/features/shop/components/ShopPage').then((m) => ({ default: m.ShopPage })))
 const ShopDetailPage = lazy(() => import('@/features/shop/components/ShopDetailPage').then((m) => ({ default: m.ShopDetailPage })))
 const SettingsPage = lazy(() => import('@/features/settings/components/SettingsPage').then((m) => ({ default: m.SettingsPage })))
@@ -124,8 +122,6 @@ function AppContent() {
             <Route path="/matchmaking" element={<MatchmakingPage />} />
             <Route path="/battle/:gameId" element={<BattleFieldPage />} />
             <Route path="/battle/result" element={<BattleResultPage />} />
-            <Route path="/spectate" element={<SpectateListPage />} />
-            <Route path="/spectate/:gameId" element={<SpectatingPage />} />
             <Route path="/story/:scenarioId" element={<StoryPage />} />
           </>
         ) : null}

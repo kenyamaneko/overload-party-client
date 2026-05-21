@@ -3,7 +3,7 @@ import { devtools } from 'zustand/middleware'
 import type { NpcModelEntry as NpcModel } from '@kenyamaneko/overload-party-game-state'
 import { api } from '@/lib/api'
 
-export type BattleMode = 'pvp' | 'npc' | 'spectate'
+export type BattleMode = 'pvp' | 'npc'
 
 export interface BattleState {
   selectedMode: BattleMode | null

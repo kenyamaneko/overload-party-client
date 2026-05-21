@@ -6,7 +6,7 @@ import { showErrorDialog } from '@/stores/errorDialogStore'
  * WS 接続完了を待ってからコールバックを実行する hook。
  *
  * 接続自体は useWSConnection が担う。呼び出し側は事前にストアの状態を変更して
- * needsWS を true にしておくこと（PvP: setInQueue, NPC: setPreparingBattle, 観戦: requestSpectating）。
+ * needsWS を true にしておくこと（PvP: setInQueue, NPC: setPreparingBattle）。
  * この hook は connectionStore.status を watch し、接続完了時にアクションを実行する。
  */
 const CONNECT_TIMEOUT_MS = 10000

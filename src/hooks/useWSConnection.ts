@@ -4,7 +4,6 @@ import { handleWSMessage } from '@/lib/ws/messageHandler'
 import { useAuthStore } from '@/stores/authStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { useGameStore } from '@/stores/gameStore'
-import { useSpectateStore } from '@/stores/spectateStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
 const DISCONNECT_GRACE_MS = 2000
@@ -14,7 +13,7 @@ const PING_INTERVAL_MS = 30000
  * WebSocket 接続を管理するフック。
  * App.tsx のルートレベルで呼ぶ。
  *
- * State-driven: needsWS (isInQueue || currentGameId || isSpectating) が true のときだけ接続する。
+ * State-driven: needsWS (isInQueue || currentGameId) が true のときだけ接続する。
  * needsWS が false になったら猶予付きで切断する。
  */
 export function useWSConnection() {
@@ -22,9 +21,8 @@ export function useWSConnection() {
   const isInQueue = useGameStore((s) => s.isInQueue)
   const isPreparingBattle = useGameStore((s) => s.isPreparingBattle)
   const currentGameId = useGameStore((s) => s.currentGameId)
-  const isSpectating = useSpectateStore((s) => s.isSpectating)
 
-  const needsWS = isInQueue || isPreparingBattle || currentGameId != null || isSpectating
+  const needsWS = isInQueue || isPreparingBattle || currentGameId != null
 
   // イベントハンドラの登録/解除（認証中は常に登録しておく）
   useEffect(() => {
@@ -44,11 +42,10 @@ export function useWSConnection() {
         showErrorDialog('common:protocolError', 'common:protocolErrorDetail')
         return
       }
-      // バトル/観戦中はリトライが走るのでダイアログを出さない。
+      // バトル中はリトライが走るのでダイアログを出さない。
       // 全リトライ失敗時は reconnect_failed で通知される。
       const { isInQueue, currentGameId } = useGameStore.getState()
-      const { isSpectating } = useSpectateStore.getState()
-      const inSession = isInQueue || currentGameId != null || isSpectating
+      const inSession = isInQueue || currentGameId != null
       if (!inSession) {
         showErrorDialog('common:connectionFailed', err)
       }

@@ -3,10 +3,8 @@
   "selectMode": "Select your battle mode",
   "modes": {
     "pvp": { "title": "PvP Match", "description": "Battle against another player online" },
-    "npc": { "title": "NPC Battle", "description": "Practice against AI opponent" },
-    "spectate": { "title": "Spectate", "description": "Watch ongoing matches" }
+    "npc": { "title": "NPC Battle", "description": "Practice against AI opponent" }
   },
-  "watchMatch": "Watch Match",
   "selectDeck": "Select Deck",
   "deckSelect": {
     "pageTitle": "Select Deck",
@@ -61,17 +59,5 @@
   "battleStart": {
     "npcBattle": "NPC BATTLE",
     "pvpMatch": "PVP MATCH"
-  },
-  "spectate": {
-    "listTitle": "Spectate",
-    "loading": "Loading...",
-    "noGames": "No games available to spectate",
-    "gameId": "Game ID",
-    "players": "Players",
-    "watching": "SPECTATING",
-    "back": "Back to List",
-    "gameEnded": "Game Over",
-    "winner": "Winner",
-    "returningToList": "Returning to list..."
   }
 }
