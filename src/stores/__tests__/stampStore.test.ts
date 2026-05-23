@@ -10,14 +10,12 @@ describe('stampStore', () => {
     it('should set activeStamp', () => {
       useStampStore.getState().showStamp({
         stampNo: 3,
-        playerId: 'player-1',
         isOpponent: true,
       })
 
       const { activeStamp } = useStampStore.getState()
       expect(activeStamp).toEqual({
         stampNo: 3,
-        playerId: 'player-1',
         isOpponent: true,
       })
     })
@@ -25,18 +23,15 @@ describe('stampStore', () => {
     it('should overwrite previous stamp', () => {
       useStampStore.getState().showStamp({
         stampNo: 1,
-        playerId: 'player-1',
         isOpponent: false,
       })
       useStampStore.getState().showStamp({
         stampNo: 5,
-        playerId: 'player-2',
         isOpponent: true,
       })
 
       const { activeStamp } = useStampStore.getState()
       expect(activeStamp?.stampNo).toBe(5)
-      expect(activeStamp?.playerId).toBe('player-2')
       expect(activeStamp?.isOpponent).toBe(true)
     })
   })
@@ -45,7 +40,6 @@ describe('stampStore', () => {
     it('should clear activeStamp', () => {
       useStampStore.getState().showStamp({
         stampNo: 2,
-        playerId: 'player-1',
         isOpponent: false,
       })
 

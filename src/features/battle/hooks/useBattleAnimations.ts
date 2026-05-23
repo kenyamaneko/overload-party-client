@@ -3,8 +3,8 @@ import { useGameStore } from '@/stores/gameStore'
 import { useCardStore } from '@/stores/cardStore'
 import { playSE } from '@/lib/audio/audioManager'
 import type { SESound } from '@/lib/audio/audioManager'
-import type { ActionPerformedMessage, BattleStartEventData, TurnStartEventData } from '@/types/ws'
-import type { PlayCardEventData } from '@kenyamaneko/overload-party-game-state'
+import type { ActionPerformedMessage } from '@/types/ws'
+import { isActionOfType } from '@/types/ws'
 import { useAnimationEffects } from './useAnimationEffects'
 import { useBannerState } from './useBannerState'
 import { useDrawAnimation } from './useDrawAnimation'
@@ -80,18 +80,18 @@ export function useBattleAnimations() {
       updateGameState(action.state)
     }
 
-    if (action.action_type === 'battle_start') {
-      const d = action.action_data as unknown as BattleStartEventData
+    if (isActionOfType(action, 'battle_start')) {
+      const d = action.action_data
       setBattleStart({
-        myName: d.my_name ?? 'You',
-        myLevel: d.my_level ?? 1,
-        opponentName: d.opponent_name ?? '???',
-        opponentLevel: d.opponent_level ?? null,
-        matchType: d.match_type ?? 'npc',
+        myName: d.my_name,
+        myLevel: d.my_level,
+        opponentName: d.opponent_name,
+        opponentLevel: d.opponent_level,
+        matchType: d.match_type,
       })
-    } else if (action.action_type === 'turn_start') {
-      const d = action.action_data as unknown as TurnStartEventData
-      setTurnBanner({ isMyTurn: d.is_my_turn ?? false, turn: d.turn ?? 1 })
+    } else if (isActionOfType(action, 'turn_start')) {
+      const d = action.action_data
+      setTurnBanner({ isMyTurn: d.is_my_turn, turn: d.turn })
     }
 
     // ─── Enqueue visual effects based on action type ───
@@ -100,18 +100,16 @@ export function useBattleAnimations() {
     }
 
     // ─── play_card: apply state first (for deploy animation), then show card detail ───
-    if (action.action_type === 'play_card') {
+    if (isActionOfType(action, 'play_card')) {
       triggerDrawIfNeeded(action.state)
       updateGameState(action.state)
       // デプロイアニメーション（リング + パーティクル）の完了を待機
       await new Promise((r) => setTimeout(r, 700))
       // カード詳細プレビューを1秒間表示
-      const d = action.action_data as unknown as PlayCardEventData
-      if (d.cardId) {
-        setDeployPreview({ cardId: d.cardId })
-        await new Promise((r) => setTimeout(r, 1000))
-        setDeployPreview(null)
-      }
+      const d = action.action_data
+      setDeployPreview({ cardId: d.cardId })
+      await new Promise((r) => setTimeout(r, 1000))
+      setDeployPreview(null)
     } else {
       await new Promise((r) => setTimeout(r, delay))
 
