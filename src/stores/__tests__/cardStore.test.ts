@@ -40,11 +40,11 @@ const mockAllCards = [
   },
 ]
 
-// 旧 card_type='Database' は新 schema で card_type='Data' + subtype='Database' に分割された。
+// 旧 card_type='Database' は新 schema で card_type='DataResource' + subtype='Database' に分割された。
 const mockOwnedCards = [
   { card_id: 'SH-0001', art_no: 0, count: 3, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, deploy_turns: 400, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
   { card_id: 'SH-0001', art_no: 1, count: 1, card_name: 'Card1', faction: 'SHE' as const, card_type: 'Compute' as const, resizable: true, elastic: false, deploy_turns: 400, stats: { throughput: 700, availability: 1400, maintenance_cost: 150, sla_penalty: 400 }, restriction: 'unlimited' as const, resource_label: '' },
-  { card_id: 'TK-0001', art_no: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'Data' as const, subtype: 'Database', resizable: false, elastic: true, deploy_turns: 300, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
+  { card_id: 'TK-0001', art_no: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'DataResource' as const, subtype: 'Database', resizable: false, elastic: true, deploy_turns: 300, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
 ]
 
 describe('cardStore', () => {

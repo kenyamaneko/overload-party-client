@@ -55,8 +55,8 @@ function makeDataCard(overrides?: Partial<CardDefinition>): CardDefinition {
     card_name: 'Test Database',
     resource_label: 'Database',
     faction: 'Tenki',
-    // 旧 'Database' 値は新 schema で card_type='Data' + subtype='Database' に分割された。
-    card_type: 'Data',
+    // 旧 'Database' 値は新 schema で card_type='DataResource' + subtype='Database' に分割された。
+    card_type: 'DataResource',
     subtype: 'Database',
     deploy_turns: 2,
     resizable: false,
@@ -108,19 +108,19 @@ function makeResource(overrides?: Partial<DeployedResource>): DeployedResource {
 
 describe('isDBType', () => {
   it('returns true for Data + Database subtype', () => {
-    expect(isDBType('Data', 'Database')).toBe(true)
+    expect(isDBType('DataResource', 'Database')).toBe(true)
   })
   it('returns true for Data + ObjectStorage subtype', () => {
-    expect(isDBType('Data', 'ObjectStorage')).toBe(true)
+    expect(isDBType('DataResource', 'ObjectStorage')).toBe(true)
   })
   it('returns true for Data + CacheDB subtype', () => {
-    expect(isDBType('Data', 'CacheDB')).toBe(true)
+    expect(isDBType('DataResource', 'CacheDB')).toBe(true)
   })
   it('returns false for Compute', () => {
     expect(isDBType('Compute')).toBe(false)
   })
   it('returns false for Data without subtype', () => {
-    expect(isDBType('Data')).toBe(false)
+    expect(isDBType('DataResource')).toBe(false)
   })
 })
 
@@ -129,7 +129,7 @@ describe('resolveStatsType', () => {
     expect(resolveStatsType('Compute')).toBe('full')
   })
   it('returns full for Data', () => {
-    expect(resolveStatsType('Data')).toBe('full')
+    expect(resolveStatsType('DataResource')).toBe('full')
   })
   it('returns attach for Attachment', () => {
     expect(resolveStatsType('Attachment')).toBe('attach')
