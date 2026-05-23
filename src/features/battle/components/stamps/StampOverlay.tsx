@@ -23,7 +23,7 @@ export function StampOverlay() {
     <AnimatePresence>
       {activeStamp && (
         <motion.div
-          key={`${activeStamp.playerId}-${activeStamp.stampNo}-${sequence}`}
+          key={`${activeStamp.playerNum}-${activeStamp.stampNo}-${sequence}`}
           className="fixed z-50 pointer-events-none flex items-center justify-center"
           style={{
             inset: 0,

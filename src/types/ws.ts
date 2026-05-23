@@ -183,6 +183,14 @@ export interface ActionPerformedMessage<T extends string = string> {
   state: ClientGameState
 }
 
+/** isActionOfType は action_type による絞り込みで action_data を EventDataMap[T] に narrow する型ガード。 */
+export function isActionOfType<T extends keyof EventDataMap>(
+  action: ActionPerformedMessage,
+  type: T,
+): action is ActionPerformedMessage<T> {
+  return action.action_type === type
+}
+
 // --- アクション要求型 ---
 
 export interface CardPosition {
