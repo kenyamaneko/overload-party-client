@@ -68,9 +68,10 @@ overload-party-client/
 ## セットアップ
 
 ```bash
-# GitHub Packages にログイン済みであること（.npmrc で @kenyamaneko スコープは
-# https://npm.pkg.github.com に向く）。PAT を ~/.npmrc に登録する:
-#   //npm.pkg.github.com/:_authToken=YOUR_GITHUB_PAT
+# @kenyamaneko スコープの npm は Cloudsmith (keyandnotes/overload-party-npm) から取得する。
+# Cloudsmith Web UI で個人 entitlement token を発行し、~/.npmrc に追記する:
+#   //npm.cloudsmith.io/keyandnotes/overload-party-npm/:_authToken=YOUR_CLOUDSMITH_TOKEN
+# リポ直下の .npmrc には token を書かない (registry 設定のみ)。
 
 # 依存インストール
 npm install
