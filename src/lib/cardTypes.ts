@@ -1,10 +1,10 @@
-// CARD_TYPES (game-design-constants v0.1.5) は 7 値: Compute / Data / Platform / Attachment / Strategy / Reactive / Incident。
+// CARD_TYPES は 7 値: Compute / DataResource / Platform / Attachment / Strategy / Reactive / Incident。
 // 旧 schema で card_type だった値 (Container / Serverless / Database 等) は subtype に降格された。
 // アイコン/色は subtype 文字列でも lookup できるよう同居させる。
 /** CARD_TYPE_ICONS はカードタイプ別の絵文字アイコンマップです */
 export const CARD_TYPE_ICONS: Record<string, string> = {
   Compute: '🖥️',
-  Data: '🗄️',
+  DataResource: '🗄️',
   Platform: '🏗️',
   Attachment: '🔗',
   Strategy: '📋',
@@ -22,7 +22,7 @@ export const CARD_TYPE_ICONS: Record<string, string> = {
 /** CARD_TYPE_BADGE_COLORS はカードタイプ別のバッジカラーマップです */
 export const CARD_TYPE_BADGE_COLORS: Record<string, string> = {
   Compute: '#42a5f5',
-  Data: '#ffa726',
+  DataResource: '#ffa726',
   Platform: '#7e57c2',
   Attachment: '#ec407a',
   Strategy: '#42a5f5',

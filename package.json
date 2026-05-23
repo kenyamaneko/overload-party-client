@@ -23,7 +23,7 @@
     "@kenyamaneko/overload-party-api-scenario": "^0.1.0",
     "@kenyamaneko/overload-party-api-shop": "^0.1.0",
     "@kenyamaneko/overload-party-api-support": "^0.1.0",
-    "@kenyamaneko/overload-party-game-design-constants": "^0.1.5",
+    "@kenyamaneko/overload-party-game-design-constants": "^0.1.7",
     "@kenyamaneko/overload-party-game-logic-constants": "^0.1.1",
     "@kenyamaneko/overload-party-game-state": "^0.1.2",
     "@tailwindcss/vite": "^4.2.1",

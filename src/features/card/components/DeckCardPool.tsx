@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion'
 import { useCardStore } from '@/stores/cardStore'
-import { type Restriction } from '@kenyamaneko/overload-party-game-design-constants'
 import { restrictionCopyCount } from '@/features/card/restriction'
 
 interface DeckCardPoolProps {
@@ -25,7 +24,7 @@ export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolP
     <div className="space-y-1 overflow-y-auto max-h-[40vh]">
       {ownedCards.map((card) => {
         const inDeck = cardCountInDeck(card.card_id)
-        const maxCopies = restrictionCopyCount(card.restriction as Restriction)
+        const maxCopies = restrictionCopyCount(card.restriction)
         const canAdd = !deckFull && inDeck < card.count && inDeck < maxCopies
 
         return (

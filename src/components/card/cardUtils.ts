@@ -12,13 +12,13 @@ import type { StatsType, CardEffect, Faction } from './CardSVG'
 
 // -------------------------------------------------- DB系タイプ判定 ---
 
-// game-design-constants v0.1.5 で card_type は 7 値 union に縮約され、
+// game-design-constants で card_type は 7 値 union に縮約され、
 // 旧 Database / ObjectStorage / CacheDB は subtype フィールドへ移動した。
 const DB_SUBTYPES = new Set(['Database', 'ObjectStorage', 'CacheDB'])
 
-/** isDBType はカードが DB/ストレージ系か (card_type=Data かつ DB 系 subtype) を判定します */
+/** isDBType はカードが DB/ストレージ系か (card_type=DataResource かつ DB 系 subtype) を判定します */
 export function isDBType(cardType: string, subtype?: string): boolean {
-  if (cardType !== 'Data') return false
+  if (cardType !== 'DataResource') return false
   if (subtype === undefined) return false
   return DB_SUBTYPES.has(subtype)
 }

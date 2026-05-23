@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCardStore } from '@/stores/cardStore'
-import { INITIAL_VALUES, type Restriction } from '@kenyamaneko/overload-party-game-design-constants'
+import { INITIAL_VALUES } from '@kenyamaneko/overload-party-game-design-constants'
 import { restrictionCopyCount } from '@/features/card/restriction'
 
 interface ValidationResult {
@@ -39,7 +39,7 @@ export function useDeckValidation(cards: string[]): ValidationResult {
         errors.push(t('validation.ownershipError', { cardName: def.card_name, owned, count }))
       }
 
-      const maxCopies = restrictionCopyCount(def.restriction as Restriction)
+      const maxCopies = restrictionCopyCount(def.restriction)
       if (count > maxCopies) {
         errors.push(t('validation.restrictionError', { cardName: def.card_name, max: maxCopies, restriction: def.restriction }))
       }
