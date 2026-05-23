@@ -64,7 +64,6 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       const myPlayerNum = useGameStore.getState().gameState?.myView.playerNum
       useStampStore.getState().showStamp({
         stampNo: stamp.stamp_no,
-        playerNum: stamp.player_num,
         isOpponent: stamp.player_num !== myPlayerNum,
       })
       break

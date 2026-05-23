@@ -247,7 +247,6 @@ describe('handleWSMessage', () => {
       const { activeStamp } = useStampStore.getState()
       expect(activeStamp).toEqual({
         stampNo: 3,
-        playerNum: 2,
         isOpponent: true,
       })
     })
@@ -267,7 +266,6 @@ describe('handleWSMessage', () => {
       const { activeStamp } = useStampStore.getState()
       expect(activeStamp).toEqual({
         stampNo: 5,
-        playerNum: 1,
         isOpponent: false,
       })
     })

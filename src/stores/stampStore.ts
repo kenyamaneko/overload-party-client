@@ -3,7 +3,6 @@ import { devtools } from 'zustand/middleware'
 
 export interface ActiveStamp {
   stampNo: number
-  playerNum: number
   /** true = 相手のスタンプ、false = 自分のスタンプ */
   isOpponent: boolean
 }
