@@ -31,6 +31,7 @@ export function DevLoginOverlay({ onClose, onLoginSuccess }: DevLoginOverlayProp
       onClick={onClose}
     >
       <motion.form
+        data-testid="dev-login"
         initial={{ scale: 0.9, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         exit={{ scale: 0.9, opacity: 0 }}

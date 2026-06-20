@@ -70,6 +70,7 @@ export function TitleScreen() {
   return (
     <PageTransition>
       <div
+        data-testid="title-tap"
         className="min-h-screen bg-op-bg-dark flex flex-col items-center justify-center cursor-pointer select-none"
         onClick={handleTap}
       >
@@ -101,6 +102,7 @@ export function TitleScreen() {
 
         {isReady && (
           <motion.p
+            data-testid="title-ready"
             className="text-op-text text-lg"
             animate={{ opacity: [0.4, 1, 0.4] }}
             transition={{ duration: 2, repeat: Infinity }}

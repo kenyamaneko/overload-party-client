@@ -19,7 +19,7 @@ export function HomePage() {
   const announcements = usePlayerStore((s) => s.announcements)
 
   return (
-    <div className="h-full flex flex-col overflow-hidden relative">
+    <div data-testid="home-screen" className="h-full flex flex-col overflow-hidden relative">
       {/* Header */}
       <div className="flex items-center justify-between shrink-0 relative z-[2]" style={{ padding: '18px 16px 14px' }}>
         <div className="flex items-baseline gap-1.5">
