@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 
 interface ErrorDialogState {
-  open: boolean
+  isOpen: boolean
   titleKey: string
   messageKey: string
   showError: (titleKey: string, messageKey: string) => void
@@ -10,11 +10,11 @@ interface ErrorDialogState {
 
 /** useErrorDialogStore はエラーダイアログの表示状態を管理するストアです */
 export const useErrorDialogStore = create<ErrorDialogState>((set) => ({
-  open: false,
+  isOpen: false,
   titleKey: '',
   messageKey: '',
-  showError: (titleKey, messageKey) => set({ open: true, titleKey, messageKey }),
-  clearError: () => set({ open: false, titleKey: '', messageKey: '' }),
+  showError: (titleKey, messageKey) => set({ isOpen: true, titleKey, messageKey }),
+  clearError: () => set({ isOpen: false, titleKey: '', messageKey: '' }),
 }))
 
 /**

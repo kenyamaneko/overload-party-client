@@ -13,7 +13,7 @@ export interface GameState {
   isPreparingBattle: boolean
   actionQueue: ActionPerformedMessage[]
   pendingFinalState: ClientGameState | null
-  opponentDisconnected: boolean
+  isOpponentDisconnected: boolean
 
   setCurrentGameId: (gameId: string) => void
   updateGameState: (state: ClientGameState) => void
@@ -41,7 +41,7 @@ const initialState = {
   isPreparingBattle: false,
   actionQueue: [] as ActionPerformedMessage[],
   pendingFinalState: null as ClientGameState | null,
-  opponentDisconnected: false,
+  isOpponentDisconnected: false,
 }
 
 /** useGameStore はゲーム進行状態を管理するストアです */
@@ -72,7 +72,7 @@ export const useGameStore = create<GameState>()(
         set({ isInQueue: inQueue }, undefined, 'game/setInQueue'),
 
       setOpponentDisconnected: (disconnected) =>
-        set({ opponentDisconnected: disconnected }, undefined, 'game/setOpponentDisconnected'),
+        set({ isOpponentDisconnected: disconnected }, undefined, 'game/setOpponentDisconnected'),
 
       setPreparingBattle: (preparing) =>
         set({ isPreparingBattle: preparing }, undefined, 'game/setPreparingBattle'),

@@ -3,17 +3,17 @@ import { GlassDialog } from './GlassDialog'
 import { LoadingSpinner } from './LoadingSpinner'
 
 interface ConnectingDialogProps {
-  open: boolean
+  isOpen: boolean
   onCancel?: () => void
 }
 
 /** ConnectingDialog は接続中のダイアログを表示します */
-export function ConnectingDialog({ open, onCancel }: ConnectingDialogProps) {
+export function ConnectingDialog({ isOpen, onCancel }: ConnectingDialogProps) {
   const { t } = useTranslation('common')
 
   return (
     <GlassDialog
-      open={open}
+      isOpen={isOpen}
       onClose={() => onCancel?.()}
       accent="blue"
       title={t('connecting')}

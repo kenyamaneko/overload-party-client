@@ -10,7 +10,7 @@ export interface GlassDialogAction {
 }
 
 interface GlassDialogProps {
-  open: boolean
+  isOpen: boolean
   onClose: () => void
   accent?: 'blue' | 'red' | 'yellow' | 'green'
   icon?: string
@@ -63,12 +63,12 @@ const BTN_STYLES: Record<GlassDialogAction['variant'], { bg: string; border: str
 
 // ── メインコンポーネント ──────────────────────────────────
 
-export function GlassDialog({ open, onClose, accent = 'blue', icon, title, children, actions }: GlassDialogProps) {
+export function GlassDialog({ isOpen, onClose, accent = 'blue', icon, title, children, actions }: GlassDialogProps) {
   const accentColor = ACCENT_COLORS[accent]
 
   return (
     <AnimatePresence>
-      {open && (
+      {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

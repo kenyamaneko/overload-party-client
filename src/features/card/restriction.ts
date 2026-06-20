@@ -1,7 +1,11 @@
 import { RESTRICTION_COPY_COUNT, type Restriction } from '@kenyamaneko/overload-party-game-design-constants'
 
-/** restrictionCopyCount は制限区分に対するデッキ投入上限枚数を返します */
-export function restrictionCopyCount(restriction: Restriction): number {
+/**
+ * getRestrictionCopyCount は制限区分に対するデッキ投入上限枚数を返します
+ * @param restriction 制限区分
+ * @returns デッキ投入上限枚数
+ */
+export function getRestrictionCopyCount(restriction: Restriction): number {
   switch (restriction) {
     case 'unlimited':
       return RESTRICTION_COPY_COUNT.unlimited

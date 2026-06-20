@@ -4,11 +4,11 @@ interface IconButtonProps {
   children: ReactNode
   onClick?: () => void
   label: string
-  badge?: boolean
+  hasBadge?: boolean
 }
 
 /** IconButton はアイコンのみのボタンコンポーネントです */
-export function IconButton({ children, onClick, label, badge }: IconButtonProps) {
+export function IconButton({ children, onClick, label, hasBadge }: IconButtonProps) {
   return (
     <button
       onClick={onClick}
@@ -16,7 +16,7 @@ export function IconButton({ children, onClick, label, badge }: IconButtonProps)
       className="op-icon-btn"
     >
       {children}
-      {badge && (
+      {hasBadge && (
         <div className="absolute top-1 right-1 w-[5px] h-[5px] rounded-full bg-op-error pointer-events-none" />
       )}
     </button>

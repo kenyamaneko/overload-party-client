@@ -439,29 +439,29 @@ describe('handleWSMessage', () => {
   })
 
   describe('opponent_disconnected', () => {
-    it('should set opponentDisconnected to true', () => {
+    it('should set isOpponentDisconnected to true', () => {
       const envelope: WSEnvelope = { type: 'opponent_disconnected' }
 
       handleWSMessage(envelope)
 
-      expect(useGameStore.getState().opponentDisconnected).toBe(true)
+      expect(useGameStore.getState().isOpponentDisconnected).toBe(true)
     })
   })
 
   describe('opponent_reconnected', () => {
-    it('should set opponentDisconnected to false', () => {
+    it('should set isOpponentDisconnected to false', () => {
       useGameStore.getState().setOpponentDisconnected(true)
 
       const envelope: WSEnvelope = { type: 'opponent_reconnected' }
 
       handleWSMessage(envelope)
 
-      expect(useGameStore.getState().opponentDisconnected).toBe(false)
+      expect(useGameStore.getState().isOpponentDisconnected).toBe(false)
     })
   })
 
   describe('game_over', () => {
-    it('should clear opponentDisconnected on game_over', () => {
+    it('should clear isOpponentDisconnected on game_over', () => {
       useGameStore.getState().setOpponentDisconnected(true)
 
       const envelope: WSEnvelope = {
@@ -471,7 +471,7 @@ describe('handleWSMessage', () => {
 
       handleWSMessage(envelope)
 
-      expect(useGameStore.getState().opponentDisconnected).toBe(false)
+      expect(useGameStore.getState().isOpponentDisconnected).toBe(false)
     })
   })
 

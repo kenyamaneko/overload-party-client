@@ -71,7 +71,7 @@ export async function downloadAssets(
   const concurrency = 6
   const queue = [...paths]
 
-  async function worker() {
+  async function runWorker() {
     while (queue.length > 0) {
       const path = queue.shift()!
       const url = assetUrl(path)
@@ -92,7 +92,7 @@ export async function downloadAssets(
     }
   }
 
-  const workers = Array.from({ length: Math.min(concurrency, paths.length) }, () => worker())
+  const workers = Array.from({ length: Math.min(concurrency, paths.length) }, () => runWorker())
   await Promise.all(workers)
 
   return { totalCount: paths.length, errorCount }

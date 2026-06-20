@@ -14,8 +14,8 @@ import { usePlayerStore } from '@/stores/playerStore'
 export function HomePage() {
   useHomeData()
   const navigate = useNavigate()
-  const [showAnnouncements, setShowAnnouncements] = useState(false)
-  const [showNews, setShowNews] = useState(false)
+  const [isAnnouncementsVisible, setIsAnnouncementsVisible] = useState(false)
+  const [isNewsVisible, setIsNewsVisible] = useState(false)
   const announcements = usePlayerStore((s) => s.announcements)
 
   return (
@@ -28,7 +28,7 @@ export function HomePage() {
         </div>
         <div className="flex gap-1.5">
           {/* Announcements */}
-          <IconButton label="お知らせ" onClick={() => setShowAnnouncements(true)} badge={announcements.length > 0}>
+          <IconButton label="お知らせ" onClick={() => setIsAnnouncementsVisible(true)} hasBadge={announcements.length > 0}>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
               <circle cx="7" cy="7" r="5.5" stroke="#5a6090" strokeWidth="1.2" />
               <line x1="7" y1="6.2" x2="7" y2="10.2" stroke="#5a6090" strokeWidth="1.4" strokeLinecap="round" />
@@ -36,7 +36,7 @@ export function HomePage() {
             </svg>
           </IconButton>
           {/* Cloud News */}
-          <IconButton label="クラウドニュース" onClick={() => setShowNews(true)}>
+          <IconButton label="クラウドニュース" onClick={() => setIsNewsVisible(true)}>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
               <rect x="2" y="2.5" width="10" height="9" rx="1" stroke="#5a6090" strokeWidth="1.2" />
               <line x1="4.5" y1="5.5" x2="9.5" y2="5.5" stroke="#5a6090" strokeWidth="1" strokeLinecap="round" />
@@ -73,8 +73,8 @@ export function HomePage() {
       </div>
 
       {/* Overlays */}
-      <AnnouncementsOverlay open={showAnnouncements} onClose={() => setShowAnnouncements(false)} />
-      <CloudNewsOverlay open={showNews} onClose={() => setShowNews(false)} />
+      <AnnouncementsOverlay isOpen={isAnnouncementsVisible} onClose={() => setIsAnnouncementsVisible(false)} />
+      <CloudNewsOverlay isOpen={isNewsVisible} onClose={() => setIsNewsVisible(false)} />
     </div>
   )
 }

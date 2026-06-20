@@ -119,21 +119,21 @@ describe('cardStore', () => {
     })
   })
 
-  describe('ownedCount', () => {
+  describe('getOwnedCount', () => {
     beforeEach(() => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
     it('should sum counts across all art variants for the same card_id', () => {
-      expect(useCardStore.getState().ownedCount('SH-0001')).toBe(4)
+      expect(useCardStore.getState().getOwnedCount('SH-0001')).toBe(4)
     })
 
     it('should return 0 for card_id with count 0', () => {
-      expect(useCardStore.getState().ownedCount('TK-0001')).toBe(0)
+      expect(useCardStore.getState().getOwnedCount('TK-0001')).toBe(0)
     })
 
     it('should return 0 for non-existent card_id', () => {
-      expect(useCardStore.getState().ownedCount('XX-9999')).toBe(0)
+      expect(useCardStore.getState().getOwnedCount('XX-9999')).toBe(0)
     })
   })
 

@@ -49,7 +49,7 @@ export function useBattleAnimations() {
 
   const {
     events, enqueue, onComplete,
-    shaking,
+    isShaking,
     hitIds, dyingIds,
     deployPreview, setDeployPreview,
     enqueueAttackEffects, findResource,
@@ -162,5 +162,5 @@ export function useBattleAnimations() {
     if (queue.length > 0) startProcessing()
   }, [queue.length])
 
-  return { isAnimating, currentAction, events, enqueue, onComplete, shaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview }
+  return { isAnimating, currentAction, events, enqueue, onComplete, isShaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview }
 }

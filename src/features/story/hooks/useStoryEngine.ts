@@ -242,7 +242,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
 
       case 'p':
         // ブロッキング — ここで停止。次の advance はこのコマンドの後から開始
-        return snapshot({
+        return buildSnapshot({
           textSegments, speaker, speakerColor, background, bgTransition,
           charTransition, characters, charDefs, glinkChoices, audioCmds,
           isChoicePhase: false, isComplete: false, nextPc: pc + 1,
@@ -250,7 +250,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
 
       case 'l':
         // ブロッキング — クリック待ち、その後続行（改行付き）
-        return snapshot({
+        return buildSnapshot({
           textSegments, speaker, speakerColor, background, bgTransition,
           charTransition, characters, charDefs, glinkChoices, audioCmds,
           isChoicePhase: false, isComplete: false, nextPc: pc + 1,
@@ -258,7 +258,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
 
       case 's':
         // 停止 — 通常は glink 選択肢の待機中
-        return snapshot({
+        return buildSnapshot({
           textSegments, speaker, speakerColor, background, bgTransition,
           charTransition, characters, charDefs, glinkChoices, audioCmds,
           isChoicePhase: glinkChoices.length > 0, isComplete: false, nextPc: pc + 1,
@@ -389,14 +389,14 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
   }
 
   // スクリプトの終端に到達
-  return snapshot({
+  return buildSnapshot({
     textSegments, speaker, speakerColor, background, bgTransition,
     charTransition, characters, charDefs, glinkChoices, audioCmds,
     isChoicePhase: false, isComplete: true, nextPc: pc,
   })
 }
 
-function snapshot(s: {
+function buildSnapshot(s: {
   textSegments: TextSegment[]
   speaker: string | null
   speakerColor: string | null

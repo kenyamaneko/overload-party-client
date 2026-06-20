@@ -23,7 +23,7 @@ const SIZES = {
     logoSize: 6,
     promptSize: 0,
     innerBorder: 3,
-    showTraces: false,
+    hasTraces: false,
   },
   md: {
     grid: 20,
@@ -33,7 +33,7 @@ const SIZES = {
     logoSize: 13,
     promptSize: 16,
     innerBorder: 4,
-    showTraces: true,
+    hasTraces: true,
   },
 } as const
 
@@ -114,7 +114,7 @@ export function CardBack({ size = 'sm', className = '', style }: CardBackProps) 
         }}
       />
 
-      {t.showTraces && TRACE_SVG}
+      {t.hasTraces && TRACE_SVG}
 
       <div
         className="absolute inset-0 pointer-events-none"

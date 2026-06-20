@@ -26,12 +26,12 @@ interface UseTypewriterReturn {
 
 /** Total number of typewriter steps for the given segments.
  *  Ruby-annotated segments count as 1 step (revealed atomically). */
-function totalSteps(segments: TextSegment[]): number {
+function countTotalSteps(segments: TextSegment[]): number {
   return segments.reduce((sum, seg) => sum + (seg.ruby ? 1 : seg.text.length), 0)
 }
 
 /** The last character revealed at a given step (for punctuation pause logic). */
-function charAtStep(segments: TextSegment[], step: number): string | undefined {
+function getCharAtStep(segments: TextSegment[], step: number): string | undefined {
   let remaining = step
   for (const seg of segments) {
     const steps = seg.ruby ? 1 : seg.text.length
@@ -78,7 +78,7 @@ export function useTypewriter(
     onCompleteRef.current = onComplete
   }, [onComplete])
 
-  const total = useMemo(() => totalSteps(segments), [segments])
+  const total = useMemo(() => countTotalSteps(segments), [segments])
   const isTyping = stepIndex < total
 
   useEffect(() => {
@@ -87,7 +87,7 @@ export function useTypewriter(
       return
     }
 
-    const char = charAtStep(segments, stepIndex)
+    const char = getCharAtStep(segments, stepIndex)
     let delay = speed
     if (char && LONG_PAUSE_CHARS.has(char)) {
       delay += punctuationPause

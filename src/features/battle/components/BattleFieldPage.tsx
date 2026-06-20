@@ -74,7 +74,7 @@ export function BattleFieldPage() {
 
   const { playCard, attack, endPhase, forfeit } = useBattleActions()
   const { actions, canAttackWith, canPlayCard, canEndPhase, isActionable } = useAvailableActions()
-  const { isAnimating, currentAction, events, shaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview } = useBattleAnimations()
+  const { isAnimating, currentAction, events, isShaking, hitIds, dyingIds, battleStart, turnBanner, drawInfo, deployPreview } = useBattleAnimations()
   const allCards = useCardStore((s) => s.allCards)
 
   // アクション実行可能な手札カード ID（1つ以上の利用可能アクションを持つカード）
@@ -181,24 +181,24 @@ export function BattleFieldPage() {
   })
 
   // In-battle settings menu & surrender dialog
-  const [showBattleMenu, setShowBattleMenu] = useState(false)
-  const [showSurrenderDialog, setShowSurrenderDialog] = useState(false)
+  const [isBattleMenuVisible, setIsBattleMenuVisible] = useState(false)
+  const [isSurrenderDialogVisible, setIsSurrenderDialogVisible] = useState(false)
 
   const handleSurrender = useCallback(() => {
-    setShowSurrenderDialog(false)
-    setShowBattleMenu(false)
+    setIsSurrenderDialogVisible(false)
+    setIsBattleMenuVisible(false)
     forfeit()
   }, [forfeit])
 
   // "ターン終了" ボタンは確認ダイアログを経由して skipBattle フラグを立てる
-  const [showSkipDialog, setShowSkipDialog] = useState(false)
+  const [isSkipDialogVisible, setIsSkipDialogVisible] = useState(false)
 
   const handleEndTurn = useCallback(() => {
-    setShowSkipDialog(true)
+    setIsSkipDialogVisible(true)
   }, [])
 
   const handleConfirmSkip = useCallback(() => {
-    setShowSkipDialog(false)
+    setIsSkipDialogVisible(false)
     skipBattleRef.current = true
     endPhase()
   }, [endPhase])
@@ -230,7 +230,7 @@ export function BattleFieldPage() {
   const detailCard = detailCardId != null ? allCards.find((c) => c.card_id === detailCardId) ?? null : null
 
   return (
-    <ScreenShake active={shaking}>
+    <ScreenShake isActive={isShaking}>
       <div className="h-full flex flex-col overflow-hidden relative" style={{ background: 'var(--color-battle-bg)' }} onClick={handleBackgroundClick}>
         {/* Nebula background layer 1 */}
         <div
@@ -433,7 +433,7 @@ export function BattleFieldPage() {
           />
           {/* In-battle settings gear button */}
           <button
-            onClick={(e) => { e.stopPropagation(); setShowBattleMenu(true) }}
+            onClick={(e) => { e.stopPropagation(); setIsBattleMenuVisible(true) }}
             className="absolute flex items-center justify-center active:scale-90 transition-transform"
             style={{
               left: 'calc(var(--gw) * 0.02)',
@@ -525,7 +525,7 @@ export function BattleFieldPage() {
         )}
         {/* Support replacement confirmation dialog */}
         <GlassDialog
-          open={!!pendingReplace}
+          isOpen={!!pendingReplace}
           onClose={() => setPendingReplace(null)}
           accent="blue"
           title={t('field.replaceSupportTitle')}
@@ -541,12 +541,12 @@ export function BattleFieldPage() {
 
         {/* Skip battle confirmation dialog */}
         <GlassDialog
-          open={showSkipDialog}
-          onClose={() => setShowSkipDialog(false)}
+          isOpen={isSkipDialogVisible}
+          onClose={() => setIsSkipDialogVisible(false)}
           accent="blue"
           title={t('field.skipBattleTitle')}
           actions={[
-            { label: t('common:cancel'), variant: 'cancel', onClick: () => setShowSkipDialog(false) },
+            { label: t('common:cancel'), variant: 'cancel', onClick: () => setIsSkipDialogVisible(false) },
             { label: t('field.confirmEndTurn'), variant: 'confirm', onClick: handleConfirmSkip },
           ]}
         >
@@ -555,7 +555,7 @@ export function BattleFieldPage() {
 
         {/* Deploy choice dialog (for cache-type cards) */}
         <GlassDialog
-          open={!!pendingDeploy}
+          isOpen={!!pendingDeploy}
           onClose={() => setPendingDeploy(null)}
           accent="blue"
           title={t('field.chooseEffect')}
@@ -570,16 +570,16 @@ export function BattleFieldPage() {
 
         {/* In-battle settings menu */}
         <GlassDialog
-          open={showBattleMenu}
-          onClose={() => setShowBattleMenu(false)}
+          isOpen={isBattleMenuVisible}
+          onClose={() => setIsBattleMenuVisible(false)}
           accent="blue"
           title={t('field.settings')}
           actions={[
-            { label: t('common:cancel'), variant: 'cancel', onClick: () => setShowBattleMenu(false) },
+            { label: t('common:cancel'), variant: 'cancel', onClick: () => setIsBattleMenuVisible(false) },
           ]}
         >
           <button
-            onClick={() => { setShowBattleMenu(false); setShowSurrenderDialog(true) }}
+            onClick={() => { setIsBattleMenuVisible(false); setIsSurrenderDialogVisible(true) }}
             className="relative clip-sm w-full flex items-center justify-center active:scale-95 transition-transform bg-[rgba(239,83,80,0.12)] font-bold text-[#ef5350]"
             style={{
               padding: 'calc(var(--gw) * 0.02) calc(var(--gw) * 0.04)',
@@ -594,12 +594,12 @@ export function BattleFieldPage() {
 
         {/* Surrender confirmation dialog */}
         <GlassDialog
-          open={showSurrenderDialog}
-          onClose={() => setShowSurrenderDialog(false)}
+          isOpen={isSurrenderDialogVisible}
+          onClose={() => setIsSurrenderDialogVisible(false)}
           accent="red"
           title={t('field.surrenderTitle')}
           actions={[
-            { label: t('common:cancel'), variant: 'cancel', onClick: () => setShowSurrenderDialog(false) },
+            { label: t('common:cancel'), variant: 'cancel', onClick: () => setIsSurrenderDialogVisible(false) },
             { label: t('field.surrender'), variant: 'confirm', onClick: handleSurrender },
           ]}
         >

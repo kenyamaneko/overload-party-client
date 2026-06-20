@@ -16,16 +16,16 @@ const BANNER_DURATION_MS = 2100
 
 export function TurnBanner({ isMyTurn, turnNumber }: TurnBannerProps) {
   const { t } = useTranslation('battle')
-  const [visible, setVisible] = useState(true)
+  const [isVisible, setIsVisible] = useState(true)
 
   // 親側で turn ごとに `key` を切り替え新規マウントするため、
-  // visible は初期値 true で開始し timeout のみで非表示に切り替える。
+  // isVisible は初期値 true で開始し timeout のみで非表示に切り替える。
   useEffect(() => {
-    const timer = setTimeout(() => setVisible(false), BANNER_DURATION_MS)
+    const timer = setTimeout(() => setIsVisible(false), BANNER_DURATION_MS)
     return () => clearTimeout(timer)
   }, [])
 
-  if (!visible) return null
+  if (!isVisible) return null
 
   const accentRgb = isMyTurn ? '100,180,255' : '239,83,80'
 

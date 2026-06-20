@@ -56,8 +56,8 @@ function DeckEditor({ deckId }: { deckId: number }) {
     isDeleting,
   } = useDeckEdit(deckId)
 
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [showCancelDialog, setShowCancelDialog] = useState(false)
+  const [isDeleteDialogVisible, setIsDeleteDialogVisible] = useState(false)
+  const [isCancelDialogVisible, setIsCancelDialogVisible] = useState(false)
 
   const {
     cards,
@@ -84,7 +84,7 @@ function DeckEditor({ deckId }: { deckId: number }) {
 
   const handleBack = () => {
     if (isEditing && isDirty) {
-      setShowCancelDialog(true)
+      setIsCancelDialogVisible(true)
       return
     }
     if (isEditing) {
@@ -97,11 +97,11 @@ function DeckEditor({ deckId }: { deckId: number }) {
   const handleDeleteConfirm = async () => {
     const ok = await handleDelete()
     if (ok) navigate('/decks')
-    setShowDeleteDialog(false)
+    setIsDeleteDialogVisible(false)
   }
 
   const handleCancelConfirm = () => {
-    setShowCancelDialog(false)
+    setIsCancelDialogVisible(false)
     cancelEditMode()
   }
 
@@ -162,7 +162,7 @@ function DeckEditor({ deckId }: { deckId: number }) {
                 <path d="M7.5 3.5L9.5 5.5" stroke="#a9b1d6" strokeWidth="1.2"/>
               </svg>
             </button>
-            <button className="op-icon-btn" onClick={() => setShowDeleteDialog(true)}>
+            <button className="op-icon-btn" onClick={() => setIsDeleteDialogVisible(true)}>
               <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
                 <path d="M2 4h9M5 4V2.5h3V4M5.5 6v4M7.5 6v4M3 4l.75 7h5.5L10 4" stroke="#f7768e" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
               </svg>
@@ -218,15 +218,15 @@ function DeckEditor({ deckId }: { deckId: number }) {
 
       {/* ── 削除確認ダイアログ ── */}
       <GlassDialog
-        open={showDeleteDialog}
-        onClose={() => setShowDeleteDialog(false)}
+        isOpen={isDeleteDialogVisible}
+        onClose={() => setIsDeleteDialogVisible(false)}
         accent="red"
         title="デッキを削除しますか？"
         actions={[
           {
             label: 'キャンセル',
             variant: 'cancel',
-            onClick: () => setShowDeleteDialog(false),
+            onClick: () => setIsDeleteDialogVisible(false),
           },
           {
             label: isDeleting ? '...' : '削除する',
@@ -242,15 +242,15 @@ function DeckEditor({ deckId }: { deckId: number }) {
 
       {/* ── 編集キャンセル確認ダイアログ ── */}
       <GlassDialog
-        open={showCancelDialog}
-        onClose={() => setShowCancelDialog(false)}
+        isOpen={isCancelDialogVisible}
+        onClose={() => setIsCancelDialogVisible(false)}
         accent="yellow"
         title="変更を破棄しますか？"
         actions={[
           {
             label: '編集を続ける',
             variant: 'cancel',
-            onClick: () => setShowCancelDialog(false),
+            onClick: () => setIsCancelDialogVisible(false),
           },
           {
             label: '破棄する',

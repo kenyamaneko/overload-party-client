@@ -4,11 +4,21 @@ import { api } from '@/lib/api/endpoints'
 import type { UserSettings } from '@/types/settings'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
-/** サーバーは 0-100、クライアントは 0-1 スケール */
-function serverToClient(v: number): number {
+/**
+ * toClientScale はサーバースケール (0-100) をクライアントスケール (0-1) に変換します
+ * @param v サーバースケールの値
+ * @returns クライアントスケールの値
+ */
+function toClientScale(v: number): number {
   return v / 100
 }
-function clientToServer(v: number): number {
+
+/**
+ * toServerScale はクライアントスケール (0-1) をサーバースケール (0-100) に変換します
+ * @param v クライアントスケールの値
+ * @returns サーバースケールの値
+ */
+function toServerScale(v: number): number {
   return Math.round(v * 100)
 }
 
@@ -16,9 +26,9 @@ export interface SettingsState {
   bgmVolume: number
   seVolume: number
   language: 'ja' | 'en'
-  notifications: boolean
+  isNotificationsEnabled: boolean
   /** サーバーから設定を取得済みかどうか */
-  loaded: boolean
+  isLoaded: boolean
 
   /** サーバーから設定を取得してストアに反映する */
   fetchSettings: () => Promise<void>
@@ -31,9 +41,9 @@ export interface SettingsState {
 function saveToServer(state: SettingsState): void {
   api.updateSettings({
     language: state.language,
-    bgm_volume: clientToServer(state.bgmVolume),
-    se_volume: clientToServer(state.seVolume),
-    push_enabled: state.notifications,
+    bgm_volume: toServerScale(state.bgmVolume),
+    se_volume: toServerScale(state.seVolume),
+    push_enabled: state.isNotificationsEnabled,
   }).then((res) => {
     if (!res.ok) {
       console.error('[Settings] Failed to save settings to server:', res.error)
@@ -48,10 +58,10 @@ function saveToServer(state: SettingsState): void {
 function applyServerSettings(s: UserSettings): Partial<SettingsState> {
   return {
     language: (s.language === 'en' ? 'en' : 'ja') as 'ja' | 'en',
-    bgmVolume: serverToClient(s.bgm_volume),
-    seVolume: serverToClient(s.se_volume),
-    notifications: s.push_enabled,
-    loaded: true,
+    bgmVolume: toClientScale(s.bgm_volume),
+    seVolume: toClientScale(s.se_volume),
+    isNotificationsEnabled: s.push_enabled,
+    isLoaded: true,
   }
 }
 
@@ -63,8 +73,8 @@ export const useSettingsStore = create<SettingsState>()(
       bgmVolume: 0.5,
       seVolume: 0.5,
       language: 'ja',
-      notifications: true,
-      loaded: false,
+      isNotificationsEnabled: true,
+      isLoaded: false,
 
       fetchSettings: async () => {
         const res = await api.getSettings()
@@ -86,8 +96,8 @@ export const useSettingsStore = create<SettingsState>()(
         saveToServer({ ...get(), language: lang })
       },
       setNotifications: (enabled) => {
-        set({ notifications: enabled }, undefined, 'settings/notifications')
-        saveToServer({ ...get(), notifications: enabled })
+        set({ isNotificationsEnabled: enabled }, undefined, 'settings/notifications')
+        saveToServer({ ...get(), isNotificationsEnabled: enabled })
       },
     }),
     { name: 'SettingsStore' },

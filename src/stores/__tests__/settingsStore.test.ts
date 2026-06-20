@@ -31,8 +31,8 @@ describe('settingsStore', () => {
       bgmVolume: 0.5,
       seVolume: 0.5,
       language: 'ja',
-      notifications: true,
-      loaded: false,
+      isNotificationsEnabled: true,
+      isLoaded: false,
     })
   })
 
@@ -41,8 +41,8 @@ describe('settingsStore', () => {
     expect(state.bgmVolume).toBe(0.5)
     expect(state.seVolume).toBe(0.5)
     expect(state.language).toBe('ja')
-    expect(state.notifications).toBe(true)
-    expect(state.loaded).toBe(false)
+    expect(state.isNotificationsEnabled).toBe(true)
+    expect(state.isLoaded).toBe(false)
   })
 
   it('fetchSettings should apply server settings with volume conversion', async () => {
@@ -61,8 +61,8 @@ describe('settingsStore', () => {
     expect(state.language).toBe('en')
     expect(state.bgmVolume).toBe(0.7)
     expect(state.seVolume).toBe(0.8)
-    expect(state.notifications).toBe(false)
-    expect(state.loaded).toBe(true)
+    expect(state.isNotificationsEnabled).toBe(false)
+    expect(state.isLoaded).toBe(true)
   })
 
   it('fetchSettings should not update store on API failure', async () => {
@@ -70,7 +70,7 @@ describe('settingsStore', () => {
 
     await useSettingsStore.getState().fetchSettings()
 
-    expect(useSettingsStore.getState().loaded).toBe(false)
+    expect(useSettingsStore.getState().isLoaded).toBe(false)
   })
 
   it('setBgmVolume should update store and save to server', () => {
@@ -100,7 +100,7 @@ describe('settingsStore', () => {
 
     useSettingsStore.getState().setNotifications(false)
 
-    expect(useSettingsStore.getState().notifications).toBe(false)
+    expect(useSettingsStore.getState().isNotificationsEnabled).toBe(false)
     expect(mockUpdateSettings).toHaveBeenCalledWith(
       expect.objectContaining({ push_enabled: false }),
     )
