@@ -1,16 +1,15 @@
 # syntax=docker/dockerfile:1
 #
-# React client のローカル / e2e 配信用イメージ。
-#
-# Vite SPA をビルドし `vite preview` で配信する。overload-party-e2e の
-# docker-compose が client を backend と並べて起動し、dockerized gateway に対して
-# Playwright が実 UI を駆動できるようにするためのイメージ。本番配信は CDN が担う。
+# overload-party-e2e の docker-compose が client を backend と並べて起動し、
+# dockerized gateway に対して Playwright が実 UI を駆動するための配信イメージ。
+# 本番配信は CDN が担うため、これはローカル / e2e 専用。
 FROM node:20-bookworm-slim
 WORKDIR /app
 
-# VITE_* はビルド時に焼き込まれる。デフォルトは e2e docker-compose の gateway
-# (ホストの :9001 に publish) を指す。SPA はホストのブラウザで動くため localhost で解決できる。
-# Firebase 値はダミー: UI E2E は dev-token 認証経路を使い Firebase を呼ばない。
+# VITE_* は Vite がビルド時に SPA へ焼き込むため build ARG として与える。デフォルトは
+# e2e docker-compose の gateway (ホスト :9001) を指す。SPA はホストのブラウザで動くため
+# localhost で解決でき、Firebase 値がダミーで済むのは UI E2E が dev-token 認証経路を使い
+# Firebase を呼ばないため。
 ARG VITE_API_BASE_URL=http://localhost:9001
 ARG VITE_WS_HOST=localhost:9001
 ARG VITE_ASSET_BASE_URL=
@@ -34,9 +33,9 @@ ENV VITE_API_BASE_URL=$VITE_API_BASE_URL \
 
 COPY package.json package-lock.json .npmrc ./
 
-# @kenyamaneko/* は private な Cloudsmith registry から解決する。entitlement token が
-# 必要な場合は BuildKit secret で渡す (required=false なので anonymous-read registry なら
-# token 無しでもビルドできる)。token はレイヤーに残らない。
+# private な Cloudsmith (@kenyamaneko/*) が entitlement token を要する場合に備え
+# BuildKit secret で渡す。required=false なので anonymous-read なら token 無しでもビルド
+# でき、token はレイヤーに残らない。
 RUN --mount=type=secret,id=CLOUDSMITH_TOKEN,required=false \
     if [ -f /run/secrets/CLOUDSMITH_TOKEN ]; then \
       echo "//npm.cloudsmith.io/keyandnotes/overload-party-npm/:_authToken=$(cat /run/secrets/CLOUDSMITH_TOKEN)" >> .npmrc; \
