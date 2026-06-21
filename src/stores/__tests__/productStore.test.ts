@@ -25,14 +25,14 @@ describe('productStore', () => {
     vi.clearAllMocks()
   })
 
-  it('should have correct initial state', () => {
+  it('初期状態は products 空 / isLoading false', () => {
     const state = useProductStore.getState()
     expect(state.products).toEqual([])
     expect(state.isLoading).toBe(false)
   })
 
   describe('fetchProducts', () => {
-    it('should set isLoading true while fetching and store products on success', async () => {
+    it('成功時は取得中 isLoading true を経て products を格納する', async () => {
       vi.mocked(api.getProducts).mockResolvedValue({ ok: true, data: [productA, productB], status: 200 })
 
       const promise = useProductStore.getState().fetchProducts()
@@ -43,7 +43,7 @@ describe('productStore', () => {
       expect(useProductStore.getState().products).toEqual([productA, productB])
     })
 
-    it('should set isLoading false and keep products empty on failure', async () => {
+    it('失敗時は isLoading false で products を空のまま保つ', async () => {
       vi.mocked(api.getProducts).mockResolvedValue({ ok: false, error: 'Network error', status: 0 })
 
       await useProductStore.getState().fetchProducts()

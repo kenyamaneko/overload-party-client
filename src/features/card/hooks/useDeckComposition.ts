@@ -71,7 +71,7 @@ export function useDeckComposition(args: UseDeckCompositionArgs): DeckCompositio
   }, [])
 
   const availableProducts = useMemo(
-    () => (faction ? products.filter((p) => p.is_active && p.faction === faction) : []),
+    () => (faction ? products.filter((p) => p.faction === faction) : []),
     [faction, products],
   )
 
@@ -81,12 +81,12 @@ export function useDeckComposition(args: UseDeckCompositionArgs): DeckCompositio
   )
 
   const availableRoutines = useMemo(
-    () => (selectedProduct?.initiatives ?? []).filter((i) => i.is_active && i.kind === 'routine'),
+    () => (selectedProduct?.initiatives ?? []).filter((i) => i.kind === 'routine'),
     [selectedProduct],
   )
 
   const availableSpecials = useMemo(
-    () => (selectedProduct?.initiatives ?? []).filter((i) => i.is_active && i.kind === 'special'),
+    () => (selectedProduct?.initiatives ?? []).filter((i) => i.kind === 'special'),
     [selectedProduct],
   )
 

@@ -14,14 +14,9 @@ const specialA = {
   name: 'Special A', insight_cost: 600, effect_text: '', effect: {}, is_active: true,
 } as const
 
-const inactiveRoutineA = {
-  initiative_id: 'IN-TEST-R2', product_id: 'PD-TEST-A', kind: 'routine',
-  name: 'Routine A (inactive)', insight_cost: 100, effect_text: '', effect: {}, is_active: false,
-} as const
-
 const productA: Product = {
   product_id: 'PD-TEST-A', faction: 'SHE', product_name: 'Product A', is_active: true,
-  initiatives: [routineA, specialA, inactiveRoutineA],
+  initiatives: [routineA, specialA],
 }
 
 const productB: Product = {
@@ -36,14 +31,14 @@ describe('useDeckComposition', () => {
     useProductStore.setState({ products: [productA, productB], isLoading: false })
   })
 
-  it('should derive available products from the selected faction', () => {
+  it('選択した陣営の product を導出する', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() => result.current.setFaction('SHE'))
     expect(result.current.availableProducts).toEqual([productA])
   })
 
-  it('should derive active routine and special initiatives from the selected product', () => {
+  it('選択した product の routine / special を区分ごとに導出する', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() => result.current.setFaction('SHE'))
@@ -53,7 +48,7 @@ describe('useDeckComposition', () => {
     expect(result.current.availableSpecials).toEqual([specialA])
   })
 
-  it('should reset product, routine and special when the faction changes', () => {
+  it('陣営を変更すると product / routine / special をリセットする', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() => result.current.setFaction('SHE'))
@@ -68,7 +63,7 @@ describe('useDeckComposition', () => {
     expect(result.current.specialId).toBeNull()
   })
 
-  it('should reset routine and special when the product changes', () => {
+  it('product を変更すると routine / special をリセットする', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() => result.current.setFaction('SHE'))
@@ -82,7 +77,7 @@ describe('useDeckComposition', () => {
     expect(result.current.specialId).toBeNull()
   })
 
-  it('should lock the faction when the deck has cards', () => {
+  it('カードがあるとき陣営をロックする', () => {
     const { result } = renderHook(() =>
       useDeckComposition({ faction: 'SHE', productId: null, routineId: null, specialId: null, hasCards: true }),
     )
@@ -92,7 +87,7 @@ describe('useDeckComposition', () => {
     expect(result.current.faction).toBe('SHE')
   })
 
-  it('should report composed only when faction, product, routine and special are all set', () => {
+  it('陣営・product・routine・special が全て揃ったときのみ composed になる', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     expect(result.current.isComposed).toBe(false)
@@ -106,7 +101,7 @@ describe('useDeckComposition', () => {
     expect(result.current.isComposed).toBe(true)
   })
 
-  it('should restore values via reset', () => {
+  it('reset で値を復元する', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() =>

@@ -96,7 +96,7 @@ describe('deckStore', () => {
       expect(useDeckStore.getState().decks).toEqual([mockDeckExpanded])
     })
 
-    it('should send faction, product and initiative ids in the create request', async () => {
+    it('作成リクエストに faction / product / 施策 ID を含めて送る', async () => {
       vi.mocked(api.createDeck).mockResolvedValue({ ok: true, data: mockDeck, status: 201 })
 
       await useDeckStore.getState().createDeck({ ...baseCreateRequest, cards: [] })
