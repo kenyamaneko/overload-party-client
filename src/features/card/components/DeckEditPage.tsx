@@ -7,17 +7,19 @@ import { GlassDialog, GlassDialogText } from '@/components/GlassDialog'
 import { DeckCardGrid } from './DeckCardGrid'
 import { DeckEntryList } from './DeckEntryList'
 import { DeckViewMode } from './DeckViewMode'
+import { DeckCompositionBar } from './DeckCompositionBar'
 import { useDeckEdit } from '../hooks/useDeckEdit'
 
-/** DeckEditPage はデッキ編集画面を表示します */
+/** DeckEditPage はデッキ編集画面 (既存編集 / 新規ドラフト作成) を表示します */
 export function DeckEditPage() {
   const { t } = useTranslation('card')
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const deckId = id ? parseInt(id, 10) : NaN
+  const isDraft = id === 'new'
+  const deckId = isDraft ? null : id ? parseInt(id, 10) : NaN
 
-  if (!id || isNaN(deckId)) {
+  if (deckId !== null && Number.isNaN(deckId)) {
     return (
       <div className="min-h-screen p-6 flex flex-col items-center justify-center">
         <p className="text-op-text/60">{t('deck.deckNotFound')}</p>
@@ -31,12 +33,13 @@ export function DeckEditPage() {
   return <DeckEditor deckId={deckId} />
 }
 
-function DeckEditor({ deckId }: { deckId: number }) {
+function DeckEditor({ deckId }: { deckId: number | null }) {
   const { t } = useTranslation('card')
   const navigate = useNavigate()
 
   const {
     deck,
+    isDraft,
     isEditing,
     enterEditMode,
     cancelEditMode,
@@ -49,7 +52,21 @@ function DeckEditor({ deckId }: { deckId: number }) {
     canAdd,
     totalCount,
     isFull,
+    faction,
+    productId,
+    routineId,
+    specialId,
+    availableFactions,
+    availableProducts,
+    availableRoutines,
+    availableSpecials,
+    isFactionLocked,
+    setFaction,
+    setProduct,
+    setRoutine,
+    setSpecial,
     isDirty,
+    canSave,
     save,
     isSaving,
     handleDelete,
@@ -62,8 +79,6 @@ function DeckEditor({ deckId }: { deckId: number }) {
   const {
     cards,
     isLoading,
-    factionFilter,
-    setFactionFilter,
     typeFilter,
     setTypeFilter,
     ownershipFilter,
@@ -72,9 +87,12 @@ function DeckEditor({ deckId }: { deckId: number }) {
     setSortKey,
     searchQuery,
     setSearchQuery,
-  } = useCardList()
+    factionFilter,
+    setFactionFilter,
+  } = useCardList({ factionLock: faction ?? undefined })
 
-  if (!deck) {
+  // ドラフトは未保存のため deck が存在しない。既存編集で deck が見つからない場合のみ案内する。
+  if (!isDraft && !deck) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-op-text/50 text-sm">{t('deck.deckNotFound')}</p>
@@ -85,6 +103,10 @@ function DeckEditor({ deckId }: { deckId: number }) {
   const handleBack = () => {
     if (isEditing && isDirty) {
       setIsCancelDialogVisible(true)
+      return
+    }
+    if (isDraft) {
+      navigate('/decks')
       return
     }
     if (isEditing) {
@@ -102,6 +124,10 @@ function DeckEditor({ deckId }: { deckId: number }) {
 
   const handleCancelConfirm = () => {
     setIsCancelDialogVisible(false)
+    if (isDraft) {
+      navigate('/decks')
+      return
+    }
     cancelEditMode()
   }
 
@@ -142,11 +168,11 @@ function DeckEditor({ deckId }: { deckId: number }) {
         {isEditing ? (
           <button
             onClick={save}
-            disabled={!isDirty || isSaving}
+            disabled={!canSave}
             className={`
               relative text-[9px] font-extrabold tracking-[1px] uppercase px-3 py-1
               clip-xs transition-all duration-150
-              ${isDirty && !isSaving
+              ${canSave
                 ? 'bg-op-accent/20 text-op-accent border border-op-accent/40'
                 : 'bg-op-bg-darker text-op-label border border-op-border cursor-not-allowed'
               }
@@ -171,49 +197,74 @@ function DeckEditor({ deckId }: { deckId: number }) {
         )}
       </div>
 
+      {/* ── デッキ構成 (陣営 / プロダクト / 施策) ── */}
+      <DeckCompositionBar
+        editable={isEditing}
+        faction={faction}
+        productId={productId}
+        routineId={routineId}
+        specialId={specialId}
+        isFactionLocked={isFactionLocked}
+        availableFactions={availableFactions}
+        availableProducts={availableProducts}
+        availableRoutines={availableRoutines}
+        availableSpecials={availableSpecials}
+        onFactionChange={setFaction}
+        onProductChange={setProduct}
+        onRoutineChange={setRoutine}
+        onSpecialChange={setSpecial}
+      />
+
       {/* ── コンテンツ ── */}
       {isEditing ? (
-        <>
-          {/* フィルターバー */}
-          <div className="flex-shrink-0 px-3 py-2 border-b border-op-border">
-            <CardFilterBar
-              factionFilter={factionFilter}
-              onFactionChange={setFactionFilter}
-              typeFilter={typeFilter}
-              onTypeChange={setTypeFilter}
-              ownershipFilter={ownershipFilter}
-              onOwnershipChange={setOwnershipFilter}
-              sortKey={sortKey}
-              onSortChange={setSortKey}
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-            />
-          </div>
+        faction ? (
+          <>
+            {/* フィルターバー (陣営は宣言陣営にロック済みのため隠す) */}
+            <div className="flex-shrink-0 px-3 py-2 border-b border-op-border">
+              <CardFilterBar
+                factionFilter={factionFilter}
+                onFactionChange={setFactionFilter}
+                typeFilter={typeFilter}
+                onTypeChange={setTypeFilter}
+                ownershipFilter={ownershipFilter}
+                onOwnershipChange={setOwnershipFilter}
+                sortKey={sortKey}
+                onSortChange={setSortKey}
+                searchQuery={searchQuery}
+                onSearchChange={setSearchQuery}
+                hideFactionFilter
+              />
+            </div>
 
-          {/* 上下分割: カードプール / デッキ内容 */}
-          <div className="flex-1 flex flex-col overflow-hidden">
-            <div className="flex-[6] overflow-y-auto border-b border-op-border">
-              <DeckCardGrid
-                cards={cards}
-                isLoading={isLoading}
-                isFull={isFull}
-                countInDeck={countInDeck}
-                canAdd={canAdd}
-                onCardTap={addCard}
-              />
+            {/* 上下分割: カードプール / デッキ内容 */}
+            <div className="flex-1 flex flex-col overflow-hidden">
+              <div className="flex-[6] overflow-y-auto border-b border-op-border">
+                <DeckCardGrid
+                  cards={cards}
+                  isLoading={isLoading}
+                  isFull={isFull}
+                  countInDeck={countInDeck}
+                  canAdd={canAdd}
+                  onCardTap={addCard}
+                />
+              </div>
+              <div className="flex-[4] overflow-hidden flex flex-col">
+                <DeckEntryList
+                  deckEntries={deckEntries}
+                  totalCount={totalCount}
+                  onAdd={addCard}
+                  onRemove={removeCard}
+                />
+              </div>
             </div>
-            <div className="flex-[4] overflow-hidden flex flex-col">
-              <DeckEntryList
-                deckEntries={deckEntries}
-                totalCount={totalCount}
-                onAdd={addCard}
-                onRemove={removeCard}
-              />
-            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center p-6">
+            <p className="text-op-text/50 text-sm text-center">{t('deck.selectFactionToChooseCards')}</p>
           </div>
-        </>
+        )
       ) : (
-        <DeckViewMode deck={deck} deckEntries={deckEntries} />
+        deck && <DeckViewMode deck={deck} deckEntries={deckEntries} />
       )}
 
       {/* ── 削除確認ダイアログ ── */}
@@ -236,7 +287,7 @@ function DeckEditor({ deckId }: { deckId: number }) {
         ]}
       >
         <GlassDialogText>
-          「{deck.deck_name}」を削除します。この操作は元に戻せません。
+          「{deck?.deck_name ?? deckName}」を削除します。この操作は元に戻せません。
         </GlassDialogText>
       </GlassDialog>
 

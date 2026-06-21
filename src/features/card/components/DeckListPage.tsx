@@ -1,32 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 import { BackButton } from '@/components/BackButton'
 import { useDeckStore } from '@/stores/deckStore'
 import { useCardStore } from '@/stores/cardStore'
+import { useProductStore } from '@/stores/productStore'
 import { Button, LoadingSpinner } from '@/components'
 import { DeckListItem } from './DeckListItem'
 
 /** DeckListPage はデッキ一覧画面を表示します */
 export function DeckListPage() {
   const { t } = useTranslation('card')
+  const navigate = useNavigate()
   const decks = useDeckStore((s) => s.decks)
   const isLoading = useDeckStore((s) => s.isLoading)
   const fetchDecks = useDeckStore((s) => s.fetchDecks)
-  const createDeck = useDeckStore((s) => s.createDeck)
   const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)
   const ownedCards = useCardStore((s) => s.ownedCards)
-
-  const [isCreating, setIsCreating] = useState(false)
+  const products = useProductStore((s) => s.products)
+  const fetchProducts = useProductStore((s) => s.fetchProducts)
 
   useEffect(() => {
     fetchDecks()
     if (ownedCards.length === 0) fetchOwnedCards()
-  }, [fetchDecks, fetchOwnedCards, ownedCards.length])
+    if (products.length === 0) fetchProducts()
+  }, [fetchDecks, fetchOwnedCards, ownedCards.length, fetchProducts, products.length])
 
-  async function handleCreate() {
-    setIsCreating(true)
-    await createDeck({ deck_name: `New Deck ${decks.length + 1}`, cards: [] })
-    setIsCreating(false)
+  function handleCreate() {
+    navigate('/decks/new')
   }
 
   return (
@@ -39,7 +40,6 @@ export function DeckListPage() {
         <Button
           size="sm"
           onClick={handleCreate}
-          isLoading={isCreating}
           disabled={decks.length >= 10}
         >
           {t('deck.new')}

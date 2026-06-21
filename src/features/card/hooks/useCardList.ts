@@ -16,8 +16,14 @@ function extractThroughputOrYield(stats: { [key: string]: unknown }): number {
   throw new Error('stats must have either throughput (Compute) or yield (Data) field')
 }
 
+/** useCardList の引数。 */
+interface UseCardListOptions {
+  /** 指定時はカードプールを宣言陣営 + Neutral に固定し、陣営フィルタを無効化する。 */
+  factionLock?: FactionId
+}
+
 /** useCardList はカード一覧のフィルタリングとソートを管理するフックです */
-export function useCardList() {
+export function useCardList({ factionLock }: UseCardListOptions = {}) {
   const allCards = useCardStore((s) => s.allCards)
   const isOwned = useCardStore((s) => s.isOwned)
   const fetchAllCards = useCardStore((s) => s.fetchAllCards)
@@ -40,7 +46,9 @@ export function useCardList() {
   const filteredCards = useMemo(() => {
     let cards = [...allCards]
 
-    if (factionFilter !== 'all') {
+    if (factionLock) {
+      cards = cards.filter((c) => c.faction === factionLock || c.faction === 'Neutral')
+    } else if (factionFilter !== 'all') {
       cards = cards.filter((c) => c.faction === factionFilter)
     }
 
@@ -82,7 +90,7 @@ export function useCardList() {
     })
 
     return cards
-  }, [allCards, factionFilter, typeFilter, ownershipFilter, sortKey, searchQuery, isOwned])
+  }, [allCards, factionLock, factionFilter, typeFilter, ownershipFilter, sortKey, searchQuery, isOwned])
 
   return {
     cards: filteredCards,

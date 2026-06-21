@@ -48,7 +48,19 @@
     "deckNamePlaceholder": "Deck Name",
     "composition": "Deck ({{current}}/{{max}})",
     "addCardsHint": "Add cards from the pool above",
-    "deckValid": "Deck is valid"
+    "deckValid": "Deck is valid",
+    "faction": "Faction",
+    "selectFaction": "Select faction",
+    "factionLockedHint": "Remove all cards to change",
+    "product": "Product",
+    "selectProduct": "Select product",
+    "selectFactionFirst": "Select faction first",
+    "routine": "Routine",
+    "selectRoutine": "Select routine",
+    "selectProductFirst": "Select product first",
+    "special": "Special",
+    "selectSpecial": "Select special",
+    "selectFactionToChooseCards": "Select a faction to add cards"
   },
   "validation": {
     "sizeError": "Deck must contain {{required}} cards (currently {{current}})",
@@ -59,5 +71,6 @@
   "fetchFailed": "Failed to load card data",
   "deckFetchFailed": "Failed to load deck data",
   "deckSaveFailed": "Failed to save deck",
-  "deckDeleteFailed": "Failed to delete deck"
+  "deckDeleteFailed": "Failed to delete deck",
+  "productFetchFailed": "Failed to load product data"
 }
