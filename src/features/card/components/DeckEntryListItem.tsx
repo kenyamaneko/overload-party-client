@@ -1,7 +1,7 @@
 import { useCardStore } from '@/stores/cardStore'
 import { getFactionDisplay } from '@/lib/factions'
 import { type Restriction } from '@kenyamaneko/overload-party-game-design-constants'
-import { restrictionCopyCount } from '@/features/card/restriction'
+import { getRestrictionCopyCount } from '@/features/card/restriction'
 
 interface Props {
   cardId: string
@@ -17,7 +17,7 @@ export function DeckEntryListItem({ cardId, count, onAdd, onRemove }: Props) {
   if (!card) return null
 
   const { color } = getFactionDisplay(card.faction)
-  const maxCopies = restrictionCopyCount(card.restriction as Restriction)
+  const maxCopies = getRestrictionCopyCount(card.restriction as Restriction)
   const isMax = count >= maxCopies
 
   return (

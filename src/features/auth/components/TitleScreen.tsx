@@ -24,7 +24,7 @@ const resumeStageMap: Record<Exclude<OnboardingStatus, 'completed'>, NavigationS
 /** TitleScreen はタイトル画面を表示します */
 export function TitleScreen() {
   const { t } = useTranslation('auth')
-  const [showLogin, setShowLogin] = useState(false)
+  const [isLoginVisible, setIsLoginVisible] = useState(false)
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
   const setScreen = useAppStore((s) => s.setScreen)
   const setOnboardingComplete = useAppStore((s) => s.setOnboardingComplete)
@@ -54,16 +54,16 @@ export function TitleScreen() {
   }
 
   function handleTap() {
-    if (!isReady || showLogin) return
+    if (!isReady || isLoginVisible) return
     if (isAuthenticated) {
       void resumeOrEnter()
     } else {
-      setShowLogin(true)
+      setIsLoginVisible(true)
     }
   }
 
   function handleLoginSuccess() {
-    setShowLogin(false)
+    setIsLoginVisible(false)
     void resumeOrEnter()
   }
 
@@ -115,9 +115,9 @@ export function TitleScreen() {
       </div>
 
       <AnimatePresence>
-        {showLogin && (
+        {isLoginVisible && (
           <DevLoginOverlay
-            onClose={() => setShowLogin(false)}
+            onClose={() => setIsLoginVisible(false)}
             onLoginSuccess={handleLoginSuccess}
           />
         )}

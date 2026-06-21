@@ -12,7 +12,7 @@ export interface ShopState {
   fetchItems: () => Promise<void>
   setCategory: (cat: ShopCategory | 'all') => void
   purchase: (productId: string) => Promise<boolean>
-  filteredItems: () => ProductResponse[]
+  getFilteredItems: () => ProductResponse[]
 }
 
 /** useShopStore はショップ商品一覧とカテゴリフィルターを管理するストアです */
@@ -43,7 +43,7 @@ export const useShopStore = create<ShopState>()(
         return true
       },
 
-      filteredItems: () => {
+      getFilteredItems: () => {
         const { items, selectedCategory } = get()
         if (selectedCategory === 'all') return items
         return items.filter((item) => getProductCategory(item) === selectedCategory)

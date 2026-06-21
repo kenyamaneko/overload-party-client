@@ -47,8 +47,8 @@ vi.mock('../animations/BattleStartBanner', () => ({
 }))
 
 vi.mock('@/components/GlassDialog', () => ({
-  GlassDialog: ({ open, children, actions }: { open: boolean; children: React.ReactNode; actions: { label: string; onClick: () => void }[] }) =>
-    open ? (
+  GlassDialog: ({ isOpen, children, actions }: { isOpen: boolean; children: React.ReactNode; actions: { label: string; onClick: () => void }[] }) =>
+    isOpen ? (
       <div data-testid="glass-dialog">
         {children}
         {actions.map((a) => (
@@ -171,7 +171,7 @@ vi.mock('../../hooks/useBattleAnimations', () => ({
     events: [],
     enqueue: vi.fn(),
     onComplete: vi.fn(),
-    shaking: false,
+    isShaking: false,
     hitIds: new Set<string>(),
     dyingIds: new Set<string>(),
     battleStart: null,

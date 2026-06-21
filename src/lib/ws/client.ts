@@ -66,7 +66,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
   let ws: WebSocket | null = null
   let host = ''
   let token = ''
-  let intentionalDisconnect = false
+  let isIntentionalDisconnect = false
   let reconnectAttempt = 0
   let isReconnecting = false
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
@@ -127,7 +127,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
         settlePendingConnect(new Error('Connection timed out'))
         emit('error', 'Connection timed out')
         ws.close()
-        if (!intentionalDisconnect) tryReconnect()
+        if (!isIntentionalDisconnect) tryReconnect()
       }
     }, config.connectionTimeoutMs)
 
@@ -179,14 +179,14 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
         reconnectAttempt = 0
       }
 
-      if (!intentionalDisconnect && !isReconnecting) {
+      if (!isIntentionalDisconnect && !isReconnecting) {
         tryReconnect()
       }
     }
   }
 
   function tryReconnect() {
-    if (isReconnecting || intentionalDisconnect) return
+    if (isReconnecting || isIntentionalDisconnect) return
     if (reconnectAttempt >= config.maxReconnectAttempts) {
       console.error(`[WS] Max reconnect attempts (${config.maxReconnectAttempts}) reached.`)
       emit('reconnect_failed')
@@ -205,7 +205,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     emit('reconnecting', reconnectAttempt, config.maxReconnectAttempts)
 
     reconnectTimer = setTimeout(() => {
-      if (!intentionalDisconnect) {
+      if (!isIntentionalDisconnect) {
         connectInternal()
       }
     }, delay)
@@ -261,7 +261,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
       }
       host = h
       token = firebaseToken
-      intentionalDisconnect = false
+      isIntentionalDisconnect = false
       reconnectAttempt = 0
       isReconnecting = false
       if (reconnectTimer) {
@@ -273,7 +273,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
     },
 
     disconnect() {
-      intentionalDisconnect = true
+      isIntentionalDisconnect = true
       isReconnecting = false
       if (reconnectTimer) {
         clearTimeout(reconnectTimer)

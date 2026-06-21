@@ -2,7 +2,7 @@ import { useState, useCallback, useEffect } from 'react'
 import { useDeckStore } from '@/stores/deckStore'
 import { useCardStore } from '@/stores/cardStore'
 import { INITIAL_VALUES, type Restriction } from '@kenyamaneko/overload-party-game-design-constants'
-import { restrictionCopyCount } from '@/features/card/restriction'
+import { getRestrictionCopyCount } from '@/features/card/restriction'
 import type { Deck, DeckCardEntry } from '@/types/card'
 
 function entriesToCounts(deck: Deck): Record<string, number> {
@@ -80,7 +80,7 @@ export function useDeckEdit(deckId: number) {
       const def = allCards.find((c) => c.card_id === cardId)
         ?? ownedCards.find((c) => c.card_id === cardId)
       if (!def) return 0
-      return restrictionCopyCount(def.restriction as Restriction)
+      return getRestrictionCopyCount(def.restriction as Restriction)
     },
     [allCards, ownedCards],
   )

@@ -30,7 +30,7 @@ export function NpcFactionSelectPage() {
   const selectedNpcModel = useBattleStore((s) => s.selectedNpcModel)
   const setSelectedNpcModel = useBattleStore((s) => s.setSelectedNpcModel)
   const npcModels = useBattleStore((s) => s.npcModels)
-  const npcModelsLoading = useBattleStore((s) => s.npcModelsLoading)
+  const isNpcModelsLoading = useBattleStore((s) => s.isNpcModelsLoading)
   const fetchNpcModels = useBattleStore((s) => s.fetchNpcModels)
   const { isStarting, start, cancel } = useNpcBattleStart()
 
@@ -58,7 +58,7 @@ export function NpcFactionSelectPage() {
 
       {/* Opponent list */}
       <div className="flex-1 flex flex-col gap-2.5 overflow-y-auto mb-3">
-        {npcModelsLoading ? (
+        {isNpcModelsLoading ? (
           <div className="flex-1 flex items-center justify-center">
             <p className="text-op-text/50 text-sm">読み込み中...</p>
           </div>
@@ -108,7 +108,7 @@ export function NpcFactionSelectPage() {
       <Button
         variant="primary"
         size="lg"
-        wide
+        isWide
         disabled={!selectedNpcModel || isStarting}
         isLoading={isStarting}
         onClick={start}
@@ -116,7 +116,7 @@ export function NpcFactionSelectPage() {
         バトル開始
       </Button>
 
-      <ConnectingDialog open={isStarting} onCancel={cancel} />
+      <ConnectingDialog isOpen={isStarting} onCancel={cancel} />
     </div>
   )
 }

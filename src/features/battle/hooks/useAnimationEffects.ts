@@ -14,7 +14,7 @@ export function useAnimationEffects() {
   const [events, setEvents] = useState<AnimationEvent[]>([])
   const [hitIds, setHitIds] = useState<Set<string>>(new Set())
   const [dyingIds, setDyingIds] = useState<Set<string>>(new Set())
-  const [shaking, setShaking] = useState(false)
+  const [isShaking, setIsShaking] = useState(false)
   const [deployPreview, setDeployPreview] = useState<{ cardId: string } | null>(null)
 
   const eventCounterRef = useRef(0)
@@ -31,9 +31,9 @@ export function useAnimationEffects() {
   }, [])
 
   const triggerShake = useCallback((ms = 400) => {
-    setShaking(true)
+    setIsShaking(true)
     clearTimeout(shakeTimerRef.current)
-    shakeTimerRef.current = setTimeout(() => setShaking(false), ms)
+    shakeTimerRef.current = setTimeout(() => setIsShaking(false), ms)
   }, [])
 
   const findResource = useCallback(
@@ -143,7 +143,7 @@ export function useAnimationEffects() {
     events,
     enqueue,
     onComplete,
-    shaking,
+    isShaking,
     triggerShake,
     hitIds,
     dyingIds,

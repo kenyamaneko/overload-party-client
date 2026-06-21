@@ -23,13 +23,13 @@ export function ShopPage() {
   const isLoading = useShopStore((s) => s.isLoading)
   const fetchItems = useShopStore((s) => s.fetchItems)
   const setCategory = useShopStore((s) => s.setCategory)
-  const filteredItems = useShopStore((s) => s.filteredItems)
+  const getFilteredItems = useShopStore((s) => s.getFilteredItems)
 
   useEffect(() => {
     if (items.length === 0) fetchItems()
   }, [items.length, fetchItems])
 
-  const filtered = filteredItems()
+  const filtered = getFilteredItems()
 
   return (
     <div className="min-h-screen p-4 max-w-lg mx-auto space-y-4">

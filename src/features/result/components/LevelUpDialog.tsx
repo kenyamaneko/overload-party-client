@@ -12,7 +12,7 @@ export function LevelUpDialog({ level, onClose }: LevelUpDialogProps) {
 
   return (
     <GlassDialog
-      open
+      isOpen
       onClose={onClose}
       accent="green"
       title={t('levelUp')}

@@ -18,7 +18,7 @@ interface CardDetailOverlayProps {
  * to guarantee identical layout.
  */
 export function CardDetailOverlay({ card, onClose }: CardDetailOverlayProps) {
-  const [showEffect, setShowEffect] = useState(false)
+  const [isEffectVisible, setIsEffectVisible] = useState(false)
   const svgData = toCardSVGData(card)
 
   return (
@@ -31,7 +31,7 @@ export function CardDetailOverlay({ card, onClose }: CardDetailOverlayProps) {
         className="relative z-10 w-[90%] max-w-[320px]"
         onClick={(e) => e.stopPropagation()}
       >
-        <CardSVG card={svgData} width={320} onClick={() => setShowEffect(true)} />
+        <CardSVG card={svgData} width={320} onClick={() => setIsEffectVisible(true)} />
         <button
           onClick={onClose}
           className="absolute font-mono font-bold"
@@ -54,8 +54,8 @@ export function CardDetailOverlay({ card, onClose }: CardDetailOverlayProps) {
         </button>
       </div>
 
-      {showEffect && (
-        <CardEffectModal card={svgData} onClose={() => setShowEffect(false)} />
+      {isEffectVisible && (
+        <CardEffectModal card={svgData} onClose={() => setIsEffectVisible(false)} />
       )}
     </div>
   )

@@ -10,7 +10,7 @@ export function CardDetailPage() {
   const { cardId } = useParams()
   const navigate = useNavigate()
   const allCards = useCardStore((s) => s.allCards)
-  const ownedCount = useCardStore((s) => s.ownedCount)
+  const getOwnedCount = useCardStore((s) => s.getOwnedCount)
 
   const card = allCards.find((c) => c.card_id === cardId)
 
@@ -29,7 +29,7 @@ export function CardDetailPage() {
     )
   }
 
-  const count = ownedCount(card.card_id)
+  const count = getOwnedCount(card.card_id)
   const goBack = () => navigate('/cards')
 
   return (

@@ -9,11 +9,11 @@ import { GlassDialog, GlassDialogText } from './GlassDialog'
  */
 export function ErrorDialog() {
   const { t } = useTranslation('common')
-  const { open, titleKey, messageKey, clearError } = useErrorDialogStore()
+  const { isOpen, titleKey, messageKey, clearError } = useErrorDialogStore()
 
   return (
     <GlassDialog
-      open={open}
+      isOpen={isOpen}
       onClose={clearError}
       accent="red"
       title={t(titleKey)}

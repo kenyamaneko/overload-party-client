@@ -5,11 +5,11 @@ import { useGameStore } from '@/stores/gameStore'
 /** OpponentDisconnectBanner は相手プレイヤーの切断を通知するバナーです */
 export function OpponentDisconnectBanner() {
   const { t } = useTranslation('battle')
-  const show = useGameStore((s) => s.opponentDisconnected)
+  const isVisible = useGameStore((s) => s.isOpponentDisconnected)
 
   return (
     <AnimatePresence>
-      {show && (
+      {isVisible && (
         <motion.div
           initial={{ y: -40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

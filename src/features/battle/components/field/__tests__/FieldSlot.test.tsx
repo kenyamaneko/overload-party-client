@@ -139,8 +139,8 @@ describe('FieldSlot', () => {
       expect(container.querySelector('button')).toBeInTheDocument()
     })
 
-    it('applies highlight pulse when highlight=true', () => {
-      const { container } = render(<FieldSlot zone="frontend" index={0} highlight />)
+    it('applies highlight pulse when isHighlighted=true', () => {
+      const { container } = render(<FieldSlot zone="frontend" index={0} isHighlighted />)
       const button = container.querySelector('button')!
       expect(button.className).toContain('animate-')
     })
@@ -217,16 +217,16 @@ describe('FieldSlot', () => {
       expect(container.querySelector('[data-instance-id="res-fd"]')).toBeInTheDocument()
     })
 
-    it('shows placement effects when placed=true', () => {
+    it('shows placement effects when isPlaced=true', () => {
       const res = makeResource('res-fd', { faceUp: false })
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} placed />,
+        <FieldSlot resource={res} zone="frontend" index={0} isPlaced />,
       )
       expect(findPlacementRing(container)).toBeInTheDocument()
       expect(findParticles(container)).toHaveLength(8)
     })
 
-    it('does not show placement effects when placed=false', () => {
+    it('does not show placement effects when isPlaced=false', () => {
       const res = makeResource('res-fd', { faceUp: false })
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -444,16 +444,16 @@ describe('FieldSlot', () => {
   // Placement effects
   // =========================================================================
   describe('placement effects', () => {
-    it('shows ring and particles on face-up resource when placed=true', () => {
+    it('shows ring and particles on face-up resource when isPlaced=true', () => {
       const res = makeResource('res-p')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} placed />,
+        <FieldSlot resource={res} zone="frontend" index={0} isPlaced />,
       )
       expect(findPlacementRing(container)).toBeInTheDocument()
       expect(findParticles(container)).toHaveLength(8)
     })
 
-    it('does not show ring or particles when placed=false', () => {
+    it('does not show ring or particles when isPlaced=false', () => {
       const res = makeResource('res-np')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -465,7 +465,7 @@ describe('FieldSlot', () => {
     it('shows placement effects on face-down support card', () => {
       const sup = makeSupport('sup-p', false)
       const { container } = render(
-        <FieldSlot support={sup} zone="support" index={0} placed />,
+        <FieldSlot support={sup} zone="support" index={0} isPlaced />,
       )
       expect(findPlacementRing(container)).toBeInTheDocument()
       expect(findParticles(container)).toHaveLength(8)
@@ -474,7 +474,7 @@ describe('FieldSlot', () => {
     it('shows placement effects on face-up support card', () => {
       const sup = makeSupport('sup-fup', true)
       const { container } = render(
-        <FieldSlot support={sup} zone="support" index={0} placed />,
+        <FieldSlot support={sup} zone="support" index={0} isPlaced />,
       )
       expect(findPlacementRing(container)).toBeInTheDocument()
       expect(findParticles(container)).toHaveLength(8)
@@ -483,22 +483,22 @@ describe('FieldSlot', () => {
     it('shows placement effects on opponent resource card', () => {
       const res = makeResource('opp-p')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} isOpponent placed />,
+        <FieldSlot resource={res} zone="frontend" index={0} isOpponent isPlaced />,
       )
       expect(findPlacementRing(container)).toBeInTheDocument()
       expect(findParticles(container)).toHaveLength(8)
     })
 
-    it('applies animation to card element when placed=true', () => {
+    it('applies animation to card element when isPlaced=true', () => {
       const res = makeResource('res-pa')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} placed />,
+        <FieldSlot resource={res} zone="frontend" index={0} isPlaced />,
       )
       const card = getResourceCard(container)
       expect(card.style.animation).toBeTruthy()
     })
 
-    it('does not apply animation when placed=false', () => {
+    it('does not apply animation when isPlaced=false', () => {
       const res = makeResource('res-npa')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -512,28 +512,28 @@ describe('FieldSlot', () => {
   // Battle state feedback (hit, dying, priority)
   // =========================================================================
   describe('battle state feedback', () => {
-    it('applies brightness filter when hit=true (visual flash)', () => {
+    it('applies brightness filter when isHit=true (visual flash)', () => {
       const res = makeResource('res-hit')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} hit />,
+        <FieldSlot resource={res} zone="frontend" index={0} isHit />,
       )
       const card = getResourceCard(container)
       expect(card.style.filter).toContain('brightness(2)')
     })
 
-    it('applies animation when hit=true', () => {
+    it('applies animation when isHit=true', () => {
       const res = makeResource('res-hit')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} hit />,
+        <FieldSlot resource={res} zone="frontend" index={0} isHit />,
       )
       const card = getResourceCard(container)
       expect(card.style.animation).toBeTruthy()
     })
 
-    it('applies animation when dying=true', () => {
+    it('applies animation when isDying=true', () => {
       const res = makeResource('res-die')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} dying />,
+        <FieldSlot resource={res} zone="frontend" index={0} isDying />,
       )
       const card = getResourceCard(container)
       expect(card.style.animation).toBeTruthy()
@@ -551,7 +551,7 @@ describe('FieldSlot', () => {
     it('prioritizes dying over hit — no brightness filter when both dying and hit', () => {
       const res = makeResource('res-pri')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} dying hit placed />,
+        <FieldSlot resource={res} zone="frontend" index={0} isDying isHit isPlaced />,
       )
       const card = getResourceCard(container)
       // dying animation wins; hit's brightness should not be applied since
@@ -566,7 +566,7 @@ describe('FieldSlot', () => {
     it('prioritizes hit over placed', () => {
       const res = makeResource('res-hp')
       const { container } = render(
-        <FieldSlot resource={res} zone="frontend" index={0} hit placed />,
+        <FieldSlot resource={res} zone="frontend" index={0} isHit isPlaced />,
       )
       const card = getResourceCard(container)
       const anim = card.style.animation
@@ -642,10 +642,10 @@ describe('FieldSlot', () => {
   // Flip animation
   // =========================================================================
   describe('flip animation', () => {
-    it('renders 3D perspective container when flipping=true on face-up support', () => {
+    it('renders 3D perspective container when isFlipping=true on face-up support', () => {
       const sup = makeSupport('sup-flip', true)
       const { container } = render(
-        <FieldSlot support={sup} zone="support" index={0} flipping />,
+        <FieldSlot support={sup} zone="support" index={0} isFlipping />,
       )
       const perspective = container.querySelector('[data-instance-id] div[style*="perspective"]')
         ?? container.querySelector('div[style*="perspective"]')
@@ -655,7 +655,7 @@ describe('FieldSlot', () => {
     it('contains both back and front face elements when flipping', () => {
       const sup = makeSupport('sup-flip', true)
       const { container } = render(
-        <FieldSlot support={sup} zone="support" index={0} flipping />,
+        <FieldSlot support={sup} zone="support" index={0} isFlipping />,
       )
       const flipBack = container.querySelector('div[style*="card-flip-back"]')
       const flipFront = container.querySelector('div[style*="card-flip-front"]')
@@ -666,7 +666,7 @@ describe('FieldSlot', () => {
     it('back face contains CardBack', () => {
       const sup = makeSupport('sup-flip', true)
       const { container } = render(
-        <FieldSlot support={sup} zone="support" index={0} flipping />,
+        <FieldSlot support={sup} zone="support" index={0} isFlipping />,
       )
       const flipBack = container.querySelector('div[style*="card-flip-back"]') as HTMLElement
       // CardBack renders ">_ OP" at sm size
@@ -676,13 +676,13 @@ describe('FieldSlot', () => {
     it('front face contains support card face', () => {
       const sup = makeSupport('sup-flip', true)
       const { container } = render(
-        <FieldSlot support={sup} zone="support" index={0} flipping />,
+        <FieldSlot support={sup} zone="support" index={0} isFlipping />,
       )
       const flipFront = container.querySelector('div[style*="card-flip-front"]') as HTMLElement
       expect(flipFront.textContent).toContain('S#TEST-0300')
     })
 
-    it('does not render perspective container when flipping=false', () => {
+    it('does not render perspective container when isFlipping=false', () => {
       const sup = makeSupport('sup-noflip', true)
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} />,
@@ -694,7 +694,7 @@ describe('FieldSlot', () => {
     it('sets data-instance-id on the flip container', () => {
       const sup = makeSupport('sup-flip-id', true)
       const { container } = render(
-        <FieldSlot support={sup} zone="support" index={0} flipping />,
+        <FieldSlot support={sup} zone="support" index={0} isFlipping />,
       )
       expect(container.querySelector('[data-instance-id="sup-flip-id"]')).toBeInTheDocument()
     })
@@ -759,7 +759,7 @@ describe('FieldSlot', () => {
       const onClick = vi.fn()
       const sup = makeSupport('sup-flip-click', true)
       const { container } = render(
-        <FieldSlot support={sup} zone="support" index={2} onSlotClick={onClick} flipping />,
+        <FieldSlot support={sup} zone="support" index={2} onSlotClick={onClick} isFlipping />,
       )
       const card = container.querySelector('[data-instance-id]') as HTMLElement
       fireEvent.click(card)

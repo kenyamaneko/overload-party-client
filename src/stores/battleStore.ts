@@ -10,7 +10,7 @@ export interface BattleState {
   selectedDeckId: number | null
   selectedNpcModel: string | null
   npcModels: NpcModel[]
-  npcModelsLoading: boolean
+  isNpcModelsLoading: boolean
 
   setSelectedMode: (mode: BattleMode | null) => void
   setSelectedDeckId: (deckId: number | null) => void
@@ -27,7 +27,7 @@ export const useBattleStore = create<BattleState>()(
       selectedDeckId: null,
       selectedNpcModel: null,
       npcModels: [],
-      npcModelsLoading: false,
+      isNpcModelsLoading: false,
 
       setSelectedMode: (mode) =>
         set({ selectedMode: mode }, undefined, 'battle/setMode'),
@@ -39,13 +39,13 @@ export const useBattleStore = create<BattleState>()(
         set({ selectedNpcModel: model }, undefined, 'battle/setNpcModel'),
 
       fetchNpcModels: async () => {
-        set({ npcModelsLoading: true }, undefined, 'battle/fetchNpcModels:start')
+        set({ isNpcModelsLoading: true }, undefined, 'battle/fetchNpcModels:start')
         const res = await api.getNpcModels()
         if (res.ok && res.data) {
-          set({ npcModels: res.data.models, npcModelsLoading: false }, undefined, 'battle/fetchNpcModels:ok')
+          set({ npcModels: res.data.models, isNpcModelsLoading: false }, undefined, 'battle/fetchNpcModels:ok')
         } else {
           console.error('[BattleStore] fetchNpcModels failed:', res.error)
-          set({ npcModelsLoading: false }, undefined, 'battle/fetchNpcModels:error')
+          set({ isNpcModelsLoading: false }, undefined, 'battle/fetchNpcModels:error')
         }
       },
 

@@ -41,14 +41,14 @@ export function DeckCardGrid({
       {cards.map((card) => {
         const count = countInDeck(card.card_id)
         const addable = canAdd(card.card_id)
-        const dimmed = isFull && count === 0
+        const isDimmed = isFull && count === 0
         return (
           <DeckCardItem
             key={card.card_id}
             card={card}
             count={count}
-            addable={addable}
-            dimmed={dimmed}
+            canAdd={addable}
+            isDimmed={isDimmed}
             onTap={onCardTap}
           />
         )

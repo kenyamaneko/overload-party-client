@@ -67,14 +67,14 @@ export function DeckSelectPage() {
       <Button
         variant="purple"
         size="lg"
-        wide
+        isWide
         disabled={!selectedDeckId || isConnecting}
         onClick={handleStart}
       >
         {selectedMode === 'npc' ? '確定して進む' : t('deckSelect.startBattle')}
       </Button>
 
-      <ConnectingDialog open={isConnecting} onCancel={cancelConnect} />
+      <ConnectingDialog isOpen={isConnecting} onCancel={cancelConnect} />
     </div>
   )
 }

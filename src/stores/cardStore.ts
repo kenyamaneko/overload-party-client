@@ -13,7 +13,7 @@ export interface CardState {
   fetchAllCards: () => Promise<void>
   fetchOwnedCards: () => Promise<void>
   isOwned: (cardId: string) => boolean
-  ownedCount: (cardId: string) => number
+  getOwnedCount: (cardId: string) => number
   getOwnedCard: (cardId: string) => PlayerCardWithDef | undefined
 }
 
@@ -51,7 +51,7 @@ export const useCardStore = create<CardState>()(
         return get().ownedCards.some((c) => c.card_id === cardId && c.count > 0)
       },
 
-      ownedCount: (cardId) => {
+      getOwnedCount: (cardId) => {
         return get().ownedCards
           .filter((c) => c.card_id === cardId)
           .reduce((sum, c) => sum + c.count, 0)

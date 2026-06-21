@@ -16,8 +16,8 @@ export function ShopDetailPage() {
   const fetchItems = useShopStore((s) => s.fetchItems)
   const purchase = useShopStore((s) => s.purchase)
 
-  const [showPurchase, setShowPurchase] = useState(false)
-  const [imgError, setImgError] = useState(false)
+  const [isPurchaseVisible, setIsPurchaseVisible] = useState(false)
+  const [hasImgError, setHasImgError] = useState(false)
 
   useEffect(() => {
     if (items.length === 0) fetchItems()
@@ -32,12 +32,12 @@ export function ShopDetailPage() {
   }
 
   const disableOwned = item.is_owned && item.type !== 'subscription'
-  const hasImage = item.image_url && !imgError
+  const hasImage = item.image_url && !hasImgError
 
   async function handleConfirmPurchase() {
     if (!productId) return
     await purchase(productId)
-    setShowPurchase(false)
+    setIsPurchaseVisible(false)
   }
 
   return (
@@ -58,7 +58,7 @@ export function ShopDetailPage() {
               src={assetUrl(item.image_url!)}
               alt={item.name}
               className="w-full h-full object-cover"
-              onError={() => setImgError(true)}
+              onError={() => setHasImgError(true)}
             />
           ) : (
             <span className="text-5xl opacity-20">📦</span>
@@ -79,7 +79,7 @@ export function ShopDetailPage() {
               {t('owned')}
             </div>
           ) : (
-            <Button variant="primary" size="lg" wide onClick={() => setShowPurchase(true)}>
+            <Button variant="primary" size="lg" isWide onClick={() => setIsPurchaseVisible(true)}>
               {t('purchase.buy')}
             </Button>
           )}
@@ -88,8 +88,8 @@ export function ShopDetailPage() {
 
       <PurchaseModal
         item={item}
-        isOpen={showPurchase}
-        onClose={() => setShowPurchase(false)}
+        isOpen={isPurchaseVisible}
+        onClose={() => setIsPurchaseVisible(false)}
         onConfirm={handleConfirmPurchase}
       />
     </div>

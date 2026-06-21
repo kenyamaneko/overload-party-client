@@ -12,16 +12,16 @@ interface DestroyAnimationProps {
  * Auto-signals completion after the effect finishes.
  */
 export function DestroyAnimation({ cardName, color, onDone }: DestroyAnimationProps) {
-  const [effectDone, setEffectDone] = useState(false)
+  const [isEffectDone, setIsEffectDone] = useState(false)
 
   const handleEffectDone = useCallback(() => {
-    setEffectDone(true)
+    setIsEffectDone(true)
     onDone?.()
   }, [onDone])
 
   return (
     <div className="absolute inset-0 pointer-events-none">
-      {!effectDone && <DestroyEffect color={color} onDone={handleEffectDone} />}
+      {!isEffectDone && <DestroyEffect color={color} onDone={handleEffectDone} />}
 
       {/* "DESTROYED" text overlay */}
       <div className="absolute inset-0 flex items-center justify-center">

@@ -1,11 +1,11 @@
 import { motion } from 'framer-motion'
 import { useCardStore } from '@/stores/cardStore'
-import { restrictionCopyCount } from '@/features/card/restriction'
+import { getRestrictionCopyCount } from '@/features/card/restriction'
 
 interface DeckCardPoolProps {
   onAdd: (cardId: string) => void
   cardCountInDeck: (cardId: string) => number
-  deckFull: boolean
+  isDeckFull: boolean
 }
 
 const factionStripe: Record<string, string> = {
@@ -17,15 +17,15 @@ const factionStripe: Record<string, string> = {
 }
 
 /** DeckCardPool はデッキ編集時のカードプールを表示します */
-export function DeckCardPool({ onAdd, cardCountInDeck, deckFull }: DeckCardPoolProps) {
+export function DeckCardPool({ onAdd, cardCountInDeck, isDeckFull }: DeckCardPoolProps) {
   const ownedCards = useCardStore((s) => s.ownedCards)
 
   return (
     <div className="space-y-1 overflow-y-auto max-h-[40vh]">
       {ownedCards.map((card) => {
         const inDeck = cardCountInDeck(card.card_id)
-        const maxCopies = restrictionCopyCount(card.restriction)
-        const canAdd = !deckFull && inDeck < card.count && inDeck < maxCopies
+        const maxCopies = getRestrictionCopyCount(card.restriction)
+        const canAdd = !isDeckFull && inDeck < card.count && inDeck < maxCopies
 
         return (
           <motion.button

@@ -12,7 +12,7 @@ export function SettingsPage() {
   const bgmVolume = useSettingsStore((s) => s.bgmVolume)
   const seVolume = useSettingsStore((s) => s.seVolume)
   const language = useSettingsStore((s) => s.language)
-  const notifications = useSettingsStore((s) => s.notifications)
+  const notifications = useSettingsStore((s) => s.isNotificationsEnabled)
   const setBgmVolume = useSettingsStore((s) => s.setBgmVolume)
   const setSeVolume = useSettingsStore((s) => s.setSeVolume)
   const setLanguage = useSettingsStore((s) => s.setLanguage)
@@ -70,7 +70,7 @@ export function SettingsPage() {
       <SettingsSection title={t('notifications.title')}>
         <SettingsToggle
           label={t('notifications.push')}
-          enabled={notifications}
+          isEnabled={notifications}
           onChange={setNotifications}
         />
       </SettingsSection>

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { usePlayerStore } from '@/stores/playerStore'
 
 interface Props {
-  open: boolean
+  isOpen: boolean
   onClose: () => void
 }
 
@@ -14,7 +14,7 @@ const TYPE_COLORS: Record<string, { accent: string; bg: string; border: string }
 }
 
 /** AnnouncementsOverlay はお知らせ一覧のオーバーレイを表示します */
-export function AnnouncementsOverlay({ open, onClose }: Props) {
+export function AnnouncementsOverlay({ isOpen, onClose }: Props) {
   const { t } = useTranslation('home')
   const announcements = usePlayerStore((s) => s.announcements)
 
@@ -22,7 +22,7 @@ export function AnnouncementsOverlay({ open, onClose }: Props) {
     <>
       <div
         className={`absolute inset-0 z-20 bg-[rgba(8,9,18,0.4)] transition-opacity duration-200 ease-out ${
-          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={onClose}
       />
@@ -30,7 +30,7 @@ export function AnnouncementsOverlay({ open, onClose }: Props) {
       {/* Panel */}
       <div
         className={`absolute inset-0 z-30 flex flex-col pt-12 px-3 pb-16 transition-all duration-200 ease-out ${
-          open
+          isOpen
             ? 'opacity-100 pointer-events-auto translate-y-0'
             : 'opacity-0 pointer-events-none translate-y-2.5'
         }`}

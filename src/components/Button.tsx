@@ -15,8 +15,8 @@ interface ButtonProps {
   variant?: ButtonVariant
   size?: ButtonSize
   shape?: ButtonShape
-  wide?: boolean
-  active?: boolean
+  isWide?: boolean
+  isActive?: boolean
   isLoading?: boolean
   disabled?: boolean
   className?: string
@@ -30,8 +30,8 @@ export function Button({
   variant = 'default',
   size = 'md',
   shape = 'default',
-  wide,
-  active,
+  isWide,
+  isActive,
   isLoading,
   children,
   className = '',
@@ -47,14 +47,14 @@ export function Button({
     `op-btn-${size}`,
     `op-btn-${resolved}`,
     shape !== 'default' && `op-btn-${shape}`,
-    wide && 'w-full',
-    active && 'animate-[btn-pulse_1.8s_ease-in-out_infinite]',
+    isWide && 'w-full',
+    isActive && 'animate-[btn-pulse_1.8s_ease-in-out_infinite]',
     className,
   ].filter(Boolean).join(' ')
 
   return (
     <motion.button
-      whileTap={disabled || isLoading ? undefined : { scale: wide ? 0.99 : 0.96 }}
+      whileTap={disabled || isLoading ? undefined : { scale: isWide ? 0.99 : 0.96 }}
       type={type}
       className={classes}
       disabled={disabled || isLoading}

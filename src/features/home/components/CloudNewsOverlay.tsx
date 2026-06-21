@@ -3,7 +3,7 @@ import { usePlayerStore } from '@/stores/playerStore'
 import type { Source as CloudNewsSource } from '@kenyamaneko/overload-party-api-news'
 
 interface Props {
-  open: boolean
+  isOpen: boolean
   onClose: () => void
 }
 
@@ -16,7 +16,7 @@ const SOURCE_STYLES: Record<CloudNewsSource, { color: string; bg: string; border
 }
 
 /** CloudNewsOverlay はクラウドニュース一覧のオーバーレイを表示します */
-export function CloudNewsOverlay({ open, onClose }: Props) {
+export function CloudNewsOverlay({ isOpen, onClose }: Props) {
   const { t } = useTranslation('home')
   const cloudNews = usePlayerStore((s) => s.cloudNews)
 
@@ -24,7 +24,7 @@ export function CloudNewsOverlay({ open, onClose }: Props) {
     <>
       <div
         className={`absolute inset-0 z-20 bg-[rgba(8,9,18,0.4)] transition-opacity duration-200 ease-out ${
-          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+          isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         onClick={onClose}
       />
@@ -32,7 +32,7 @@ export function CloudNewsOverlay({ open, onClose }: Props) {
       {/* Panel */}
       <div
         className={`absolute inset-0 z-30 flex flex-col pt-12 px-3 pb-16 transition-all duration-200 ease-out ${
-          open
+          isOpen
             ? 'opacity-100 pointer-events-auto translate-y-0'
             : 'opacity-0 pointer-events-none translate-y-2.5'
         }`}
