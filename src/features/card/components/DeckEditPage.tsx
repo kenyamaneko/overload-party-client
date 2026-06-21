@@ -10,7 +10,10 @@ import { DeckViewMode } from './DeckViewMode'
 import { DeckCompositionBar } from './DeckCompositionBar'
 import { useDeckEdit } from '../hooks/useDeckEdit'
 
-/** DeckEditPage はデッキ編集画面 (既存編集 / 新規ドラフト作成) を表示します */
+/**
+ * DeckEditPage はデッキ編集画面を表示します
+ * @returns デッキ編集画面要素
+ */
 export function DeckEditPage() {
   const { t } = useTranslation('card')
   const { id } = useParams()
@@ -52,19 +55,7 @@ function DeckEditor({ deckId }: { deckId: number | null }) {
     canAdd,
     totalCount,
     isFull,
-    faction,
-    productId,
-    routineId,
-    specialId,
-    availableFactions,
-    availableProducts,
-    availableRoutines,
-    availableSpecials,
-    isFactionLocked,
-    setFaction,
-    setProduct,
-    setRoutine,
-    setSpecial,
+    composition,
     isDirty,
     canSave,
     save,
@@ -89,7 +80,7 @@ function DeckEditor({ deckId }: { deckId: number | null }) {
     setSearchQuery,
     factionFilter,
     setFactionFilter,
-  } = useCardList({ factionLock: faction ?? undefined })
+  } = useCardList({ factionLock: composition.faction ?? undefined })
 
   // ドラフトは未保存のため deck が存在しない。既存編集で deck が見つからない場合のみ案内する。
   if (!isDraft && !deck) {
@@ -198,26 +189,11 @@ function DeckEditor({ deckId }: { deckId: number | null }) {
       </div>
 
       {/* ── デッキ構成 (陣営 / プロダクト / 施策) ── */}
-      <DeckCompositionBar
-        editable={isEditing}
-        faction={faction}
-        productId={productId}
-        routineId={routineId}
-        specialId={specialId}
-        isFactionLocked={isFactionLocked}
-        availableFactions={availableFactions}
-        availableProducts={availableProducts}
-        availableRoutines={availableRoutines}
-        availableSpecials={availableSpecials}
-        onFactionChange={setFaction}
-        onProductChange={setProduct}
-        onRoutineChange={setRoutine}
-        onSpecialChange={setSpecial}
-      />
+      <DeckCompositionBar editable={isEditing} composition={composition} />
 
       {/* ── コンテンツ ── */}
       {isEditing ? (
-        faction ? (
+        composition.faction ? (
           <>
             {/* フィルターバー (陣営は宣言陣営にロック済みのため隠す) */}
             <div className="flex-shrink-0 px-3 py-2 border-b border-op-border">
