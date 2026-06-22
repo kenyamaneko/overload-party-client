@@ -21,7 +21,7 @@ export function DevPage() {
           {JSON.stringify(
             {
               uid: auth.uid,
-              isAuthenticated: auth.isAuthenticated,
+              isAuthenticated: auth.uid !== null,
               isLoading: auth.isLoading,
               displayName: auth.displayName,
             },

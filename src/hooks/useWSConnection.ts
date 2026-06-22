@@ -17,7 +17,7 @@ const PING_INTERVAL_MS = 30000
  * needsWS が false になったら猶予付きで切断する。
  */
 export function useWSConnection() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const isAuthenticated = useAuthStore((s) => s.uid !== null)
   const isInQueue = useGameStore((s) => s.isInQueue)
   const isPreparingBattle = useGameStore((s) => s.isPreparingBattle)
   const currentGameId = useGameStore((s) => s.currentGameId)
@@ -33,7 +33,7 @@ export function useWSConnection() {
 
     const onConnected = () => setConnected()
     const onDisconnected = (reason: string) => setDisconnected(reason)
-    const onReconnecting = (attempt: number, max: number) => setReconnecting(attempt, max)
+    const onReconnecting = (attempt: number) => setReconnecting(attempt)
     const onError = (err: string) => {
       setError(err)
       // プロトコルドリフト（JSON parse 失敗等）はリトライしても解決しないので

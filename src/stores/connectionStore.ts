@@ -6,13 +6,12 @@ export type ConnectionStatus = 'disconnected' | 'connecting' | 'connected' | 're
 export interface ConnectionState {
   status: ConnectionStatus
   reconnectAttempt: number
-  maxReconnectAttempts: number
   lastError: string | null
 
   setConnected: () => void
   setDisconnected: (reason?: string) => void
   setConnecting: () => void
-  setReconnecting: (attempt: number, maxAttempts: number) => void
+  setReconnecting: (attempt: number) => void
   setError: (error: string) => void
 }
 
@@ -22,7 +21,6 @@ export const useConnectionStore = create<ConnectionState>()(
     (set) => ({
       status: 'disconnected',
       reconnectAttempt: 0,
-      maxReconnectAttempts: 5,
       lastError: null,
 
       setConnected: () =>
@@ -42,9 +40,9 @@ export const useConnectionStore = create<ConnectionState>()(
       setConnecting: () =>
         set({ status: 'connecting' }, undefined, 'connection/connecting'),
 
-      setReconnecting: (attempt, maxAttempts) =>
+      setReconnecting: (attempt) =>
         set(
-          { status: 'reconnecting', reconnectAttempt: attempt, maxReconnectAttempts: maxAttempts },
+          { status: 'reconnecting', reconnectAttempt: attempt },
           undefined,
           'connection/reconnecting',
         ),

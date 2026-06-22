@@ -6,7 +6,7 @@ import { useDeckStore } from '@/stores/deckStore'
 
 /** useHomeData はホーム画面に必要なデータの取得を管理するフックです */
 export function useHomeData() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const isAuthenticated = useAuthStore((s) => s.uid !== null)
   const fetchAll = usePlayerStore((s) => s.fetchAll)
   const fetchAllCards = useCardStore((s) => s.fetchAllCards)
   const fetchOwnedCards = useCardStore((s) => s.fetchOwnedCards)

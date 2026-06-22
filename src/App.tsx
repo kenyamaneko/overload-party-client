@@ -71,7 +71,7 @@ function AppContent() {
   useWSConnection()
   useAudio()
   const navigate = useNavigate()
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const isAuthenticated = useAuthStore((s) => s.uid !== null)
   const hasCompletedOnboarding = useAppStore((s) => s.hasCompletedOnboarding)
   const screen = useAppStore((s) => s.screen)
 

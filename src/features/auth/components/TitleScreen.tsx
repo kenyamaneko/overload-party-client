@@ -25,7 +25,7 @@ const resumeStageMap: Record<Exclude<OnboardingStatus, 'completed'>, NavigationS
 export function TitleScreen() {
   const { t } = useTranslation('auth')
   const [isLoginVisible, setIsLoginVisible] = useState(false)
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const isAuthenticated = useAuthStore((s) => s.uid !== null)
   const setScreen = useAppStore((s) => s.setScreen)
   const setOnboardingComplete = useAppStore((s) => s.setOnboardingComplete)
   const setStage = useNavigationStore((s) => s.setStage)
