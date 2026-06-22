@@ -256,7 +256,6 @@ export function useDeckEdit(deckId: number | null) {
 
   return {
     deck,
-    isNew: deckId === null,
     isEditing,
     enterEditMode,
     cancelEditMode,
