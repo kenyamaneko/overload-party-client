@@ -81,7 +81,7 @@ function DeckEditor({ deckId }: { deckId: number | null }) {
     setFactionFilter,
   } = useCardList({ factionLock: composition.faction ?? undefined })
 
-  // 新規 (未保存) は deck が存在しない。既存デッキが見つからない場合のみ案内する。
+  // 新規 (deckId===null) は deck 未生成が正常なので除外する。`!deck` 単独だと新規でも not-found になる。
   if (deckId !== null && !deck) {
     return (
       <div className="flex items-center justify-center min-h-screen">
