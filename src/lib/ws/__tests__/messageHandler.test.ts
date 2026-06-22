@@ -71,6 +71,8 @@ const mockGameState: ClientGameState = {
     trashCount: 0,
     trash: [],
   },
+  player1Summary: { name: 'P1', level: 1 },
+  player2Summary: { name: 'P2', level: 1 },
 }
 
 describe('handleWSMessage', () => {

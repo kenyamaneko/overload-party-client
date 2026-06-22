@@ -14,7 +14,7 @@ const ACTION_SE: Partial<Record<string, SESound>> = {
   play_card: 'card_play',
   attack: 'attack',
   scale_up: 'scale_up',
-  use_effect: 'use_effect',
+  use_ignition: 'use_ignition',
   monetize: 'monetize',
   battle_start: 'battle_start',
   turn_start: 'turn_start',
@@ -24,7 +24,7 @@ const ACTION_SE: Partial<Record<string, SESound>> = {
 const ACTION_DELAYS: Record<string, number> = {
   attack: 2000,
   scale_up: 2000,
-  use_effect: 2000,
+  use_ignition: 2000,
   monetize: 2000,
   end_phase: 2000,
   discard_hand: 2000,

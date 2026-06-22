@@ -110,6 +110,8 @@ export const mockStates = {
         trash: [],
       },
       oppView: makeOpponent(true),
+      player1Summary: { name: 'P1', level: 1 },
+      player2Summary: { name: 'P2', level: 1 },
     }
   },
 
@@ -141,6 +143,8 @@ export const mockStates = {
         trash: [],
       },
       oppView: makeOpponent(true),
+      player1Summary: { name: 'P1', level: 1 },
+      player2Summary: { name: 'P2', level: 1 },
     }
   },
 }

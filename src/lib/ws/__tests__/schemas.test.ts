@@ -398,7 +398,7 @@ describe('ClientGameState structural validation', () => {
       { type: 'attack', sourceInstanceID: 'f0', validTargets: ['of0'] },
       { type: 'scale_up', sourceInstanceID: 'f0', targetRank: 'medium', needsFamily: false },
       { type: 'monetize', sourceInstanceID: 'b0', remainingCapacity: 500 },
-      { type: 'use_effect', sourceInstanceID: 's0', effectTargetType: 'none', requiredCount: 0 },
+      { type: 'use_ignition', sourceInstanceID: 's0', effectTargetType: 'none', requiredCount: 0 },
       { type: 'set_reactive', sourceInstanceID: 's1' },
       { type: 'discard_hand', handInstanceID: 'h7' },
     ]

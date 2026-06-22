@@ -47,17 +47,19 @@ export type ClientGameState = Omit<_ClientGameState, 'myView' | 'oppView'> & {
   oppView: OpponentView
 }
 
-import type { AvailableAction as _AvailableAction } from '@kenyamaneko/overload-party-game-state'
+import type { components as _gameStateComponents } from '@kenyamaneko/overload-party-game-state'
 
-// _AvailableAction は openapi 上 type:string で variant field が optional な opaque shape なので、
-// Extract<...,{type:'xxx'}> narrow が効くよう type literal ごとの union を再構築する。
+type _ActionSchemas = _gameStateComponents['schemas']
+
 // set_reactive: バトルエンジン未実装（constants にアクション種別のみ存在）
 // discard_hand: AvailableAction として列挙されない（TurnControls.discardRequired で直接送信）
 export type AvailableAction =
-  | (_AvailableAction & { type: 'play_card' })
-  | (_AvailableAction & { type: 'attack' })
-  | (_AvailableAction & { type: 'scale_up' })
-  | (_AvailableAction & { type: 'monetize' })
-  | (_AvailableAction & { type: 'use_effect' })
+  | _ActionSchemas['PlayCardAction']
+  | _ActionSchemas['AttackAction']
+  | _ActionSchemas['ScaleUpAction']
+  | _ActionSchemas['MonetizeAction']
+  | _ActionSchemas['UseIgnitionAction']
+  | _ActionSchemas['UseInitiativeAction']
+  | _ActionSchemas['ResolvePendingChoiceAction']
   | { type: 'set_reactive'; sourceInstanceID: string }
   | { type: 'discard_hand'; handInstanceID: string }

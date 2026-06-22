@@ -5,7 +5,7 @@ import type { SESound } from '@/lib/audio/audioManager'
 
 const BATTLE_SE: SESound[] = [
   'card_play', 'attack', 'destroy', 'scale_up',
-  'use_effect', 'monetize', 'turn_start', 'battle_start',
+  'use_ignition', 'monetize', 'turn_start', 'battle_start',
 ]
 
 /**

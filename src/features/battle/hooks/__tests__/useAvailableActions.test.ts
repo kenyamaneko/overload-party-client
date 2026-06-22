@@ -105,16 +105,16 @@ describe('useAvailableActions', () => {
   })
 
   // --------------------------------------------------------
-  // canUseEffect
+  // canUseIgnition
   // --------------------------------------------------------
-  describe('canUseEffect', () => {
+  describe('canUseIgnition', () => {
     it('returns targets, targetType, and requiredCount', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
-        { type: 'use_effect', sourceInstanceID: 's0', validTargets: ['f0', 'f1'], effectTargetType: 'choice', requiredCount: 1 },
+        { type: 'use_ignition', sourceInstanceID: 's0', validTargets: ['f0', 'f1'], effectTargetType: 'choice', requiredCount: 1 },
       ])
 
       const { result } = renderHook(() => useAvailableActions())
-      const info = result.current.canUseEffect('s0')
+      const info = result.current.canUseIgnition('s0')
       expect(info).toEqual({ targets: ['f0', 'f1'], targetType: 'choice', requiredCount: 1 })
     })
 
@@ -122,7 +122,7 @@ describe('useAvailableActions', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
-      expect(result.current.canUseEffect('s99')).toBeNull()
+      expect(result.current.canUseIgnition('s99')).toBeNull()
     })
   })
 

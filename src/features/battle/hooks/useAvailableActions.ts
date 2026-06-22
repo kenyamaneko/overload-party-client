@@ -41,10 +41,10 @@ export function useAvailableActions() {
         : null
     },
 
-    canUseEffect: (sourceInstanceID: string) => {
+    canUseIgnition: (sourceInstanceID: string) => {
       const a = actions.find(
-        (a): a is Extract<AvailableAction, { type: 'use_effect' }> =>
-          a.type === 'use_effect' && 'sourceInstanceID' in a && a.sourceInstanceID === sourceInstanceID,
+        (a): a is Extract<AvailableAction, { type: 'use_ignition' }> =>
+          a.type === 'use_ignition' && 'sourceInstanceID' in a && a.sourceInstanceID === sourceInstanceID,
       )
       return a
         ? { targets: a.validTargets ?? [], targetType: a.effectTargetType, requiredCount: a.requiredCount }
