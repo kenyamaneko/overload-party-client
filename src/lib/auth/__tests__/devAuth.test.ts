@@ -34,7 +34,6 @@ describe('devAuth', () => {
     devLogin('TestUser')
 
     const auth = useAuthStore.getState()
-    expect(auth.isAuthenticated).toBe(true)
     expect(auth.displayName).toBe('TestUser')
     expect(auth.uid).toContain('dev-')
     expect(auth.idToken).toContain('dev-token-')
@@ -56,7 +55,6 @@ describe('devAuth', () => {
     devLogout()
 
     const auth = useAuthStore.getState()
-    expect(auth.isAuthenticated).toBe(false)
     expect(auth.uid).toBeNull()
     expect(auth.displayName).toBeNull()
     expect(localStorageMock.removeItem).toHaveBeenCalledWith('op_dev_auth')
@@ -66,18 +64,18 @@ describe('devAuth', () => {
     devLogin('RestoredUser')
     // ストアをクリアしつつ localStorage は維持
     useAuthStore.getState().clearUser()
-    expect(useAuthStore.getState().isAuthenticated).toBe(false)
+    expect(useAuthStore.getState().uid).toBeNull()
 
     const restored = restoreDevAuth()
     expect(restored).toBe(true)
-    expect(useAuthStore.getState().isAuthenticated).toBe(true)
+    expect(useAuthStore.getState().uid).not.toBeNull()
     expect(useAuthStore.getState().displayName).toBe('RestoredUser')
   })
 
   it('should return false when no data in localStorage', () => {
     const restored = restoreDevAuth()
     expect(restored).toBe(false)
-    expect(useAuthStore.getState().isAuthenticated).toBe(false)
+    expect(useAuthStore.getState().uid).toBeNull()
   })
 
   it('should handle corrupted JSON gracefully', () => {

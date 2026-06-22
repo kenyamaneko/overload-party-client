@@ -79,7 +79,6 @@ describe('handleWSMessage', () => {
     useConnectionStore.setState({
       status: 'connected',
       reconnectAttempt: 0,
-      maxReconnectAttempts: 5,
       lastError: null,
     })
     vi.clearAllMocks()
