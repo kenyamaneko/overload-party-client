@@ -19,8 +19,8 @@ export function DeckEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const isDraft = id === 'new'
-  const deckId = isDraft ? null : id ? parseInt(id, 10) : NaN
+  const isNew = id === 'new'
+  const deckId = isNew ? null : id ? parseInt(id, 10) : NaN
 
   if (deckId !== null && Number.isNaN(deckId)) {
     return (
@@ -42,7 +42,7 @@ function DeckEditor({ deckId }: { deckId: number | null }) {
 
   const {
     deck,
-    isDraft,
+    isNew,
     isEditing,
     enterEditMode,
     cancelEditMode,
@@ -82,8 +82,8 @@ function DeckEditor({ deckId }: { deckId: number | null }) {
     setFactionFilter,
   } = useCardList({ factionLock: composition.faction ?? undefined })
 
-  // ドラフトは未保存のため deck が存在しない。既存編集で deck が見つからない場合のみ案内する。
-  if (!isDraft && !deck) {
+  // 新規 (未保存) は deck が存在しない。既存デッキが見つからない場合のみ案内する。
+  if (!isNew && !deck) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <p className="text-op-text/50 text-sm">{t('deck.deckNotFound')}</p>
@@ -96,7 +96,7 @@ function DeckEditor({ deckId }: { deckId: number | null }) {
       setIsCancelDialogVisible(true)
       return
     }
-    if (isDraft) {
+    if (isNew) {
       navigate('/decks')
       return
     }
@@ -115,7 +115,7 @@ function DeckEditor({ deckId }: { deckId: number | null }) {
 
   const handleCancelConfirm = () => {
     setIsCancelDialogVisible(false)
-    if (isDraft) {
+    if (isNew) {
       navigate('/decks')
       return
     }

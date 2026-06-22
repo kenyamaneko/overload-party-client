@@ -22,8 +22,11 @@ function entriesToCounts(deck: Deck): Record<string, number> {
   )
 }
 
-/** useDeckEdit はデッキ編集 (既存) と新規ドラフト作成のロジックを管理するフックです。
- * deckId が null のとき新規ドラフトとして扱い、最初の保存で createDeck します。 */
+/**
+ * useDeckEdit はデッキ編集 (既存) と新規作成のロジックを管理するフックです。
+ * @param deckId 編集対象デッキ ID。null は未保存の新規デッキ
+ * @returns デッキ編集の状態と操作
+ */
 export function useDeckEdit(deckId: number | null) {
   const navigate = useNavigate()
 
@@ -253,7 +256,7 @@ export function useDeckEdit(deckId: number | null) {
 
   return {
     deck,
-    isDraft: deckId === null,
+    isNew: deckId === null,
     isEditing,
     enterEditMode,
     cancelEditMode,

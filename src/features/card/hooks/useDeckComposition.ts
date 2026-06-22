@@ -3,7 +3,7 @@ import type { Product, Initiative } from '@kenyamaneko/overload-party-api-card'
 import type { FactionId } from '@kenyamaneko/overload-party-game-design-constants'
 import { useProductStore } from '@/stores/productStore'
 
-/** デッキ構成 (宣言陣営とプロダクト/施策セット) の値。新規ドラフトは全 null。 */
+/** デッキ構成 (宣言陣営とプロダクト/施策セット) の値。新規 (未保存) は全 null。 */
 export interface DeckCompositionInit {
   faction: FactionId | null
   productId: string | null
