@@ -15,6 +15,8 @@ interface CardFilterBarProps {
   onSortChange: (v: SortKey) => void
   searchQuery: string
   onSearchChange: (v: string) => void
+  /** 宣言陣営でカードプールがロックされている場合に陣営フィルタを隠す。 */
+  hideFactionFilter?: boolean
 }
 
 const selectClass = 'bg-op-bg-darker text-op-text text-xs clip-sm px-2 py-1.5 outline-none'
@@ -31,6 +33,7 @@ export function CardFilterBar({
   onSortChange,
   searchQuery,
   onSearchChange,
+  hideFactionFilter = false,
 }: CardFilterBarProps) {
   const { t } = useTranslation('card')
   return (
@@ -46,16 +49,18 @@ export function CardFilterBar({
 
       {/* Filters row */}
       <div className="flex gap-2 flex-wrap">
-        <select
-          value={factionFilter}
-          onChange={(e) => onFactionChange(e.target.value as FactionId | 'Neutral' | 'all')}
-          className={selectClass}
-        >
-          <option value="all">{t('filter.allFactions')}</option>
-          {(Object.keys(FACTION_DISPLAY) as FactionKey[]).map((id) => (
-            <option key={id} value={id}>{FACTION_DISPLAY[id].name}</option>
-          ))}
-        </select>
+        {!hideFactionFilter && (
+          <select
+            value={factionFilter}
+            onChange={(e) => onFactionChange(e.target.value as FactionId | 'Neutral' | 'all')}
+            className={selectClass}
+          >
+            <option value="all">{t('filter.allFactions')}</option>
+            {(Object.keys(FACTION_DISPLAY) as FactionKey[]).map((id) => (
+              <option key={id} value={id}>{FACTION_DISPLAY[id].name}</option>
+            ))}
+          </select>
+        )}
 
         <select
           value={typeFilter}

@@ -48,7 +48,15 @@
     "deckNamePlaceholder": "デッキ名",
     "composition": "デッキ ({{current}}/{{max}})",
     "addCardsHint": "上のプールからカードを追加",
-    "deckValid": "デッキは有効です"
+    "deckValid": "デッキは有効です",
+    "selectFaction": "陣営を選択",
+    "factionLockedHint": "カードを全て外すと変更できます",
+    "selectProduct": "プロダクトを選択",
+    "selectFactionFirst": "先に陣営を選択",
+    "selectRoutine": "ルーチンを選択",
+    "selectProductFirst": "先にプロダクトを選択",
+    "selectSpecial": "スペシャルを選択",
+    "selectFactionToChooseCards": "陣営を選択するとカードを追加できます"
   },
   "validation": {
     "sizeError": "デッキは{{required}}枚である必要があります（現在{{current}}枚）",
@@ -59,5 +67,6 @@
   "fetchFailed": "カード情報の取得に失敗しました",
   "deckFetchFailed": "デッキ情報の取得に失敗しました",
   "deckSaveFailed": "デッキの保存に失敗しました",
-  "deckDeleteFailed": "デッキの削除に失敗しました"
+  "deckDeleteFailed": "デッキの削除に失敗しました",
+  "productFetchFailed": "プロダクト情報の取得に失敗しました"
 }

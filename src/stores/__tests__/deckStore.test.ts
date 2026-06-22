@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { useDeckStore } from '@/stores/deckStore'
+import type { Deck, DeckCreateRequest } from '@/types/card'
 import { api } from '@/lib/api'
 
 vi.mock('@/lib/api', () => ({
@@ -11,18 +12,34 @@ vi.mock('@/lib/api', () => ({
   },
 }))
 
-const mockDeck = {
+const mockDeckCards = [
+  { player_id: 'player-1', deck_id: 1, card_id: 'SH-0001', art_no: 0, count: 3 },
+  { player_id: 'player-1', deck_id: 1, card_id: 'SH-0002', art_no: 0, count: 2 },
+  { player_id: 'player-1', deck_id: 1, card_id: 'SH-0003', art_no: 0, count: 3 },
+]
+
+const mockDeck: Deck = {
   player_id: 'player-1',
   deck_id: 1,
   deck_name: 'Test Deck',
+  faction: 'SHE',
+  product_id: 'PD-TEST-A',
+  routine_id: 'IN-TEST-R1',
+  special_id: 'IN-TEST-S1',
   is_valid: true,
   created_at: '2026-01-01T00:00:00Z',
   updated_at: '2026-01-01T00:00:00Z',
-  deck_cards: [
-    { player_id: 'player-1', deck_id: 1, card_id: 'SH-0001', art_no: 0, count: 3 },
-    { player_id: 'player-1', deck_id: 1, card_id: 'SH-0002', art_no: 0, count: 2 },
-    { player_id: 'player-1', deck_id: 1, card_id: 'SH-0003', art_no: 0, count: 3 },
-  ],
+  deck_cards: mockDeckCards,
+}
+
+/** メタ情報を含む有効なデッキ作成リクエスト (0.2 契約)。テストごとに cards を差し替える。 */
+const baseCreateRequest: DeckCreateRequest = {
+  deck_name: 'Test Deck',
+  faction: 'SHE',
+  product_id: 'PD-TEST-A',
+  routine_id: 'IN-TEST-R1',
+  special_id: 'IN-TEST-S1',
+  cards: [],
 }
 
 const mockDeckExpanded = {
@@ -71,21 +88,33 @@ describe('deckStore', () => {
       vi.mocked(api.createDeck).mockResolvedValue({ ok: true, data: mockDeck, status: 201 })
 
       const result = await useDeckStore.getState().createDeck({
-        deck_name: 'Test Deck',
-        cards: mockDeck.deck_cards,
+        ...baseCreateRequest,
+        cards: mockDeckCards,
       })
 
       expect(result).toEqual(mockDeckExpanded)
       expect(useDeckStore.getState().decks).toEqual([mockDeckExpanded])
     })
 
+    it('作成リクエストに faction / product / 施策 ID を含めて送る', async () => {
+      vi.mocked(api.createDeck).mockResolvedValue({ ok: true, data: mockDeck, status: 201 })
+
+      await useDeckStore.getState().createDeck({ ...baseCreateRequest, cards: [] })
+
+      expect(api.createDeck).toHaveBeenCalledWith(
+        expect.objectContaining({
+          faction: 'SHE',
+          product_id: 'PD-TEST-A',
+          routine_id: 'IN-TEST-R1',
+          special_id: 'IN-TEST-S1',
+        }),
+      )
+    })
+
     it('should return null and not modify decks on failure', async () => {
       vi.mocked(api.createDeck).mockResolvedValue({ ok: false, error: 'Create failed', status: 400 })
 
-      const result = await useDeckStore.getState().createDeck({
-        deck_name: 'Test Deck',
-        cards: [],
-      })
+      const result = await useDeckStore.getState().createDeck({ ...baseCreateRequest, cards: [] })
 
       expect(result).toBeNull()
       expect(useDeckStore.getState().decks).toEqual([])
@@ -102,8 +131,9 @@ describe('deckStore', () => {
       vi.mocked(api.updateDeck).mockResolvedValue({ ok: true, data: updatedDeck, status: 200 })
 
       const result = await useDeckStore.getState().updateDeck(1, {
+        ...baseCreateRequest,
         deck_name: 'Updated Deck',
-        cards: mockDeck.deck_cards,
+        cards: mockDeckCards,
       })
 
       expect(result).toEqual({ ...mockDeckExpanded, deck_name: 'Updated Deck' })
@@ -114,6 +144,7 @@ describe('deckStore', () => {
       vi.mocked(api.updateDeck).mockResolvedValue({ ok: false, error: 'Update failed', status: 500 })
 
       const result = await useDeckStore.getState().updateDeck(1, {
+        ...baseCreateRequest,
         deck_name: 'Updated Deck',
         cards: [],
       })

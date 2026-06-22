@@ -1,8 +1,8 @@
 import type { HealthResponse, VersionResponse, SelectFactionResponse, NpcModelsResponse } from '@/types/api'
-import type { PlayerResponse, BattleLimitResponse } from '@kenyamaneko/overload-party-api-account'
+import type { PlayerResponse, BattleLimitResponse, ListFactionsResponse } from '@kenyamaneko/overload-party-api-account'
 import type { AnnouncementListResponse } from '@kenyamaneko/overload-party-api-support'
 import type { NewsListResponse, NewsDetail } from '@kenyamaneko/overload-party-api-news'
-import type { CardWithOwnership } from '@kenyamaneko/overload-party-api-card'
+import type { CardWithOwnership, DeckCard, Product } from '@kenyamaneko/overload-party-api-card'
 import type {
   EpisodesListResponse,
   ScenarioScriptResponse,
@@ -10,7 +10,7 @@ import type {
   OnboardingScriptResponse,
   OnboardingCompleteResponse,
 } from '@kenyamaneko/overload-party-api-scenario'
-import type { PlayerCardWithDef, Deck, DeckCard, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
+import type { PlayerCardWithDef, Deck, DeckCreateRequest, DeckUpdateRequest } from '@/types/card'
 import type { UserSettings, UpdateSettingsRequest } from '@/types/settings'
 import { apiGet, apiPost, apiPut, apiDelete } from './client'
 
@@ -24,6 +24,7 @@ export const api = {
 
   getPlayer: () => apiGet<PlayerResponse>('/api/v1/account/me'),
   getBattleLimit: () => apiGet<BattleLimitResponse>('/api/v1/account/me/battle-limit'),
+  getMyFactions: () => apiGet<ListFactionsResponse>('/api/v1/account/me/factions'),
   selectFaction: (faction: string) => apiPost<SelectFactionResponse>('/api/v1/account/me/factions/select', { faction }),
   setPlayerName: (name: string) => apiPut<PlayerResponse>('/api/v1/account/me/name', { name }),
 
@@ -42,6 +43,7 @@ export const api = {
 
   getAllCards: () => apiGet<CardWithOwnership[]>('/api/v1/cards/cards/with-ownership'),
   getOwnedCards: () => apiGet<PlayerCardWithDef[]>('/api/v1/cards/cards'),
+  getProducts: () => apiGet<Product[]>('/api/v1/cards/products'),
 
   getDecks: () => apiGet<Deck[]>('/api/v1/cards/decks'),
   getDeck: (id: number) => apiGet<{ deck: Deck; cards: DeckCard[] }>(`/api/v1/cards/decks/${id}`),
