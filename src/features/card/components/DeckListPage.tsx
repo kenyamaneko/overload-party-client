@@ -7,6 +7,7 @@ import { useCardStore } from '@/stores/cardStore'
 import { useProductStore } from '@/stores/productStore'
 import { Button, LoadingSpinner } from '@/components'
 import { DeckListItem } from './DeckListItem'
+import { NEW_DECK_ROUTE_SEGMENT } from '../deckRoutes'
 
 /** DeckListPage はデッキ一覧画面を表示します */
 export function DeckListPage() {
@@ -27,7 +28,7 @@ export function DeckListPage() {
   }, [fetchDecks, fetchOwnedCards, ownedCards.length, fetchProducts, products.length])
 
   function handleCreate() {
-    navigate('/decks/new')
+    navigate(`/decks/${NEW_DECK_ROUTE_SEGMENT}`)
   }
 
   return (

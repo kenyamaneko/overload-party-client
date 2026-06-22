@@ -9,6 +9,7 @@ import { DeckEntryList } from './DeckEntryList'
 import { DeckViewMode } from './DeckViewMode'
 import { DeckCompositionBar } from './DeckCompositionBar'
 import { useDeckEdit } from '../hooks/useDeckEdit'
+import { NEW_DECK_ROUTE_SEGMENT } from '../deckRoutes'
 
 /**
  * DeckEditPage はデッキ編集画面を表示します
@@ -19,7 +20,7 @@ export function DeckEditPage() {
   const { id } = useParams()
   const navigate = useNavigate()
 
-  const deckId = id === 'new' ? null : id ? parseInt(id, 10) : NaN
+  const deckId = id === NEW_DECK_ROUTE_SEGMENT ? null : (id ? parseInt(id, 10) : NaN)
 
   if (deckId !== null && Number.isNaN(deckId)) {
     return (
