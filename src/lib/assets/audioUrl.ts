@@ -6,7 +6,7 @@ export type SESound =
   | 'attack'
   | 'destroy'
   | 'scale_up'
-  | 'use_effect'
+  | 'use_ignition'
   | 'monetize'
   | 'turn_start'
   | 'battle_start'

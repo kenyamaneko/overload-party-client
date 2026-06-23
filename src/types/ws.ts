@@ -10,7 +10,7 @@ import type {
   ScaleUpEventData,
   MonetizeEventData,
   DiscardHandEventData,
-  UseEffectEventData,
+  UseIgnitionEventData,
   PhaseChangeEventData,
   PhaseEndEventData,
   TurnEndEventData,
@@ -39,7 +39,7 @@ export interface EventDataMap {
   scale_up: ScaleUpEventData
   monetize: MonetizeEventData
   discard_hand: DiscardHandEventData
-  use_effect: UseEffectEventData
+  use_ignition: UseIgnitionEventData
   phase_change: PhaseChangeEventData
   phase_end: PhaseEndEventData
   turn_end: TurnEndEventData
@@ -228,7 +228,7 @@ export interface DiscardHandRequest {
   cardInstanceIds: string[]
 }
 
-export interface UseEffectRequest {
+export interface UseIgnitionRequest {
   instanceId: string
   targetInstanceIds?: string[]
 }

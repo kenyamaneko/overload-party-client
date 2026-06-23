@@ -52,9 +52,9 @@ export function useBattleActions() {
     [sendAction],
   )
 
-  const activateEffect = useCallback(
+  const activateIgnition = useCallback(
     (instanceId: string, targetInstanceIds?: string[]) => {
-      sendAction('use_effect', { instanceId, targetInstanceIds })
+      sendAction('use_ignition', { instanceId, targetInstanceIds })
     },
     [sendAction],
   )
@@ -74,5 +74,5 @@ export function useBattleActions() {
     sendAction('forfeit', { reason })
   }, [sendAction])
 
-  return { playCard, attack, scaleUp, distributeYield, discardHand, activateEffect, setReactive, endPhase, forfeit }
+  return { playCard, attack, scaleUp, distributeYield, discardHand, activateIgnition, setReactive, endPhase, forfeit }
 }

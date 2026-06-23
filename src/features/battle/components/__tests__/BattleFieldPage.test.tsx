@@ -344,6 +344,8 @@ function makeMainPhaseState(overrides?: {
       trashCount: 1,
       trash: [],
     },
+    player1Summary: { name: 'P1', level: 1 },
+    player2Summary: { name: 'P2', level: 1 },
   }
 }
 
@@ -390,6 +392,8 @@ function makeBattlePhaseState(overrides?: {
       trashCount: 1,
       trash: [],
     },
+    player1Summary: { name: 'P1', level: 1 },
+    player2Summary: { name: 'P2', level: 1 },
   }
 }
 
@@ -437,7 +441,7 @@ function setAvailableActions(
       return a?.validTargets ?? []
     },
     canScaleUp: () => null,
-    canUseEffect: () => null,
+    canUseIgnition: () => null,
     canMonetize: () => 0,
     canEndPhase,
     discardRequired: 0,

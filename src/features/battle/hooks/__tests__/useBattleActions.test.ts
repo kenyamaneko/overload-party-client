@@ -30,7 +30,7 @@ describe('useBattleActions', () => {
     result.current.playCard('h1', { zone: 'frontend', index: 0 })
     result.current.attack('f0', 'of0')
     result.current.scaleUp('f0', 'medium')
-    result.current.activateEffect('s0')
+    result.current.activateIgnition('s0')
     result.current.endPhase()
 
     expect(mockSendGameAction).not.toHaveBeenCalled()
@@ -97,13 +97,13 @@ describe('useBattleActions', () => {
     )
   })
 
-  it('activateEffect sends correct payload with multiple targets', () => {
+  it('activateIgnition sends correct payload with multiple targets', () => {
     const { result } = renderHook(() => useBattleActions())
-    result.current.activateEffect('s0', ['of0', 'of1'])
+    result.current.activateIgnition('s0', ['of0', 'of1'])
 
     expect(mockSendGameAction).toHaveBeenCalledWith(
       GAME_ID,
-      'use_effect',
+      'use_ignition',
       { instanceId: 's0', targetInstanceIds: ['of0', 'of1'] },
     )
   })
