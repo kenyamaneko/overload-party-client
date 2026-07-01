@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { WSEnvelope } from '@/types/ws'
+import type { WSEnvelope, UnknownEnvelope } from '@/types/ws'
 import type { ClientGameState } from '@/types/game'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
@@ -490,6 +490,99 @@ describe('handleWSMessage', () => {
       const connState = useConnectionStore.getState()
       expect(connState.status).toBe('connected')
       expect(connState.lastError).toBeNull()
+    })
+  })
+
+  describe('npc_battle_created', () => {
+    it('npc_battle_created でメッセージのゲーム ID がストアに反映される', () => {
+      const envelope: WSEnvelope = {
+        type: 'npc_battle_created',
+        data: { game_id: 'npc-game-001' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().currentGameId).toBe('npc-game-001')
+    })
+
+    it('NPC バトル開始時は SE を鳴らさない (match_found と異なる仕様)', () => {
+      const envelope: WSEnvelope = {
+        type: 'npc_battle_created',
+        data: { game_id: 'npc-game-002' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(playSE).not.toHaveBeenCalled()
+    })
+  })
+
+  describe('error (非 matchmaking の retryable 分岐)', () => {
+    // どちらの枝でもユーザ通知を握りつぶさない。
+    it.each([
+      {
+        name: 'retryable:false は接続エラーを記録する',
+        retryable: false,
+        expectedStatus: 'error',
+        expectedLastError: 'CONN_LOST: connection lost',
+      },
+      {
+        name: 'retryable:true は接続エラーを記録しない',
+        retryable: true,
+        expectedStatus: 'connected',
+        expectedLastError: null,
+      },
+    ])('$name', ({ retryable, expectedStatus, expectedLastError }) => {
+      const envelope: WSEnvelope = {
+        type: 'error',
+        data: { error_code: 'CONN_LOST', message: 'connection lost', retryable },
+      }
+
+      handleWSMessage(envelope)
+
+      const conn = useConnectionStore.getState()
+      expect(conn.status).toBe(expectedStatus)
+      expect(conn.lastError).toBe(expectedLastError)
+      expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'connection lost')
+    })
+  })
+
+  describe('game_over (勝敗 SE は gameState の有無に依存)', () => {
+    it('gameState が無いときは勝者を判定できず敗北 SE が鳴る', () => {
+      expect(useGameStore.getState().gameState).toBeNull()
+
+      const envelope: WSEnvelope = {
+        type: 'game_over',
+        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(playSE).toHaveBeenCalledWith('defeat')
+    })
+  })
+
+  describe('未知のメッセージタイプ (default)', () => {
+    it('未知のメッセージタイプは状態を変えず無視される (前方互換)', () => {
+      const envelope: UnknownEnvelope = {
+        type: 'future_unknown_type',
+        data: { foo: 'bar' },
+      }
+
+      handleWSMessage(envelope as WSEnvelope)
+
+      const game = useGameStore.getState()
+      expect(game.currentGameId).toBeNull()
+      expect(game.gameState).toBeNull()
+      expect(game.isInQueue).toBe(false)
+      expect(game.isOpponentDisconnected).toBe(false)
+
+      const conn = useConnectionStore.getState()
+      expect(conn.status).toBe('connected')
+      expect(conn.lastError).toBeNull()
+
+      expect(showErrorDialog).not.toHaveBeenCalled()
+      expect(playSE).not.toHaveBeenCalled()
     })
   })
 
