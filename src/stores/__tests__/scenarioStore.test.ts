@@ -7,7 +7,6 @@ vi.mock('@/lib/api/endpoints', () => ({
   api: {
     getScenarios: vi.fn(),
     completeScenario: vi.fn(),
-    getScenarioScript: vi.fn(),
   },
 }))
 
@@ -121,35 +120,6 @@ describe('シナリオストア', () => {
 
       expect(api.completeScenario).toHaveBeenCalledWith('she_ep1')
       expect(useScenarioStore.getState().episodes[0]!.is_completed).toBe(false)
-    })
-  })
-
-  describe('シナリオ台本の取得', () => {
-    it('エピソードと言語を指定して台本を取得できる', async () => {
-      vi.mocked(api.getScenarioScript).mockResolvedValue({
-        ok: true,
-        data: { episode_id: 'she_ep1', script: '# Scene 1\nHello world' },
-        status: 200,
-      })
-
-      const res = await api.getScenarioScript('she_ep1', 'ja')
-
-      expect(api.getScenarioScript).toHaveBeenCalledWith('she_ep1', 'ja')
-      expect(res.ok).toBe(true)
-      expect(res.data?.script).toBe('# Scene 1\nHello world')
-    })
-
-    it('存在しないエピソードのときは status 404 のエラーになる', async () => {
-      vi.mocked(api.getScenarioScript).mockResolvedValue({
-        ok: false,
-        error: 'episode not found',
-        status: 404,
-      })
-
-      const res = await api.getScenarioScript('nonexistent', 'ja')
-
-      expect(res.ok).toBe(false)
-      expect(res.status).toBe(404)
     })
   })
 })
