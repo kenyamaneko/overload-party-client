@@ -1,4 +1,6 @@
 import '@testing-library/jest-dom/vitest'
+import { afterAll, afterEach, beforeAll } from 'vitest'
+import { server } from './mocks/server'
 
 // vitest 4 は globalThis.localStorage を空オブジェクト ({}) で stub するため、
 // jsdom の Storage interface (getItem/setItem 等) が存在せず zustand store init で
@@ -17,3 +19,10 @@ Object.defineProperty(globalThis, 'localStorage', {
   writable: true,
   configurable: true,
 })
+
+// 未登録リクエストは error にして、テストが意図しない実ネットワークアクセスを
+// 握りつぶさずに検知できるようにする。
+beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))
+// ケース間で server.use() の一時ハンドラをリセットし、テスト間の汚染を防ぐ。
+afterEach(() => server.resetHandlers())
+afterAll(() => server.close())

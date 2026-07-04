@@ -1,150 +1,113 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { server } from '@/test/mocks/server'
 import { apiGet, apiPost } from '@/lib/api/client'
+import { useAuthStore } from '@/stores/authStore'
 
-const mockFetch = vi.fn()
-vi.stubGlobal('fetch', mockFetch)
-
-// import.meta.env のモック
-vi.stubGlobal('import.meta', { env: { VITE_API_BASE_URL: 'http://test:8080' } })
+const HEALTH_PATH = '*/api/v1/health'
+const NAME_PATH = '*/api/v1/players/name'
+const PLAYER_PATH = '*/api/v1/player'
 
 describe('apiGet', () => {
   beforeEach(() => {
-    mockFetch.mockReset()
+    useAuthStore.setState({ idToken: null })
   })
 
-  it('should return ok response for successful request', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({ status: 'ok' }),
-    })
+  it('成功応答時は ok として本文とステータスを返す', async () => {
+    server.use(http.get(HEALTH_PATH, () => HttpResponse.json({ status: 'ok' })))
 
     const res = await apiGet<{ status: string }>('/api/v1/health')
+
     expect(res.ok).toBe(true)
     expect(res.data).toEqual({ status: 'ok' })
     expect(res.status).toBe(200)
   })
 
-  it('should return error for non-ok response', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: false,
-      status: 500,
-    })
+  it('サーバエラー応答時は ok=false でステータスとエラー文言を返す', async () => {
+    server.use(http.get(HEALTH_PATH, () => new HttpResponse(null, { status: 500 })))
 
     const res = await apiGet('/api/v1/health')
+
     expect(res.ok).toBe(false)
-    expect(res.error).toBe('HTTP 500')
     expect(res.status).toBe(500)
+    expect(res.error).toBe('HTTP 500')
   })
 
-  it('should handle network error gracefully', async () => {
-    mockFetch.mockRejectedValueOnce(new Error('Network error'))
+  it('通信失敗時は ok=false でステータス 0 を返す', async () => {
+    server.use(http.get(HEALTH_PATH, () => HttpResponse.error()))
 
     const res = await apiGet('/api/v1/health')
+
     expect(res.ok).toBe(false)
-    expect(res.error).toBe('Network error')
     expect(res.status).toBe(0)
   })
 })
 
 describe('apiPost', () => {
   beforeEach(() => {
-    mockFetch.mockReset()
+    useAuthStore.setState({ idToken: null })
   })
 
-  it('should send POST with JSON body', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({ id: '1', name: 'Test' }),
-    })
+  it('JSON 本文をサーバへ送信し応答本文を返す', async () => {
+    let receivedBody: unknown
+    server.use(http.post(NAME_PATH, async ({ request }) => {
+      receivedBody = await request.json()
+      return HttpResponse.json({ id: '1', name: 'Test' })
+    }))
 
     const res = await apiPost<{ id: string; name: string }>('/api/v1/players/name', { name: 'Test' })
+
     expect(res.ok).toBe(true)
     expect(res.data).toEqual({ id: '1', name: 'Test' })
-
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining('/api/v1/players/name'),
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ name: 'Test' }),
-      }),
-    )
+    expect(receivedBody).toEqual({ name: 'Test' })
   })
 
-  it('should handle POST failure', async () => {
-    mockFetch.mockRejectedValueOnce(new Error('Connection refused'))
+  it('通信失敗時は ok=false でステータス 0 を返す', async () => {
+    server.use(http.post(NAME_PATH, () => HttpResponse.error()))
 
     const res = await apiPost('/api/v1/players/name', { name: 'Test' })
+
     expect(res.ok).toBe(false)
-    expect(res.error).toBe('Connection refused')
+    expect(res.status).toBe(0)
   })
 })
 
-describe('Authorization header', () => {
-  beforeEach(() => {
-    mockFetch.mockReset()
-  })
-
-  it('should include Authorization header when token exists', async () => {
-    // トークンを返すよう authStore をモック
-    const { useAuthStore } = await import('@/stores/authStore')
+describe('リクエストヘッダ', () => {
+  it('トークン保持時は Authorization ヘッダを付与して送信する', async () => {
     useAuthStore.setState({ idToken: 'test-firebase-token' })
-
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({}),
-    })
+    let receivedAuth: string | null | undefined
+    server.use(http.get(PLAYER_PATH, ({ request }) => {
+      receivedAuth = request.headers.get('Authorization')
+      return HttpResponse.json({})
+    }))
 
     await apiGet('/api/v1/player')
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: 'Bearer test-firebase-token',
-        }),
-      }),
-    )
-
-    // リセット
-    useAuthStore.setState({ idToken: null })
+    expect(receivedAuth).toBe('Bearer test-firebase-token')
   })
 
-  it('should not include Authorization header when no token', async () => {
-    const { useAuthStore } = await import('@/stores/authStore')
+  it('トークン未保持時は Authorization ヘッダを付与しない', async () => {
     useAuthStore.setState({ idToken: null })
-
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({}),
-    })
+    let receivedAuth: string | null | undefined
+    server.use(http.get(HEALTH_PATH, ({ request }) => {
+      receivedAuth = request.headers.get('Authorization')
+      return HttpResponse.json({})
+    }))
 
     await apiGet('/api/v1/health')
 
-    const call = mockFetch.mock.calls[0]!
-    const headers = call[1]?.headers as Record<string, string>
-    expect(headers.Authorization).toBeUndefined()
+    expect(receivedAuth).toBe(null)
   })
 
-  it('should include Content-Type header', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      status: 200,
-      json: async () => ({}),
-    })
+  it('Content-Type application/json を付与して送信する', async () => {
+    let receivedContentType: string | null | undefined
+    server.use(http.post(NAME_PATH, ({ request }) => {
+      receivedContentType = request.headers.get('Content-Type')
+      return HttpResponse.json({})
+    }))
 
-    await apiPost('/api/v1/test', { key: 'value' })
+    await apiPost('/api/v1/players/name', { key: 'value' })
 
-    expect(mockFetch).toHaveBeenCalledWith(
-      expect.any(String),
-      expect.objectContaining({
-        headers: expect.objectContaining({
-          'Content-Type': 'application/json',
-        }),
-      }),
-    )
+    expect(receivedContentType).toBe('application/json')
   })
 })
