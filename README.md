@@ -37,7 +37,6 @@ overload-party-client/
 │   │   ├── settings/      # 設定
 │   │   ├── shop/          # ショップ
 │   │   └── story/         # ストーリーエンジン（ADV形式VNプレイヤー）
-│   ├── generated/         # 自動生成ファイル（constants.ts 等）
 │   ├── hooks/             # カスタムフック
 │   ├── i18n/              # 多言語対応（ja / en, 11 namespaces）
 │   ├── lib/               # ユーティリティ・API クライアント
@@ -49,9 +48,8 @@ overload-party-client/
 │   │   ├── firebase/      # Firebase 初期設定
 │   │   ├── iap/           # アプリ内課金
 │   │   └── ws/            # WebSocket クライアント
-│   ├── stores/            # Zustand ストア（14個）
-│   ├── types/             # 型定義
-│   └── assets/            # 静的アセット（アイコン等）
+│   ├── stores/            # Zustand ストア（15個）
+│   └── types/             # 型定義
 ├── public/                # 静的ファイル（sw.js 含む）
 ├── ios/                   # Capacitor iOS プロジェクト
 ├── android/               # Capacitor Android プロジェクト
