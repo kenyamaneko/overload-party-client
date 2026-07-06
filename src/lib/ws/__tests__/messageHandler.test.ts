@@ -19,17 +19,14 @@ vi.mock('@/lib/navigator', () => ({
   setAppNavigator: vi.fn(),
 }))
 
- 
 const { showErrorDialog } = vi.mocked(
   await import('@/stores/errorDialogStore'),
 )
 
- 
 const { playSE } = vi.mocked(
   await import('@/lib/audio/audioManager'),
 )
 
- 
 const { navigateApp } = vi.mocked(
   await import('@/lib/navigator'),
 )
@@ -75,7 +72,7 @@ const mockGameState: ClientGameState = {
   player2Summary: { name: 'P2', level: 1 },
 }
 
-describe('handleWSMessage', () => {
+describe('WebSocket メッセージのハンドリング', () => {
   beforeEach(() => {
     useGameStore.getState().resetGame()
     useConnectionStore.setState({
@@ -87,14 +84,12 @@ describe('handleWSMessage', () => {
   })
 
   describe('match_found', () => {
-    it('should set currentGameId and clear queue flag', () => {
+    it('match_found を受信すると currentGameId が設定されキュー待機フラグが解除される', () => {
       useGameStore.getState().setInQueue(true)
 
       const envelope: WSEnvelope = {
         type: 'match_found',
-        data: {
-          game_id: 'game-abc',
-                  },
+        data: { game_id: 'game-abc' },
       }
 
       handleWSMessage(envelope)
@@ -104,7 +99,7 @@ describe('handleWSMessage', () => {
       expect(state.isInQueue).toBe(false)
     })
 
-    it('should play match_found SE', () => {
+    it('match_found を受信すると match_found SE が再生される', () => {
       const envelope: WSEnvelope = {
         type: 'match_found',
         data: { game_id: 'game-abc' },
@@ -116,8 +111,8 @@ describe('handleWSMessage', () => {
     })
   })
 
-  describe('game_state (actionQueue empty)', () => {
-    it('should call updateGameState when actionQueue is empty', () => {
+  describe('game_state', () => {
+    it('actionQueue が空のとき、game_state がストアへ反映され pendingFinalState は null になる', () => {
       const envelope: WSEnvelope = {
         type: 'game_state',
         data: mockGameState,
@@ -128,10 +123,8 @@ describe('handleWSMessage', () => {
       expect(useGameStore.getState().gameState).toEqual(mockGameState)
       expect(useGameStore.getState().pendingFinalState).toBeNull()
     })
-  })
 
-  describe('game_state (actionQueue non-empty)', () => {
-    it('should set pendingFinalState when actionQueue has items', () => {
+    it('actionQueue に要素があるとき、pendingFinalState へ退避され gameState は null のままになる', () => {
       useGameStore.getState().enqueueAction({
         action_type: 'play_card',
         action_data: { card_id: 'SH-0001' },
@@ -158,7 +151,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('game_over', () => {
-    it('should set gameOver with the message', () => {
+    it('game_over を受信すると winning_player_num と win_reason を含む gameOver がストアに設定される', () => {
       const envelope: WSEnvelope = {
         type: 'game_over',
         data: {
@@ -177,25 +170,41 @@ describe('handleWSMessage', () => {
       })
     })
 
-    it('should play victory SE when player wins', () => {
+    it.each([
+      { winning_player_num: 1, expectedSE: 'victory' },
+      { winning_player_num: 2, expectedSE: 'defeat' },
+    ])('gameState があり winning_player_num=$winning_player_num のとき $expectedSE SE が鳴る', ({ winning_player_num, expectedSE }) => {
       useGameStore.getState().updateGameState(mockGameState)
 
       const envelope: WSEnvelope = {
         type: 'game_over',
-        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' },
+        data: { game_id: 'game-abc', winning_player_num, win_reason: 'budget_zero' },
       }
 
       handleWSMessage(envelope)
 
-      expect(playSE).toHaveBeenCalledWith('victory')
+      expect(playSE).toHaveBeenCalledWith(expectedSE)
     })
 
-    it('should play defeat SE when player loses', () => {
-      useGameStore.getState().updateGameState(mockGameState)
+    it('game_over を受信すると isOpponentDisconnected が解除される', () => {
+      useGameStore.getState().setOpponentDisconnected(true)
 
       const envelope: WSEnvelope = {
         type: 'game_over',
-        data: { game_id: 'game-abc', winning_player_num: 2, win_reason: 'budget_zero' },
+        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'disconnect' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().isOpponentDisconnected).toBe(false)
+    })
+
+    it('gameState が無いときは勝者を判定できず defeat SE が鳴る', () => {
+      expect(useGameStore.getState().gameState).toBeNull()
+
+      const envelope: WSEnvelope = {
+        type: 'game_over',
+        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' },
       }
 
       handleWSMessage(envelope)
@@ -205,7 +214,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('action_rejected', () => {
-    it('should set lastRejection and show error dialog', () => {
+    it('action_rejected を受信すると lastRejection が設定されエラーダイアログが表示される', () => {
       const envelope: WSEnvelope = {
         type: 'action_rejected',
         data: {
@@ -233,13 +242,16 @@ describe('handleWSMessage', () => {
       useGameStore.getState().updateGameState(mockGameState)
     })
 
-    it('should show opponent stamp when player_num differs from my playerNum', () => {
+    it.each([
+      { player_num: 2, stamp_no: 3, isOpponent: true },
+      { player_num: 1, stamp_no: 5, isOpponent: false },
+    ])('player_num=$player_num のとき、activeStamp は stampNo=$stamp_no・isOpponent=$isOpponent になる', ({ player_num, stamp_no, isOpponent }) => {
       const envelope: WSEnvelope = {
         type: 'stamp_used',
         data: {
           game_id: 'game-abc',
-          player_num: 2,
-          stamp_no: 3,
+          player_num,
+          stamp_no,
         },
       }
 
@@ -247,31 +259,12 @@ describe('handleWSMessage', () => {
 
       const { activeStamp } = useStampStore.getState()
       expect(activeStamp).toEqual({
-        stampNo: 3,
-        isOpponent: true,
+        stampNo: stamp_no,
+        isOpponent,
       })
     })
 
-    it('should show my stamp when player_num matches my playerNum', () => {
-      const envelope: WSEnvelope = {
-        type: 'stamp_used',
-        data: {
-          game_id: 'game-abc',
-          player_num: 1,
-          stamp_no: 5,
-        },
-      }
-
-      handleWSMessage(envelope)
-
-      const { activeStamp } = useStampStore.getState()
-      expect(activeStamp).toEqual({
-        stampNo: 5,
-        isOpponent: false,
-      })
-    })
-
-    it('should treat stamp as opponent when gameState is null', () => {
+    it('gameState が null のときはスタンプを相手のものとして扱う', () => {
       useGameStore.getState().resetGame()
 
       const envelope: WSEnvelope = {
@@ -291,7 +284,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('error', () => {
-    it('should set connection error and show error dialog', () => {
+    it('error_code=INVALID_ACTION・retryable=false を受信すると接続エラー状態になりエラーダイアログが表示される', () => {
       const envelope: WSEnvelope = {
         type: 'error',
         data: {
@@ -309,7 +302,7 @@ describe('handleWSMessage', () => {
       expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'Action is not valid')
     })
 
-    it('should clear queue state, navigate to /battle, and show matchmaking dialog on matchmaking_error', () => {
+    it('error_code=matchmaking_error を受信するとキュー状態が解除され /battle へ遷移しマッチング失敗ダイアログが表示される', () => {
       // プレイヤーがキュー待機中であることをシミュレート
       useGameStore.getState().setInQueue(true)
       useGameStore.getState().setPreparingBattle(true)
@@ -334,10 +327,38 @@ describe('handleWSMessage', () => {
         'matchmaking timed out',
       )
     })
+
+    // どちらの枝でもユーザ通知を握りつぶさない。
+    it.each([
+      {
+        name: 'retryable=false は接続エラーを記録する',
+        retryable: false,
+        expectedStatus: 'error',
+        expectedLastError: 'CONN_LOST: connection lost',
+      },
+      {
+        name: 'retryable=true は接続エラーを記録しない',
+        retryable: true,
+        expectedStatus: 'connected',
+        expectedLastError: null,
+      },
+    ])('$name', ({ retryable, expectedStatus, expectedLastError }) => {
+      const envelope: WSEnvelope = {
+        type: 'error',
+        data: { error_code: 'CONN_LOST', message: 'connection lost', retryable },
+      }
+
+      handleWSMessage(envelope)
+
+      const conn = useConnectionStore.getState()
+      expect(conn.status).toBe(expectedStatus)
+      expect(conn.lastError).toBe(expectedLastError)
+      expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'connection lost')
+    })
   })
 
   describe('matchmaking_started', () => {
-    it('should set isInQueue to true', () => {
+    it('matchmaking_started を受信すると isInQueue が true になる', () => {
       expect(useGameStore.getState().isInQueue).toBe(false)
 
       const envelope: WSEnvelope = { type: 'matchmaking_started' }
@@ -349,7 +370,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('matchmaking_cancelled', () => {
-    it('should set isInQueue to false', () => {
+    it('matchmaking_cancelled を受信すると isInQueue が false になる', () => {
       useGameStore.getState().setInQueue(true)
 
       const envelope: WSEnvelope = { type: 'matchmaking_cancelled' }
@@ -361,7 +382,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('game_entered', () => {
-    it('should be a no-op (does not update stores)', () => {
+    it('game_entered を受信してもストアは更新されない (no-op)', () => {
       const envelope: WSEnvelope = {
         type: 'game_entered',
         data: { game_id: 'game-xyz' },
@@ -369,14 +390,13 @@ describe('handleWSMessage', () => {
 
       handleWSMessage(envelope)
 
-      // game_entered is handled as a no-op: no store updates expected
       expect(useGameStore.getState().currentGameId).toBeNull()
       expect(useGameStore.getState().gameState).toBeNull()
     })
   })
 
   describe('game_state_restore', () => {
-    it('should call updateGameState with the restored state', () => {
+    it('game_state_restore を受信すると復元された状態が gameState に反映される', () => {
       const envelope: WSEnvelope = {
         type: 'game_state_restore',
         data: mockGameState,
@@ -389,7 +409,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('action_performed', () => {
-    it('should enqueue the action into actionQueue', () => {
+    it('action_performed を受信するとアクションが actionQueue に追加される', () => {
       const actionMsg = {
         action_type: 'attack',
         action_data: { attackerId: 'inst-1', targetId: 'inst-2', damage: 0, destroyed: false },
@@ -411,36 +431,26 @@ describe('handleWSMessage', () => {
   })
 
   describe('turn_controls', () => {
-    it('should set turnControls in the store', () => {
+    it.each([
+      { canEndPhase: true, discardRequired: 0 },
+      { canEndPhase: false, discardRequired: 2 },
+    ])('canEndPhase=$canEndPhase・discardRequired=$discardRequired を受信するとその値が turnControls に反映される', ({ canEndPhase, discardRequired }) => {
       const envelope: WSEnvelope = {
         type: 'turn_controls',
-        data: { canEndPhase: true, discardRequired: 0 },
+        data: { canEndPhase, discardRequired },
       }
 
       handleWSMessage(envelope)
 
       expect(useGameStore.getState().turnControls).toEqual({
-        canEndPhase: true,
-        discardRequired: 0,
+        canEndPhase,
+        discardRequired,
       })
-    })
-
-    it('should update with discardRequired when set', () => {
-      const envelope: WSEnvelope = {
-        type: 'turn_controls',
-        data: { canEndPhase: false, discardRequired: 2 },
-      }
-
-      handleWSMessage(envelope)
-
-      const tc = useGameStore.getState().turnControls
-      expect(tc?.canEndPhase).toBe(false)
-      expect(tc?.discardRequired).toBe(2)
     })
   })
 
   describe('opponent_disconnected', () => {
-    it('should set isOpponentDisconnected to true', () => {
+    it('opponent_disconnected を受信すると isOpponentDisconnected が true になる', () => {
       const envelope: WSEnvelope = { type: 'opponent_disconnected' }
 
       handleWSMessage(envelope)
@@ -450,7 +460,7 @@ describe('handleWSMessage', () => {
   })
 
   describe('opponent_reconnected', () => {
-    it('should set isOpponentDisconnected to false', () => {
+    it('opponent_reconnected を受信すると isOpponentDisconnected が false になる', () => {
       useGameStore.getState().setOpponentDisconnected(true)
 
       const envelope: WSEnvelope = { type: 'opponent_reconnected' }
@@ -461,23 +471,8 @@ describe('handleWSMessage', () => {
     })
   })
 
-  describe('game_over', () => {
-    it('should clear isOpponentDisconnected on game_over', () => {
-      useGameStore.getState().setOpponentDisconnected(true)
-
-      const envelope: WSEnvelope = {
-        type: 'game_over',
-        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'disconnect' },
-      }
-
-      handleWSMessage(envelope)
-
-      expect(useGameStore.getState().isOpponentDisconnected).toBe(false)
-    })
-  })
-
   describe('pong', () => {
-    it('should be a no-op', () => {
+    it('pong を受信しても状態は変化しない (no-op)', () => {
       const envelope: WSEnvelope = { type: 'pong' }
 
       handleWSMessage(envelope)
@@ -517,51 +512,6 @@ describe('handleWSMessage', () => {
     })
   })
 
-  describe('error (非 matchmaking の retryable 分岐)', () => {
-    // どちらの枝でもユーザ通知を握りつぶさない。
-    it.each([
-      {
-        name: 'retryable:false は接続エラーを記録する',
-        retryable: false,
-        expectedStatus: 'error',
-        expectedLastError: 'CONN_LOST: connection lost',
-      },
-      {
-        name: 'retryable:true は接続エラーを記録しない',
-        retryable: true,
-        expectedStatus: 'connected',
-        expectedLastError: null,
-      },
-    ])('$name', ({ retryable, expectedStatus, expectedLastError }) => {
-      const envelope: WSEnvelope = {
-        type: 'error',
-        data: { error_code: 'CONN_LOST', message: 'connection lost', retryable },
-      }
-
-      handleWSMessage(envelope)
-
-      const conn = useConnectionStore.getState()
-      expect(conn.status).toBe(expectedStatus)
-      expect(conn.lastError).toBe(expectedLastError)
-      expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'connection lost')
-    })
-  })
-
-  describe('game_over (勝敗 SE は gameState の有無に依存)', () => {
-    it('gameState が無いときは勝者を判定できず敗北 SE が鳴る', () => {
-      expect(useGameStore.getState().gameState).toBeNull()
-
-      const envelope: WSEnvelope = {
-        type: 'game_over',
-        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' },
-      }
-
-      handleWSMessage(envelope)
-
-      expect(playSE).toHaveBeenCalledWith('defeat')
-    })
-  })
-
   describe('未知のメッセージタイプ (default)', () => {
     it('未知のメッセージタイプは状態を変えず無視される (前方互換)', () => {
       const envelope: UnknownEnvelope = {
@@ -585,5 +535,4 @@ describe('handleWSMessage', () => {
       expect(playSE).not.toHaveBeenCalled()
     })
   })
-
 })

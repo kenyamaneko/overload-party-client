@@ -472,7 +472,7 @@ function getMyFieldContainer(container: HTMLElement): HTMLElement {
 // テスト
 // ---------------------------------------------------------------------------
 
-describe('BattleFieldPage', () => {
+describe('バトル画面', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     // Default: empty state so we can set per-test
@@ -480,10 +480,7 @@ describe('BattleFieldPage', () => {
     setAvailableActions([], true)
   })
 
-  // -------------------------------------------------------------------------
-  // Test 1: highlights valid zones when a deployable card is selected
-  // -------------------------------------------------------------------------
-  it('highlights valid zones when a deployable card is selected', () => {
+  it('デプロイ可能なカードを選択すると、有効ゾーンの frontend・backend の空きスロットがハイライトされ support の空きスロットはハイライトされない', () => {
     // Use fullOpponentField so opponent slots are occupied (no label conflicts)
     const gs = makeMainPhaseState({
       myField: emptyField(),
@@ -540,10 +537,7 @@ describe('BattleFieldPage', () => {
     expect(nonHighlightedSlots).toContain('S3')
   })
 
-  // -------------------------------------------------------------------------
-  // Test 2: does not highlight occupied slots even in valid zones
-  // -------------------------------------------------------------------------
-  it('does not highlight occupied slots even in valid zones', () => {
+  it('デプロイ可能なカードを選択したとき、有効ゾーンでもリソースが配置済みのスロットはハイライトされず空きスロット F2 がハイライトされる', () => {
     // frontend_0 is occupied, frontend_1 and frontend_2 are empty (server sends null gaps)
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
@@ -592,10 +586,7 @@ describe('BattleFieldPage', () => {
     expect(highlightedLabels).toContain('F2')
   })
 
-  // -------------------------------------------------------------------------
-  // Test 3: calls playCard with zone_index format on slot click
-  // -------------------------------------------------------------------------
-  it('calls playCard with zone and index on slot click', () => {
+  it('デプロイ可能なカードを選択して空きスロット F2 をクリックすると、playCard が zone: frontend・index: 1 で呼ばれる', () => {
     const gs = makeMainPhaseState({
       myField: emptyField(),
       opponentField: fullOpponentField(),
@@ -622,10 +613,7 @@ describe('BattleFieldPage', () => {
     expect(mockPlayCard).toHaveBeenCalledWith('h1', { zone: 'frontend', index: 1 })
   })
 
-  // -------------------------------------------------------------------------
-  // Test 4: shows attack targets when attacker selected in battle phase
-  // -------------------------------------------------------------------------
-  it('shows attack targets when attacker selected in battle phase', () => {
+  it('バトルフェイズで攻撃可能なリソースを選択すると、相手フィールドに有効な攻撃対象 2 件がハイライトされる', () => {
     const gs = makeBattlePhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([
@@ -671,10 +659,7 @@ describe('BattleFieldPage', () => {
     expect(attackReadyOverlays.length).toBe(2)
   })
 
-  // -------------------------------------------------------------------------
-  // Test 5: end phase button visible in main and battle phases
-  // -------------------------------------------------------------------------
-  it('end phase button visible in main phase', () => {
+  it('メインフェイズのとき、field.toBattle と field.endTurn の両方のボタンが表示される', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -687,7 +672,7 @@ describe('BattleFieldPage', () => {
     expect(screen.getByText('field.endTurn')).toBeInTheDocument()
   })
 
-  it('end phase button visible in battle phase', () => {
+  it('バトルフェイズのとき、field.endTurn ボタンは表示され field.toBattle ボタンは表示されない', () => {
     const gs = makeBattlePhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -700,10 +685,7 @@ describe('BattleFieldPage', () => {
     expect(screen.queryByText('field.toBattle')).not.toBeInTheDocument()
   })
 
-  // -------------------------------------------------------------------------
-  // Test 6: attachment card → support slot shows target glows
-  // -------------------------------------------------------------------------
-  it('highlights valid attachment targets after selecting support slot', () => {
+  it('アタッチメントカードを選択しただけでは対象は光らず、support スロット S1 を選択すると対象リソース 2 件が光る', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [makeResource('b0', 'TK-0210'), null, null],
@@ -732,10 +714,7 @@ describe('BattleFieldPage', () => {
     expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(2)
   })
 
-  // -------------------------------------------------------------------------
-  // Test 7: full attachment flow: card → slot → target → playCard
-  // -------------------------------------------------------------------------
-  it('calls playCard after selecting support slot then target resource', () => {
+  it('アタッチメントカードで support スロットを選んだだけでは playCard は呼ばれず、対象リソース f0 を選ぶと playCard が zone: support・index: 0・target: f0 で呼ばれる', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
@@ -772,10 +751,7 @@ describe('BattleFieldPage', () => {
     expect(mockPlayCard).toHaveBeenCalledWith('h1', { zone: 'support', index: 0 }, 'f0')
   })
 
-  // -------------------------------------------------------------------------
-  // Test 8: deselecting attachment card clears state
-  // -------------------------------------------------------------------------
-  it('clears attachment state when card is deselected', () => {
+  it('アタッチメントカードと support スロットを選択して対象 1 件を光らせた後、カードを再クリックして選択解除すると対象の光が消える', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
@@ -805,10 +781,7 @@ describe('BattleFieldPage', () => {
     expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(0)
   })
 
-  // -------------------------------------------------------------------------
-  // Test 9: loading state when gameState is null
-  // -------------------------------------------------------------------------
-  it('shows loading state when gameState is null', () => {
+  it('gameState が null のとき、field.loading が表示される', () => {
     battleFieldReturn = {
       ...battleFieldReturn,
       gameState: null,
@@ -822,10 +795,7 @@ describe('BattleFieldPage', () => {
     expect(screen.getByText('field.loading')).toBeInTheDocument()
   })
 
-  // -------------------------------------------------------------------------
-  // Test 10: hides phase action buttons when canEndPhase is false
-  // -------------------------------------------------------------------------
-  it('hides phase action buttons when canEndPhase is false', () => {
+  it('canEndPhase が false のとき、field.toBattle も field.endTurn も表示されない', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], false)
@@ -834,10 +804,7 @@ describe('BattleFieldPage', () => {
     expect(screen.queryByText('field.endTurn')).not.toBeInTheDocument()
   })
 
-  // -------------------------------------------------------------------------
-  // Test 11: hides phase action buttons when not my turn
-  // -------------------------------------------------------------------------
-  it('hides phase action buttons when not my turn', () => {
+  it('自分のターンでないとき、field.toBattle ボタンが表示されない', () => {
     const gs = makeMainPhaseState()
     gs.isMyTurn = false
     setBattleFieldReturn(gs)
@@ -846,10 +813,7 @@ describe('BattleFieldPage', () => {
     expect(screen.queryByText('field.toBattle')).not.toBeInTheDocument()
   })
 
-  // -------------------------------------------------------------------------
-  // Test 12: skip battle confirmation dialog when End Turn clicked
-  // -------------------------------------------------------------------------
-  it('shows skip battle confirmation dialog when End Turn clicked in main phase', () => {
+  it('メインフェイズで field.endTurn をクリックすると、field.skipBattleConfirm の確認ダイアログが表示される', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -858,10 +822,7 @@ describe('BattleFieldPage', () => {
     expect(screen.getByText('field.skipBattleConfirm')).toBeInTheDocument()
   })
 
-  // -------------------------------------------------------------------------
-  // Test 13: To Battle button calls endPhase
-  // -------------------------------------------------------------------------
-  it('calls endPhase when To Battle button is clicked', () => {
+  it('field.toBattle ボタンをクリックすると、endPhase が呼ばれる', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -870,10 +831,7 @@ describe('BattleFieldPage', () => {
     expect(mockEndPhase).toHaveBeenCalledTimes(1)
   })
 
-  // -------------------------------------------------------------------------
-  // Test 14: surrender flow
-  // -------------------------------------------------------------------------
-  it('calls forfeit through surrender dialog flow', () => {
+  it('設定メニューから field.surrender を選び確認ダイアログで確定すると、forfeit が呼ばれる', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -894,10 +852,7 @@ describe('BattleFieldPage', () => {
     expect(mockForfeit).toHaveBeenCalledTimes(1)
   })
 
-  // -------------------------------------------------------------------------
-  // Test 15: background click resets all selection states
-  // -------------------------------------------------------------------------
-  it('background click resets all selection states', () => {
+  it('選択状態があるとき背景をクリックすると、選択状態がリセットされ対象の光が消える', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],

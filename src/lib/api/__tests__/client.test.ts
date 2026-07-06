@@ -8,7 +8,7 @@ const HEALTH_PATH = '*/api/v1/health'
 const NAME_PATH = '*/api/v1/players/name'
 const PLAYER_PATH = '*/api/v1/player'
 
-describe('apiGet', () => {
+describe('GET リクエストの送信', () => {
   beforeEach(() => {
     useAuthStore.setState({ idToken: null })
   })
@@ -43,7 +43,7 @@ describe('apiGet', () => {
   })
 })
 
-describe('apiPost', () => {
+describe('POST リクエストの送信', () => {
   beforeEach(() => {
     useAuthStore.setState({ idToken: null })
   })

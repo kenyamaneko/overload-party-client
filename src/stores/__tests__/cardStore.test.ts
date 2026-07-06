@@ -47,7 +47,7 @@ const mockOwnedCards = [
   { card_id: 'TK-0001', art_no: 0, count: 0, card_name: 'Card2', faction: 'Tenki' as const, card_type: 'DataResource' as const, subtype: 'Database', resizable: false, elastic: true, deploy_turns: 300, stats: { throughput: 500, availability: 1300, maintenance_cost: 100, sla_penalty: 300 }, restriction: 'unlimited' as const, resource_label: '' },
 ]
 
-describe('cardStore', () => {
+describe('カードストア', () => {
   beforeEach(() => {
     useCardStore.setState({
       allCards: [],
@@ -57,7 +57,7 @@ describe('cardStore', () => {
     vi.clearAllMocks()
   })
 
-  it('should have correct initial state', () => {
+  it('初期状態は allCards / ownedCards が空 / isLoading が false', () => {
     const state = useCardStore.getState()
     expect(state.allCards).toEqual([])
     expect(state.ownedCards).toEqual([])
@@ -65,7 +65,7 @@ describe('cardStore', () => {
   })
 
   describe('fetchAllCards', () => {
-    it('should set isLoading true then false, and update allCards on success', async () => {
+    it('成功時は取得中 isLoading true を経て isLoading false になり allCards を更新する', async () => {
       vi.mocked(api.getAllCards).mockResolvedValue({ ok: true, data: mockAllCards, status: 200 })
 
       const promise = useCardStore.getState().fetchAllCards()
@@ -76,7 +76,7 @@ describe('cardStore', () => {
       expect(useCardStore.getState().allCards).toEqual(mockAllCards)
     })
 
-    it('should set isLoading false and keep allCards empty on failure', async () => {
+    it('失敗時は isLoading false で allCards を空のまま保つ', async () => {
       vi.mocked(api.getAllCards).mockResolvedValue({ ok: false, error: 'Network error', status: 0 })
 
       await useCardStore.getState().fetchAllCards()
@@ -86,14 +86,14 @@ describe('cardStore', () => {
   })
 
   describe('fetchOwnedCards', () => {
-    it('should update ownedCards on success', async () => {
+    it('成功時は ownedCards を更新する', async () => {
       vi.mocked(api.getOwnedCards).mockResolvedValue({ ok: true, data: mockOwnedCards, status: 200 })
 
       await useCardStore.getState().fetchOwnedCards()
       expect(useCardStore.getState().ownedCards).toEqual(mockOwnedCards)
     })
 
-    it('should keep ownedCards empty on failure', async () => {
+    it('失敗時は ownedCards を空のまま保つ', async () => {
       vi.mocked(api.getOwnedCards).mockResolvedValue({ ok: false, error: 'Server error', status: 500 })
 
       await useCardStore.getState().fetchOwnedCards()
@@ -106,16 +106,12 @@ describe('cardStore', () => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it('should return true when count > 0', () => {
-      expect(useCardStore.getState().isOwned('SH-0001')).toBe(true)
-    })
-
-    it('should return false when count === 0', () => {
-      expect(useCardStore.getState().isOwned('TK-0001')).toBe(false)
-    })
-
-    it('should return false for non-existent card_id', () => {
-      expect(useCardStore.getState().isOwned('XX-9999')).toBe(false)
+    it.each([
+      { given: '所持枚数が 1 以上', cardId: 'SH-0001', expected: true },
+      { given: '所持枚数が 0', cardId: 'TK-0001', expected: false },
+      { given: '存在しない card_id', cardId: 'XX-9999', expected: false },
+    ])('$given ($cardId) のとき、isOwned は $expected を返す', ({ cardId, expected }) => {
+      expect(useCardStore.getState().isOwned(cardId)).toBe(expected)
     })
   })
 
@@ -124,16 +120,12 @@ describe('cardStore', () => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it('should sum counts across all art variants for the same card_id', () => {
-      expect(useCardStore.getState().getOwnedCount('SH-0001')).toBe(4)
-    })
-
-    it('should return 0 for card_id with count 0', () => {
-      expect(useCardStore.getState().getOwnedCount('TK-0001')).toBe(0)
-    })
-
-    it('should return 0 for non-existent card_id', () => {
-      expect(useCardStore.getState().getOwnedCount('XX-9999')).toBe(0)
+    it.each([
+      { given: '同一 card_id に複数の art バリアントを持つ', cardId: 'SH-0001', expected: 4 },
+      { given: '所持枚数が 0', cardId: 'TK-0001', expected: 0 },
+      { given: '存在しない card_id', cardId: 'XX-9999', expected: 0 },
+    ])('$given ($cardId) のとき、getOwnedCount は $expected を返す', ({ cardId, expected }) => {
+      expect(useCardStore.getState().getOwnedCount(cardId)).toBe(expected)
     })
   })
 
@@ -142,12 +134,12 @@ describe('cardStore', () => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it('should return the first matching PlayerCardWithDef', () => {
+    it('該当する最初の PlayerCardWithDef を返す', () => {
       const card = useCardStore.getState().getOwnedCard('SH-0001')
       expect(card).toEqual(mockOwnedCards[0])
     })
 
-    it('should return undefined for non-existent card_id', () => {
+    it('存在しない card_id のとき undefined を返す', () => {
       const card = useCardStore.getState().getOwnedCard('XX-9999')
       expect(card).toBeUndefined()
     })

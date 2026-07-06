@@ -14,66 +14,65 @@ function makeCard(overrides?: Partial<CardForModal>): CardForModal {
   }
 }
 
-describe('CardEffectModal', () => {
-  it('renders nothing when card is null', () => {
+describe('カード効果モーダルの表示 (CardEffectModal)', () => {
+  it('card が null のとき、何も描画されない', () => {
     const { container } = render(<CardEffectModal card={null} onClose={vi.fn()} />)
     expect(container.firstChild).toBeNull()
   })
 
-  it('renders modal when card is provided', () => {
+  it('card を渡すと、カード名 "Test Card" と ID "SH-0101" が表示される', () => {
     render(<CardEffectModal card={makeCard()} onClose={vi.fn()} />)
     expect(screen.getByText('Test Card')).toBeInTheDocument()
     expect(screen.getByText('SH-0101')).toBeInTheDocument()
   })
 
-  it('renders effect title and body', () => {
+  it('効果を渡すと、効果タイトル "Firewall" と本文 "Blocks 100 damage" が表示される', () => {
     render(<CardEffectModal card={makeCard()} onClose={vi.fn()} />)
     expect(screen.getByText('Firewall')).toBeInTheDocument()
     expect(screen.getByText('Blocks 100 damage')).toBeInTheDocument()
   })
 
-  it('renders no-effect text when effect body is dash', () => {
-    const card = makeCard({ effects: [{ title: null, body: '\u2014' }] })
+  it('効果本文がダッシュ "—" のとき、"— no effect —" と表示される', () => {
+    const card = makeCard({ effects: [{ title: null, body: '—' }] })
     render(<CardEffectModal card={card} onClose={vi.fn()} />)
-    expect(screen.getByText('\u2014 no effect \u2014')).toBeInTheDocument()
+    expect(screen.getByText('— no effect —')).toBeInTheDocument()
   })
 
-  it('calls onClose when overlay is clicked', () => {
+  it('オーバーレイをクリックすると、onClose が 1 回呼ばれる', () => {
     const onClose = vi.fn()
     const { container } = render(<CardEffectModal card={makeCard()} onClose={onClose} />)
-    // Click the overlay (outermost div)
     fireEvent.click(container.firstChild as Element)
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('does not call onClose when modal content is clicked', () => {
+  it('モーダル本体をクリックしても、onClose は呼ばれない', () => {
     const onClose = vi.fn()
     render(<CardEffectModal card={makeCard()} onClose={onClose} />)
     fireEvent.click(screen.getByText('Test Card'))
     expect(onClose).not.toHaveBeenCalled()
   })
 
-  it('calls onClose when close button is clicked', () => {
+  it('CLOSE ボタンをクリックすると、onClose が 1 回呼ばれる', () => {
     const onClose = vi.fn()
     render(<CardEffectModal card={makeCard()} onClose={onClose} />)
     fireEvent.click(screen.getByText(/CLOSE/))
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('calls onClose on Escape key', () => {
+  it('Escape キーを押すと、onClose が 1 回呼ばれる', () => {
     const onClose = vi.fn()
     render(<CardEffectModal card={makeCard()} onClose={onClose} />)
     fireEvent.keyDown(window, { key: 'Escape' })
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('renders illustrator when provided', () => {
+  it('illustrator を渡すと、"Illust. ArtistName" が表示される', () => {
     const card = makeCard({ illustrator: 'ArtistName' })
     render(<CardEffectModal card={card} onClose={vi.fn()} />)
     expect(screen.getByText('Illust. ArtistName')).toBeInTheDocument()
   })
 
-  it('renders flavor text when provided', () => {
+  it('flavor を渡すと、フレーバーテキスト "A mighty firewall." が表示される', () => {
     const card = makeCard({ flavor: 'A mighty firewall.' })
     render(<CardEffectModal card={card} onClose={vi.fn()} />)
     expect(screen.getByText('A mighty firewall.')).toBeInTheDocument()

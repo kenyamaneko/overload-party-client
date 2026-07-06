@@ -19,7 +19,7 @@ const productB: Product = {
   initiatives: [],
 }
 
-describe('productStore', () => {
+describe('商品ストア', () => {
   beforeEach(() => {
     useProductStore.setState({ products: [], isLoading: false })
     vi.clearAllMocks()
