@@ -26,7 +26,7 @@ const productB: Product = {
 
 const emptyInit: DeckCompositionInit = { faction: null, productId: null, routineId: null, specialId: null }
 
-describe('useDeckComposition', () => {
+describe('デッキ構成の選択状態管理', () => {
   beforeEach(() => {
     useProductStore.setState({ products: [productA, productB], isLoading: false })
   })

@@ -16,7 +16,7 @@ function setTurnControls(tc: TurnControlsMessage) {
   useGameStore.getState().setTurnControls(tc)
 }
 
-describe('useAvailableActions', () => {
+describe('実行可能アクションの算出', () => {
   beforeEach(() => {
     useGameStore.setState({
       currentGameId: null,
@@ -30,17 +30,14 @@ describe('useAvailableActions', () => {
     })
   })
 
-  it('returns empty actions when no game state', () => {
+  it('gameState が無いとき、actions は空配列・canEndPhase は false になる', () => {
     const { result } = renderHook(() => useAvailableActions())
     expect(result.current.actions).toEqual([])
     expect(result.current.canEndPhase).toBe(false)
   })
 
-  // --------------------------------------------------------
-  // canPlayCard
-  // --------------------------------------------------------
   describe('canPlayCard', () => {
-    it('returns zones, targets, and choiceOptions for a playable card', () => {
+    it('該当する play_card アクションがあるとき、zones・targets・choiceOptions を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0101', validZones: ['frontend_0', 'backend_0'], validTargets: ['f0'], choiceOptions: ['optA'] },
       ])
@@ -50,7 +47,7 @@ describe('useAvailableActions', () => {
       expect(info).toEqual({ zones: ['frontend_0', 'backend_0'], targets: ['f0'], choiceOptions: ['optA'] })
     })
 
-    it('returns null for a non-playable card', () => {
+    it('該当する play_card アクションが無いとき、null を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -58,11 +55,8 @@ describe('useAvailableActions', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // canAttackWith
-  // --------------------------------------------------------
   describe('canAttackWith', () => {
-    it('returns valid targets for an attacker', () => {
+    it('該当する attack アクションがあるとき、validTargets を返す', () => {
       setStateWithActions(mockStates.battlePhaseMyTurn(), [
         { type: 'attack', sourceInstanceID: 'f0', validTargets: ['of0', 'of1'] },
       ])
@@ -71,7 +65,7 @@ describe('useAvailableActions', () => {
       expect(result.current.canAttackWith('f0')).toEqual(['of0', 'of1'])
     })
 
-    it('returns empty array for non-attacker', () => {
+    it('該当する attack アクションが無いとき、空配列を返す', () => {
       setStateWithActions(mockStates.battlePhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -79,11 +73,8 @@ describe('useAvailableActions', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // canScaleUp
-  // --------------------------------------------------------
   describe('canScaleUp', () => {
-    it('returns options with needsFamily for a scaleable card', () => {
+    it('該当する scale_up アクションが複数あるとき、targetRank・instanceFamily・needsFamily の一覧を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'scale_up', sourceInstanceID: 'f0', targetRank: 'medium', instanceFamily: 'M', needsFamily: true },
         { type: 'scale_up', sourceInstanceID: 'f0', targetRank: 'medium', instanceFamily: 'C', needsFamily: true },
@@ -96,7 +87,7 @@ describe('useAvailableActions', () => {
       ])
     })
 
-    it('returns null for a non-scaleable card', () => {
+    it('該当する scale_up アクションが無いとき、null を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -104,11 +95,8 @@ describe('useAvailableActions', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // canUseIgnition
-  // --------------------------------------------------------
   describe('canUseIgnition', () => {
-    it('returns targets, targetType, and requiredCount', () => {
+    it('該当する use_ignition アクションがあるとき、targets・targetType・requiredCount を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'use_ignition', sourceInstanceID: 's0', validTargets: ['f0', 'f1'], effectTargetType: 'choice', requiredCount: 1 },
       ])
@@ -118,7 +106,7 @@ describe('useAvailableActions', () => {
       expect(info).toEqual({ targets: ['f0', 'f1'], targetType: 'choice', requiredCount: 1 })
     })
 
-    it('returns null for non-effect card', () => {
+    it('該当する use_ignition アクションが無いとき、null を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -126,11 +114,8 @@ describe('useAvailableActions', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // canMonetize
-  // --------------------------------------------------------
   describe('canMonetize', () => {
-    it('returns remaining capacity for a monetizable card', () => {
+    it('該当する monetize アクションが 1 件あるとき、その remainingCapacity を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'monetize', sourceInstanceID: 'b0', remainingCapacity: 500 },
       ])
@@ -139,7 +124,7 @@ describe('useAvailableActions', () => {
       expect(result.current.canMonetize('b0')).toBe(500)
     })
 
-    it('returns correct capacity when multiple monetizable cards exist', () => {
+    it('monetize アクションが複数あるとき、sourceInstanceID ごとに対応する remainingCapacity を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'monetize', sourceInstanceID: 'b0', remainingCapacity: 300 },
         { type: 'monetize', sourceInstanceID: 'b1', remainingCapacity: 700 },
@@ -150,7 +135,7 @@ describe('useAvailableActions', () => {
       expect(result.current.canMonetize('b1')).toBe(700)
     })
 
-    it('returns 0 for a non-monetizable card', () => {
+    it('該当する monetize アクションが無いとき、0 を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -158,11 +143,8 @@ describe('useAvailableActions', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // isActionable
-  // --------------------------------------------------------
   describe('isActionable', () => {
-    it('returns true for handInstanceID match', () => {
+    it('handInstanceID が一致するアクションがあるとき、true を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [
         { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0101' },
       ])
@@ -171,7 +153,7 @@ describe('useAvailableActions', () => {
       expect(result.current.isActionable('h1')).toBe(true)
     })
 
-    it('returns true for sourceInstanceID match', () => {
+    it('sourceInstanceID が一致するアクションがあるとき、true を返す', () => {
       setStateWithActions(mockStates.battlePhaseMyTurn(), [
         { type: 'attack', sourceInstanceID: 'f0', validTargets: ['of0'] },
       ])
@@ -180,7 +162,7 @@ describe('useAvailableActions', () => {
       expect(result.current.isActionable('f0')).toBe(true)
     })
 
-    it('returns false when no matching action', () => {
+    it('一致するアクションが無いとき、false を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [])
 
       const { result } = renderHook(() => useAvailableActions())
@@ -188,11 +170,8 @@ describe('useAvailableActions', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // turnControls
-  // --------------------------------------------------------
   describe('turnControls', () => {
-    it('canEndPhase reflects turn_controls', () => {
+    it('turn_controls の canEndPhase が true のとき、canEndPhase は true になる', () => {
       useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
       setTurnControls({ canEndPhase: true, discardRequired: 0 })
 
@@ -200,7 +179,7 @@ describe('useAvailableActions', () => {
       expect(result.current.canEndPhase).toBe(true)
     })
 
-    it('discardRequired reflects turn_controls', () => {
+    it('turn_controls の discardRequired が 2 のとき、discardRequired は 2 になる', () => {
       useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
       setTurnControls({ canEndPhase: false, discardRequired: 2 })
 
@@ -208,7 +187,7 @@ describe('useAvailableActions', () => {
       expect(result.current.discardRequired).toBe(2)
     })
 
-    it('defaults to false/0 when no turn controls', () => {
+    it('turn_controls が無いとき、canEndPhase は false・discardRequired は 0 になる', () => {
       useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
 
       const { result } = renderHook(() => useAvailableActions())

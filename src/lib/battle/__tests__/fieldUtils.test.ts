@@ -38,142 +38,90 @@ function makeHiddenSupport(id: string): HiddenDeployedSupport {
   return { instanceID: id, cardID: 'TEST-0300', artNo: 0, faceDown: true, peeked: false }
 }
 
-describe('getZoneSlots', () => {
-  // --------------------------------------------------------
-  // Player field (Field)
-  // --------------------------------------------------------
-  describe('with player Field', () => {
+describe('ゾーンスロットの取得', () => {
+  describe('プレイヤー自身のフィールド (Field) の場合', () => {
     const field: Field = {
       frontend: [makeResource('f0'), makeResource('f1')],
       backend: [makeResource('b1')],
       support: [makeSupport('s0')],
     }
 
-    it('returns frontend slots for "frontend"', () => {
-      const slots = getZoneSlots(field, 'frontend')
-      expect(slots).toHaveLength(2)
-      expect(slots[0]?.instanceID).toBe('f0')
-      expect(slots[1]?.instanceID).toBe('f1')
-    })
-
-    it('returns backend slots for "backend"', () => {
-      const slots = getZoneSlots(field, 'backend')
-      expect(slots).toHaveLength(1)
-      expect(slots[0]?.instanceID).toBe('b1')
-    })
-
-    it('returns support slots for "support"', () => {
-      const slots = getZoneSlots(field, 'support')
-      expect(slots).toHaveLength(1)
-      expect(slots[0]?.instanceID).toBe('s0')
+    it.each([
+      { zone: 'frontend', expectedIds: ['f0', 'f1'] },
+      { zone: 'backend', expectedIds: ['b1'] },
+      { zone: 'support', expectedIds: ['s0'] },
+    ])('ゾーン $zone を指定すると、そのゾーンの instanceID 一覧 $expectedIds を順序どおり返す', ({ zone, expectedIds }) => {
+      const slots = getZoneSlots(field, zone)
+      expect(slots.map((s) => s?.instanceID)).toEqual(expectedIds)
     })
   })
 
-  // --------------------------------------------------------
-  // Opponent field (OpponentField)
-  // --------------------------------------------------------
-  describe('with OpponentField', () => {
+  describe('対戦相手のフィールド (OpponentField) の場合', () => {
     const field: OpponentField = {
       frontend: [makeResource('of0')],
       backend: [makeResource('ob2')],
       support: [makeHiddenSupport('os0')],
     }
 
-    it('returns frontend slots', () => {
-      const slots = getZoneSlots(field, 'frontend')
-      expect(slots).toHaveLength(1)
-      expect(slots[0]?.instanceID).toBe('of0')
-    })
-
-    it('returns backend slots', () => {
-      const slots = getZoneSlots(field, 'backend')
-      expect(slots).toHaveLength(1)
-      expect(slots[0]?.instanceID).toBe('ob2')
-    })
-
-    it('returns support slots with HiddenDeployedSupport', () => {
-      const slots = getZoneSlots(field, 'support')
-      expect(slots).toHaveLength(1)
-      expect(slots[0]?.instanceID).toBe('os0')
+    it.each([
+      { zone: 'frontend', expectedIds: ['of0'] },
+      { zone: 'backend', expectedIds: ['ob2'] },
+      { zone: 'support', expectedIds: ['os0'] },
+    ])('ゾーン $zone を指定すると、そのゾーンの instanceID 一覧 $expectedIds を返す', ({ zone, expectedIds }) => {
+      const slots = getZoneSlots(field, zone)
+      expect(slots.map((s) => s?.instanceID)).toEqual(expectedIds)
     })
   })
 
-  // --------------------------------------------------------
-  // Unknown zone (boundary)
-  // --------------------------------------------------------
-  describe('unknown zone', () => {
+  describe('未知のゾーン名の場合', () => {
     const field: Field = {
       frontend: [makeResource('f0')],
       backend: [],
       support: [],
     }
 
-    it('returns empty array for unknown zone name', () => {
-      expect(getZoneSlots(field, 'unknown')).toEqual([])
-    })
-
-    it('returns empty array for empty string', () => {
-      expect(getZoneSlots(field, '')).toEqual([])
-    })
-
-    it('returns empty array for typo zone name', () => {
-      expect(getZoneSlots(field, 'Frontend')).toEqual([]) // case-sensitive
-      expect(getZoneSlots(field, 'front_end')).toEqual([])
+    it.each([
+      { zone: 'unknown' },
+      { zone: '' },
+      // ゾーン名は case-sensitive で照合されるため、大文字始まり・区切り違いは一致しない
+      { zone: 'Frontend' },
+      { zone: 'front_end' },
+    ])('未知のゾーン名 $zone を指定すると、空配列を返す', ({ zone }) => {
+      expect(getZoneSlots(field, zone)).toEqual([])
     })
   })
 
-  // --------------------------------------------------------
-  // Empty field (no deployed cards in any zone)
-  // --------------------------------------------------------
-  describe('empty field', () => {
+  describe('全ゾーンが空の場合', () => {
     const field: Field = {
       frontend: [],
       backend: [],
       support: [],
     }
 
-    it('returns empty array for each zone', () => {
-      for (const zone of ['frontend', 'backend', 'support']) {
-        const slots = getZoneSlots(field, zone)
-        expect(slots).toHaveLength(0)
-      }
+    it.each(['frontend', 'backend', 'support'])('ゾーン %s は空配列を返す', (zone) => {
+      expect(getZoneSlots(field, zone)).toHaveLength(0)
     })
   })
 
-  // --------------------------------------------------------
-  // Full field (all slots occupied)
-  // --------------------------------------------------------
-  describe('fully occupied field', () => {
+  describe('各ゾーンが3枚ずつ埋まっている場合', () => {
     const field: Field = {
       frontend: [makeResource('f0'), makeResource('f1'), makeResource('f2')],
       backend: [makeResource('b0'), makeResource('b1'), makeResource('b2')],
       support: [makeSupport('s0'), makeSupport('s1'), makeSupport('s2')],
     }
 
-    it('returns all 3 occupied slots per zone', () => {
-      const frontSlots = getZoneSlots(field, 'frontend')
-      expect(frontSlots.every((s) => s !== null)).toBe(true)
-
-      const backSlots = getZoneSlots(field, 'backend')
-      expect(backSlots.every((s) => s !== null)).toBe(true)
-
-      const supSlots = getZoneSlots(field, 'support')
-      expect(supSlots.every((s) => s !== null)).toBe(true)
+    it.each(['frontend', 'backend', 'support'])('ゾーン %s の全スロットが非 null で返る', (zone) => {
+      const slots = getZoneSlots(field, zone)
+      expect(slots.every((s) => s !== null)).toBe(true)
     })
   })
 
-  // --------------------------------------------------------
-  // Returns reference (not copy)
-  // --------------------------------------------------------
-  it('returns the same array reference as field property', () => {
+  it.each(['frontend', 'backend', 'support'] as const)('ゾーン %s を指定すると、フィールドのプロパティと同一の配列参照を返す (コピーしない)', (zone) => {
     const field: Field = {
       frontend: [makeResource('f0')],
       backend: [],
       support: [],
     }
-
-    expect(getZoneSlots(field, 'frontend')).toBe(field.frontend)
-    expect(getZoneSlots(field, 'backend')).toBe(field.backend)
-    expect(getZoneSlots(field, 'support')).toBe(field.support)
+    expect(getZoneSlots(field, zone)).toBe(field[zone])
   })
 })

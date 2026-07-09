@@ -106,74 +106,68 @@ function makeResource(overrides?: Partial<DeployedResource>): DeployedResource {
 // テスト
 // ---------------------------------------------------------------------------
 
-describe('isDBType', () => {
-  it('returns true for Data + Database subtype', () => {
-    expect(isDBType('DataResource', 'Database')).toBe(true)
+describe('DB系タイプ判定 (isDBType)', () => {
+  it.each([
+    { subtype: 'Database' },
+    { subtype: 'ObjectStorage' },
+    { subtype: 'CacheDB' },
+  ])('card_type が DataResource で subtype が $subtype のとき、true を返す', ({ subtype }) => {
+    expect(isDBType('DataResource', subtype)).toBe(true)
   })
-  it('returns true for Data + ObjectStorage subtype', () => {
-    expect(isDBType('DataResource', 'ObjectStorage')).toBe(true)
-  })
-  it('returns true for Data + CacheDB subtype', () => {
-    expect(isDBType('DataResource', 'CacheDB')).toBe(true)
-  })
-  it('returns false for Compute', () => {
-    expect(isDBType('Compute')).toBe(false)
-  })
-  it('returns false for Data without subtype', () => {
-    expect(isDBType('DataResource')).toBe(false)
+
+  it.each([
+    { given: 'card_type が Compute のとき', cardType: 'Compute' },
+    { given: 'card_type が DataResource で subtype がないとき', cardType: 'DataResource' },
+  ])('$given、false を返す', ({ cardType }) => {
+    expect(isDBType(cardType)).toBe(false)
   })
 })
 
-describe('resolveStatsType', () => {
-  it('returns full for Compute', () => {
-    expect(resolveStatsType('Compute')).toBe('full')
-  })
-  it('returns full for Data', () => {
-    expect(resolveStatsType('DataResource')).toBe('full')
-  })
-  it('returns attach for Attachment', () => {
-    expect(resolveStatsType('Attachment')).toBe('attach')
-  })
-  it('returns none for Strategy', () => {
-    expect(resolveStatsType('Strategy')).toBe('none')
-  })
-  it('returns none for Platform', () => {
-    expect(resolveStatsType('Platform')).toBe('none')
+describe('statsType 判定 (resolveStatsType)', () => {
+  it.each([
+    { cardType: 'Compute', expected: 'full' },
+    { cardType: 'DataResource', expected: 'full' },
+    { cardType: 'Attachment', expected: 'attach' },
+    { cardType: 'Strategy', expected: 'none' },
+    { cardType: 'Platform', expected: 'none' },
+  ])('card_type が $cardType のとき、$expected を返す', ({ cardType, expected }) => {
+    expect(resolveStatsType(cardType)).toBe(expected)
   })
 })
 
-describe('resolveLabel', () => {
-  it('uses resource_label when available', () => {
-    const card = makeComputeCard({ resource_label: 'EC2' })
-    expect(resolveLabel(card)).toBe('EC2')
-  })
-  it('falls back to card_type when resource_label is empty', () => {
-    const card = makeComputeCard({ resource_label: '' })
-    expect(resolveLabel(card)).toBe('Compute')
+describe('リソースラベルの解決 (resolveLabel)', () => {
+  it.each([
+    { given: 'resource_label が "EC2" のとき', resourceLabel: 'EC2', expected: 'EC2' },
+    { given: 'resource_label が空文字のとき (card_type=Compute にフォールバック)', resourceLabel: '', expected: 'Compute' },
+  ])('$given、$expected を返す', ({ resourceLabel, expected }) => {
+    const card = makeComputeCard({ resource_label: resourceLabel })
+    expect(resolveLabel(card)).toBe(expected)
   })
 })
 
-describe('parseEffectText', () => {
-  it('returns no-effect for empty string', () => {
-    expect(parseEffectText('')).toEqual([{ title: null, body: '\u2014' }])
+describe('効果テキストの解析 (parseEffectText)', () => {
+  it.each([
+    { given: '空文字のとき', input: '' },
+    { given: 'ダッシュ "—" のとき', input: '—' },
+  ])('$given、no-effect ([{ title: null, body: "—" }]) を返す', ({ input }) => {
+    expect(parseEffectText(input)).toEqual([{ title: null, body: '—' }])
   })
-  it('returns no-effect for dash', () => {
-    expect(parseEffectText('\u2014')).toEqual([{ title: null, body: '\u2014' }])
-  })
-  it('parses title:body format', () => {
+
+  it('"**Firewall:** Blocks 100 damage" のとき、title="Firewall"・body="Blocks 100 damage" に分解する', () => {
     expect(parseEffectText('**Firewall:** Blocks 100 damage')).toEqual([
       { title: 'Firewall', body: 'Blocks 100 damage' },
     ])
   })
-  it('returns body-only for plain text', () => {
+
+  it('タイトル記法のない平文のとき、title=null・body に平文をそのまま入れて返す', () => {
     expect(parseEffectText('Simple effect text')).toEqual([
       { title: null, body: 'Simple effect text' },
     ])
   })
 })
 
-describe('toCardSVGData', () => {
-  it('converts ComputeStats card correctly', () => {
+describe('カード定義から SVG 表示データへの変換 (toCardSVGData)', () => {
+  it('Compute カードを変換すると、id・name・faction・statsType=full・tp=700・av=1400 など各フィールドが対応する値になる', () => {
     const card = makeComputeCard()
     const data = toCardSVGData(card)
     expect(data.id).toBe('SH-0101')
@@ -190,7 +184,7 @@ describe('toCardSVGData', () => {
     expect(data.elastic).toBe(false)
   })
 
-  it('converts DataStats card correctly (yield as tp)', () => {
+  it('DataResource カードを変換すると、isDB=true になり yield が tp (500) に入る', () => {
     const card = makeDataCard()
     const data = toCardSVGData(card)
     expect(data.isDB).toBe(true)
@@ -199,22 +193,22 @@ describe('toCardSVGData', () => {
     expect(data.faction).toBe('Tenki')
   })
 
-  it('parses effect_text', () => {
+  it('effect_text を解析して effects の title と body に格納する', () => {
     const card = makeDataCard()
     const data = toCardSVGData(card)
     expect(data.effects[0]!.title).toBe('Data Shield')
     expect(data.effects[0]!.body).toBe('Reduces damage by 200')
   })
 
-  it('maps unknown faction to Neutral', () => {
+  it('faction が未知の値のとき、Neutral に変換される', () => {
     const card = makeComputeCard({ faction: 'UnknownFaction' })
     const data = toCardSVGData(card)
     expect(data.faction).toBe('Neutral')
   })
 })
 
-describe('overrideWithDeployed', () => {
-  it('overrides tp and av with live values for compute card', () => {
+describe('配備中リソースの実値によるカードデータ上書き (overrideWithDeployed)', () => {
+  it('Compute カードのとき、tp と av が配備中リソースの現在値 (currentTP=450・currentAV=300) で上書きされる', () => {
     const data = toCardSVGData(makeComputeCard())
     const res = makeResource({ currentTP: 450, currentAV: 300 })
     const overridden = overrideWithDeployed(data, res)
@@ -222,7 +216,7 @@ describe('overrideWithDeployed', () => {
     expect(overridden.av).toBe(300)
   })
 
-  it('uses currentYield for DB cards', () => {
+  it('DB カードのとき、tp が currentYield (350)・av が currentAV (800) で上書きされる', () => {
     const data = toCardSVGData(makeDataCard())
     const res = makeResource({ currentYield: 350, currentAV: 800 })
     const overridden = overrideWithDeployed(data, res)
@@ -230,7 +224,7 @@ describe('overrideWithDeployed', () => {
     expect(overridden.av).toBe(800)
   })
 
-  it('does not mutate original data', () => {
+  it('元の data を変更しない (非破壊)', () => {
     const data = toCardSVGData(makeComputeCard())
     const originalTp = data.tp
     overrideWithDeployed(data, makeResource({ currentTP: 999 }))
@@ -238,17 +232,13 @@ describe('overrideWithDeployed', () => {
   })
 })
 
-describe('calcMaxStats', () => {
-  it('returns max tp and av across cards', () => {
-    const cards = [makeComputeCard(), makeDataCard()]
+describe('全カードの最大 stat の算出 (calcMaxStats)', () => {
+  it.each([
+    { given: '複数枚のカードがあるとき', cards: [makeComputeCard(), makeDataCard()], expectedMaxTp: 700, expectedMaxAv: 1400 },
+    { given: '空配列のとき', cards: [], expectedMaxTp: 1, expectedMaxAv: 1 },
+  ])('$given、maxTp=$expectedMaxTp・maxAv=$expectedMaxAv を返す', ({ cards, expectedMaxTp, expectedMaxAv }) => {
     const { maxTp, maxAv } = calcMaxStats(cards)
-    expect(maxTp).toBe(700)
-    expect(maxAv).toBe(1400)
-  })
-
-  it('returns 1 for empty array', () => {
-    const { maxTp, maxAv } = calcMaxStats([])
-    expect(maxTp).toBe(1)
-    expect(maxAv).toBe(1)
+    expect(maxTp).toBe(expectedMaxTp)
+    expect(maxAv).toBe(expectedMaxAv)
   })
 })

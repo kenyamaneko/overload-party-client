@@ -22,21 +22,23 @@ vi.mock('framer-motion', () => ({
 
 import { ChoiceOverlay } from '../ChoiceOverlay'
 
-describe('ChoiceOverlay', () => {
+describe('選択肢オーバーレイ', () => {
   const choices = [
     { text: 'choice.optionA', target: '*responseA' },
     { text: 'choice.optionB', target: '*responseB' },
     { text: 'choice.optionC', target: '*responseC' },
   ]
 
-  it('renders all choice buttons', () => {
+  it.each([
+    { index: 0, text: 'choice.optionA' },
+    { index: 1, text: 'choice.optionB' },
+    { index: 2, text: 'choice.optionC' },
+  ])('選択肢を渡すと、choice-$index ボタンに $text が表示される', ({ index, text }) => {
     render(<ChoiceOverlay choices={choices} onSelect={vi.fn()} />)
-    expect(screen.getByTestId('choice-0')).toHaveTextContent('choice.optionA')
-    expect(screen.getByTestId('choice-1')).toHaveTextContent('choice.optionB')
-    expect(screen.getByTestId('choice-2')).toHaveTextContent('choice.optionC')
+    expect(screen.getByTestId(`choice-${index}`)).toHaveTextContent(text)
   })
 
-  it('calls onSelect with correct index when clicked', () => {
+  it('choice-1 をクリックすると、onSelect がインデックス 1 で呼ばれる', () => {
     const onSelect = vi.fn()
     render(<ChoiceOverlay choices={choices} onSelect={onSelect} />)
 
@@ -44,7 +46,7 @@ describe('ChoiceOverlay', () => {
     expect(onSelect).toHaveBeenCalledWith(1)
   })
 
-  it('calls onSelect for each button independently', () => {
+  it('複数のボタンを順にクリックすると、onSelect がそれぞれのインデックスで呼ばれる', () => {
     const onSelect = vi.fn()
     render(<ChoiceOverlay choices={choices} onSelect={onSelect} />)
 
@@ -55,7 +57,7 @@ describe('ChoiceOverlay', () => {
     expect(onSelect).toHaveBeenCalledWith(2)
   })
 
-  it('does not propagate click events to parent', () => {
+  it('choice-overlay をクリックしても、親要素へクリックイベントが伝播しない', () => {
     const parentClick = vi.fn()
     const onSelect = vi.fn()
     render(

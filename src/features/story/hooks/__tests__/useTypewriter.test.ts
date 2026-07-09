@@ -22,7 +22,7 @@ function typeAll(textLength: number, speed = 30) {
   }
 }
 
-describe('useTypewriter', () => {
+describe('テキストのタイプライター表示', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -31,13 +31,13 @@ describe('useTypewriter', () => {
     vi.useRealTimers()
   })
 
-  it('starts with empty displayedSegments and isTyping true', () => {
+  it('初期状態では displayedSegments が空で、isTyping が true になる', () => {
     const { result } = renderHook(() => useTypewriter(seg('Hello')))
     expect(joinSegments(result.current.displayedSegments)).toBe('')
     expect(result.current.isTyping).toBe(true)
   })
 
-  it('reveals one character every 30ms by default', () => {
+  it('既定速度のとき、30msごとに1文字ずつ表示され「A」「AB」と進む', () => {
     const { result } = renderHook(() => useTypewriter(seg('AB')))
 
     act(() => {
@@ -52,7 +52,7 @@ describe('useTypewriter', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('AB')
   })
 
-  it('sets isTyping to false after all characters are revealed', () => {
+  it('全文字を表示し終えると、isTyping が false になり全文が表示される', () => {
     const { result } = renderHook(() => useTypewriter(seg('Hi')))
 
     typeAll('Hi'.length)
@@ -60,7 +60,7 @@ describe('useTypewriter', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('Hi')
   })
 
-  it('calls onComplete when all text is revealed', () => {
+  it('全文を表示し終えると、onComplete が1回呼ばれる', () => {
     const onComplete = vi.fn()
     renderHook(() => useTypewriter(seg('Hi'), { onComplete }))
 
@@ -68,7 +68,7 @@ describe('useTypewriter', () => {
     expect(onComplete).toHaveBeenCalledOnce()
   })
 
-  it('skipToEnd reveals all text instantly', () => {
+  it('skipToEnd を呼ぶと、全文が即座に表示され isTyping が false になる', () => {
     const { result } = renderHook(() => useTypewriter(seg('Hello World')))
 
     act(() => {
@@ -78,7 +78,7 @@ describe('useTypewriter', () => {
     expect(result.current.isTyping).toBe(false)
   })
 
-  it('reset starts typing new text from the beginning', () => {
+  it('reset に新しいテキストを渡すと、先頭から表示し直し1文字目「N」が出る', () => {
     const { result } = renderHook(() => useTypewriter(seg('Old')))
 
     act(() => {
@@ -98,7 +98,7 @@ describe('useTypewriter', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('N')
   })
 
-  it('respects custom speed', () => {
+  it('speed に50を指定すると、30ms時点では未表示で50ms時点で最初の1文字「A」が表示される', () => {
     const { result } = renderHook(() => useTypewriter(seg('AB'), { speed: 50 }))
 
     act(() => {
@@ -113,7 +113,7 @@ describe('useTypewriter', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('A')
   })
 
-  it('adds extra pause at sentence-ending punctuation', () => {
+  it('文末の句点「。」の直前で追加ポーズが入り、30+150ms経過後に「A。」が表示される', () => {
     const { result } = renderHook(() =>
       useTypewriter(seg('A。B'), { speed: 30, punctuationPause: 150 }),
     )
@@ -136,7 +136,7 @@ describe('useTypewriter', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('A。')
   })
 
-  it('adds shorter pause at comma-like punctuation', () => {
+  it('読点「、」では句点より短いポーズが入り、30+75ms経過後に「A、」が表示される', () => {
     const { result } = renderHook(() =>
       useTypewriter(seg('A、B'), { speed: 30, punctuationPause: 150 }),
     )
@@ -158,7 +158,7 @@ describe('useTypewriter', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('A、')
   })
 
-  it('handles empty text', () => {
+  it('空テキストのとき、displayedSegments は空で isTyping が false になる', () => {
     const { result } = renderHook(() => useTypewriter([]))
     expect(joinSegments(result.current.displayedSegments)).toBe('')
     expect(result.current.isTyping).toBe(false)

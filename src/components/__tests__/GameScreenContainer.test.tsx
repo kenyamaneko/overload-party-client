@@ -13,13 +13,13 @@ vi.mock('@/hooks/useGameSize', () => ({
 
 import { GameScreenContainer } from '../GameScreenContainer'
 
-describe('GameScreenContainer', () => {
+describe('ゲーム画面コンテナのレイアウト', () => {
   beforeEach(() => {
     mockSize.width = 360
     mockSize.height = 780
   })
 
-  it('renders children inside the game area', () => {
+  it('子要素をゲームエリア内に描画する', () => {
     render(
       <GameScreenContainer>
         <div data-testid="child">hello</div>
@@ -28,19 +28,20 @@ describe('GameScreenContainer', () => {
     expect(screen.getByTestId('child')).toBeInTheDocument()
   })
 
-  it('applies overflow:hidden to the game area to clip overflowing content', () => {
+  it.each([
+    { prop: 'overflow', value: 'hidden' },
+    { prop: 'position', value: 'relative' },
+  ] as const)('ゲームエリアの style.$prop が $value になる', ({ prop, value }) => {
     render(
       <GameScreenContainer>
-        <div data-testid="child">content</div>
+        <div data-testid="child" />
       </GameScreenContainer>,
     )
-    // ゲームエリア div は子要素の親
-    const child = screen.getByTestId('child')
-    const gameArea = child.parentElement!
-    expect(gameArea.style.overflow).toBe('hidden')
+    const gameArea = screen.getByTestId('child').parentElement!
+    expect(gameArea.style[prop]).toBe(value)
   })
 
-  it('sets game area dimensions from useGameSize', () => {
+  it('ゲームエリアの幅と高さに useGameSize のサイズ 360×780 を設定する', () => {
     render(
       <GameScreenContainer>
         <div data-testid="child" />
@@ -51,17 +52,7 @@ describe('GameScreenContainer', () => {
     expect(gameArea.style.height).toBe('780px')
   })
 
-  it('sets position:relative on game area so fixed children are scoped', () => {
-    render(
-      <GameScreenContainer>
-        <div data-testid="child" />
-      </GameScreenContainer>,
-    )
-    const gameArea = screen.getByTestId('child').parentElement!
-    expect(gameArea.style.position).toBe('relative')
-  })
-
-  it('applies overflow:hidden on outer wrapper to prevent any bleed', () => {
+  it('外側ラッパーにも overflow:hidden を設定し、はみ出しを防ぐ', () => {
     render(
       <GameScreenContainer>
         <div data-testid="child" />
@@ -73,28 +64,21 @@ describe('GameScreenContainer', () => {
     expect(outerWrapper.style.overflow).toBe('hidden')
   })
 
-  it('sets --gw CSS variable to game width', () => {
-    render(
-      <GameScreenContainer>
-        <div data-testid="child" />
-      </GameScreenContainer>,
-    )
-    const gameArea = screen.getByTestId('child').parentElement!
-    expect(gameArea.style.getPropertyValue('--gw')).toBe('360px')
-  })
-
-  it('sets --card-w CSS variable based on game width', () => {
-    render(
-      <GameScreenContainer>
-        <div data-testid="child" />
-      </GameScreenContainer>,
-    )
-    const gameArea = screen.getByTestId('child').parentElement!
+  it.each([
+    { varName: '--gw', value: '360px' },
     // --card-w = width * 0.162 = 360 * 0.162 = 58.32
-    expect(gameArea.style.getPropertyValue('--card-w')).toBe('58.32px')
+    { varName: '--card-w', value: '58.32px' },
+  ])('ゲームエリアの CSS 変数 $varName が $value になる', ({ varName, value }) => {
+    render(
+      <GameScreenContainer>
+        <div data-testid="child" />
+      </GameScreenContainer>,
+    )
+    const gameArea = screen.getByTestId('child').parentElement!
+    expect(gameArea.style.getPropertyValue(varName)).toBe(value)
   })
 
-  it('sets --card-h CSS variable with 1:1.4 aspect ratio', () => {
+  it('CSS 変数 --card-h をカード幅の1.4倍 (縦横比 1:1.4) に設定する', () => {
     render(
       <GameScreenContainer>
         <div data-testid="child" />

@@ -14,7 +14,7 @@ const localStorageMock = (() => {
 
 Object.defineProperty(globalThis, 'localStorage', { value: localStorageMock })
 
-describe('appStore', () => {
+describe('アプリ状態ストア', () => {
   beforeEach(() => {
     localStorageMock.clear()
     useAppStore.setState({
@@ -26,19 +26,19 @@ describe('appStore', () => {
     })
   })
 
-  it('should have correct initial state', () => {
+  it('初期状態は screen が splash / maintenanceMessage が null / hasCompletedOnboarding が false', () => {
     const state = useAppStore.getState()
     expect(state.screen).toBe('splash')
     expect(state.maintenanceMessage).toBeNull()
     expect(state.hasCompletedOnboarding).toBe(false)
   })
 
-  it('should set screen', () => {
+  it('setScreen で screen を title に変更できる', () => {
     useAppStore.getState().setScreen('title')
     expect(useAppStore.getState().screen).toBe('title')
   })
 
-  it('should set maintenance with message and transition screen', () => {
+  it('setMaintenance すると screen が maintenance になり、メッセージと終了時刻を保持する', () => {
     useAppStore.getState().setMaintenance('Server update', '2026-03-01T00:00:00Z')
     const state = useAppStore.getState()
     expect(state.screen).toBe('maintenance')
@@ -46,14 +46,14 @@ describe('appStore', () => {
     expect(state.maintenanceEndTime).toBe('2026-03-01T00:00:00Z')
   })
 
-  it('should set force update with store URL', () => {
+  it('setForceUpdate すると screen が force_update になり、storeUrl を保持する', () => {
     useAppStore.getState().setForceUpdate('https://store.example.com')
     const state = useAppStore.getState()
     expect(state.screen).toBe('force_update')
     expect(state.storeUrl).toBe('https://store.example.com')
   })
 
-  it('should set onboarding complete and persist to localStorage', () => {
+  it('setOnboardingComplete すると hasCompletedOnboarding が true / screen が home になり、localStorage に op_onboarding_complete を保存する', () => {
     useAppStore.getState().setOnboardingComplete()
     const state = useAppStore.getState()
     expect(state.hasCompletedOnboarding).toBe(true)

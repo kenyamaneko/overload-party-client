@@ -23,10 +23,9 @@ const serverDefaults: UserSettings = {
   updated_at: '2026-01-01T00:00:00Z',
 }
 
-describe('settingsStore', () => {
+describe('設定ストア', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    // ストアを初期値にリセット
     useSettingsStore.setState({
       bgmVolume: 0.5,
       seVolume: 0.5,
@@ -36,7 +35,7 @@ describe('settingsStore', () => {
     })
   })
 
-  it('should have server-aligned initial values', () => {
+  it('初期状態はサーバー整合の bgmVolume 0.5 / seVolume 0.5 / language ja / isNotificationsEnabled true / isLoaded false', () => {
     const state = useSettingsStore.getState()
     expect(state.bgmVolume).toBe(0.5)
     expect(state.seVolume).toBe(0.5)
@@ -45,7 +44,7 @@ describe('settingsStore', () => {
     expect(state.isLoaded).toBe(false)
   })
 
-  it('fetchSettings should apply server settings with volume conversion', async () => {
+  it('fetchSettings は成功時にサーバー設定を適用し、音量を server 0-100 から client 0-1 に変換する', async () => {
     const serverSettings: UserSettings = {
       ...serverDefaults,
       language: 'en',
@@ -65,7 +64,7 @@ describe('settingsStore', () => {
     expect(state.isLoaded).toBe(true)
   })
 
-  it('fetchSettings should not update store on API failure', async () => {
+  it('fetchSettings は API 失敗時にストアを更新しない', async () => {
     mockGetSettings.mockResolvedValue({ ok: false, error: 'network error', status: 0 })
 
     await useSettingsStore.getState().fetchSettings()
@@ -73,7 +72,7 @@ describe('settingsStore', () => {
     expect(useSettingsStore.getState().isLoaded).toBe(false)
   })
 
-  it('setBgmVolume should update store and save to server', () => {
+  it('setBgmVolume はストアを更新し、bgm_volume をサーバーに保存する', () => {
     mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
 
     useSettingsStore.getState().setBgmVolume(0.75)
@@ -84,7 +83,7 @@ describe('settingsStore', () => {
     )
   })
 
-  it('setLanguage should update store and save to server', () => {
+  it('setLanguage はストアを更新し、language をサーバーに保存する', () => {
     mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
 
     useSettingsStore.getState().setLanguage('en')
@@ -95,7 +94,7 @@ describe('settingsStore', () => {
     )
   })
 
-  it('setNotifications should update store and save to server', () => {
+  it('setNotifications はストアを更新し、push_enabled をサーバーに保存する', () => {
     mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
 
     useSettingsStore.getState().setNotifications(false)
@@ -106,19 +105,16 @@ describe('settingsStore', () => {
     )
   })
 
-  it('volume conversion: client 0-1 ↔ server 0-100', () => {
+  it.each([
+    { method: 'setSeVolume' as const, field: 'se_volume', client: 0.05, server: 5 },
+    { method: 'setBgmVolume' as const, field: 'bgm_volume', client: 1.0, server: 100 },
+  ])('$method で client $client を設定すると server では $field が $server になる', ({ method, field, client, server }) => {
     mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
 
-    // 0.05 → server 5
-    useSettingsStore.getState().setSeVolume(0.05)
-    expect(mockUpdateSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ se_volume: 5 }),
-    )
+    useSettingsStore.getState()[method](client)
 
-    // 1.0 → server 100
-    useSettingsStore.getState().setBgmVolume(1.0)
     expect(mockUpdateSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ bgm_volume: 100 }),
+      expect.objectContaining({ [field]: server }),
     )
   })
 })

@@ -27,7 +27,7 @@ function makeOpponentField(supports: HiddenDeployedSupport[]): OpponentField {
   }
 }
 
-describe('useFlippedCards', () => {
+describe('カードの反転検出', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -36,37 +36,20 @@ describe('useFlippedCards', () => {
     vi.useRealTimers()
   })
 
-  // --------------------------------------------------------
-  // --------------------------------------------------------
-  describe('initial state', () => {
-    it('returns empty set for null field', () => {
-      const { result } = renderHook(() => useFlippedCards(null))
-      expect(result.current.size).toBe(0)
-    })
-
-    it('returns empty set for field with all empty slots', () => {
-      const { result } = renderHook(() => useFlippedCards(makeField([])))
-      expect(result.current.size).toBe(0)
-    })
-
-    it('returns empty set on first render even if cards are face-up', () => {
-      const field = makeField([makeSupport('s0', true)])
-      const { result } = renderHook(() => useFlippedCards(field))
-      expect(result.current.size).toBe(0)
-    })
-
-    it('returns empty set on first render when cards are face-down', () => {
-      const field = makeField([makeSupport('s0', false)])
+  describe('初回レンダリング', () => {
+    it.each<{ label: string; field: Field | null }>([
+      { label: 'field が null のとき', field: null },
+      { label: 'すべてのスロットが空のとき', field: makeField([]) },
+      { label: '表向きのカードがあるとき', field: makeField([makeSupport('s0', true)]) },
+      { label: '裏向きのカードがあるとき', field: makeField([makeSupport('s0', false)]) },
+    ])('$label、反転集合は空になる', ({ field }) => {
       const { result } = renderHook(() => useFlippedCards(field))
       expect(result.current.size).toBe(0)
     })
   })
 
-  // --------------------------------------------------------
-  // Player support cards (DeployedSupport with faceUp)
-  // --------------------------------------------------------
-  describe('player support cards (DeployedSupport)', () => {
-    it('detects flip when faceUp changes from false to true', () => {
+  describe('プレイヤーの support カード (DeployedSupport)', () => {
+    it('faceUp が false から true に変わったとき、その instanceID が反転として検出される', () => {
       const fieldDown = makeField([makeSupport('s0', false)])
       const fieldUp = makeField([makeSupport('s0', true)])
 
@@ -79,9 +62,12 @@ describe('useFlippedCards', () => {
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it('does not detect flip when faceUp stays false', () => {
-      const field1 = makeField([makeSupport('s0', false)])
-      const field2 = makeField([makeSupport('s0', false)])
+    it.each<{ label: string; faceUp: boolean }>([
+      { label: 'faceUp が false のままのとき', faceUp: false },
+      { label: 'faceUp が true のままのとき', faceUp: true },
+    ])('$label、反転として検出されない', ({ faceUp }) => {
+      const field1 = makeField([makeSupport('s0', faceUp)])
+      const field2 = makeField([makeSupport('s0', faceUp)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
@@ -90,18 +76,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('does not detect flip when faceUp stays true', () => {
-      const field1 = makeField([makeSupport('s0', true)])
-      const field2 = makeField([makeSupport('s0', true)])
-
-      const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
-        initialProps: { field: field1 as Field },
-      })
-      rerender({ field: field2 as Field })
-      expect(result.current.size).toBe(0)
-    })
-
-    it('detects only the card that flipped in mixed states', () => {
+    it('複数枚のうち 1 枚だけが false から true に変わったとき、その 1 枚だけが検出される', () => {
       const field1 = makeField([makeSupport('s0', false), makeSupport('s1', true), makeSupport('s2', false)])
       const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true), makeSupport('s2', false)])
 
@@ -115,11 +90,8 @@ describe('useFlippedCards', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // Opponent support cards (HiddenDeployedSupport with faceDown)
-  // --------------------------------------------------------
-  describe('opponent support cards (HiddenDeployedSupport)', () => {
-    it('detects flip when faceDown changes from true to false', () => {
+  describe('相手の support カード (HiddenDeployedSupport)', () => {
+    it('faceDown が true から false に変わったとき、その instanceID が反転として検出される', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
@@ -130,9 +102,12 @@ describe('useFlippedCards', () => {
       expect(result.current.has('os0')).toBe(true)
     })
 
-    it('does not detect flip when faceDown stays true', () => {
-      const field1 = makeOpponentField([makeHiddenSupport('os0', true)])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', true)])
+    it.each<{ label: string; faceDown: boolean }>([
+      { label: 'faceDown が true のままのとき', faceDown: true },
+      { label: 'faceDown が false のままのとき', faceDown: false },
+    ])('$label、反転として検出されない', ({ faceDown }) => {
+      const field1 = makeOpponentField([makeHiddenSupport('os0', faceDown)])
+      const field2 = makeOpponentField([makeHiddenSupport('os0', faceDown)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
@@ -141,18 +116,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('does not detect flip when faceDown stays false', () => {
-      const field1 = makeOpponentField([makeHiddenSupport('os0', false)])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
-
-      const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
-        initialProps: { field: field1 as OpponentField },
-      })
-      rerender({ field: field2 as OpponentField })
-      expect(result.current.size).toBe(0)
-    })
-
-    it('detects only the card that flipped among multiple opponent supports', () => {
+    it('複数枚のうち 1 枚だけが true から false に変わったとき、その 1 枚だけが検出される', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true), makeHiddenSupport('os1', false), makeHiddenSupport('os2', true)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false), makeHiddenSupport('os1', false), makeHiddenSupport('os2', true)])
 
@@ -166,35 +130,30 @@ describe('useFlippedCards', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // faceUp/faceDown equivalence
-  // --------------------------------------------------------
-  describe('faceUp/faceDown equivalence', () => {
-    it('treats DeployedSupport faceUp=false as hidden', () => {
+  describe('faceUp と faceDown の等価性', () => {
+    it('faceUp=false は hidden 扱いなので、faceUp=true への変化は反転として検出される', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as Field },
       })
-      // faceUp=false is hidden, so transitioning to faceUp=true should be a flip
       rerender({ field: field2 as Field })
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it('treats HiddenDeployedSupport faceDown=true as hidden', () => {
+    it('faceDown=true は hidden 扱いなので、faceDown=false への変化は反転として検出される', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 as OpponentField },
       })
-      // faceDown=true is hidden, so transitioning to faceDown=false should be a flip
       rerender({ field: field2 as OpponentField })
       expect(result.current.has('os0')).toBe(true)
     })
 
-    it('treats DeployedSupport faceUp=true as visible (not hidden)', () => {
+    it('faceUp=true は visible 扱いなので、faceUp=true のままでは反転として検出されない', () => {
       const field1 = makeField([makeSupport('s0', true)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -202,11 +161,10 @@ describe('useFlippedCards', () => {
         initialProps: { field: field1 as Field },
       })
       rerender({ field: field2 as Field })
-      // Already visible, no transition, no flip
       expect(result.current.size).toBe(0)
     })
 
-    it('treats HiddenDeployedSupport faceDown=false as visible (not hidden)', () => {
+    it('faceDown=false は visible 扱いなので、faceDown=false のままでは反転として検出されない', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', false)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
@@ -214,16 +172,12 @@ describe('useFlippedCards', () => {
         initialProps: { field: field1 as OpponentField },
       })
       rerender({ field: field2 as OpponentField })
-      // Already visible, no transition, no flip
       expect(result.current.size).toBe(0)
     })
   })
 
-  // --------------------------------------------------------
-  // Flip direction — only hidden→visible is detected
-  // --------------------------------------------------------
-  describe('flip direction', () => {
-    it('does not detect reverse flip for DeployedSupport (faceUp true→false)', () => {
+  describe('反転方向 (hidden→visible のみ検出)', () => {
+    it('DeployedSupport が faceUp true→false と逆方向に変わっても、反転として検出されない', () => {
       const fieldUp = makeField([makeSupport('s0', true)])
       const fieldDown = makeField([makeSupport('s0', false)])
 
@@ -234,7 +188,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('does not detect reverse flip for HiddenDeployedSupport (faceDown false→true)', () => {
+    it('HiddenDeployedSupport が faceDown false→true と逆方向に変わっても、反転として検出されない', () => {
       const fieldVisible = makeOpponentField([makeHiddenSupport('os0', false)])
       const fieldHidden = makeOpponentField([makeHiddenSupport('os0', true)])
 
@@ -246,11 +200,8 @@ describe('useFlippedCards', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // Multiple simultaneous flips
-  // --------------------------------------------------------
-  describe('multiple simultaneous flips', () => {
-    it('detects two cards flipping at the same time', () => {
+  describe('複数枚の同時反転', () => {
+    it('プレイヤーの 2 枚が同時に false→true になったとき、2 枚とも検出される', () => {
       const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false)])
       const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true)])
 
@@ -264,7 +215,7 @@ describe('useFlippedCards', () => {
       expect(result.current.has('s1')).toBe(true)
     })
 
-    it('detects all three support slots flipping at once', () => {
+    it('プレイヤーの support 3 スロットすべてが同時に反転したとき、3 枚とも検出される', () => {
       const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false), makeSupport('s2', false)])
       const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true), makeSupport('s2', true)])
 
@@ -278,7 +229,7 @@ describe('useFlippedCards', () => {
       expect(result.current.has('s2')).toBe(true)
     })
 
-    it('detects multiple opponent cards flipping at once', () => {
+    it('相手の 2 枚が同時に true→false になったとき、2 枚とも検出される', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true), makeHiddenSupport('os1', true)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false), makeHiddenSupport('os1', false)])
 
@@ -293,11 +244,8 @@ describe('useFlippedCards', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // Auto-clear behavior
-  // --------------------------------------------------------
-  describe('auto-clear behavior', () => {
-    it('flipped IDs are present immediately after the flip', () => {
+  describe('自動クリア', () => {
+    it('反転直後は反転集合に instanceID が含まれる', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -308,7 +256,7 @@ describe('useFlippedCards', () => {
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it('clears flipped IDs after the default duration (600ms)', () => {
+    it('デフォルトの表示時間 (600ms) が経過すると反転集合がクリアされる', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -322,7 +270,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('uses custom duration when provided', () => {
+    it('表示時間を指定したとき、その時間 (200ms) の経過で反転集合がクリアされる', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -336,7 +284,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('flipped IDs persist before the duration elapses', () => {
+    it('表示時間 (1000ms) の経過前は反転集合が保持され、経過後にクリアされる', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -352,7 +300,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('clears all simultaneously flipped IDs at once', () => {
+    it('同時に反転した複数の instanceID が一度にクリアされる', () => {
       const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false)])
       const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true)])
 
@@ -367,55 +315,21 @@ describe('useFlippedCards', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // Card lifecycle — appearing, removed, replaced
-  // --------------------------------------------------------
-  describe('card lifecycle', () => {
-    it('does not flag a newly appearing face-up card as flipped', () => {
-      const field1 = makeField([])
-      const field2 = makeField([makeSupport('s0', true)])
-
+  describe('カードのライフサイクル (出現・除去・差し替え)', () => {
+    it.each<{ label: string; field1: Field | OpponentField; field2: Field | OpponentField }>([
+      { label: '表向きで出現したプレイヤーのカード', field1: makeField([]), field2: makeField([makeSupport('s0', true)]) },
+      { label: '裏向きで出現したプレイヤーのカード', field1: makeField([]), field2: makeField([makeSupport('s0', false)]) },
+      { label: '表向きで出現した相手のカード', field1: makeOpponentField([]), field2: makeOpponentField([makeHiddenSupport('os0', false)]) },
+      { label: '裏向きで出現した相手のカード', field1: makeOpponentField([]), field2: makeOpponentField([makeHiddenSupport('os0', true)]) },
+    ])('$label は反転として扱われない', ({ field1, field2 }) => {
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
-        initialProps: { field: field1 as Field },
+        initialProps: { field: field1 },
       })
-      rerender({ field: field2 as Field })
+      rerender({ field: field2 })
       expect(result.current.size).toBe(0)
     })
 
-    it('does not flag a newly appearing face-down card as flipped', () => {
-      const field1 = makeField([])
-      const field2 = makeField([makeSupport('s0', false)])
-
-      const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
-        initialProps: { field: field1 as Field },
-      })
-      rerender({ field: field2 as Field })
-      expect(result.current.size).toBe(0)
-    })
-
-    it('does not flag a newly appearing visible opponent card as flipped', () => {
-      const field1 = makeOpponentField([])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
-
-      const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
-        initialProps: { field: field1 as OpponentField },
-      })
-      rerender({ field: field2 as OpponentField })
-      expect(result.current.size).toBe(0)
-    })
-
-    it('does not flag a newly appearing hidden opponent card as flipped', () => {
-      const field1 = makeOpponentField([])
-      const field2 = makeOpponentField([makeHiddenSupport('os0', true)])
-
-      const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
-        initialProps: { field: field1 as OpponentField },
-      })
-      rerender({ field: field2 as OpponentField })
-      expect(result.current.size).toBe(0)
-    })
-
-    it('does not flag card that was removed and re-added as face-up', () => {
+    it('除去されてから表向きで再追加されたカードは反転として扱われない', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const fieldEmpty = makeField([])
       const field3 = makeField([makeSupport('s0', true)])
@@ -431,8 +345,7 @@ describe('useFlippedCards', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('detects flip for a card replaced with a different ID', () => {
-      // Slot has card A (hidden), then card B (hidden), then card B flips to visible
+    it('スロットのカードが別 ID に差し替わった後に表向きになったとき、差し替え後のカードが反転として検出される', () => {
       const field1 = makeField([makeSupport('sA', false)])
       const field2 = makeField([makeSupport('sB', false)])
       const field3 = makeField([makeSupport('sB', true)])
@@ -448,8 +361,7 @@ describe('useFlippedCards', () => {
       expect(result.current.has('sB')).toBe(true)
     })
 
-    it('tracks hidden state from a newly deployed face-down card for future flip detection', () => {
-      // Empty -> deploy face-down -> flip face-up
+    it('新たに裏向きで配置されたカードの hidden 状態が記録され、後続の表向きへの反転が検出される', () => {
       const fieldEmpty = makeField([])
       const fieldDeployed = makeField([makeSupport('s0', false)])
       const fieldFlipped = makeField([makeSupport('s0', true)])
@@ -465,7 +377,7 @@ describe('useFlippedCards', () => {
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it('handles field transitioning from null to populated', () => {
+    it('field が null から配置済みに変わっても、反転として検出されない', () => {
       const populated = makeField([makeSupport('s0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {

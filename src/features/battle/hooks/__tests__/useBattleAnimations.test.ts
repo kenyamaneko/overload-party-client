@@ -27,7 +27,7 @@ vi.mock('@/lib/factions', () => ({
 
 import { useBattleAnimations } from '../useBattleAnimations'
 
-describe('useBattleAnimations', () => {
+describe('バトルアニメーションキューの管理', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.clearAllMocks()
@@ -46,13 +46,13 @@ describe('useBattleAnimations', () => {
     vi.useRealTimers()
   })
 
-  it('starts with isAnimating=false', () => {
+  it('初期状態では isAnimating が false・currentAction が null になる', () => {
     const { result } = renderHook(() => useBattleAnimations())
     expect(result.current.isAnimating).toBe(false)
     expect(result.current.currentAction).toBeNull()
   })
 
-  it('sets isAnimating=true when action is enqueued', async () => {
+  it('アクションをキューに積むと、isAnimating が true・currentAction が非 null になる', async () => {
     const { result } = renderHook(() => useBattleAnimations())
 
     const action = {
@@ -75,7 +75,7 @@ describe('useBattleAnimations', () => {
     expect(result.current.currentAction).not.toBeNull()
   })
 
-  it('processes action and clears isAnimating after delay', async () => {
+  it('アクションを処理し遅延後に isAnimating が false・currentAction が null になりキューが空になる', async () => {
     const { result } = renderHook(() => useBattleAnimations())
 
     const action = {
@@ -99,7 +99,7 @@ describe('useBattleAnimations', () => {
     expect(useGameStore.getState().actionQueue).toHaveLength(0)
   })
 
-  it('processes multiple actions sequentially', async () => {
+  it('複数アクションを順番に処理し、1 件目の遅延後もアニメーション中でキューに 1 件残り、2 件目の遅延後にアニメーションが終わりキューが空になる', async () => {
     const { result } = renderHook(() => useBattleAnimations())
 
     const action1 = {
@@ -127,15 +127,13 @@ describe('useBattleAnimations', () => {
 
     expect(result.current.isAnimating).toBe(true)
 
-    // 最初のアクションの遅延後（play_card = 2000ms）、action1 がデキューされる
-    // but action2 is still in the queue being processed by recursive processNext
+    // 最初のアクションの遅延後（play_card = 2000ms）、action1 がデキューされる。
+    // action2 は再帰的な processNext でまだ処理中のためキューに残る
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
 
-    // まだアニメーション中のはず（2番目のアクションを処理中）
     expect(result.current.isAnimating).toBe(true)
-    // action1 dequeued, action2 still in queue (being processed)
     expect(useGameStore.getState().actionQueue).toHaveLength(1)
 
     // 2番目のアクションの遅延後（scale_up = 2000ms）
@@ -147,12 +145,15 @@ describe('useBattleAnimations', () => {
     expect(useGameStore.getState().actionQueue).toHaveLength(0)
   })
 
-  it('plays SE for play_card action', async () => {
+  it.each([
+    { action_type: 'play_card', action_data: { cardInstanceId: 'h1' }, sound: 'card_play' },
+    { action_type: 'attack', action_data: { attackerId: 'f0', targetId: 'opp-f0', damage: 10, destroyed: false }, sound: 'attack' },
+  ])('$action_type アクションを処理すると SE $sound が再生される', async ({ action_type, action_data, sound }) => {
     renderHook(() => useBattleAnimations())
 
     const action = {
-      action_type: 'play_card',
-      action_data: { cardInstanceId: 'h1' },
+      action_type,
+      action_data,
       state: mockStates.mainPhaseMyTurn(),
       sequence: 1,
     }
@@ -165,31 +166,10 @@ describe('useBattleAnimations', () => {
       await vi.advanceTimersByTimeAsync(0)
     })
 
-    expect(playSE).toHaveBeenCalledWith('card_play')
+    expect(playSE).toHaveBeenCalledWith(sound)
   })
 
-  it('plays SE for attack action', async () => {
-    renderHook(() => useBattleAnimations())
-
-    const action = {
-      action_type: 'attack',
-      action_data: { attackerId: 'f0', targetId: 'opp-f0', damage: 10, destroyed: false },
-      state: mockStates.mainPhaseMyTurn(),
-      sequence: 1,
-    }
-
-    act(() => {
-      useGameStore.getState().enqueueAction(action)
-    })
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(0)
-    })
-
-    expect(playSE).toHaveBeenCalledWith('attack')
-  })
-
-  it('does not play SE for end_phase action', async () => {
+  it('end_phase アクションを処理しても SE は再生されない', async () => {
     renderHook(() => useBattleAnimations())
 
     const action = {
@@ -210,7 +190,7 @@ describe('useBattleAnimations', () => {
     expect(playSE).not.toHaveBeenCalled()
   })
 
-  it('applies pending state after all actions are processed', async () => {
+  it('全アクション処理後、pending state が gameState に適用され pendingFinalState が null になる', async () => {
     renderHook(() => useBattleAnimations())
 
     const pendingState = mockStates.battlePhaseMyTurn()
@@ -232,7 +212,6 @@ describe('useBattleAnimations', () => {
       await vi.advanceTimersByTimeAsync(2100)
     })
 
-    // pending ステートが適用されるはず
     expect(useGameStore.getState().gameState).toEqual(pendingState)
     expect(useGameStore.getState().pendingFinalState).toBeNull()
   })

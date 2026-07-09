@@ -12,7 +12,7 @@ vi.mock('@/lib/ws', () => ({
 
 import { useBattleActions } from '../useBattleActions'
 
-describe('useBattleActions', () => {
+describe('バトルアクションの送信', () => {
   const GAME_ID = 'game-001'
 
   beforeEach(() => {
@@ -20,10 +20,7 @@ describe('useBattleActions', () => {
     useGameStore.setState({ currentGameId: GAME_ID })
   })
 
-  // --------------------------------------------------------
-  // Guard: no-op when gameId is null
-  // --------------------------------------------------------
-  it('does not send any action when currentGameId is null', () => {
+  it('currentGameId が null のとき、どのアクションも送信しない', () => {
     useGameStore.setState({ currentGameId: null })
     const { result } = renderHook(() => useBattleActions())
 
@@ -36,104 +33,71 @@ describe('useBattleActions', () => {
     expect(mockSendGameAction).not.toHaveBeenCalled()
   })
 
-  // --------------------------------------------------------
-  // Payload shape: one test per action type
-  // --------------------------------------------------------
-  it('playCard sends correct payload', () => {
+  it.each<{
+    name: string
+    type: string
+    payload: unknown
+    invoke: (api: ReturnType<typeof useBattleActions>) => void
+  }>([
+    {
+      name: 'playCard を呼ぶと play_card として cardInstanceId・position・targetInstanceId・choiceData を送信する',
+      type: 'play_card',
+      payload: { cardInstanceId: 'h1', position: { zone: 'frontend', index: 0 }, targetInstanceId: 'f0', choiceData: { option: 'optA' } },
+      invoke: (api) => api.playCard('h1', { zone: 'frontend', index: 0 }, 'f0', { option: 'optA' }),
+    },
+    {
+      name: 'attack を呼ぶと attack として attackerInstanceId・targetInstanceId を送信する',
+      type: 'attack',
+      payload: { attackerInstanceId: 'f0', targetInstanceId: 'of0' },
+      invoke: (api) => api.attack('f0', 'of0'),
+    },
+    {
+      name: 'scaleUp を呼ぶと scale_up として componentInstanceId・targetRank・instanceFamily を送信する',
+      type: 'scale_up',
+      payload: { componentInstanceId: 'f0', targetRank: 'medium', instanceFamily: 'C' },
+      invoke: (api) => api.scaleUp('f0', 'medium', 'C'),
+    },
+    {
+      name: 'distributeYield を呼ぶと monetize として distributions を送信する',
+      type: 'monetize',
+      payload: { distributions: [{ componentInstanceId: 'b0', amount: 200 }, { componentInstanceId: 'b1', amount: 300 }] },
+      invoke: (api) => api.distributeYield([
+        { componentInstanceId: 'b0', amount: 200 },
+        { componentInstanceId: 'b1', amount: 300 },
+      ]),
+    },
+    {
+      name: 'discardHand を呼ぶと discard_hand として cardInstanceIds を送信する',
+      type: 'discard_hand',
+      payload: { cardInstanceIds: ['h7', 'h8'] },
+      invoke: (api) => api.discardHand(['h7', 'h8']),
+    },
+    {
+      name: 'activateIgnition を複数ターゲットで呼ぶと use_ignition として instanceId・targetInstanceIds を送信する',
+      type: 'use_ignition',
+      payload: { instanceId: 's0', targetInstanceIds: ['of0', 'of1'] },
+      invoke: (api) => api.activateIgnition('s0', ['of0', 'of1']),
+    },
+    {
+      name: 'setReactive を呼ぶと set_reactive として instanceId を送信する',
+      type: 'set_reactive',
+      payload: { instanceId: 's1' },
+      invoke: (api) => api.setReactive('s1'),
+    },
+    {
+      name: 'endPhase を呼ぶと end_phase として空ペイロードを送信する',
+      type: 'end_phase',
+      payload: {},
+      invoke: (api) => api.endPhase(),
+    },
+  ])('$name', ({ type, payload, invoke }) => {
     const { result } = renderHook(() => useBattleActions())
-    result.current.playCard('h1', { zone: 'frontend', index: 0 }, 'f0', { option: 'optA' })
+    invoke(result.current)
 
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'play_card',
-      { cardInstanceId: 'h1', position: { zone: 'frontend', index: 0 }, targetInstanceId: 'f0', choiceData: { option: 'optA' } },
-    )
+    expect(mockSendGameAction).toHaveBeenCalledWith(GAME_ID, type, payload)
   })
 
-  it('attack sends correct payload', () => {
-    const { result } = renderHook(() => useBattleActions())
-    result.current.attack('f0', 'of0')
-
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'attack',
-      { attackerInstanceId: 'f0', targetInstanceId: 'of0' },
-    )
-  })
-
-  it('scaleUp sends correct payload', () => {
-    const { result } = renderHook(() => useBattleActions())
-    result.current.scaleUp('f0', 'medium', 'C')
-
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'scale_up',
-      { componentInstanceId: 'f0', targetRank: 'medium', instanceFamily: 'C' },
-    )
-  })
-
-  it('distributeYield sends correct payload', () => {
-    const { result } = renderHook(() => useBattleActions())
-    result.current.distributeYield([
-      { componentInstanceId: 'b0', amount: 200 },
-      { componentInstanceId: 'b1', amount: 300 },
-    ])
-
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'monetize',
-      { distributions: [{ componentInstanceId: 'b0', amount: 200 }, { componentInstanceId: 'b1', amount: 300 }] },
-    )
-  })
-
-  it('discardHand sends correct payload', () => {
-    const { result } = renderHook(() => useBattleActions())
-    result.current.discardHand(['h7', 'h8'])
-
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'discard_hand',
-      { cardInstanceIds: ['h7', 'h8'] },
-    )
-  })
-
-  it('activateIgnition sends correct payload with multiple targets', () => {
-    const { result } = renderHook(() => useBattleActions())
-    result.current.activateIgnition('s0', ['of0', 'of1'])
-
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'use_ignition',
-      { instanceId: 's0', targetInstanceIds: ['of0', 'of1'] },
-    )
-  })
-
-  it('setReactive sends correct payload', () => {
-    const { result } = renderHook(() => useBattleActions())
-    result.current.setReactive('s1')
-
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'set_reactive',
-      { instanceId: 's1' },
-    )
-  })
-
-  it('endPhase sends correct payload', () => {
-    const { result } = renderHook(() => useBattleActions())
-    result.current.endPhase()
-
-    expect(mockSendGameAction).toHaveBeenCalledWith(
-      GAME_ID,
-      'end_phase',
-      {},
-    )
-  })
-
-  // --------------------------------------------------------
-  // gameId reactivity
-  // --------------------------------------------------------
-  it('uses updated gameId after store change', () => {
+  it('store の currentGameId が変わったとき、更新後の gameId で送信する', () => {
     const { result, rerender } = renderHook(() => useBattleActions())
 
     result.current.endPhase()
