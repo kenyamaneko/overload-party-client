@@ -56,4 +56,10 @@ jobs:
         run: npx tsc -b
 
       - name: Test
-        run: npm run test:run
+        run: npm run test:run -- --reporter=json --outputFile=vitest-results.json
+      - name: Report test results
+        if: ${{ !cancelled() }}
+        uses: kenyamaneko/overload-party-common/.github/actions/ts-test-report@main
+        with:
+          json-path: vitest-results.json
+          title: テスト結果
