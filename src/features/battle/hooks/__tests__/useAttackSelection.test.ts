@@ -73,19 +73,15 @@ function renderAttackSelection(overrides?: Partial<typeof defaultOptions>) {
   return renderHook(() => useAttackSelection(opts))
 }
 
-describe('useAttackSelection', () => {
-  // --------------------------------------------------------
-  // --------------------------------------------------------
-  it('starts with no attacker selected and empty targets', () => {
+describe('攻撃対象の選択', () => {
+  it('クリック前は攻撃者が未選択でターゲットが空になる', () => {
     const { result } = renderAttackSelection()
     expect(result.current.selectedAttackerId).toBeNull()
     expect(result.current.attackTargetIds.size).toBe(0)
   })
 
-  // --------------------------------------------------------
-  // --------------------------------------------------------
-  describe('handleMyFieldClick — attacker selection', () => {
-    it('selects an attackable card and populates targets', () => {
+  describe('攻撃者の選択 (handleMyFieldClick)', () => {
+    it('攻撃可能なカードをクリックすると、そのカードが攻撃者になりターゲットが設定される', () => {
       const canAttackWith = vi.fn(() => ['of0', 'of1'])
       const { result } = renderAttackSelection({ canAttackWith })
 
@@ -96,7 +92,7 @@ describe('useAttackSelection', () => {
       expect(canAttackWith).toHaveBeenCalledWith('f0')
     })
 
-    it('deselects when clicking the same attacker again (toggle)', () => {
+    it('選択中の攻撃者を再クリックすると、選択が解除される', () => {
       const { result } = renderAttackSelection()
 
       act(() => result.current.handleMyFieldClick('frontend', 0))
@@ -107,7 +103,7 @@ describe('useAttackSelection', () => {
       expect(result.current.attackTargetIds.size).toBe(0)
     })
 
-    it('switches attacker when clicking a different attackable card', () => {
+    it('別の攻撃可能なカードをクリックすると、攻撃者とターゲットが切り替わる', () => {
       const canAttackWith = vi.fn((id: string) =>
         id === 'f0' ? ['of0', 'of1'] : ['of0'],
       )
@@ -122,73 +118,36 @@ describe('useAttackSelection', () => {
       expect(result.current.attackTargetIds).toEqual(new Set(['of0']))
     })
 
-    it('ignores click on non-attackable card', () => {
-      const { result } = renderAttackSelection({
-        attackableIds: new Set(['f0']), // f1 is not attackable
-      })
-
-      act(() => result.current.handleMyFieldClick('frontend', 1))
-      expect(result.current.selectedAttackerId).toBeNull()
-    })
-
-    it('ignores click on empty slot', () => {
-      const { result } = renderAttackSelection()
-      // index 2 is beyond the deployed cards array (frontend has only f0/f1 at 0/1)
-      act(() => result.current.handleMyFieldClick('frontend', 2))
-      expect(result.current.selectedAttackerId).toBeNull()
-    })
-
-    it('ignores click on backend zone (only frontend can attack)', () => {
-      const myField = makeMyField()
-      myField.backend = [makeResource('b0')]
-      const { result } = renderAttackSelection({
-        myField,
-        attackableIds: new Set(), // backend cards can't attack
-      })
-
-      act(() => result.current.handleMyFieldClick('backend', 0))
+    it.each<{ label: string; overrides: Partial<typeof defaultOptions>; zone: string; index: number }>([
+      // attackableIds に含まれない f1 (index 1) はクリックしても選択されない
+      { label: '攻撃不可のカードをクリックしたとき', overrides: { attackableIds: new Set(['f0']) }, zone: 'frontend', index: 1 },
+      // frontend は 0,1 に f0/f1 のみ、index 2 は空きスロット
+      { label: '空きスロットをクリックしたとき', overrides: {}, zone: 'frontend', index: 2 },
+      // frontend のみ攻撃可能なので backend のカードは attackableIds に入らない
+      { label: 'backend ゾーンのカードをクリックしたとき', overrides: { myField: { frontend: [], backend: [makeResource('b0')], support: [] }, attackableIds: new Set<string>() }, zone: 'backend', index: 0 },
+    ])('$label、攻撃者が未選択のままになる', ({ overrides, zone, index }) => {
+      const { result } = renderAttackSelection(overrides)
+      act(() => result.current.handleMyFieldClick(zone, index))
       expect(result.current.selectedAttackerId).toBeNull()
     })
   })
 
-  // --------------------------------------------------------
-  // --------------------------------------------------------
-  describe('phase and turn guards', () => {
-    it('ignores clicks when phase is not battle', () => {
-      const { result } = renderAttackSelection({ currentPhase: 'main' })
-      act(() => result.current.handleMyFieldClick('frontend', 0))
-      expect(result.current.selectedAttackerId).toBeNull()
-    })
-
-    it('ignores clicks when phase is null', () => {
-      const { result } = renderAttackSelection({ currentPhase: null })
-      act(() => result.current.handleMyFieldClick('frontend', 0))
-      expect(result.current.selectedAttackerId).toBeNull()
-    })
-
-    it('ignores clicks when not my turn', () => {
-      const { result } = renderAttackSelection({ isMyTurn: false })
-      act(() => result.current.handleMyFieldClick('frontend', 0))
-      expect(result.current.selectedAttackerId).toBeNull()
-    })
-
-    it('ignores clicks when animating', () => {
-      const { result } = renderAttackSelection({ isAnimating: true })
-      act(() => result.current.handleMyFieldClick('frontend', 0))
-      expect(result.current.selectedAttackerId).toBeNull()
-    })
-
-    it('ignores clicks when myField is null', () => {
-      const { result } = renderAttackSelection({ myField: undefined })
+  describe('フェーズ・ターンによるガード', () => {
+    it.each<{ label: string; overrides: Partial<typeof defaultOptions> }>([
+      { label: 'フェーズが battle でない (main) とき', overrides: { currentPhase: 'main' } },
+      { label: 'フェーズが null のとき', overrides: { currentPhase: null } },
+      { label: '自分の手番でないとき', overrides: { isMyTurn: false } },
+      { label: 'アニメーション中のとき', overrides: { isAnimating: true } },
+      { label: 'myField が null のとき', overrides: { myField: undefined } },
+    ])('$label、クリックが無視され攻撃者が未選択のままになる', ({ overrides }) => {
+      const { result } = renderAttackSelection(overrides)
       act(() => result.current.handleMyFieldClick('frontend', 0))
       expect(result.current.selectedAttackerId).toBeNull()
     })
   })
 
-  // --------------------------------------------------------
-  // --------------------------------------------------------
-  describe('handleOpponentFieldClick — executing attack', () => {
-    it('calls attack callback and clears selection on valid target', () => {
+  describe('攻撃の実行 (handleOpponentFieldClick)', () => {
+    it('有効なターゲットをクリックすると、attack コールバックが呼ばれ選択がクリアされる', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack })
 
@@ -201,30 +160,30 @@ describe('useAttackSelection', () => {
       expect(result.current.attackTargetIds.size).toBe(0)
     })
 
-    it('ignores click on non-target opponent card', () => {
-      const canAttackWith = vi.fn(() => ['of0']) // only of0 is valid target
+    it('ターゲット対象外の相手カードをクリックしても、attack は呼ばれず選択が維持される', () => {
+      const canAttackWith = vi.fn(() => ['of0']) // 有効なターゲットは of0 のみ
       const attack = vi.fn()
       const { result } = renderAttackSelection({ canAttackWith, attack })
 
       act(() => result.current.handleMyFieldClick('frontend', 0))
-      act(() => result.current.handleOpponentFieldClick('frontend', 1)) // of1 is not valid target
+      act(() => result.current.handleOpponentFieldClick('frontend', 1)) // of1 は対象外
 
       expect(attack).not.toHaveBeenCalled()
       // 選択は維持される（プレイヤーがターゲットを外した場合はリトライ可能）
       expect(result.current.selectedAttackerId).toBe('f0')
     })
 
-    it('ignores click on empty opponent slot', () => {
+    it('空きの相手スロットをクリックしても、attack は呼ばれない', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack })
 
       act(() => result.current.handleMyFieldClick('frontend', 0))
-      act(() => result.current.handleOpponentFieldClick('frontend', 2)) // empty slot
+      act(() => result.current.handleOpponentFieldClick('frontend', 2)) // index 2 は空きスロット
 
       expect(attack).not.toHaveBeenCalled()
     })
 
-    it('ignores opponent click when no attacker selected', () => {
+    it('攻撃者が未選択のまま相手カードをクリックしても、attack は呼ばれない', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack })
 
@@ -232,7 +191,7 @@ describe('useAttackSelection', () => {
       expect(attack).not.toHaveBeenCalled()
     })
 
-    it('ignores opponent click when opponentField is null', () => {
+    it('opponentField が null のとき、相手カードをクリックしても attack は呼ばれない', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack, opponentField: undefined })
 
@@ -243,11 +202,8 @@ describe('useAttackSelection', () => {
     })
   })
 
-  // --------------------------------------------------------
-  // clearAttackSelection
-  // --------------------------------------------------------
-  describe('clearAttackSelection', () => {
-    it('clears attacker and targets', () => {
+  describe('選択のクリア (clearAttackSelection)', () => {
+    it('攻撃者とターゲットがクリアされる', () => {
       const { result } = renderAttackSelection()
 
       act(() => result.current.handleMyFieldClick('frontend', 0))
@@ -258,63 +214,33 @@ describe('useAttackSelection', () => {
       expect(result.current.attackTargetIds.size).toBe(0)
     })
 
-    it('is safe to call when nothing is selected', () => {
+    it('何も選択されていない状態で呼んでも安全に動作する', () => {
       const { result } = renderAttackSelection()
       act(() => result.current.clearAttackSelection())
       expect(result.current.selectedAttackerId).toBeNull()
     })
   })
 
-  // --------------------------------------------------------
-  // フェーズ/ターン変更時に自動リセット
-  // --------------------------------------------------------
-  describe('auto-reset on phase/turn/isMyTurn change', () => {
-    it('resets selection when phase changes', () => {
+  describe('フェーズ・ターン・手番の変更時の自動リセット', () => {
+    it.each<{ label: string; initial: typeof defaultOptions; changed: typeof defaultOptions }>([
+      { label: 'フェーズ', initial: { ...defaultOptions, currentPhase: 'battle' }, changed: { ...defaultOptions, currentPhase: 'end' } },
+      { label: 'ターン', initial: { ...defaultOptions, currentTurn: 3 }, changed: { ...defaultOptions, currentTurn: 4 } },
+      { label: '自分の手番', initial: { ...defaultOptions, isMyTurn: true }, changed: { ...defaultOptions, isMyTurn: false } },
+    ])('$label が変わると選択がリセットされる', ({ initial, changed }) => {
       const { result, rerender } = renderHook(
-        ({ phase }) =>
-          useAttackSelection({ ...defaultOptions, currentPhase: phase }),
-        { initialProps: { phase: 'battle' as string | null } },
+        ({ opts }) => useAttackSelection(opts),
+        { initialProps: { opts: initial } },
       )
 
       act(() => result.current.handleMyFieldClick('frontend', 0))
       expect(result.current.selectedAttackerId).toBe('f0')
 
-      rerender({ phase: 'end' })
-      expect(result.current.selectedAttackerId).toBeNull()
-    })
-
-    it('resets selection when turn changes', () => {
-      const { result, rerender } = renderHook(
-        ({ turn }) =>
-          useAttackSelection({ ...defaultOptions, currentTurn: turn }),
-        { initialProps: { turn: 3 } },
-      )
-
-      act(() => result.current.handleMyFieldClick('frontend', 0))
-      expect(result.current.selectedAttackerId).toBe('f0')
-
-      rerender({ turn: 4 })
-      expect(result.current.selectedAttackerId).toBeNull()
-    })
-
-    it('resets selection when isMyTurn changes', () => {
-      const { result, rerender } = renderHook(
-        ({ isMyTurn }) =>
-          useAttackSelection({ ...defaultOptions, isMyTurn }),
-        { initialProps: { isMyTurn: true } },
-      )
-
-      act(() => result.current.handleMyFieldClick('frontend', 0))
-      expect(result.current.selectedAttackerId).toBe('f0')
-
-      rerender({ isMyTurn: false })
+      rerender({ opts: changed })
       expect(result.current.selectedAttackerId).toBeNull()
     })
   })
 
-  // --------------------------------------------------------
-  // --------------------------------------------------------
-  it('handles unknown zone name gracefully (returns empty slots)', () => {
+  it('未知のゾーン名をクリックしても、攻撃者は未選択のままになる', () => {
     const { result } = renderAttackSelection()
     act(() => result.current.handleMyFieldClick('unknown_zone', 0))
     expect(result.current.selectedAttackerId).toBeNull()

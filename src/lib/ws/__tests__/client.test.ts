@@ -40,14 +40,16 @@ beforeEach(() => {
   vi.stubGlobal('WebSocket', MockWebSocket)
 })
 
-describe('createWSClient', () => {
-  it('should create a client instance', () => {
+type WSClientInstance = ReturnType<typeof createWSClient>
+
+describe('WebSocket クライアントの生成・接続・切断', () => {
+  it('生成直後のクライアントは未接続である', () => {
     const client = createWSClient()
     expect(client).toBeDefined()
     expect(client.isConnected()).toBe(false)
   })
 
-  it('should register and unregister event listeners', () => {
+  it('イベントリスナーを登録して解除してもエラーにならない', () => {
     const client = createWSClient()
     const handler = vi.fn()
 
@@ -56,14 +58,13 @@ describe('createWSClient', () => {
     // エラーは発生しないはず
   })
 
-  it('should connect and emit connected event', async () => {
+  it('接続すると connected イベントが発火し接続済みになる', async () => {
     const client = createWSClient()
     const onConnected = vi.fn()
     client.on('connected', onConnected)
 
     client.connect('localhost:8080', 'test-token')
 
-    // 非同期接続の完了を待機
     await vi.waitFor(() => {
       expect(onConnected).toHaveBeenCalledOnce()
     })
@@ -71,7 +72,7 @@ describe('createWSClient', () => {
     expect(client.isConnected()).toBe(true)
   })
 
-  it('should disconnect cleanly', async () => {
+  it('接続後に切断すると未接続状態に戻る', async () => {
     const client = createWSClient()
     const onConnected = vi.fn()
     const onDisconnected = vi.fn()
@@ -87,19 +88,10 @@ describe('createWSClient', () => {
     client.disconnect()
     expect(client.isConnected()).toBe(false)
   })
-
-  it('should have convenience send methods', () => {
-    const client = createWSClient()
-    // 切断中でもエラーが投げられないことを確認
-    expect(() => client.sendMatchmakingStart(1)).not.toThrow()
-    expect(() => client.sendMatchmakingCancel()).not.toThrow()
-    expect(() => client.sendGameEnter('game-1', 1)).not.toThrow()
-    expect(() => client.sendPing()).not.toThrow()
-  })
 })
 
-describe('send payload verification', () => {
-  it('should send matchmaking_start with correct payload', async () => {
+describe('メッセージ送信', () => {
+  it('sendMatchmakingStart を呼ぶと type=matchmaking_start と deck_id を含むペイロードが送信される', async () => {
     const client = createWSClient()
     const onConnected = vi.fn()
     client.on('connected', onConnected)
@@ -117,17 +109,27 @@ describe('send payload verification', () => {
     })
   })
 
-  it('should warn when sending while disconnected', () => {
+  it('切断中に送信すると not connected を含む警告が出る', () => {
     const client = createWSClient()
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
     client.sendMatchmakingStart(1)
     expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('not connected'))
     warnSpy.mockRestore()
   })
+
+  it.each<{ methodName: string; send: (client: WSClientInstance) => void }>([
+    { methodName: 'sendMatchmakingStart', send: (client) => client.sendMatchmakingStart(1) },
+    { methodName: 'sendMatchmakingCancel', send: (client) => client.sendMatchmakingCancel() },
+    { methodName: 'sendGameEnter', send: (client) => client.sendGameEnter('game-1', 1) },
+    { methodName: 'sendPing', send: (client) => client.sendPing() },
+  ])('切断中に $methodName を呼び出しても例外を投げない', ({ send }) => {
+    const client = createWSClient()
+    expect(() => send(client)).not.toThrow()
+  })
 })
 
-describe('reconnection', () => {
-  it('should attempt reconnect after unexpected disconnect', async () => {
+describe('再接続', () => {
+  it('予期しない切断 (code 1006) のとき reconnecting イベントが試行回数 (1, 3) 付きで発火する', async () => {
     vi.useFakeTimers()
     const client = createWSClient({ maxReconnectAttempts: 3, initialReconnectDelayMs: 100 })
     const onReconnecting = vi.fn()
@@ -142,14 +144,13 @@ describe('reconnection', () => {
     wsInstance.readyState = MockWebSocket.CLOSED
     wsInstance.onclose?.({ code: 1006, reason: 'Abnormal closure' })
 
-    // reconnecting event should have been emitted synchronously
     expect(onReconnecting).toHaveBeenCalledOnce()
     expect(onReconnecting).toHaveBeenCalledWith(1, 3)
 
     vi.useRealTimers()
   })
 
-  it('should not reconnect after intentional disconnect', async () => {
+  it('意図的に切断したときは reconnecting イベントが発火しない', async () => {
     const client = createWSClient()
     const onConnected = vi.fn()
     const onReconnecting = vi.fn()
@@ -159,26 +160,23 @@ describe('reconnection', () => {
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
 
     client.disconnect()
-    // reconnecting がトリガーされないことを確認
     expect(onReconnecting).not.toHaveBeenCalled()
   })
 
-  it('should not connect when already connected', async () => {
+  it('既に接続済みのとき再度 connect しても connected は 1 回しか発火しない', async () => {
     const client = createWSClient()
     const onConnected = vi.fn()
     client.on('connected', onConnected)
     client.connect('localhost:8080', 'test-token')
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
 
-    // 再接続を試行
     client.connect('localhost:8080', 'test-token')
-    // 1回しか呼ばれていないことを確認
     expect(onConnected).toHaveBeenCalledOnce()
   })
 })
 
-describe('message handling', () => {
-  it('should emit message event on valid JSON', async () => {
+describe('受信メッセージの処理', () => {
+  it('正しい JSON を受信すると message イベントでエンベロープがそのまま渡される', async () => {
     const client = createWSClient()
     const onMessage = vi.fn()
     const onConnected = vi.fn()
@@ -187,7 +185,6 @@ describe('message handling', () => {
     client.connect('localhost:8080', 'test-token')
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
 
-    // サーバーメッセージの受信をシミュレート
     const envelope = { type: 'match_found', data: { game_id: 'g1', player1_id: 'p1', player2_id: 'p2' } }
     const wsInstance = MockWebSocket.lastInstance!
     wsInstance.onmessage?.({ data: JSON.stringify(envelope) })
@@ -196,7 +193,7 @@ describe('message handling', () => {
     expect(onMessage).toHaveBeenCalledWith(envelope)
   })
 
-  it('should not emit message event on invalid JSON', async () => {
+  it('不正な JSON を受信しても message イベントは発火しない', async () => {
     const client = createWSClient()
     const onMessage = vi.fn()
     const onConnected = vi.fn()
@@ -205,7 +202,6 @@ describe('message handling', () => {
     client.connect('localhost:8080', 'test-token')
     await vi.waitFor(() => { expect(onConnected).toHaveBeenCalledOnce() })
 
-    // Simulate receiving invalid JSON
     const wsInstance = MockWebSocket.lastInstance!
     wsInstance.onmessage?.({ data: 'not-valid-json{{{' })
 

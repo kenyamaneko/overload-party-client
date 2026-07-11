@@ -48,7 +48,7 @@ function makeTestCommands(): KsCommand[] {
   ]
 }
 
-describe('StoryPlayer', () => {
+describe('ストーリープレイヤー', () => {
   let onComplete: () => void
 
   beforeEach(() => {
@@ -66,7 +66,7 @@ describe('StoryPlayer', () => {
     fireEvent.click(screen.getByTestId('textbox')) // advance to next step
   }
 
-  it('renders the first step text via typewriter', () => {
+  it('レンダー直後にタイプライターをスキップすると、最初のステップのテキスト「Welcome to the world.」が表示される', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
     expect(screen.getByTestId('story-player')).toBeInTheDocument()
 
@@ -76,7 +76,7 @@ describe('StoryPlayer', () => {
     expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Welcome to the world.')
   })
 
-  it('advances to next step on tap after text completes', () => {
+  it('テキスト表示後にタップして進むと、次のステップのテキスト「Choose wisely.」が表示される', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
     // タイプライターをスキップ + ステップ1を超えて進行
@@ -88,7 +88,7 @@ describe('StoryPlayer', () => {
     expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Choose wisely.')
   })
 
-  it('calls onComplete after all steps are done', () => {
+  it('全ステップをタップで消化すると、story-player がアンマウントされ表示されなくなる', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
     // ステップ1: スキップ + 進行
@@ -104,7 +104,7 @@ describe('StoryPlayer', () => {
     expect(screen.queryByTestId('story-player')).not.toBeInTheDocument()
   })
 
-  it('skips typewriter on tap while typing', () => {
+  it('タイプ中にタップすると、タイプライターがスキップされ「Welcome to the world.」が即時表示される', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
     act(() => {

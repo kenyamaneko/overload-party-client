@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { useStampStore } from '@/stores/stampStore'
 
-describe('stampStore', () => {
+describe('スタンプストア', () => {
   beforeEach(() => {
     useStampStore.getState().clearStamp()
   })
 
   describe('showStamp', () => {
-    it('should set activeStamp', () => {
+    it('showStamp で activeStamp を設定する', () => {
       useStampStore.getState().showStamp({
         stampNo: 3,
         isOpponent: true,
@@ -20,7 +20,7 @@ describe('stampStore', () => {
       })
     })
 
-    it('should overwrite previous stamp', () => {
+    it('showStamp を続けて呼ぶと直前のスタンプを上書きする', () => {
       useStampStore.getState().showStamp({
         stampNo: 1,
         isOpponent: false,
@@ -37,7 +37,7 @@ describe('stampStore', () => {
   })
 
   describe('clearStamp', () => {
-    it('should clear activeStamp', () => {
+    it('clearStamp で activeStamp を null にする', () => {
       useStampStore.getState().showStamp({
         stampNo: 2,
         isOpponent: false,
@@ -48,7 +48,7 @@ describe('stampStore', () => {
       expect(useStampStore.getState().activeStamp).toBeNull()
     })
 
-    it('should be a no-op when already null', () => {
+    it('activeStamp が既に null のとき clearStamp しても null のまま', () => {
       useStampStore.getState().clearStamp()
       expect(useStampStore.getState().activeStamp).toBeNull()
     })

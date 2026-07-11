@@ -70,8 +70,8 @@ function makeResource(instanceID: string): DeployedResource {
   }
 }
 
-describe('FieldSlot isSelected prop', () => {
-  it('shows blue selected glow when isSelected=true', () => {
+describe('isSelected による選択グローの表示', () => {
+  it('isSelected=true のとき、青い選択グロー (select-glow) を表示する', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} isSelected />,
@@ -80,7 +80,7 @@ describe('FieldSlot isSelected prop', () => {
     expect(glow).toBeInTheDocument()
   })
 
-  it('does not show selected glow when isSelected is not set', () => {
+  it('isSelected を指定しないとき、選択グロー (select-glow) を表示しない', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -89,7 +89,7 @@ describe('FieldSlot isSelected prop', () => {
     expect(glow).toBeNull()
   })
 
-  it('shows selected glow instead of attack-ready glow when both isSelected and canAttack are true', () => {
+  it('isSelected と canAttack がどちらも true のとき、攻撃可能グロー (attack-ready) ではなく選択グロー (select-glow) を表示する', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} canAttack isSelected />,
@@ -100,7 +100,7 @@ describe('FieldSlot isSelected prop', () => {
     expect(attackGlow).toBeNull()
   })
 
-  it('shows attack-ready glow when canAttack=true and isSelected is not set', () => {
+  it('canAttack=true で isSelected を指定しないとき、攻撃可能グロー (attack-ready) を表示する', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} canAttack />,
@@ -111,7 +111,7 @@ describe('FieldSlot isSelected prop', () => {
     expect(selectGlow).toBeNull()
   })
 
-  it('calls onSlotClick with correct zone and index when selected card is clicked', () => {
+  it('選択中のカードをクリックすると、onSlotClick が zone=frontend・index=0 で呼ばれる', () => {
     const res = makeResource('res-1')
     const onClick = vi.fn()
     const { container } = render(
@@ -122,18 +122,17 @@ describe('FieldSlot isSelected prop', () => {
     expect(onClick).toHaveBeenCalledWith('frontend', 0)
   })
 
-  it('selected glow has blue-tinted border', () => {
+  it('isSelected=true のとき、選択グロー (select-glow) に枠線 (border-2) が付く', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} isSelected />,
     )
     const glow = container.querySelector('[data-instance-id] div[class*="select-glow"]') as HTMLElement
     expect(glow).toBeInTheDocument()
-    // The glow element should have border styling for selected state
     expect(glow.className).toContain('border-2')
   })
 
-  it('attack-ready glow has red-tinted border', () => {
+  it('canAttack=true のとき、攻撃可能グロー (attack-ready) に枠線 (border-2) が付く', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} canAttack />,

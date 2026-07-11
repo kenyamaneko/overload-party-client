@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest'
 import { useGameStore } from '@/stores/gameStore'
 import { mockStates } from '@/test/mocks/mockGameState'
 
-describe('gameStore', () => {
+describe('ゲームストア', () => {
   beforeEach(() => {
     useGameStore.setState({
       currentGameId: null,
@@ -15,7 +15,7 @@ describe('gameStore', () => {
     })
   })
 
-  it('should have correct initial state', () => {
+  it('初期状態は currentGameId / gameState / gameOver が null / isInQueue が false', () => {
     const state = useGameStore.getState()
     expect(state.currentGameId).toBeNull()
     expect(state.gameState).toBeNull()
@@ -23,29 +23,29 @@ describe('gameStore', () => {
     expect(state.isInQueue).toBe(false)
   })
 
-  it('should update game state', () => {
+  it('updateGameState で gameState を更新できる', () => {
     const mockState = mockStates.mainPhaseMyTurn()
     useGameStore.getState().updateGameState(mockState)
     expect(useGameStore.getState().gameState).toEqual(mockState)
   })
 
-  it('should set current game id', () => {
+  it('setCurrentGameId で currentGameId を設定できる', () => {
     useGameStore.getState().setCurrentGameId('test-game-123')
     expect(useGameStore.getState().currentGameId).toBe('test-game-123')
   })
 
-  it('should set queue status', () => {
+  it('setInQueue でキュー状態を更新できる', () => {
     useGameStore.getState().setInQueue(true)
     expect(useGameStore.getState().isInQueue).toBe(true)
   })
 
-  it('should set game over', () => {
+  it('setGameOver でゲーム終了情報を設定できる', () => {
     const gameOver = { game_id: 'test', winning_player_num: 1, win_reason: 'budget_zero' }
     useGameStore.getState().setGameOver(gameOver)
     expect(useGameStore.getState().gameOver).toEqual(gameOver)
   })
 
-  it('should set and clear action rejection', () => {
+  it('setActionRejected で lastRejection を設定し、clearRejection で null に戻す', () => {
     const rejection = { game_id: 'test', action_type: 'play_card', reason: 'Not enough budget' }
     useGameStore.getState().setActionRejected(rejection)
     expect(useGameStore.getState().lastRejection).toEqual(rejection)
@@ -54,7 +54,7 @@ describe('gameStore', () => {
     expect(useGameStore.getState().lastRejection).toBeNull()
   })
 
-  it('should reset all state', () => {
+  it('resetGame で全状態を初期値に戻す', () => {
     useGameStore.getState().setCurrentGameId('test')
     useGameStore.getState().updateGameState(mockStates.mainPhaseMyTurn())
     useGameStore.getState().setInQueue(true)
@@ -67,20 +67,20 @@ describe('gameStore', () => {
     expect(state.isInQueue).toBe(false)
   })
 
-  it('should have empty actionQueue initially', () => {
+  it('初期状態は actionQueue が空 / pendingFinalState が null', () => {
     const state = useGameStore.getState()
     expect(state.actionQueue).toEqual([])
     expect(state.pendingFinalState).toBeNull()
   })
 
-  it('should enqueue action', () => {
+  it('enqueueAction でアクションを 1 件追加できる', () => {
     const action = { action_type: 'play_card', action_data: { card_id: 'SH-0001' }, state: mockStates.mainPhaseMyTurn(), sequence: 1 }
     useGameStore.getState().enqueueAction(action)
     expect(useGameStore.getState().actionQueue).toHaveLength(1)
     expect(useGameStore.getState().actionQueue[0]).toEqual(action)
   })
 
-  it('should enqueue multiple actions in order', () => {
+  it('enqueueAction で複数アクションを追加順に保持する', () => {
     const action1 = { action_type: 'play_card', action_data: { card_id: 'SH-0001' }, state: mockStates.mainPhaseMyTurn(), sequence: 1 }
     const action2 = { action_type: 'attack', action_data: { target: 'f0' }, state: mockStates.battlePhaseMyTurn(), sequence: 2 }
     useGameStore.getState().enqueueAction(action1)
@@ -90,7 +90,7 @@ describe('gameStore', () => {
     expect(useGameStore.getState().actionQueue[1]!.action_type).toBe('attack')
   })
 
-  it('should dequeue first action', () => {
+  it('dequeueAction で先頭のアクションを取り除く', () => {
     const action1 = { action_type: 'play_card', action_data: { card_id: 'SH-0001' }, state: mockStates.mainPhaseMyTurn(), sequence: 3 }
     const action2 = { action_type: 'attack', action_data: { target: 'f0' }, state: mockStates.battlePhaseMyTurn(), sequence: 4 }
     useGameStore.getState().enqueueAction(action1)
@@ -100,18 +100,18 @@ describe('gameStore', () => {
     expect(useGameStore.getState().actionQueue[0]!.action_type).toBe('attack')
   })
 
-  it('should handle dequeue on empty queue', () => {
+  it('空のキューに dequeueAction しても actionQueue は空のまま', () => {
     useGameStore.getState().dequeueAction()
     expect(useGameStore.getState().actionQueue).toEqual([])
   })
 
-  it('should set pending final state', () => {
+  it('setPendingFinalState で pendingFinalState を設定できる', () => {
     const pendingState = mockStates.mainPhaseMyTurn()
     useGameStore.getState().setPendingFinalState(pendingState)
     expect(useGameStore.getState().pendingFinalState).toEqual(pendingState)
   })
 
-  it('should apply pending state to gameState', () => {
+  it('applyPendingState で pendingFinalState を gameState に反映し、pendingFinalState を null に戻す', () => {
     const pendingState = mockStates.mainPhaseMyTurn()
     useGameStore.getState().setPendingFinalState(pendingState)
     useGameStore.getState().applyPendingState()
@@ -119,14 +119,14 @@ describe('gameStore', () => {
     expect(useGameStore.getState().pendingFinalState).toBeNull()
   })
 
-  it('should not apply when pendingFinalState is null', () => {
+  it('pendingFinalState が null のとき applyPendingState は gameState を変更しない', () => {
     const initialState = mockStates.mainPhaseMyTurn()
     useGameStore.getState().updateGameState(initialState)
     useGameStore.getState().applyPendingState()
     expect(useGameStore.getState().gameState).toEqual(initialState)
   })
 
-  it('should reset actionQueue and pendingFinalState on resetGame', () => {
+  it('resetGame で actionQueue と pendingFinalState を初期化する', () => {
     const action = { action_type: 'play_card', action_data: { card_id: 'SH-0001' }, state: mockStates.mainPhaseMyTurn(), sequence: 5 }
     useGameStore.getState().enqueueAction(action)
     useGameStore.getState().setPendingFinalState(mockStates.mainPhaseMyTurn())
