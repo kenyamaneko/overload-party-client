@@ -11,7 +11,7 @@ describe('画面遷移ストア', () => {
     })
   })
 
-  it('初期状態は stage が 1 / playerName が空 / selectedFaction が null / isSubmitting が false', () => {
+  it('初期状態はステージ 1・プレイヤー名が空・陣営未選択・送信中でない', () => {
     const state = useNavigationStore.getState()
     expect(state.stage).toBe(1)
     expect(state.playerName).toBe('')
@@ -19,40 +19,40 @@ describe('画面遷移ストア', () => {
     expect(state.isSubmitting).toBe(false)
   })
 
-  it('setStage で stage を 4 に設定できる', () => {
+  it('ステージを指定した番号に設定できる', () => {
     useNavigationStore.getState().setStage(4)
     expect(useNavigationStore.getState().stage).toBe(4)
   })
 
-  it('nextStage で stage が 2、3 と進む', () => {
+  it('ステージ 1 から進めるたびに 2、3 と上がる', () => {
     useNavigationStore.getState().nextStage()
     expect(useNavigationStore.getState().stage).toBe(2)
     useNavigationStore.getState().nextStage()
     expect(useNavigationStore.getState().stage).toBe(3)
   })
 
-  it('stage が 5 のとき nextStage しても 5 のまま進まない', () => {
+  it('ステージが 5 のとき、進めても 5 のまま上がらない', () => {
     useNavigationStore.getState().setStage(5)
     useNavigationStore.getState().nextStage()
     expect(useNavigationStore.getState().stage).toBe(5)
   })
 
-  it('setPlayerName で playerName を設定できる', () => {
+  it('プレイヤー名を設定できる', () => {
     useNavigationStore.getState().setPlayerName('TestPlayer')
     expect(useNavigationStore.getState().playerName).toBe('TestPlayer')
   })
 
-  it('setFaction で selectedFaction を Tenki に設定できる', () => {
+  it('陣営を選択できる', () => {
     useNavigationStore.getState().setFaction('Tenki')
     expect(useNavigationStore.getState().selectedFaction).toBe('Tenki')
   })
 
-  it('setSubmitting で isSubmitting を更新できる', () => {
+  it('送信中の状態を更新できる', () => {
     useNavigationStore.getState().setSubmitting(true)
     expect(useNavigationStore.getState().isSubmitting).toBe(true)
   })
 
-  it('reset で全状態を初期値に戻す', () => {
+  it('リセットすると全状態が初期値に戻る', () => {
     useNavigationStore.getState().setStage(5)
     useNavigationStore.getState().setPlayerName('Player')
     useNavigationStore.getState().setFaction('SHE')

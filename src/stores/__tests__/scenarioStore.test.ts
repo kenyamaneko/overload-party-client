@@ -43,14 +43,14 @@ describe('シナリオストア', () => {
     vi.clearAllMocks()
   })
 
-  it('初期状態は episodes が空 / isLoading が false', () => {
+  it('初期状態はエピソード一覧が空で、読み込み中でない', () => {
     const state = useScenarioStore.getState()
     expect(state.episodes).toEqual([])
     expect(state.isLoading).toBe(false)
   })
 
-  describe('fetchEpisodes', () => {
-    it('成功時は取得中 isLoading true を経て isLoading false になり episodes を更新する', async () => {
+  describe('エピソード一覧の取得', () => {
+    it('取得に成功すると、読み込み中を経てエピソード一覧に反映される', async () => {
       vi.mocked(api.getScenarios).mockResolvedValue({
         ok: true,
         data: { episodes: mockEpisodes },
@@ -65,7 +65,7 @@ describe('シナリオストア', () => {
       expect(useScenarioStore.getState().episodes).toEqual(mockEpisodes)
     })
 
-    it('失敗時は isLoading false で episodes を空のまま保つ', async () => {
+    it('取得に失敗すると、読み込みが終わりエピソード一覧は空のまま', async () => {
       vi.mocked(api.getScenarios).mockResolvedValue({
         ok: false,
         error: 'Network error',
@@ -78,8 +78,8 @@ describe('シナリオストア', () => {
     })
   })
 
-  describe('completeEpisode', () => {
-    it('成功時は completeScenario を呼び、episodes を再取得して完了状態を反映する', async () => {
+  describe('エピソード完了', () => {
+    it('完了に成功すると、エピソード一覧を再取得し、該当エピソードが完了になる', async () => {
       const updatedEpisodes = mockEpisodes.map((ep) =>
         ep.episode_id === 'she_ep1' ? { ...ep, is_completed: true } : ep,
       )
@@ -102,7 +102,7 @@ describe('シナリオストア', () => {
       expect(useScenarioStore.getState().episodes[0]!.is_completed).toBe(true)
     })
 
-    it('completeScenario が失敗したとき episodes を更新しない', async () => {
+    it('完了に失敗すると、エピソード一覧は変わらない', async () => {
       useScenarioStore.setState({ episodes: mockEpisodes })
 
       vi.mocked(api.completeScenario).mockResolvedValue({
@@ -124,8 +124,8 @@ describe('シナリオストア', () => {
     })
   })
 
-  describe('getScenarioScript (API)', () => {
-    it('getScenarioScript を episodeId と lang で呼び、script を返す', async () => {
+  describe('シナリオ台本の取得', () => {
+    it('エピソードと言語を指定して台本を取得できる', async () => {
       vi.mocked(api.getScenarioScript).mockResolvedValue({
         ok: true,
         data: { episode_id: 'she_ep1', script: '# Scene 1\nHello world' },
@@ -139,7 +139,7 @@ describe('シナリオストア', () => {
       expect(res.data?.script).toBe('# Scene 1\nHello world')
     })
 
-    it('存在しない episode のとき status 404 のエラーを返す', async () => {
+    it('存在しないエピソードのときは status 404 のエラーになる', async () => {
       vi.mocked(api.getScenarioScript).mockResolvedValue({
         ok: false,
         error: 'episode not found',

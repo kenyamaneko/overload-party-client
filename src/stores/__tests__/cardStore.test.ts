@@ -57,15 +57,15 @@ describe('カードストア', () => {
     vi.clearAllMocks()
   })
 
-  it('初期状態は allCards / ownedCards が空 / isLoading が false', () => {
+  it('初期状態は全カードと所持カードが空で、読み込み中でない', () => {
     const state = useCardStore.getState()
     expect(state.allCards).toEqual([])
     expect(state.ownedCards).toEqual([])
     expect(state.isLoading).toBe(false)
   })
 
-  describe('fetchAllCards', () => {
-    it('成功時は取得中 isLoading true を経て isLoading false になり allCards を更新する', async () => {
+  describe('全カードの取得', () => {
+    it('取得に成功すると、読み込み中を経て全カードに反映される', async () => {
       vi.mocked(api.getAllCards).mockResolvedValue({ ok: true, data: mockAllCards, status: 200 })
 
       const promise = useCardStore.getState().fetchAllCards()
@@ -76,7 +76,7 @@ describe('カードストア', () => {
       expect(useCardStore.getState().allCards).toEqual(mockAllCards)
     })
 
-    it('失敗時は isLoading false で allCards を空のまま保つ', async () => {
+    it('取得に失敗すると、読み込みが終わり全カードは空のまま', async () => {
       vi.mocked(api.getAllCards).mockResolvedValue({ ok: false, error: 'Network error', status: 0 })
 
       await useCardStore.getState().fetchAllCards()
@@ -85,15 +85,15 @@ describe('カードストア', () => {
     })
   })
 
-  describe('fetchOwnedCards', () => {
-    it('成功時は ownedCards を更新する', async () => {
+  describe('所持カードの取得', () => {
+    it('取得に成功すると、所持カードに反映される', async () => {
       vi.mocked(api.getOwnedCards).mockResolvedValue({ ok: true, data: mockOwnedCards, status: 200 })
 
       await useCardStore.getState().fetchOwnedCards()
       expect(useCardStore.getState().ownedCards).toEqual(mockOwnedCards)
     })
 
-    it('失敗時は ownedCards を空のまま保つ', async () => {
+    it('取得に失敗すると、所持カードは空のまま', async () => {
       vi.mocked(api.getOwnedCards).mockResolvedValue({ ok: false, error: 'Server error', status: 500 })
 
       await useCardStore.getState().fetchOwnedCards()
@@ -101,45 +101,45 @@ describe('カードストア', () => {
     })
   })
 
-  describe('isOwned', () => {
+  describe('所持判定', () => {
     beforeEach(() => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it.each([
-      { given: '所持枚数が 1 以上', cardId: 'SH-0001', expected: true },
-      { given: '所持枚数が 0', cardId: 'TK-0001', expected: false },
-      { given: '存在しない card_id', cardId: 'XX-9999', expected: false },
-    ])('$given ($cardId) のとき、isOwned は $expected を返す', ({ cardId, expected }) => {
+    it.each<[string, string, boolean]>([
+      ['所持枚数が 1 以上のとき、所持していると判定される', 'SH-0001', true],
+      ['所持枚数が 0 のとき、所持していないと判定される', 'TK-0001', false],
+      ['存在しないカードのとき、所持していないと判定される', 'XX-9999', false],
+    ])('%s', (_scenario, cardId, expected) => {
       expect(useCardStore.getState().isOwned(cardId)).toBe(expected)
     })
   })
 
-  describe('getOwnedCount', () => {
+  describe('所持枚数の集計', () => {
     beforeEach(() => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it.each([
-      { given: '同一 card_id に複数の art バリアントを持つ', cardId: 'SH-0001', expected: 4 },
-      { given: '所持枚数が 0', cardId: 'TK-0001', expected: 0 },
-      { given: '存在しない card_id', cardId: 'XX-9999', expected: 0 },
-    ])('$given ($cardId) のとき、getOwnedCount は $expected を返す', ({ cardId, expected }) => {
+    it.each<[string, string, number]>([
+      ['同じカードを複数の絵柄で所持するとき、絵柄ごとの枚数を合計する', 'SH-0001', 4],
+      ['所持枚数が 0 のとき、0 枚になる', 'TK-0001', 0],
+      ['存在しないカードのとき、0 枚になる', 'XX-9999', 0],
+    ])('%s', (_scenario, cardId, expected) => {
       expect(useCardStore.getState().getOwnedCount(cardId)).toBe(expected)
     })
   })
 
-  describe('getOwnedCard', () => {
+  describe('所持カードの参照', () => {
     beforeEach(() => {
       useCardStore.setState({ ownedCards: mockOwnedCards })
     })
 
-    it('該当する最初の PlayerCardWithDef を返す', () => {
+    it('同じカードを複数の絵柄で所持するとき、先頭の 1 件を取得できる', () => {
       const card = useCardStore.getState().getOwnedCard('SH-0001')
       expect(card).toEqual(mockOwnedCards[0])
     })
 
-    it('存在しない card_id のとき undefined を返す', () => {
+    it('存在しないカードは取得できない', () => {
       const card = useCardStore.getState().getOwnedCard('XX-9999')
       expect(card).toBeUndefined()
     })

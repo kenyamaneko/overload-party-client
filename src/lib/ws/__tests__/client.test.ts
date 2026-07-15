@@ -91,7 +91,7 @@ describe('WebSocket クライアントの生成・接続・切断', () => {
 })
 
 describe('メッセージ送信', () => {
-  it('sendMatchmakingStart を呼ぶと type=matchmaking_start と deck_id を含むペイロードが送信される', async () => {
+  it('マッチング開始を送ると、type が matchmaking_start で deck_id を含むペイロードが送信される', async () => {
     const client = createWSClient()
     const onConnected = vi.fn()
     client.on('connected', onConnected)
@@ -117,12 +117,12 @@ describe('メッセージ送信', () => {
     warnSpy.mockRestore()
   })
 
-  it.each<{ methodName: string; send: (client: WSClientInstance) => void }>([
-    { methodName: 'sendMatchmakingStart', send: (client) => client.sendMatchmakingStart(1) },
-    { methodName: 'sendMatchmakingCancel', send: (client) => client.sendMatchmakingCancel() },
-    { methodName: 'sendGameEnter', send: (client) => client.sendGameEnter('game-1', 1) },
-    { methodName: 'sendPing', send: (client) => client.sendPing() },
-  ])('切断中に $methodName を呼び出しても例外を投げない', ({ send }) => {
+  it.each<[string, (client: WSClientInstance) => void]>([
+    ['マッチング開始の送信', (client) => client.sendMatchmakingStart(1)],
+    ['マッチングキャンセルの送信', (client) => client.sendMatchmakingCancel()],
+    ['ゲーム入室の送信', (client) => client.sendGameEnter('game-1', 1)],
+    ['ping の送信', (client) => client.sendPing()],
+  ])('切断中に %s を呼び出しても例外を投げない', (_label, send) => {
     const client = createWSClient()
     expect(() => send(client)).not.toThrow()
   })
