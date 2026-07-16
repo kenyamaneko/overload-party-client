@@ -80,7 +80,7 @@ describe('攻撃対象の選択', () => {
     expect(result.current.attackTargetIds.size).toBe(0)
   })
 
-  describe('攻撃者の選択 (handleMyFieldClick)', () => {
+  describe('攻撃者の選択', () => {
     it('攻撃可能なカードをクリックすると、そのカードが攻撃者になりターゲットが設定される', () => {
       const canAttackWith = vi.fn(() => ['of0', 'of1'])
       const { result } = renderAttackSelection({ canAttackWith })
@@ -118,14 +118,14 @@ describe('攻撃対象の選択', () => {
       expect(result.current.attackTargetIds).toEqual(new Set(['of0']))
     })
 
-    it.each<{ label: string; overrides: Partial<typeof defaultOptions>; zone: string; index: number }>([
+    it.each<[string, Partial<typeof defaultOptions>, string, number]>([
       // attackableIds に含まれない f1 (index 1) はクリックしても選択されない
-      { label: '攻撃不可のカードをクリックしたとき', overrides: { attackableIds: new Set(['f0']) }, zone: 'frontend', index: 1 },
+      ['攻撃不可のカードをクリックしたとき', { attackableIds: new Set(['f0']) }, 'frontend', 1],
       // frontend は 0,1 に f0/f1 のみ、index 2 は空きスロット
-      { label: '空きスロットをクリックしたとき', overrides: {}, zone: 'frontend', index: 2 },
+      ['空きスロットをクリックしたとき', {}, 'frontend', 2],
       // frontend のみ攻撃可能なので backend のカードは attackableIds に入らない
-      { label: 'backend ゾーンのカードをクリックしたとき', overrides: { myField: { frontend: [], backend: [makeResource('b0')], support: [] }, attackableIds: new Set<string>() }, zone: 'backend', index: 0 },
-    ])('$label、攻撃者が未選択のままになる', ({ overrides, zone, index }) => {
+      ['backend ゾーンのカードをクリックしたとき', { myField: { frontend: [], backend: [makeResource('b0')], support: [] }, attackableIds: new Set<string>() }, 'backend', 0],
+    ])('%s、攻撃者が未選択のままになる', (_label, overrides, zone, index) => {
       const { result } = renderAttackSelection(overrides)
       act(() => result.current.handleMyFieldClick(zone, index))
       expect(result.current.selectedAttackerId).toBeNull()
@@ -133,21 +133,21 @@ describe('攻撃対象の選択', () => {
   })
 
   describe('フェーズ・ターンによるガード', () => {
-    it.each<{ label: string; overrides: Partial<typeof defaultOptions> }>([
-      { label: 'フェーズが battle でない (main) とき', overrides: { currentPhase: 'main' } },
-      { label: 'フェーズが null のとき', overrides: { currentPhase: null } },
-      { label: '自分の手番でないとき', overrides: { isMyTurn: false } },
-      { label: 'アニメーション中のとき', overrides: { isAnimating: true } },
-      { label: 'myField が null のとき', overrides: { myField: undefined } },
-    ])('$label、クリックが無視され攻撃者が未選択のままになる', ({ overrides }) => {
+    it.each<[string, Partial<typeof defaultOptions>]>([
+      ['フェーズが battle でない (main) とき', { currentPhase: 'main' }],
+      ['フェーズが null のとき', { currentPhase: null }],
+      ['自分の手番でないとき', { isMyTurn: false }],
+      ['アニメーション中のとき', { isAnimating: true }],
+      ['自分フィールドが無いとき', { myField: undefined }],
+    ])('%s、クリックが無視され攻撃者が未選択のままになる', (_label, overrides) => {
       const { result } = renderAttackSelection(overrides)
       act(() => result.current.handleMyFieldClick('frontend', 0))
       expect(result.current.selectedAttackerId).toBeNull()
     })
   })
 
-  describe('攻撃の実行 (handleOpponentFieldClick)', () => {
-    it('有効なターゲットをクリックすると、attack コールバックが呼ばれ選択がクリアされる', () => {
+  describe('攻撃の実行', () => {
+    it('有効なターゲットをクリックすると、攻撃が実行され選択がクリアされる', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack })
 
@@ -160,7 +160,7 @@ describe('攻撃対象の選択', () => {
       expect(result.current.attackTargetIds.size).toBe(0)
     })
 
-    it('ターゲット対象外の相手カードをクリックしても、attack は呼ばれず選択が維持される', () => {
+    it('ターゲット対象外の相手カードをクリックしても、攻撃は実行されず選択が維持される', () => {
       const canAttackWith = vi.fn(() => ['of0']) // 有効なターゲットは of0 のみ
       const attack = vi.fn()
       const { result } = renderAttackSelection({ canAttackWith, attack })
@@ -173,7 +173,7 @@ describe('攻撃対象の選択', () => {
       expect(result.current.selectedAttackerId).toBe('f0')
     })
 
-    it('空きの相手スロットをクリックしても、attack は呼ばれない', () => {
+    it('空きの相手スロットをクリックしても、攻撃は実行されない', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack })
 
@@ -183,7 +183,7 @@ describe('攻撃対象の選択', () => {
       expect(attack).not.toHaveBeenCalled()
     })
 
-    it('攻撃者が未選択のまま相手カードをクリックしても、attack は呼ばれない', () => {
+    it('攻撃者が未選択のまま相手カードをクリックしても、攻撃は実行されない', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack })
 
@@ -191,7 +191,7 @@ describe('攻撃対象の選択', () => {
       expect(attack).not.toHaveBeenCalled()
     })
 
-    it('opponentField が null のとき、相手カードをクリックしても attack は呼ばれない', () => {
+    it('相手フィールドが無いとき、相手カードをクリックしても攻撃は実行されない', () => {
       const attack = vi.fn()
       const { result } = renderAttackSelection({ attack, opponentField: undefined })
 
@@ -202,7 +202,7 @@ describe('攻撃対象の選択', () => {
     })
   })
 
-  describe('選択のクリア (clearAttackSelection)', () => {
+  describe('選択のクリア', () => {
     it('攻撃者とターゲットがクリアされる', () => {
       const { result } = renderAttackSelection()
 
@@ -214,7 +214,7 @@ describe('攻撃対象の選択', () => {
       expect(result.current.attackTargetIds.size).toBe(0)
     })
 
-    it('何も選択されていない状態で呼んでも安全に動作する', () => {
+    it('何も選択されていないときにクリアしても、攻撃者は未選択のままになる', () => {
       const { result } = renderAttackSelection()
       act(() => result.current.clearAttackSelection())
       expect(result.current.selectedAttackerId).toBeNull()
@@ -222,11 +222,11 @@ describe('攻撃対象の選択', () => {
   })
 
   describe('フェーズ・ターン・手番の変更時の自動リセット', () => {
-    it.each<{ label: string; initial: typeof defaultOptions; changed: typeof defaultOptions }>([
-      { label: 'フェーズ', initial: { ...defaultOptions, currentPhase: 'battle' }, changed: { ...defaultOptions, currentPhase: 'end' } },
-      { label: 'ターン', initial: { ...defaultOptions, currentTurn: 3 }, changed: { ...defaultOptions, currentTurn: 4 } },
-      { label: '自分の手番', initial: { ...defaultOptions, isMyTurn: true }, changed: { ...defaultOptions, isMyTurn: false } },
-    ])('$label が変わると選択がリセットされる', ({ initial, changed }) => {
+    it.each<[string, typeof defaultOptions, typeof defaultOptions]>([
+      ['フェーズ', { ...defaultOptions, currentPhase: 'battle' }, { ...defaultOptions, currentPhase: 'end' }],
+      ['ターン', { ...defaultOptions, currentTurn: 3 }, { ...defaultOptions, currentTurn: 4 }],
+      ['自分の手番', { ...defaultOptions, isMyTurn: true }, { ...defaultOptions, isMyTurn: false }],
+    ])('%sが変わると選択がリセットされる', (_label, initial, changed) => {
       const { result, rerender } = renderHook(
         ({ opts }) => useAttackSelection(opts),
         { initialProps: { opts: initial } },

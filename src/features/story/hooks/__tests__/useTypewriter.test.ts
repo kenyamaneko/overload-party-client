@@ -31,7 +31,7 @@ describe('テキストのタイプライター表示', () => {
     vi.useRealTimers()
   })
 
-  it('初期状態では displayedSegments が空で、isTyping が true になる', () => {
+  it('初期状態では文字がまだ表示されず、入力中になる', () => {
     const { result } = renderHook(() => useTypewriter(seg('Hello')))
     expect(joinSegments(result.current.displayedSegments)).toBe('')
     expect(result.current.isTyping).toBe(true)
@@ -52,7 +52,7 @@ describe('テキストのタイプライター表示', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('AB')
   })
 
-  it('全文字を表示し終えると、isTyping が false になり全文が表示される', () => {
+  it('全文字を表示し終えると、入力が終わり全文が表示される', () => {
     const { result } = renderHook(() => useTypewriter(seg('Hi')))
 
     typeAll('Hi'.length)
@@ -60,7 +60,7 @@ describe('テキストのタイプライター表示', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('Hi')
   })
 
-  it('全文を表示し終えると、onComplete が1回呼ばれる', () => {
+  it('全文を表示し終えると、完了が1回通知される', () => {
     const onComplete = vi.fn()
     renderHook(() => useTypewriter(seg('Hi'), { onComplete }))
 
@@ -68,7 +68,7 @@ describe('テキストのタイプライター表示', () => {
     expect(onComplete).toHaveBeenCalledOnce()
   })
 
-  it('skipToEnd を呼ぶと、全文が即座に表示され isTyping が false になる', () => {
+  it('スキップすると、全文が即座に表示され入力が終わる', () => {
     const { result } = renderHook(() => useTypewriter(seg('Hello World')))
 
     act(() => {
@@ -78,7 +78,7 @@ describe('テキストのタイプライター表示', () => {
     expect(result.current.isTyping).toBe(false)
   })
 
-  it('reset に新しいテキストを渡すと、先頭から表示し直し1文字目「N」が出る', () => {
+  it('新しいテキストを渡してやり直すと、先頭から表示し直し1文字目「N」が出る', () => {
     const { result } = renderHook(() => useTypewriter(seg('Old')))
 
     act(() => {
@@ -98,7 +98,7 @@ describe('テキストのタイプライター表示', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('N')
   })
 
-  it('speed に50を指定すると、30ms時点では未表示で50ms時点で最初の1文字「A」が表示される', () => {
+  it('表示速度を50msにすると、30ms時点では未表示で、50ms時点で最初の1文字「A」が表示される', () => {
     const { result } = renderHook(() => useTypewriter(seg('AB'), { speed: 50 }))
 
     act(() => {
@@ -158,7 +158,7 @@ describe('テキストのタイプライター表示', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('A、')
   })
 
-  it('空テキストのとき、displayedSegments は空で isTyping が false になる', () => {
+  it('空テキストのとき、何も表示されず入力中にならない', () => {
     const { result } = renderHook(() => useTypewriter([]))
     expect(joinSegments(result.current.displayedSegments)).toBe('')
     expect(result.current.isTyping).toBe(false)

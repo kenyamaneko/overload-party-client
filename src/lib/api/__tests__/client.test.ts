@@ -13,7 +13,7 @@ describe('GET リクエストの送信', () => {
     useAuthStore.setState({ idToken: null })
   })
 
-  it('成功応答時は ok として本文とステータスを返す', async () => {
+  it('成功応答のとき、成功として本文とステータスを返す', async () => {
     server.use(http.get(HEALTH_PATH, () => HttpResponse.json({ status: 'ok' })))
 
     const res = await apiGet<{ status: string }>('/api/v1/health')
@@ -23,7 +23,7 @@ describe('GET リクエストの送信', () => {
     expect(res.status).toBe(200)
   })
 
-  it('サーバエラー応答時は ok=false でステータスとエラー文言を返す', async () => {
+  it('サーバエラー応答のとき、失敗としてステータスとエラー文言を返す', async () => {
     server.use(http.get(HEALTH_PATH, () => new HttpResponse(null, { status: 500 })))
 
     const res = await apiGet('/api/v1/health')
@@ -33,7 +33,7 @@ describe('GET リクエストの送信', () => {
     expect(res.error).toBe('HTTP 500')
   })
 
-  it('通信失敗時は ok=false でステータス 0 を返す', async () => {
+  it('通信失敗のとき、失敗としてステータス 0 を返す', async () => {
     server.use(http.get(HEALTH_PATH, () => HttpResponse.error()))
 
     const res = await apiGet('/api/v1/health')
@@ -62,7 +62,7 @@ describe('POST リクエストの送信', () => {
     expect(receivedBody).toEqual({ name: 'Test' })
   })
 
-  it('通信失敗時は ok=false でステータス 0 を返す', async () => {
+  it('通信失敗のとき、失敗としてステータス 0 を返す', async () => {
     server.use(http.post(NAME_PATH, () => HttpResponse.error()))
 
     const res = await apiPost('/api/v1/players/name', { name: 'Test' })

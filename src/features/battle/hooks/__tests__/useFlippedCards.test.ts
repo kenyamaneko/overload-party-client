@@ -37,19 +37,19 @@ describe('カードの反転検出', () => {
   })
 
   describe('初回レンダリング', () => {
-    it.each<{ label: string; field: Field | null }>([
-      { label: 'field が null のとき', field: null },
-      { label: 'すべてのスロットが空のとき', field: makeField([]) },
-      { label: '表向きのカードがあるとき', field: makeField([makeSupport('s0', true)]) },
-      { label: '裏向きのカードがあるとき', field: makeField([makeSupport('s0', false)]) },
-    ])('$label、反転集合は空になる', ({ field }) => {
+    it.each<[string, Field | null]>([
+      ['フィールドが無いとき', null],
+      ['すべてのスロットが空のとき', makeField([])],
+      ['表向きのカードがあるとき', makeField([makeSupport('s0', true)])],
+      ['裏向きのカードがあるとき', makeField([makeSupport('s0', false)])],
+    ])('%s、反転したカードは無い', (_label, field) => {
       const { result } = renderHook(() => useFlippedCards(field))
       expect(result.current.size).toBe(0)
     })
   })
 
-  describe('プレイヤーの support カード (DeployedSupport)', () => {
-    it('faceUp が false から true に変わったとき、その instanceID が反転として検出される', () => {
+  describe('自分のサポートカード', () => {
+    it('裏向きから表向きに変わったとき、そのカードが反転として検出される', () => {
       const fieldDown = makeField([makeSupport('s0', false)])
       const fieldUp = makeField([makeSupport('s0', true)])
 
@@ -62,10 +62,10 @@ describe('カードの反転検出', () => {
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it.each<{ label: string; faceUp: boolean }>([
-      { label: 'faceUp が false のままのとき', faceUp: false },
-      { label: 'faceUp が true のままのとき', faceUp: true },
-    ])('$label、反転として検出されない', ({ faceUp }) => {
+    it.each<[string, boolean]>([
+      ['裏向きのままのとき', false],
+      ['表向きのままのとき', true],
+    ])('%s、反転として検出されない', (_label, faceUp) => {
       const field1 = makeField([makeSupport('s0', faceUp)])
       const field2 = makeField([makeSupport('s0', faceUp)])
 
@@ -76,7 +76,7 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('複数枚のうち 1 枚だけが false から true に変わったとき、その 1 枚だけが検出される', () => {
+    it('複数枚のうち 1 枚だけが裏向きから表向きに変わったとき、その 1 枚だけが検出される', () => {
       const field1 = makeField([makeSupport('s0', false), makeSupport('s1', true), makeSupport('s2', false)])
       const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true), makeSupport('s2', false)])
 
@@ -90,8 +90,8 @@ describe('カードの反転検出', () => {
     })
   })
 
-  describe('相手の support カード (HiddenDeployedSupport)', () => {
-    it('faceDown が true から false に変わったとき、その instanceID が反転として検出される', () => {
+  describe('相手のサポートカード', () => {
+    it('裏向きから表向きに変わったとき、そのカードが反転として検出される', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
@@ -102,10 +102,10 @@ describe('カードの反転検出', () => {
       expect(result.current.has('os0')).toBe(true)
     })
 
-    it.each<{ label: string; faceDown: boolean }>([
-      { label: 'faceDown が true のままのとき', faceDown: true },
-      { label: 'faceDown が false のままのとき', faceDown: false },
-    ])('$label、反転として検出されない', ({ faceDown }) => {
+    it.each<[string, boolean]>([
+      ['裏向きのままのとき', true],
+      ['表向きのままのとき', false],
+    ])('%s、反転として検出されない', (_label, faceDown) => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', faceDown)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', faceDown)])
 
@@ -116,7 +116,7 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('複数枚のうち 1 枚だけが true から false に変わったとき、その 1 枚だけが検出される', () => {
+    it('複数枚のうち 1 枚だけが裏向きから表向きに変わったとき、その 1 枚だけが検出される', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true), makeHiddenSupport('os1', false), makeHiddenSupport('os2', true)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false), makeHiddenSupport('os1', false), makeHiddenSupport('os2', true)])
 
@@ -130,8 +130,8 @@ describe('カードの反転検出', () => {
     })
   })
 
-  describe('faceUp と faceDown の等価性', () => {
-    it('faceUp=false は hidden 扱いなので、faceUp=true への変化は反転として検出される', () => {
+  describe('自分と相手で裏表の扱いが対応する', () => {
+    it('自分のカードは裏向きから表向きに変わると反転として検出される', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -142,7 +142,7 @@ describe('カードの反転検出', () => {
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it('faceDown=true は hidden 扱いなので、faceDown=false への変化は反転として検出される', () => {
+    it('相手のカードは裏向きから表向きに変わると反転として検出される', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
@@ -153,7 +153,7 @@ describe('カードの反転検出', () => {
       expect(result.current.has('os0')).toBe(true)
     })
 
-    it('faceUp=true は visible 扱いなので、faceUp=true のままでは反転として検出されない', () => {
+    it('自分のカードは表向きのままでは反転として検出されない', () => {
       const field1 = makeField([makeSupport('s0', true)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -164,7 +164,7 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('faceDown=false は visible 扱いなので、faceDown=false のままでは反転として検出されない', () => {
+    it('相手のカードは表向きのままでは反転として検出されない', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', false)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false)])
 
@@ -176,8 +176,8 @@ describe('カードの反転検出', () => {
     })
   })
 
-  describe('反転方向 (hidden→visible のみ検出)', () => {
-    it('DeployedSupport が faceUp true→false と逆方向に変わっても、反転として検出されない', () => {
+  describe('反転の向き', () => {
+    it('自分のカードが表向きから裏向きへ逆向きに変わっても、反転として検出されない', () => {
       const fieldUp = makeField([makeSupport('s0', true)])
       const fieldDown = makeField([makeSupport('s0', false)])
 
@@ -188,7 +188,7 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('HiddenDeployedSupport が faceDown false→true と逆方向に変わっても、反転として検出されない', () => {
+    it('相手のカードが表向きから裏向きへ逆向きに変わっても、反転として検出されない', () => {
       const fieldVisible = makeOpponentField([makeHiddenSupport('os0', false)])
       const fieldHidden = makeOpponentField([makeHiddenSupport('os0', true)])
 
@@ -201,7 +201,7 @@ describe('カードの反転検出', () => {
   })
 
   describe('複数枚の同時反転', () => {
-    it('プレイヤーの 2 枚が同時に false→true になったとき、2 枚とも検出される', () => {
+    it('自分の 2 枚が同時に裏向きから表向きになったとき、2 枚とも検出される', () => {
       const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false)])
       const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true)])
 
@@ -215,7 +215,7 @@ describe('カードの反転検出', () => {
       expect(result.current.has('s1')).toBe(true)
     })
 
-    it('プレイヤーの support 3 スロットすべてが同時に反転したとき、3 枚とも検出される', () => {
+    it('自分のサポート 3 スロットすべてが同時に反転したとき、3 枚とも検出される', () => {
       const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false), makeSupport('s2', false)])
       const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true), makeSupport('s2', true)])
 
@@ -229,7 +229,7 @@ describe('カードの反転検出', () => {
       expect(result.current.has('s2')).toBe(true)
     })
 
-    it('相手の 2 枚が同時に true→false になったとき、2 枚とも検出される', () => {
+    it('相手の 2 枚が同時に裏向きから表向きになったとき、2 枚とも検出される', () => {
       const field1 = makeOpponentField([makeHiddenSupport('os0', true), makeHiddenSupport('os1', true)])
       const field2 = makeOpponentField([makeHiddenSupport('os0', false), makeHiddenSupport('os1', false)])
 
@@ -245,7 +245,7 @@ describe('カードの反転検出', () => {
   })
 
   describe('自動クリア', () => {
-    it('反転直後は反転集合に instanceID が含まれる', () => {
+    it('反転直後はそのカードが反転として検出されている', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -256,7 +256,7 @@ describe('カードの反転検出', () => {
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it('デフォルトの表示時間 (600ms) が経過すると反転集合がクリアされる', () => {
+    it('既定の表示時間 600ms が経過すると反転の検出が解除される', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -270,7 +270,7 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('表示時間を指定したとき、その時間 (200ms) の経過で反転集合がクリアされる', () => {
+    it('表示時間を 200ms に指定したとき、その経過で反転の検出が解除される', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -284,7 +284,7 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('表示時間 (1000ms) の経過前は反転集合が保持され、経過後にクリアされる', () => {
+    it('表示時間 1000ms の経過前は反転の検出が保持され、経過後に解除される', () => {
       const field1 = makeField([makeSupport('s0', false)])
       const field2 = makeField([makeSupport('s0', true)])
 
@@ -300,7 +300,7 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('同時に反転した複数の instanceID が一度にクリアされる', () => {
+    it('同時に反転した複数のカードが一度に解除される', () => {
       const field1 = makeField([makeSupport('s0', false), makeSupport('s1', false)])
       const field2 = makeField([makeSupport('s0', true), makeSupport('s1', true)])
 
@@ -315,13 +315,13 @@ describe('カードの反転検出', () => {
     })
   })
 
-  describe('カードのライフサイクル (出現・除去・差し替え)', () => {
-    it.each<{ label: string; field1: Field | OpponentField; field2: Field | OpponentField }>([
-      { label: '表向きで出現したプレイヤーのカード', field1: makeField([]), field2: makeField([makeSupport('s0', true)]) },
-      { label: '裏向きで出現したプレイヤーのカード', field1: makeField([]), field2: makeField([makeSupport('s0', false)]) },
-      { label: '表向きで出現した相手のカード', field1: makeOpponentField([]), field2: makeOpponentField([makeHiddenSupport('os0', false)]) },
-      { label: '裏向きで出現した相手のカード', field1: makeOpponentField([]), field2: makeOpponentField([makeHiddenSupport('os0', true)]) },
-    ])('$label は反転として扱われない', ({ field1, field2 }) => {
+  describe('カードの出現・除去・差し替え', () => {
+    it.each<[string, Field | OpponentField, Field | OpponentField]>([
+      ['表向きで出現した自分のカード', makeField([]), makeField([makeSupport('s0', true)])],
+      ['裏向きで出現した自分のカード', makeField([]), makeField([makeSupport('s0', false)])],
+      ['表向きで出現した相手のカード', makeOpponentField([]), makeOpponentField([makeHiddenSupport('os0', false)])],
+      ['裏向きで出現した相手のカード', makeOpponentField([]), makeOpponentField([makeHiddenSupport('os0', true)])],
+    ])('%sは反転として扱われない', (_label, field1, field2) => {
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
         initialProps: { field: field1 },
       })
@@ -345,7 +345,7 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
 
-    it('スロットのカードが別 ID に差し替わった後に表向きになったとき、差し替え後のカードが反転として検出される', () => {
+    it('スロットのカードが別のカードに差し替わった後に表向きになったとき、差し替え後のカードが反転として検出される', () => {
       const field1 = makeField([makeSupport('sA', false)])
       const field2 = makeField([makeSupport('sB', false)])
       const field3 = makeField([makeSupport('sB', true)])
@@ -361,7 +361,7 @@ describe('カードの反転検出', () => {
       expect(result.current.has('sB')).toBe(true)
     })
 
-    it('新たに裏向きで配置されたカードの hidden 状態が記録され、後続の表向きへの反転が検出される', () => {
+    it('新たに裏向きで配置されたカードは、その後の表向きへの反転が検出される', () => {
       const fieldEmpty = makeField([])
       const fieldDeployed = makeField([makeSupport('s0', false)])
       const fieldFlipped = makeField([makeSupport('s0', true)])
@@ -377,7 +377,7 @@ describe('カードの反転検出', () => {
       expect(result.current.has('s0')).toBe(true)
     })
 
-    it('field が null から配置済みに変わっても、反転として検出されない', () => {
+    it('フィールドが無い状態から配置済みに変わっても、反転として検出されない', () => {
       const populated = makeField([makeSupport('s0', false)])
 
       const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {

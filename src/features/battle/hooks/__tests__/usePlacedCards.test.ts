@@ -49,33 +49,33 @@ describe('新規配置カードの検出', () => {
     vi.useRealTimers()
   })
 
-  it('field が null のとき、空集合を返す', () => {
+  it('フィールドが無いとき、新規配置カードは検出されない', () => {
     const { result } = renderHook(() => usePlacedCards(null))
     expect(result.current.size).toBe(0)
   })
 
-  it('field が空のとき、空集合を返す', () => {
+  it('フィールドが空のとき、新規配置カードは検出されない', () => {
     const { result } = renderHook(() => usePlacedCards(emptyField()))
     expect(result.current.size).toBe(0)
   })
 
-  it.each<{ slot: string; field2: Field; id: string }>([
-    {
-      slot: 'frontend',
-      field2: { ...emptyField(), frontend: [makeResource('res-1')] },
-      id: 'res-1',
-    },
-    {
-      slot: 'backend',
-      field2: { ...emptyField(), backend: [makeResource('be-1')] },
-      id: 'be-1',
-    },
-    {
-      slot: 'support',
-      field2: { ...emptyField(), support: [{ instanceID: 'sup-1', cardID: 'TEST-0300', artNo: 0, faceUp: false, deployOrder: 1, effectUsedThisTurn: false, deployingTurnsLeft: 0, effectUsedThisGame: false }] },
-      id: 'sup-1',
-    },
-  ])('$slot に新規カードが 1 枚置かれたとき、その ID を検出し size が 1 になる', ({ field2, id }) => {
+  it.each<[string, Field, string]>([
+    [
+      'frontend',
+      { ...emptyField(), frontend: [makeResource('res-1')] },
+      'res-1',
+    ],
+    [
+      'backend',
+      { ...emptyField(), backend: [makeResource('be-1')] },
+      'be-1',
+    ],
+    [
+      'support',
+      { ...emptyField(), support: [{ instanceID: 'sup-1', cardID: 'TEST-0300', artNo: 0, faceUp: false, deployOrder: 1, effectUsedThisTurn: false, deployingTurnsLeft: 0, effectUsedThisGame: false }] },
+      'sup-1',
+    ],
+  ])('%s に新規カードが 1 枚置かれたとき、そのカードを検出し 1 枚になる', (_slot, field2, id) => {
     const { result, rerender } = renderHook(
       ({ field }) => usePlacedCards(field),
       { initialProps: { field: emptyField() as Field } },
@@ -89,7 +89,7 @@ describe('新規配置カードの検出', () => {
     expect(result.current.size).toBe(1)
   })
 
-  it('既存カードは新規配置として検出せず、タイマー経過後に同じ field を再 render しても size が 0 のままになる', () => {
+  it('既存カードは、表示時間の経過後に同じフィールドを再度渡しても新規配置として検出されない', () => {
     const fieldWithCard: Field = {
       ...emptyField(),
       frontend: [makeResource('res-1')],
@@ -112,7 +112,7 @@ describe('新規配置カードの検出', () => {
     expect(result.current.size).toBe(0)
   })
 
-  it('duration 経過後に検出集合がクリアされ size が 0 になる', () => {
+  it('指定した表示時間が経過すると、検出が解除され 0 枚になる', () => {
     const field1 = emptyField()
     const { result, rerender } = renderHook(
       ({ field }) => usePlacedCards(field, 400),
@@ -132,7 +132,7 @@ describe('新規配置カードの検出', () => {
     expect(result.current.size).toBe(0)
   })
 
-  it('複数の新規カードが同時に置かれたとき、すべて検出し size が 2 になる', () => {
+  it('複数の新規カードが同時に置かれたとき、すべて検出し 2 枚になる', () => {
     const field1 = emptyField()
     const { result, rerender } = renderHook(
       ({ field }) => usePlacedCards(field),
@@ -151,7 +151,7 @@ describe('新規配置カードの検出', () => {
     expect(result.current.size).toBe(2)
   })
 
-  it('null 混在の盤面 ([既存, null, null]) に新カードが置かれると、そのカードだけが新規配置として検出される', () => {
+  it('既存カードと未配置のスロットが混在する盤面に新カードが置かれると、そのカードだけが新規配置として検出される', () => {
     const field1: Field = { ...emptyField(), frontend: [makeResource('res-1'), null, null] }
     const { result, rerender } = renderHook(
       ({ field }) => usePlacedCards(field),
@@ -170,7 +170,7 @@ describe('新規配置カードの検出', () => {
     expect(result.current.has('res-2')).toBe(true)
   })
 
-  it('OpponentField でも新規カードを検出し size が 2 になる (HiddenDeployedSupport)', () => {
+  it('相手フィールドでも新規カードを検出し 2 枚になる', () => {
     const oppField1: OpponentField = {
       frontend: [],
       backend: [],
