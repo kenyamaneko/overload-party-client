@@ -29,16 +29,16 @@ describe('選択肢オーバーレイ', () => {
     { text: 'choice.optionC', target: '*responseC' },
   ]
 
-  it.each([
-    { index: 0, text: 'choice.optionA' },
-    { index: 1, text: 'choice.optionB' },
-    { index: 2, text: 'choice.optionC' },
-  ])('選択肢を渡すと、choice-$index ボタンに $text が表示される', ({ index, text }) => {
+  it.each<[number, string]>([
+    [0, 'choice.optionA'],
+    [1, 'choice.optionB'],
+    [2, 'choice.optionC'],
+  ])('インデックス %i の選択肢のテキストがボタンに表示される', (index, text) => {
     render(<ChoiceOverlay choices={choices} onSelect={vi.fn()} />)
     expect(screen.getByTestId(`choice-${index}`)).toHaveTextContent(text)
   })
 
-  it('choice-1 をクリックすると、onSelect がインデックス 1 で呼ばれる', () => {
+  it('選択肢をクリックすると、そのインデックスが親に通知される', () => {
     const onSelect = vi.fn()
     render(<ChoiceOverlay choices={choices} onSelect={onSelect} />)
 
@@ -46,7 +46,7 @@ describe('選択肢オーバーレイ', () => {
     expect(onSelect).toHaveBeenCalledWith(1)
   })
 
-  it('複数のボタンを順にクリックすると、onSelect がそれぞれのインデックスで呼ばれる', () => {
+  it('複数の選択肢を順にクリックすると、それぞれのインデックスが親に通知される', () => {
     const onSelect = vi.fn()
     render(<ChoiceOverlay choices={choices} onSelect={onSelect} />)
 
@@ -57,7 +57,7 @@ describe('選択肢オーバーレイ', () => {
     expect(onSelect).toHaveBeenCalledWith(2)
   })
 
-  it('choice-overlay をクリックしても、親要素へクリックイベントが伝播しない', () => {
+  it('オーバーレイの背景をクリックしても、親要素へクリックが伝播しない', () => {
     const parentClick = vi.fn()
     const onSelect = vi.fn()
     render(

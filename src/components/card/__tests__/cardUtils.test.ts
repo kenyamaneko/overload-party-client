@@ -106,68 +106,64 @@ function makeResource(overrides?: Partial<DeployedResource>): DeployedResource {
 // テスト
 // ---------------------------------------------------------------------------
 
-describe('DB系タイプ判定 (isDBType)', () => {
-  it.each([
-    { subtype: 'Database' },
-    { subtype: 'ObjectStorage' },
-    { subtype: 'CacheDB' },
-  ])('card_type が DataResource で subtype が $subtype のとき、true を返す', ({ subtype }) => {
+describe('DB系タイプ判定', () => {
+  it.each(['Database', 'ObjectStorage', 'CacheDB'])('card_type が DataResource で subtype が %s のとき、DB系と判定される', (subtype) => {
     expect(isDBType('DataResource', subtype)).toBe(true)
   })
 
-  it.each([
-    { given: 'card_type が Compute のとき', cardType: 'Compute' },
-    { given: 'card_type が DataResource で subtype がないとき', cardType: 'DataResource' },
-  ])('$given、false を返す', ({ cardType }) => {
+  it.each<[string, string]>([
+    ['card_type が Compute のとき', 'Compute'],
+    ['card_type が DataResource で subtype がないとき', 'DataResource'],
+  ])('%s、DB系でないと判定される', (_given, cardType) => {
     expect(isDBType(cardType)).toBe(false)
   })
 })
 
-describe('statsType 判定 (resolveStatsType)', () => {
-  it.each([
-    { cardType: 'Compute', expected: 'full' },
-    { cardType: 'DataResource', expected: 'full' },
-    { cardType: 'Attachment', expected: 'attach' },
-    { cardType: 'Strategy', expected: 'none' },
-    { cardType: 'Platform', expected: 'none' },
-  ])('card_type が $cardType のとき、$expected を返す', ({ cardType, expected }) => {
+describe('stat 表示タイプの判定', () => {
+  it.each<[string, string]>([
+    ['Compute', 'full'],
+    ['DataResource', 'full'],
+    ['Attachment', 'attach'],
+    ['Strategy', 'none'],
+    ['Platform', 'none'],
+  ])('card_type が %s のとき、stat 表示タイプは %s になる', (cardType, expected) => {
     expect(resolveStatsType(cardType)).toBe(expected)
   })
 })
 
-describe('リソースラベルの解決 (resolveLabel)', () => {
-  it.each([
-    { given: 'resource_label が "EC2" のとき', resourceLabel: 'EC2', expected: 'EC2' },
-    { given: 'resource_label が空文字のとき (card_type=Compute にフォールバック)', resourceLabel: '', expected: 'Compute' },
-  ])('$given、$expected を返す', ({ resourceLabel, expected }) => {
+describe('リソースラベルの解決', () => {
+  it.each<[string, string, string]>([
+    ['resource_label が "EC2" のとき、"EC2" になる', 'EC2', 'EC2'],
+    ['resource_label が空文字のとき、card_type (Compute) にフォールバックする', '', 'Compute'],
+  ])('%s', (_given, resourceLabel, expected) => {
     const card = makeComputeCard({ resource_label: resourceLabel })
     expect(resolveLabel(card)).toBe(expected)
   })
 })
 
-describe('効果テキストの解析 (parseEffectText)', () => {
-  it.each([
-    { given: '空文字のとき', input: '' },
-    { given: 'ダッシュ "—" のとき', input: '—' },
-  ])('$given、no-effect ([{ title: null, body: "—" }]) を返す', ({ input }) => {
+describe('効果テキストの解析', () => {
+  it.each<[string, string]>([
+    ['空文字のとき', ''],
+    ['ダッシュ "—" のとき', '—'],
+  ])('%s、効果なしとして扱う', (_given, input) => {
     expect(parseEffectText(input)).toEqual([{ title: null, body: '—' }])
   })
 
-  it('"**Firewall:** Blocks 100 damage" のとき、title="Firewall"・body="Blocks 100 damage" に分解する', () => {
+  it('"**Firewall:** Blocks 100 damage" のとき、タイトル "Firewall" と本文 "Blocks 100 damage" に分解する', () => {
     expect(parseEffectText('**Firewall:** Blocks 100 damage')).toEqual([
       { title: 'Firewall', body: 'Blocks 100 damage' },
     ])
   })
 
-  it('タイトル記法のない平文のとき、title=null・body に平文をそのまま入れて返す', () => {
+  it('タイトル記法のない平文のとき、タイトルは付かず本文に平文がそのまま入る', () => {
     expect(parseEffectText('Simple effect text')).toEqual([
       { title: null, body: 'Simple effect text' },
     ])
   })
 })
 
-describe('カード定義から SVG 表示データへの変換 (toCardSVGData)', () => {
-  it('Compute カードを変換すると、id・name・faction・statsType=full・tp=700・av=1400 など各フィールドが対応する値になる', () => {
+describe('カード定義から SVG 表示データへの変換', () => {
+  it('Compute カードを変換すると、ID・名前・陣営や各 stat が対応する値になる', () => {
     const card = makeComputeCard()
     const data = toCardSVGData(card)
     expect(data.id).toBe('SH-0101')
@@ -184,7 +180,7 @@ describe('カード定義から SVG 表示データへの変換 (toCardSVGData)'
     expect(data.elastic).toBe(false)
   })
 
-  it('DataResource カードを変換すると、isDB=true になり yield が tp (500) に入る', () => {
+  it('DataResource カードを変換すると、DB系と判定され yield が TP (500) に入る', () => {
     const card = makeDataCard()
     const data = toCardSVGData(card)
     expect(data.isDB).toBe(true)
@@ -193,7 +189,7 @@ describe('カード定義から SVG 表示データへの変換 (toCardSVGData)'
     expect(data.faction).toBe('Tenki')
   })
 
-  it('effect_text を解析して effects の title と body に格納する', () => {
+  it('effect_text を解析して、効果のタイトルと本文に格納する', () => {
     const card = makeDataCard()
     const data = toCardSVGData(card)
     expect(data.effects[0]!.title).toBe('Data Shield')
@@ -207,8 +203,8 @@ describe('カード定義から SVG 表示データへの変換 (toCardSVGData)'
   })
 })
 
-describe('配備中リソースの実値によるカードデータ上書き (overrideWithDeployed)', () => {
-  it('Compute カードのとき、tp と av が配備中リソースの現在値 (currentTP=450・currentAV=300) で上書きされる', () => {
+describe('配備中リソースの実値によるカードデータ上書き', () => {
+  it('Compute カードのとき、TP と AV が配備中リソースの現在値 (450・300) で上書きされる', () => {
     const data = toCardSVGData(makeComputeCard())
     const res = makeResource({ currentTP: 450, currentAV: 300 })
     const overridden = overrideWithDeployed(data, res)
@@ -216,7 +212,7 @@ describe('配備中リソースの実値によるカードデータ上書き (ov
     expect(overridden.av).toBe(300)
   })
 
-  it('DB カードのとき、tp が currentYield (350)・av が currentAV (800) で上書きされる', () => {
+  it('DB カードのとき、TP が現在の yield (350)・AV が現在値 (800) で上書きされる', () => {
     const data = toCardSVGData(makeDataCard())
     const res = makeResource({ currentYield: 350, currentAV: 800 })
     const overridden = overrideWithDeployed(data, res)
@@ -224,7 +220,7 @@ describe('配備中リソースの実値によるカードデータ上書き (ov
     expect(overridden.av).toBe(800)
   })
 
-  it('元の data を変更しない (非破壊)', () => {
+  it('元のデータを変更しない (非破壊)', () => {
     const data = toCardSVGData(makeComputeCard())
     const originalTp = data.tp
     overrideWithDeployed(data, makeResource({ currentTP: 999 }))
@@ -232,11 +228,11 @@ describe('配備中リソースの実値によるカードデータ上書き (ov
   })
 })
 
-describe('全カードの最大 stat の算出 (calcMaxStats)', () => {
-  it.each([
-    { given: '複数枚のカードがあるとき', cards: [makeComputeCard(), makeDataCard()], expectedMaxTp: 700, expectedMaxAv: 1400 },
-    { given: '空配列のとき', cards: [], expectedMaxTp: 1, expectedMaxAv: 1 },
-  ])('$given、maxTp=$expectedMaxTp・maxAv=$expectedMaxAv を返す', ({ cards, expectedMaxTp, expectedMaxAv }) => {
+describe('全カードの最大 stat の算出', () => {
+  it.each<[string, CardDefinition[], number, number]>([
+    ['複数枚のカードがあるとき、最大 TP 700・最大 AV 1400 になる', [makeComputeCard(), makeDataCard()], 700, 1400],
+    ['空配列のとき、最大 TP 1・最大 AV 1 になる', [], 1, 1],
+  ])('%s', (_given, cards, expectedMaxTp, expectedMaxAv) => {
     const { maxTp, maxAv } = calcMaxStats(cards)
     expect(maxTp).toBe(expectedMaxTp)
     expect(maxAv).toBe(expectedMaxAv)

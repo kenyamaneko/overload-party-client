@@ -27,14 +27,14 @@ function makeCardData(overrides?: Partial<CardSVGProps['card']>): CardSVGProps['
   }
 }
 
-describe('カードSVGの描画 (CardSVG)', () => {
-  it('SVG 要素が描画される', () => {
+describe('カードSVGの描画', () => {
+  it('SVG が描画される', () => {
     const { container } = render(<CardSVG card={makeCardData()} />)
     const svg = container.querySelector('svg')
     expect(svg).toBeInTheDocument()
   })
 
-  it('card_name "MyCard" がヘッダーに描画される', () => {
+  it('カード名 "MyCard" がヘッダーに描画される', () => {
     const { container } = render(<CardSVG card={makeCardData({ name: 'MyCard' })} />)
     const texts = container.querySelectorAll('text')
     const nameText = Array.from(texts).find((t) => t.textContent === 'MyCard')
@@ -48,10 +48,10 @@ describe('カードSVGの描画 (CardSVG)', () => {
     expect(nameText).toBeTruthy()
   })
 
-  it.each([
-    { given: 'artNo を省略したとき', props: {}, expected: '/cards/SH-0101_0.webp' },
-    { given: 'artNo=2 を指定したとき', props: { artNo: 2 }, expected: '/cards/SH-0101_2.webp' },
-  ])('$given、illustration image の href が $expected になる', ({ props, expected }) => {
+  it.each<[string, { artNo?: number }, string]>([
+    ['artNo を省略したとき', {}, '/cards/SH-0101_0.webp'],
+    ['artNo=2 を指定したとき', { artNo: 2 }, '/cards/SH-0101_2.webp'],
+  ])('%s、カード画像の URL が %s になる', (_given, props, expected) => {
     const { container } = render(<CardSVG card={makeCardData()} {...props} />)
     const image = container.querySelector('image')
     expect(image).toBeInTheDocument()
@@ -80,7 +80,7 @@ describe('カードSVGの描画 (CardSVG)', () => {
     expect(noEffect).toBeTruthy()
   })
 
-  it('statsType が "full" のとき、TP と AV の stat ラベルが描画される', () => {
+  it('stat 種別が full のとき、TP と AV のラベルが描画される', () => {
     const { container } = render(<CardSVG card={makeCardData()} />)
     const texts = container.querySelectorAll('text')
     const tp = Array.from(texts).find((t) => t.textContent === 'TP')
@@ -89,7 +89,7 @@ describe('カードSVGの描画 (CardSVG)', () => {
     expect(av).toBeTruthy()
   })
 
-  it('isDB が true のとき、"Yield" ラベルが描画される', () => {
+  it('DB系のとき、"Yield" ラベルが描画される', () => {
     const card = makeCardData({ isDB: true })
     const { container } = render(<CardSVG card={card} />)
     const texts = container.querySelectorAll('text')
@@ -97,7 +97,7 @@ describe('カードSVGの描画 (CardSVG)', () => {
     expect(yieldLabel).toBeTruthy()
   })
 
-  it('statsType が "none" のとき、TP の stat が描画されない', () => {
+  it('stat 種別が none のとき、TP のラベルが描画されない', () => {
     const card = makeCardData({ statsType: 'none', tp: undefined, av: undefined })
     const { container } = render(<CardSVG card={card} />)
     const texts = container.querySelectorAll('text')
@@ -105,39 +105,39 @@ describe('カードSVGの描画 (CardSVG)', () => {
     expect(tp).toBeFalsy()
   })
 
-  it.each([
-    { given: 'resizable が true のとき', overrides: { resizable: true }, badge: 'R' },
-    { given: 'elastic が true のとき', overrides: { elastic: true }, badge: 'E' },
-  ])('$given、$badge バッジが描画される', ({ overrides, badge }) => {
+  it.each<[string, Partial<CardSVGProps['card']>, string]>([
+    ['リサイズ可能のとき', { resizable: true }, 'R'],
+    ['エラスティックのとき', { elastic: true }, 'E'],
+  ])('%s、%s バッジが描画される', (_given, overrides, badge) => {
     const { container } = render(<CardSVG card={makeCardData(overrides)} />)
     const texts = container.querySelectorAll('text')
     const found = Array.from(texts).find((t) => t.textContent === badge)
     expect(found).toBeTruthy()
   })
 
-  it('width=280 を渡すと、svg の width 属性が "280" になる', () => {
+  it('width=280 を渡すと、SVG の幅が 280 になる', () => {
     const { container } = render(<CardSVG card={makeCardData()} width={280} />)
     const svg = container.querySelector('svg')
     expect(svg?.getAttribute('width')).toBe('280')
   })
 
-  it.each([
-    { given: 'onClick を渡したとき', props: { onClick: vi.fn() }, expected: 'pointer' },
-    { given: 'onClick を渡さないとき', props: {}, expected: 'default' },
-  ])('$given、svg の cursor が $expected になる', ({ props, expected }) => {
+  it.each<[string, { onClick?: () => void }, string]>([
+    ['クリックハンドラを渡したとき', { onClick: vi.fn() }, 'pointer'],
+    ['渡さないとき', {}, 'default'],
+  ])('%s、カーソルが %s になる', (_given, props, expected) => {
     const { container } = render(<CardSVG card={makeCardData()} {...props} />)
     const svg = container.querySelector('svg')
     expect(svg?.style.cursor).toBe(expected)
   })
 
-  it('SVG をクリックすると、onClick が 1 回呼ばれる', () => {
+  it('SVG をクリックすると、クリックが親に通知される', () => {
     const onClick = vi.fn()
     const { container } = render(<CardSVG card={makeCardData()} onClick={onClick} />)
     container.querySelector('svg')?.dispatchEvent(new MouseEvent('click', { bubbles: true }))
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it('faction が異なると、異なるテーマ (SVG 内容) が描画される', () => {
+  it('陣営が異なると、異なるテーマで描画される', () => {
     const { container: sheCont } = render(<CardSVG card={makeCardData({ faction: 'SHE' })} />)
     const { container: tenkiCont } = render(<CardSVG card={makeCardData({ faction: 'Tenki' })} />)
     // 異なるファクションは異なるカラーを生成するため、シリアライズした SVG 内容が一致しないことを確認する
