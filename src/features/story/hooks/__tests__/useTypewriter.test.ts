@@ -163,4 +163,27 @@ describe('テキストのタイプライター表示', () => {
     expect(joinSegments(result.current.displayedSegments)).toBe('')
     expect(result.current.isTyping).toBe(false)
   })
+
+  it('空のテキストでは、完了通知が呼ばれない', () => {
+    const onComplete = vi.fn()
+    renderHook(() => useTypewriter([], { onComplete }))
+    expect(onComplete).not.toHaveBeenCalled()
+  })
+
+  it('ルビ付きセグメントは、1 ステップで丸ごと表示される', () => {
+    const { result } = renderHook(() =>
+      useTypewriter([{ text: 'A' }, { text: '彼方', ruby: 'かなた' }]),
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(30)
+    })
+    expect(joinSegments(result.current.displayedSegments)).toBe('A')
+
+    act(() => {
+      vi.advanceTimersByTime(30)
+    })
+    expect(joinSegments(result.current.displayedSegments)).toBe('A彼方')
+    expect(result.current.displayedSegments[1]).toEqual({ text: '彼方', ruby: 'かなた' })
+  })
 })
