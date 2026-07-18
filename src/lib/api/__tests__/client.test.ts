@@ -1,12 +1,13 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { http, HttpResponse } from 'msw'
+import { http, HttpResponse, delay } from 'msw'
 import { server } from '@/test/mocks/server'
-import { apiGet, apiPost } from '@/lib/api/client'
+import { apiGet, apiPost, apiPut, apiDelete } from '@/lib/api/client'
 import { useAuthStore } from '@/stores/authStore'
 
 const HEALTH_PATH = '*/api/v1/health'
 const NAME_PATH = '*/api/v1/players/name'
 const PLAYER_PATH = '*/api/v1/player'
+const SETTINGS_PATH = '*/api/v1/settings'
 
 describe('GET リクエストの送信', () => {
   beforeEach(() => {
@@ -41,6 +42,27 @@ describe('GET リクエストの送信', () => {
     expect(res.ok).toBe(false)
     expect(res.status).toBe(0)
   })
+
+  it('応答が指定タイムアウトを超えると、失敗としてステータス 0 が返る', async () => {
+    server.use(http.get(HEALTH_PATH, async () => {
+      await delay(200)
+      return HttpResponse.json({ status: 'ok' })
+    }))
+
+    const res = await apiGet('/api/v1/health', 50)
+
+    expect(res.ok).toBe(false)
+    expect(res.status).toBe(0)
+  })
+
+  it('200 応答でも本文が JSON でないと、失敗としてステータス 0 が返る', async () => {
+    server.use(http.get(HEALTH_PATH, () => new HttpResponse('not-json', { status: 200 })))
+
+    const res = await apiGet('/api/v1/health')
+
+    expect(res.ok).toBe(false)
+    expect(res.status).toBe(0)
+  })
 })
 
 describe('POST リクエストの送信', () => {
@@ -69,6 +91,41 @@ describe('POST リクエストの送信', () => {
 
     expect(res.ok).toBe(false)
     expect(res.status).toBe(0)
+  })
+})
+
+describe('PUT / DELETE リクエストの送信', () => {
+  beforeEach(() => {
+    useAuthStore.setState({ idToken: null })
+  })
+
+  it('PUT は JSON 本文とメソッドをサーバへ送り、応答本文を返す', async () => {
+    let receivedMethod = ''
+    let receivedBody: unknown
+    server.use(http.put(SETTINGS_PATH, async ({ request }) => {
+      receivedMethod = request.method
+      receivedBody = await request.json()
+      return HttpResponse.json({ name: 'x' })
+    }))
+
+    const res = await apiPut<{ name: string }>('/api/v1/settings', { name: 'x' })
+
+    expect(res.ok).toBe(true)
+    expect(receivedMethod).toBe('PUT')
+    expect(receivedBody).toEqual({ name: 'x' })
+  })
+
+  it('DELETE はメソッド DELETE で送信される', async () => {
+    let receivedMethod = ''
+    server.use(http.delete(SETTINGS_PATH, ({ request }) => {
+      receivedMethod = request.method
+      return HttpResponse.json({})
+    }))
+
+    const res = await apiDelete('/api/v1/settings')
+
+    expect(res.ok).toBe(true)
+    expect(receivedMethod).toBe('DELETE')
   })
 })
 
