@@ -53,6 +53,15 @@ describe('実行可能アクションの算出', () => {
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canPlayCard('h99')).toBeNull()
     })
+
+    it('配置許可に配置先・対象の指定が無いとき、空の配置先・空の対象・選択肢なしが返る', () => {
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
+        { type: 'play_card', handInstanceID: 'h1', cardID: 'SH-0101' },
+      ])
+
+      const { result } = renderHook(() => useAvailableActions())
+      expect(result.current.canPlayCard('h1')).toEqual({ zones: [], targets: [], choiceOptions: undefined })
+    })
   })
 
   describe('canAttackWith', () => {
@@ -67,6 +76,15 @@ describe('実行可能アクションの算出', () => {
 
     it('該当する attack アクションが無いとき、空配列を返す', () => {
       setStateWithActions(mockStates.battlePhaseMyTurn(), [])
+
+      const { result } = renderHook(() => useAvailableActions())
+      expect(result.current.canAttackWith('f0')).toEqual([])
+    })
+
+    it('攻撃許可に対象の指定が無いとき、攻撃対象は空になる', () => {
+      setStateWithActions(mockStates.battlePhaseMyTurn(), [
+        { type: 'attack', sourceInstanceID: 'f0' },
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canAttackWith('f0')).toEqual([])
@@ -112,6 +130,15 @@ describe('実行可能アクションの算出', () => {
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canUseIgnition('s99')).toBeNull()
     })
+
+    it('効果発動許可に対象の指定が無いとき、対象は空になる', () => {
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
+        { type: 'use_ignition', sourceInstanceID: 's0' },
+      ])
+
+      const { result } = renderHook(() => useAvailableActions())
+      expect(result.current.canUseIgnition('s0')?.targets).toEqual([])
+    })
   })
 
   describe('canMonetize', () => {
@@ -137,6 +164,15 @@ describe('実行可能アクションの算出', () => {
 
     it('該当する monetize アクションが無いとき、0 を返す', () => {
       setStateWithActions(mockStates.mainPhaseMyTurn(), [])
+
+      const { result } = renderHook(() => useAvailableActions())
+      expect(result.current.canMonetize('b0')).toBe(0)
+    })
+
+    it('収益化許可に残容量の指定が無いとき、残容量は 0 になる', () => {
+      setStateWithActions(mockStates.mainPhaseMyTurn(), [
+        { type: 'monetize', sourceInstanceID: 'b0' },
+      ])
 
       const { result } = renderHook(() => useAvailableActions())
       expect(result.current.canMonetize('b0')).toBe(0)
