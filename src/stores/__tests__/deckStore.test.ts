@@ -63,6 +63,15 @@ describe('デッキストア', () => {
   })
 
   describe('デッキ一覧の取得', () => {
+    it('サーバ応答が deck_id 順でなくても、一覧は deck_id の昇順に並ぶ', async () => {
+      const unordered = [3, 1, 2].map((id) => ({ ...mockDeck, deck_id: id }))
+      vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: unordered, status: 200 })
+
+      await useDeckStore.getState().fetchDecks()
+
+      expect(useDeckStore.getState().decks.map((d) => d.deck_id)).toEqual([1, 2, 3])
+    })
+
     it('取得に成功すると、読み込み中を経てデッキ一覧に反映される', async () => {
       vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: [mockDeck], status: 200 })
 
@@ -152,6 +161,22 @@ describe('デッキストア', () => {
       expect(result).toBeNull()
       expect(useDeckStore.getState().decks).toEqual([mockDeckExpanded])
     })
+
+    it('存在しないデッキ ID を更新すると、一覧は変わらない', async () => {
+      vi.mocked(api.updateDeck).mockResolvedValue({
+        ok: true,
+        data: { ...mockDeck, deck_id: 99, deck_name: 'Updated Deck' },
+        status: 200,
+      })
+
+      await useDeckStore.getState().updateDeck(99, {
+        ...baseCreateRequest,
+        deck_name: 'Updated Deck',
+        cards: mockDeckCards,
+      })
+
+      expect(useDeckStore.getState().decks).toEqual([mockDeckExpanded])
+    })
   })
 
   describe('デッキの削除', () => {
@@ -174,6 +199,15 @@ describe('デッキストア', () => {
       const result = await useDeckStore.getState().deleteDeck(1)
 
       expect(result).toBe(false)
+      expect(useDeckStore.getState().decks).toEqual([mockDeckExpanded])
+    })
+
+    it('存在しないデッキ ID を削除すると、一覧は変わらず true が返る', async () => {
+      vi.mocked(api.deleteDeck).mockResolvedValue({ ok: true, data: undefined, status: 200 })
+
+      const result = await useDeckStore.getState().deleteDeck(99)
+
+      expect(result).toBe(true)
       expect(useDeckStore.getState().decks).toEqual([mockDeckExpanded])
     })
   })
@@ -207,6 +241,34 @@ describe('デッキストア', () => {
       await useDeckStore.getState().fetchDecks()
       const deck = useDeckStore.getState().decks[0]!
       expect(deck.card_ids).toEqual(['NT-0001', 'NT-0002', 'NT-0003'])
+    })
+
+    it('card_ids も deck_cards も無いデッキは、そのまま保持される', async () => {
+      const { deck_cards: _deckCards, ...deckWithoutCards } = mockDeck
+      vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: [deckWithoutCards], status: 200 })
+
+      await useDeckStore.getState().fetchDecks()
+      const deck = useDeckStore.getState().decks[0]!
+      expect(deck.card_ids).toBeUndefined()
+      expect(deck.deck_cards).toBeUndefined()
+    })
+
+    it('枚数 0 のエントリは、展開結果に現れない', async () => {
+      vi.mocked(api.getDecks).mockResolvedValue({
+        ok: true,
+        status: 200,
+        data: [{
+          ...mockDeck,
+          deck_cards: [
+            { player_id: 'player-1', deck_id: 1, card_id: 'TST-0001', art_no: 0, count: 0 },
+            { player_id: 'player-1', deck_id: 1, card_id: 'TST-0002', art_no: 0, count: 2 },
+          ],
+        }],
+      })
+
+      await useDeckStore.getState().fetchDecks()
+      const deck = useDeckStore.getState().decks[0]!
+      expect(deck.card_ids).toEqual(['TST-0002', 'TST-0002'])
     })
   })
 })

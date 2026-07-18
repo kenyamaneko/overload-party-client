@@ -34,6 +34,16 @@ describe('スタンプストア', () => {
       expect(activeStamp?.stampNo).toBe(5)
       expect(activeStamp?.isOpponent).toBe(true)
     })
+
+    it('同じスタンプを 2 回続けて表示すると、シーケンスが 1 ずつ増える', () => {
+      const before = useStampStore.getState().sequence
+
+      useStampStore.getState().showStamp({ stampNo: 3, isOpponent: false })
+      expect(useStampStore.getState().sequence).toBe(before + 1)
+
+      useStampStore.getState().showStamp({ stampNo: 3, isOpponent: false })
+      expect(useStampStore.getState().sequence).toBe(before + 2)
+    })
   })
 
   describe('スタンプ消去', () => {
