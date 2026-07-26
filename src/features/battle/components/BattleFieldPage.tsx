@@ -26,6 +26,7 @@ import { CardSVG } from '@/components/card/CardSVG'
 import { toCardSVGData } from '@/components/card/cardUtils'
 import { useCardStore } from '@/stores/cardStore'
 import { useBattleStore } from '@/stores/battleStore'
+import { useGameStore } from '@/stores/gameStore'
 import { wsClient } from '@/lib/ws'
 import type { GamePhase } from '@kenyamaneko/overload-party-game-logic-constants'
 
@@ -106,6 +107,7 @@ export function BattleFieldPage() {
   }, [currentGameId])
 
   const { isReconnecting, reconnectAttempt } = useBattleReconnect(currentGameId, selectedDeckId)
+  const isServerShuttingDown = useGameStore((s) => s.isServerShuttingDown)
 
   // 両フィールドの新規配置カードを検出
   const opponentPlacedIds = usePlacedCards(opponentField)
@@ -467,7 +469,8 @@ export function BattleFieldPage() {
         <OpponentDisconnectBanner />
 
         {/* Reconnecting overlay */}
-        {isReconnecting && gameState && (
+        {/* サーバー終了通知を受け取った直後は再接続を試みても成功しないため、通常の再接続表示は出さない。 */}
+        {isReconnecting && gameState && !isServerShuttingDown && (
           <div className="absolute inset-0 z-[80] flex flex-col items-center justify-center bg-black/60">
             <div
               className="animate-spin rounded-full border-2 border-op-primary/30 border-t-op-primary mb-3"

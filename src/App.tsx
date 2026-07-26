@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore'
 import { useAppStore } from '@/stores/appStore'
 import { AppShell, GameScreenContainer, LoadingSpinner } from '@/components'
 import { ErrorDialog } from '@/components/ErrorDialog'
+import { ServerShutdownDialog } from '@/components/ServerShutdownDialog'
 import {
   SplashScreen,
   MaintenanceScreen,
@@ -143,6 +144,7 @@ export default function App() {
       <GameScreenContainer>
         <AppContent />
         <ErrorDialog />
+        <ServerShutdownDialog />
       </GameScreenContainer>
     </BrowserRouter>
   )

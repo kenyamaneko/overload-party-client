@@ -461,6 +461,16 @@ describe('WebSocket メッセージの処理', () => {
     })
   })
 
+  describe('サーバー終了処理の開始通知', () => {
+    it('サーバー終了中として記録される', () => {
+      const envelope: WSEnvelope = { type: 'server_shutdown' }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().isServerShuttingDown).toBe(true)
+    })
+  })
+
   describe('pong の受信', () => {
     it('状態は変化しない', () => {
       const envelope: WSEnvelope = { type: 'pong' }

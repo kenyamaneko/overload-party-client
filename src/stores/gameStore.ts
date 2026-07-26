@@ -14,6 +14,7 @@ export interface GameState {
   actionQueue: ActionPerformedMessage[]
   pendingFinalState: ClientGameState | null
   isOpponentDisconnected: boolean
+  isServerShuttingDown: boolean
 
   setCurrentGameId: (gameId: string) => void
   updateGameState: (state: ClientGameState) => void
@@ -23,6 +24,7 @@ export interface GameState {
   clearRejection: () => void
   setInQueue: (inQueue: boolean) => void
   setOpponentDisconnected: (disconnected: boolean) => void
+  setServerShuttingDown: (shuttingDown: boolean) => void
   setPreparingBattle: (preparing: boolean) => void
   enqueueAction: (action: ActionPerformedMessage) => void
   dequeueAction: () => void
@@ -42,6 +44,7 @@ const initialState = {
   actionQueue: [] as ActionPerformedMessage[],
   pendingFinalState: null as ClientGameState | null,
   isOpponentDisconnected: false,
+  isServerShuttingDown: false,
 }
 
 /** useGameStore はゲーム進行状態を管理するストアです */
@@ -73,6 +76,9 @@ export const useGameStore = create<GameState>()(
 
       setOpponentDisconnected: (disconnected) =>
         set({ isOpponentDisconnected: disconnected }, undefined, 'game/setOpponentDisconnected'),
+
+      setServerShuttingDown: (shuttingDown) =>
+        set({ isServerShuttingDown: shuttingDown }, undefined, 'game/setServerShuttingDown'),
 
       setPreparingBattle: (preparing) =>
         set({ isPreparingBattle: preparing }, undefined, 'game/setPreparingBattle'),

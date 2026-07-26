@@ -5,6 +5,7 @@ import { useStampStore } from '@/stores/stampStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
 import { navigateApp } from '@/lib/navigator'
+import { wsClient } from '@/lib/ws'
 
 /**
  * WebSocket メッセージを受信して適切な Zustand ストアを更新する。
@@ -125,6 +126,13 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'opponent_reconnected':
       useGameStore.getState().setOpponentDisconnected(false)
+      break
+
+    case 'server_shutdown':
+      // 自動再接続を試みると reconnect_failed で接続エラーダイアログもこの通知に重ねて
+      // 表示されるため、自動再接続を試みず切断する。
+      wsClient.disconnect()
+      useGameStore.getState().setServerShuttingDown(true)
       break
 
     case 'pong':
