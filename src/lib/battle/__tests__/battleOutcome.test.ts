@@ -16,4 +16,8 @@ describe('バトル結果の判定', () => {
       expect(getBattleOutcome(winningPlayerNum, myPlayerNum)).toBe(expected)
     },
   )
+
+  it('未知の勝者プレイヤー番号 3 のとき、勝敗を判定できずエラーになる', () => {
+    expect(() => getBattleOutcome(3, 1)).toThrow(/unknown winning_player_num: 3/)
+  })
 })
