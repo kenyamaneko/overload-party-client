@@ -1,6 +1,7 @@
 {
   "victory": "VICTORY",
   "defeat": "DEFEAT",
+  "draw": "DRAW",
   "home": "ホーム",
   "rematch": "リマッチ",
   "levelUp": "レベルアップ！",
