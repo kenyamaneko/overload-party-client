@@ -57,6 +57,18 @@ describe('選択肢オーバーレイ', () => {
     expect(onSelect).toHaveBeenCalledWith(2)
   })
 
+  it('選択肢が 1 件のとき、その 1 件だけが表示され選択できる', () => {
+    const onSelect = vi.fn()
+    const singleChoice = [{ text: 'choice.only', target: '*only' }]
+    render(<ChoiceOverlay choices={singleChoice} onSelect={onSelect} />)
+
+    expect(screen.getByTestId('choice-0')).toHaveTextContent('choice.only')
+    expect(screen.queryByTestId('choice-1')).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByTestId('choice-0'))
+    expect(onSelect).toHaveBeenCalledWith(0)
+  })
+
   it('オーバーレイの背景をクリックしても、親要素へクリックが伝播しない', () => {
     const parentClick = vi.fn()
     const onSelect = vi.fn()

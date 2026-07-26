@@ -37,6 +37,21 @@ describe('ストーリーのテキストボックス', () => {
     expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Hello World')
   })
 
+  it('改行セグメントは、改行として描画され前後のテキストが分かれる', () => {
+    render(<TextBox {...defaultProps} displayedSegments={[{ text: 'A' }, { text: '\n' }, { text: 'B' }]} />)
+    const dialogueText = screen.getByTestId('dialogue-text')
+    expect(dialogueText.querySelectorAll('br')).toHaveLength(1)
+    expect(dialogueText).toHaveTextContent('AB')
+  })
+
+  it('ルビ付きセグメントは、本文の上にルビが表示される', () => {
+    render(<TextBox {...defaultProps} displayedSegments={[{ text: '彼方', ruby: 'かなた' }]} />)
+    const dialogueText = screen.getByTestId('dialogue-text')
+    const ruby = dialogueText.querySelector('ruby')
+    expect(ruby).toHaveTextContent('彼方')
+    expect(ruby?.querySelector('rt')).toHaveTextContent('かなた')
+  })
+
   describe('話者名の表示', () => {
     it('話者名が渡されると、表示される', () => {
       render(<TextBox {...defaultProps} speakerName="Uni" speakerColor="#a3d6ff" />)
