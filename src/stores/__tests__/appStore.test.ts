@@ -26,19 +26,19 @@ describe('アプリ状態ストア', () => {
     })
   })
 
-  it('初期状態は screen が splash / maintenanceMessage が null / hasCompletedOnboarding が false', () => {
+  it('初期状態はスプラッシュ画面で、メンテナンスメッセージが無く、オンボーディング未完了', () => {
     const state = useAppStore.getState()
     expect(state.screen).toBe('splash')
     expect(state.maintenanceMessage).toBeNull()
     expect(state.hasCompletedOnboarding).toBe(false)
   })
 
-  it('setScreen で screen を title に変更できる', () => {
+  it('画面をタイトルに切り替えられる', () => {
     useAppStore.getState().setScreen('title')
     expect(useAppStore.getState().screen).toBe('title')
   })
 
-  it('setMaintenance すると screen が maintenance になり、メッセージと終了時刻を保持する', () => {
+  it('メンテナンスを設定すると、メンテナンス画面になりメッセージと終了時刻を保持する', () => {
     useAppStore.getState().setMaintenance('Server update', '2026-03-01T00:00:00Z')
     const state = useAppStore.getState()
     expect(state.screen).toBe('maintenance')
@@ -46,14 +46,14 @@ describe('アプリ状態ストア', () => {
     expect(state.maintenanceEndTime).toBe('2026-03-01T00:00:00Z')
   })
 
-  it('setForceUpdate すると screen が force_update になり、storeUrl を保持する', () => {
+  it('強制アップデートを設定すると、強制アップデート画面になりストア URL を保持する', () => {
     useAppStore.getState().setForceUpdate('https://store.example.com')
     const state = useAppStore.getState()
     expect(state.screen).toBe('force_update')
     expect(state.storeUrl).toBe('https://store.example.com')
   })
 
-  it('setOnboardingComplete すると hasCompletedOnboarding が true / screen が home になり、localStorage に op_onboarding_complete を保存する', () => {
+  it('オンボーディングを完了すると、ホーム画面へ移り localStorage に op_onboarding_complete を保存する', () => {
     useAppStore.getState().setOnboardingComplete()
     const state = useAppStore.getState()
     expect(state.hasCompletedOnboarding).toBe(true)

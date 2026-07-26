@@ -35,7 +35,7 @@ describe('設定ストア', () => {
     })
   })
 
-  it('初期状態はサーバー整合の bgmVolume 0.5 / seVolume 0.5 / language ja / isNotificationsEnabled true / isLoaded false', () => {
+  it('初期状態は BGM 音量 0.5・効果音音量 0.5・言語 ja・通知有効・未読み込み', () => {
     const state = useSettingsStore.getState()
     expect(state.bgmVolume).toBe(0.5)
     expect(state.seVolume).toBe(0.5)
@@ -44,7 +44,7 @@ describe('設定ストア', () => {
     expect(state.isLoaded).toBe(false)
   })
 
-  it('fetchSettings は成功時にサーバー設定を適用し、音量を server 0-100 から client 0-1 に変換する', async () => {
+  it('設定の取得に成功すると、サーバー設定を反映し、音量を 0〜100 から 0〜1 に変換する', async () => {
     const serverSettings: UserSettings = {
       ...serverDefaults,
       language: 'en',
@@ -64,7 +64,7 @@ describe('設定ストア', () => {
     expect(state.isLoaded).toBe(true)
   })
 
-  it('fetchSettings は API 失敗時にストアを更新しない', async () => {
+  it('設定の取得に失敗すると、読み込み済みにならない', async () => {
     mockGetSettings.mockResolvedValue({ ok: false, error: 'network error', status: 0 })
 
     await useSettingsStore.getState().fetchSettings()
@@ -72,7 +72,7 @@ describe('設定ストア', () => {
     expect(useSettingsStore.getState().isLoaded).toBe(false)
   })
 
-  it('setBgmVolume はストアを更新し、bgm_volume をサーバーに保存する', () => {
+  it('BGM 音量を変更すると、ストアを更新し bgm_volume をサーバーに保存する', () => {
     mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
 
     useSettingsStore.getState().setBgmVolume(0.75)
@@ -83,7 +83,7 @@ describe('設定ストア', () => {
     )
   })
 
-  it('setLanguage はストアを更新し、language をサーバーに保存する', () => {
+  it('言語を変更すると、ストアを更新し language をサーバーに保存する', () => {
     mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
 
     useSettingsStore.getState().setLanguage('en')
@@ -94,7 +94,7 @@ describe('設定ストア', () => {
     )
   })
 
-  it('setNotifications はストアを更新し、push_enabled をサーバーに保存する', () => {
+  it('通知設定を変更すると、ストアを更新し push_enabled をサーバーに保存する', () => {
     mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
 
     useSettingsStore.getState().setNotifications(false)
@@ -105,10 +105,10 @@ describe('設定ストア', () => {
     )
   })
 
-  it.each([
-    { method: 'setSeVolume' as const, field: 'se_volume', client: 0.05, server: 5 },
-    { method: 'setBgmVolume' as const, field: 'bgm_volume', client: 1.0, server: 100 },
-  ])('$method で client $client を設定すると server では $field が $server になる', ({ method, field, client, server }) => {
+  it.each<[string, number, string, number, 'setBgmVolume' | 'setSeVolume']>([
+    ['効果音音量', 0.05, 'se_volume', 5, 'setSeVolume'],
+    ['BGM 音量', 1.0, 'bgm_volume', 100, 'setBgmVolume'],
+  ])('%sを %s に設定すると、%s が %s としてサーバーに保存される', (_label, client, field, server, method) => {
     mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
 
     useSettingsStore.getState()[method](client)

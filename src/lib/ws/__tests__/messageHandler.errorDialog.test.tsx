@@ -28,14 +28,14 @@ vi.mock('framer-motion', () => ({
 vi.mock('@/lib/audio/audioManager', () => ({ playSE: vi.fn() }))
 vi.mock('@/lib/navigator', () => ({ navigateApp: vi.fn(), setAppNavigator: vi.fn() }))
 
-describe('WS error の画面表示への波及', () => {
+describe('WS エラーの画面表示への波及', () => {
   beforeEach(() => {
     useErrorDialogStore.getState().clearError()
     useGameStore.getState().resetGame()
     vi.clearAllMocks()
   })
 
-  it('matchmaking_error を受信するとエラーダイアログにサーバメッセージが表示される', () => {
+  it('マッチングエラーを受信すると、エラーダイアログにサーバーのメッセージが表示される', () => {
     render(<ErrorDialog />)
     expect(screen.queryByText('matchmaking timed out')).toBeNull()
 

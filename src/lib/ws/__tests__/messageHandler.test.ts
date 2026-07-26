@@ -72,7 +72,7 @@ const mockGameState: ClientGameState = {
   player2Summary: { name: 'P2', level: 1 },
 }
 
-describe('WebSocket メッセージのハンドリング', () => {
+describe('WebSocket メッセージの処理', () => {
   beforeEach(() => {
     useGameStore.getState().resetGame()
     useConnectionStore.setState({
@@ -83,8 +83,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     vi.clearAllMocks()
   })
 
-  describe('match_found', () => {
-    it('match_found を受信すると currentGameId が設定されキュー待機フラグが解除される', () => {
+  describe('マッチ成立', () => {
+    it('対戦 ID が設定され、キュー待機が解除される', () => {
       useGameStore.getState().setInQueue(true)
 
       const envelope: WSEnvelope = {
@@ -99,7 +99,7 @@ describe('WebSocket メッセージのハンドリング', () => {
       expect(state.isInQueue).toBe(false)
     })
 
-    it('match_found を受信すると match_found SE が再生される', () => {
+    it('マッチ成立の効果音が再生される', () => {
       const envelope: WSEnvelope = {
         type: 'match_found',
         data: { game_id: 'game-abc' },
@@ -111,8 +111,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('game_state', () => {
-    it('actionQueue が空のとき、game_state がストアへ反映され pendingFinalState は null になる', () => {
+  describe('ゲーム状態の受信', () => {
+    it('再生待ちアクションが無いとき、受信したゲーム状態がそのまま反映される', () => {
       const envelope: WSEnvelope = {
         type: 'game_state',
         data: mockGameState,
@@ -124,7 +124,7 @@ describe('WebSocket メッセージのハンドリング', () => {
       expect(useGameStore.getState().pendingFinalState).toBeNull()
     })
 
-    it('actionQueue に要素があるとき、pendingFinalState へ退避され gameState は null のままになる', () => {
+    it('再生待ちアクションがあるとき、最新状態は保留され表示は据え置かれる', () => {
       useGameStore.getState().enqueueAction({
         action_type: 'play_card',
         action_data: { card_id: 'SH-0001' },
@@ -150,8 +150,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('game_over', () => {
-    it('game_over を受信すると winning_player_num と win_reason を含む gameOver がストアに設定される', () => {
+  describe('決着', () => {
+    it('勝者と勝因が保持される', () => {
       const envelope: WSEnvelope = {
         type: 'game_over',
         data: {
@@ -170,10 +170,10 @@ describe('WebSocket メッセージのハンドリング', () => {
       })
     })
 
-    it.each([
-      { winning_player_num: 1, expectedSE: 'victory' },
-      { winning_player_num: 2, expectedSE: 'defeat' },
-    ])('gameState があり winning_player_num=$winning_player_num のとき $expectedSE SE が鳴る', ({ winning_player_num, expectedSE }) => {
+    it.each<[number, string, string]>([
+      [1, '勝利', 'victory'],
+      [2, '敗北', 'defeat'],
+    ])('ゲーム状態があるとき、勝者がプレイヤー %i なら%sの効果音が鳴る', (winning_player_num, _outcome, expectedSE) => {
       useGameStore.getState().updateGameState(mockGameState)
 
       const envelope: WSEnvelope = {
@@ -186,7 +186,7 @@ describe('WebSocket メッセージのハンドリング', () => {
       expect(playSE).toHaveBeenCalledWith(expectedSE)
     })
 
-    it('game_over を受信すると isOpponentDisconnected が解除される', () => {
+    it('相手の切断状態が解除される', () => {
       useGameStore.getState().setOpponentDisconnected(true)
 
       const envelope: WSEnvelope = {
@@ -199,7 +199,7 @@ describe('WebSocket メッセージのハンドリング', () => {
       expect(useGameStore.getState().isOpponentDisconnected).toBe(false)
     })
 
-    it('gameState が無いときは勝者を判定できず defeat SE が鳴る', () => {
+    it('ゲーム状態が無いときは勝者を判定できず、敗北の効果音が鳴る', () => {
       expect(useGameStore.getState().gameState).toBeNull()
 
       const envelope: WSEnvelope = {
@@ -213,8 +213,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('action_rejected', () => {
-    it('action_rejected を受信すると lastRejection が設定されエラーダイアログが表示される', () => {
+  describe('アクション却下', () => {
+    it('却下内容が保持され、エラーダイアログが表示される', () => {
       const envelope: WSEnvelope = {
         type: 'action_rejected',
         data: {
@@ -235,17 +235,17 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('stamp_used', () => {
+  describe('スタンプ使用', () => {
     beforeEach(() => {
       useStampStore.getState().clearStamp()
       // messageHandler が myPlayerNum を解決できるようゲーム状態を設定
       useGameStore.getState().updateGameState(mockGameState)
     })
 
-    it.each([
-      { player_num: 2, stamp_no: 3, isOpponent: true },
-      { player_num: 1, stamp_no: 5, isOpponent: false },
-    ])('player_num=$player_num のとき、activeStamp は stampNo=$stamp_no・isOpponent=$isOpponent になる', ({ player_num, stamp_no, isOpponent }) => {
+    it.each<[number, string, number, boolean]>([
+      [2, '相手', 3, true],
+      [1, '自分', 5, false],
+    ])('プレイヤー %i がスタンプを使うと、%sのスタンプとして反映される', (player_num, _owner, stamp_no, isOpponent) => {
       const envelope: WSEnvelope = {
         type: 'stamp_used',
         data: {
@@ -264,7 +264,7 @@ describe('WebSocket メッセージのハンドリング', () => {
       })
     })
 
-    it('gameState が null のときはスタンプを相手のものとして扱う', () => {
+    it('ゲーム状態が無いときは、スタンプを相手のものとして扱う', () => {
       useGameStore.getState().resetGame()
 
       const envelope: WSEnvelope = {
@@ -283,8 +283,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('error', () => {
-    it('error_code=INVALID_ACTION・retryable=false を受信すると接続エラー状態になりエラーダイアログが表示される', () => {
+  describe('エラー通知', () => {
+    it('リトライ不可のエラーは接続エラーとして記録され、エラーダイアログが表示される', () => {
       const envelope: WSEnvelope = {
         type: 'error',
         data: {
@@ -302,7 +302,7 @@ describe('WebSocket メッセージのハンドリング', () => {
       expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'Action is not valid')
     })
 
-    it('error_code=matchmaking_error を受信するとキュー状態が解除され /battle へ遷移しマッチング失敗ダイアログが表示される', () => {
+    it('マッチングエラーを受信すると、キュー状態が解除され対戦画面へ遷移しマッチング失敗ダイアログが表示される', () => {
       // プレイヤーがキュー待機中であることをシミュレート
       useGameStore.getState().setInQueue(true)
       useGameStore.getState().setPreparingBattle(true)
@@ -329,20 +329,10 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
 
     // どちらの枝でもユーザ通知を握りつぶさない。
-    it.each([
-      {
-        name: 'retryable=false は接続エラーを記録する',
-        retryable: false,
-        expectedStatus: 'error',
-        expectedLastError: 'CONN_LOST: connection lost',
-      },
-      {
-        name: 'retryable=true は接続エラーを記録しない',
-        retryable: true,
-        expectedStatus: 'connected',
-        expectedLastError: null,
-      },
-    ])('$name', ({ retryable, expectedStatus, expectedLastError }) => {
+    it.each<[string, boolean, string, string | null]>([
+      ['リトライ不可のエラーは接続エラーとして記録する', false, 'error', 'CONN_LOST: connection lost'],
+      ['リトライ可能なエラーは接続エラーとして記録しない', true, 'connected', null],
+    ])('%s', (_name, retryable, expectedStatus, expectedLastError) => {
       const envelope: WSEnvelope = {
         type: 'error',
         data: { error_code: 'CONN_LOST', message: 'connection lost', retryable },
@@ -357,8 +347,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('matchmaking_started', () => {
-    it('matchmaking_started を受信すると isInQueue が true になる', () => {
+  describe('マッチング開始', () => {
+    it('キュー待機中になる', () => {
       expect(useGameStore.getState().isInQueue).toBe(false)
 
       const envelope: WSEnvelope = { type: 'matchmaking_started' }
@@ -369,8 +359,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('matchmaking_cancelled', () => {
-    it('matchmaking_cancelled を受信すると isInQueue が false になる', () => {
+  describe('マッチングキャンセル', () => {
+    it('キュー待機が解除される', () => {
       useGameStore.getState().setInQueue(true)
 
       const envelope: WSEnvelope = { type: 'matchmaking_cancelled' }
@@ -381,8 +371,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('game_entered', () => {
-    it('game_entered を受信してもストアは更新されない (no-op)', () => {
+  describe('ゲーム入室', () => {
+    it('ストアは更新されない', () => {
       const envelope: WSEnvelope = {
         type: 'game_entered',
         data: { game_id: 'game-xyz' },
@@ -395,8 +385,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('game_state_restore', () => {
-    it('game_state_restore を受信すると復元された状態が gameState に反映される', () => {
+  describe('ゲーム状態の復元', () => {
+    it('復元された状態がゲーム状態に反映される', () => {
       const envelope: WSEnvelope = {
         type: 'game_state_restore',
         data: mockGameState,
@@ -408,8 +398,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('action_performed', () => {
-    it('action_performed を受信するとアクションが actionQueue に追加される', () => {
+  describe('アクション実行の受信', () => {
+    it('アクションが再生待ちに追加される', () => {
       const actionMsg = {
         action_type: 'attack',
         action_data: { attackerId: 'inst-1', targetId: 'inst-2', damage: 0, destroyed: false },
@@ -430,11 +420,11 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('turn_controls', () => {
-    it.each([
-      { canEndPhase: true, discardRequired: 0 },
-      { canEndPhase: false, discardRequired: 2 },
-    ])('canEndPhase=$canEndPhase・discardRequired=$discardRequired を受信するとその値が turnControls に反映される', ({ canEndPhase, discardRequired }) => {
+  describe('ターン操作可否の受信', () => {
+    it.each<[boolean, number]>([
+      [true, 0],
+      [false, 2],
+    ])('受信したフェーズ終了可否 %s・破棄要求 %i がそのまま反映される', (canEndPhase, discardRequired) => {
       const envelope: WSEnvelope = {
         type: 'turn_controls',
         data: { canEndPhase, discardRequired },
@@ -449,8 +439,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('opponent_disconnected', () => {
-    it('opponent_disconnected を受信すると isOpponentDisconnected が true になる', () => {
+  describe('対戦相手の切断', () => {
+    it('相手が切断中として表示される', () => {
       const envelope: WSEnvelope = { type: 'opponent_disconnected' }
 
       handleWSMessage(envelope)
@@ -459,8 +449,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('opponent_reconnected', () => {
-    it('opponent_reconnected を受信すると isOpponentDisconnected が false になる', () => {
+  describe('対戦相手の再接続', () => {
+    it('相手の切断表示が解除される', () => {
       useGameStore.getState().setOpponentDisconnected(true)
 
       const envelope: WSEnvelope = { type: 'opponent_reconnected' }
@@ -471,8 +461,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('pong', () => {
-    it('pong を受信しても状態は変化しない (no-op)', () => {
+  describe('pong の受信', () => {
+    it('状態は変化しない', () => {
       const envelope: WSEnvelope = { type: 'pong' }
 
       handleWSMessage(envelope)
@@ -488,8 +478,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('npc_battle_created', () => {
-    it('npc_battle_created でメッセージのゲーム ID がストアに反映される', () => {
+  describe('NPC バトル開始', () => {
+    it('通知されたゲーム ID が対戦 ID として反映される', () => {
       const envelope: WSEnvelope = {
         type: 'npc_battle_created',
         data: { game_id: 'npc-game-001' },
@@ -500,7 +490,7 @@ describe('WebSocket メッセージのハンドリング', () => {
       expect(useGameStore.getState().currentGameId).toBe('npc-game-001')
     })
 
-    it('NPC バトル開始時は SE を鳴らさない (match_found と異なる仕様)', () => {
+    it('通常のマッチ成立と違い、NPC バトル開始では効果音を鳴らさない', () => {
       const envelope: WSEnvelope = {
         type: 'npc_battle_created',
         data: { game_id: 'npc-game-002' },
@@ -512,8 +502,8 @@ describe('WebSocket メッセージのハンドリング', () => {
     })
   })
 
-  describe('未知のメッセージタイプ (default)', () => {
-    it('未知のメッセージタイプは状態を変えず無視される (前方互換)', () => {
+  describe('未知のメッセージタイプ', () => {
+    it('未知のメッセージタイプは状態を変えず無視される', () => {
       const envelope: UnknownEnvelope = {
         type: 'future_unknown_type',
         data: { foo: 'bar' },
