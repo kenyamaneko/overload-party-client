@@ -5,6 +5,7 @@ import { useStampStore } from '@/stores/stampStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
 import { navigateApp } from '@/lib/navigator'
+import { getBattleOutcome } from '@/lib/battle/battleOutcome'
 
 /**
  * WebSocket メッセージを受信して適切な Zustand ストアを更新する。
@@ -45,8 +46,10 @@ export function handleWSMessage(envelope: WSEnvelope): void {
 
     case 'game_over': {
       const gs = useGameStore.getState().gameState
-      const isWinner = gs && gs.myView.playerNum === envelope.data.winning_player_num
-      playSE(isWinner ? 'victory' : 'defeat')
+      const myPlayerNum = gs?.myView.playerNum ?? 0
+      const outcome = getBattleOutcome(envelope.data.winning_player_num, myPlayerNum)
+      // 引き分け専用の効果音が無いため、勝利以外は敗北の音を鳴らす
+      playSE(outcome === 'victory' ? 'victory' : 'defeat')
       useGameStore.getState().setOpponentDisconnected(false)
       useGameStore.getState().setGameOver(envelope.data)
       break
