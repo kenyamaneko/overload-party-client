@@ -128,11 +128,11 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       useGameStore.getState().setOpponentDisconnected(false)
       break
 
-    case 'server_shutdown':
+    case 'server_update':
       // 自動再接続を試みると reconnect_failed で接続エラーダイアログもこの通知に重ねて
       // 表示されるため、自動再接続を試みず切断する。
       wsClient.disconnect()
-      useGameStore.getState().setServerShuttingDown(true)
+      useGameStore.getState().setServerUpdating(true)
       break
 
     case 'pong':

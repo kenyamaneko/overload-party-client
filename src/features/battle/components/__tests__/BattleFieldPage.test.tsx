@@ -260,7 +260,7 @@ let gameStoreMock = {
   gameState: null,
   gameOver: null,
   turnControls: null,
-  isServerShuttingDown: false,
+  isServerUpdating: false,
 }
 vi.mock('@/stores/gameStore', () => ({
   useGameStore: (selector: (s: typeof gameStoreMock) => unknown) => selector(gameStoreMock),
@@ -486,7 +486,7 @@ describe('バトル画面', () => {
     setBattleFieldReturn(makeMainPhaseState())
     setAvailableActions([], true)
     battleReconnectReturn = { isReconnecting: false, reconnectAttempt: 0 }
-    gameStoreMock = { currentGameId: 'test-game-001', gameState: null, gameOver: null, turnControls: null, isServerShuttingDown: false }
+    gameStoreMock = { currentGameId: 'test-game-001', gameState: null, gameOver: null, turnControls: null, isServerUpdating: false }
   })
 
   it('デプロイ可能なカードを選択すると、有効ゾーンの frontend・backend の空きスロットがハイライトされ support の空きスロットはハイライトされない', () => {
@@ -894,18 +894,18 @@ describe('バトル画面', () => {
     expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(0)
   })
 
-  it('サーバー終了通知が出ていないとき再接続中であれば、再接続中であることの表示が出る', () => {
+  it('サーバー更新の通知が出ていないとき再接続中であれば、再接続中であることの表示が出る', () => {
     battleReconnectReturn = { isReconnecting: true, reconnectAttempt: 1 }
-    gameStoreMock = { ...gameStoreMock, isServerShuttingDown: false }
+    gameStoreMock = { ...gameStoreMock, isServerUpdating: false }
 
     render(<BattleFieldPage />)
 
     expect(screen.getByText('field.reconnecting')).toBeInTheDocument()
   })
 
-  it('サーバー終了通知が出ているとき再接続中であっても、再接続中であることの表示は出ない', () => {
+  it('サーバー更新の通知が出ているとき再接続中であっても、再接続中であることの表示は出ない', () => {
     battleReconnectReturn = { isReconnecting: true, reconnectAttempt: 1 }
-    gameStoreMock = { ...gameStoreMock, isServerShuttingDown: true }
+    gameStoreMock = { ...gameStoreMock, isServerUpdating: true }
 
     render(<BattleFieldPage />)
 

@@ -4,11 +4,11 @@ import { GlassDialog, GlassDialogText } from './GlassDialog'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
 
-/** ServerShutdownDialog はサーバー終了処理の開始を通知し、ホームへの離脱を促すダイアログです */
-export function ServerShutdownDialog() {
+/** ServerUpdateDialog はサーバー更新による切断を通知し、ホームへの離脱を促すダイアログです */
+export function ServerUpdateDialog() {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
-  const isVisible = useGameStore((s) => s.isServerShuttingDown)
+  const isVisible = useGameStore((s) => s.isServerUpdating)
   const resetGame = useGameStore((s) => s.resetGame)
   const resetBattle = useBattleStore((s) => s.reset)
 
@@ -24,10 +24,10 @@ export function ServerShutdownDialog() {
       onClose={handleReturnHome}
       accent="yellow"
       icon="🔧"
-      title={t('serverShutdown')}
-      actions={[{ label: t('serverShutdownReturnHome'), variant: 'ok', onClick: handleReturnHome }]}
+      title={t('serverUpdate')}
+      actions={[{ label: t('serverUpdateReturnHome'), variant: 'ok', onClick: handleReturnHome }]}
     >
-      <GlassDialogText>{t('serverShutdownDetail')}</GlassDialogText>
+      <GlassDialogText>{t('serverUpdateDetail')}</GlassDialogText>
     </GlassDialog>
   )
 }

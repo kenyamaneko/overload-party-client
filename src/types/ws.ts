@@ -134,7 +134,7 @@ export type WSEnvelope =
   | { type: 'pong' }
   | { type: 'opponent_disconnected' }
   | { type: 'opponent_reconnected' }
-  | { type: 'server_shutdown' }
+  | { type: 'server_update' }
 
 /** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
 export interface UnknownEnvelope {
@@ -169,7 +169,7 @@ export type ServerMessageType =
   | 'npc_battle_created'
   | 'opponent_disconnected'
   | 'opponent_reconnected'
-  | 'server_shutdown'
+  | 'server_update'
   | 'pong'
 
 /** game_entered はパッケージに含まれないクライアント固有のメッセージ */

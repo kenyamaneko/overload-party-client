@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
-import { ServerShutdownDialog } from '@/components/ServerShutdownDialog'
+import { ServerUpdateDialog } from '@/components/ServerUpdateDialog'
 import { handleWSMessage } from '@/lib/ws/messageHandler'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
@@ -30,7 +30,7 @@ vi.mock('@/lib/navigator', () => ({ navigateApp: vi.fn(), setAppNavigator: vi.fn
 function renderDialogWithRouter() {
   return render(
     <MemoryRouter initialEntries={['/battle/mock-game-1']}>
-      <ServerShutdownDialog />
+      <ServerUpdateDialog />
       <Routes>
         <Route path="/home" element={<div>ホーム画面のスタブ</div>} />
         <Route path="*" element={<div>バトル画面のスタブ</div>} />
@@ -39,35 +39,35 @@ function renderDialogWithRouter() {
   )
 }
 
-describe('サーバー終了処理の開始通知の画面表示への波及', () => {
+describe('サーバー更新による切断の開始通知の画面表示への波及', () => {
   beforeEach(() => {
     useGameStore.getState().resetGame()
     useBattleStore.getState().reset()
     vi.clearAllMocks()
   })
 
-  it('サーバーが終了処理を開始したとき、サーバー終了を伝える通知が表示される', () => {
+  it('サーバー更新による切断が通知されると、それを伝える通知が表示される', () => {
     renderDialogWithRouter()
-    expect(screen.queryByText('serverShutdown')).toBeNull()
+    expect(screen.queryByText('serverUpdate')).toBeNull()
 
     act(() => {
-      handleWSMessage({ type: 'server_shutdown' })
+      handleWSMessage({ type: 'server_update' })
     })
 
-    expect(screen.getByText('serverShutdown')).toBeInTheDocument()
-    expect(screen.getByText('serverShutdownDetail')).toBeInTheDocument()
+    expect(screen.getByText('serverUpdate')).toBeInTheDocument()
+    expect(screen.getByText('serverUpdateDetail')).toBeInTheDocument()
   })
 
   it('通知が表示されているとき、ホームへ戻るを選ぶと通知が消えてホーム画面に遷移する', () => {
     renderDialogWithRouter()
     act(() => {
-      handleWSMessage({ type: 'server_shutdown' })
+      handleWSMessage({ type: 'server_update' })
     })
-    expect(screen.getByText('serverShutdown')).toBeInTheDocument()
+    expect(screen.getByText('serverUpdate')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByText('serverShutdownReturnHome'))
+    fireEvent.click(screen.getByText('serverUpdateReturnHome'))
 
-    expect(screen.queryByText('serverShutdown')).not.toBeInTheDocument()
+    expect(screen.queryByText('serverUpdate')).not.toBeInTheDocument()
     expect(screen.getByText('ホーム画面のスタブ')).toBeInTheDocument()
   })
 })
