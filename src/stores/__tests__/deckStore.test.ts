@@ -56,14 +56,14 @@ describe('デッキストア', () => {
     vi.clearAllMocks()
   })
 
-  it('初期状態は decks が空 / isLoading が false', () => {
+  it('初期状態ではデッキ一覧が空で、読み込み中でない', () => {
     const state = useDeckStore.getState()
     expect(state.decks).toEqual([])
     expect(state.isLoading).toBe(false)
   })
 
-  describe('fetchDecks', () => {
-    it('成功時は取得中 isLoading true を経て isLoading false になり、deck_cards を card_ids に展開して decks を更新する', async () => {
+  describe('デッキ一覧の取得', () => {
+    it('取得に成功すると、読み込み中を経てデッキ一覧に反映される', async () => {
       vi.mocked(api.getDecks).mockResolvedValue({ ok: true, data: [mockDeck], status: 200 })
 
       const promise = useDeckStore.getState().fetchDecks()
@@ -74,7 +74,7 @@ describe('デッキストア', () => {
       expect(useDeckStore.getState().decks).toEqual([mockDeckExpanded])
     })
 
-    it('失敗時は isLoading false で decks を空のまま保つ', async () => {
+    it('取得に失敗すると、読み込みが終わりデッキ一覧は空のまま', async () => {
       vi.mocked(api.getDecks).mockResolvedValue({ ok: false, error: 'Network error', status: 0 })
 
       await useDeckStore.getState().fetchDecks()
@@ -83,8 +83,8 @@ describe('デッキストア', () => {
     })
   })
 
-  describe('createDeck', () => {
-    it('成功時は新しいデッキを decks に追加する', async () => {
+  describe('デッキの作成', () => {
+    it('作成に成功すると、デッキ一覧に追加される', async () => {
       vi.mocked(api.createDeck).mockResolvedValue({ ok: true, data: mockDeck, status: 201 })
 
       const result = await useDeckStore.getState().createDeck({
@@ -96,7 +96,7 @@ describe('デッキストア', () => {
       expect(useDeckStore.getState().decks).toEqual([mockDeckExpanded])
     })
 
-    it('作成リクエストに faction / product / 施策 ID を含めて送る', async () => {
+    it('作成時に陣営・商品・施策の指定を送信する', async () => {
       vi.mocked(api.createDeck).mockResolvedValue({ ok: true, data: mockDeck, status: 201 })
 
       await useDeckStore.getState().createDeck({ ...baseCreateRequest, cards: [] })
@@ -111,7 +111,7 @@ describe('デッキストア', () => {
       )
     })
 
-    it('失敗時は null を返し decks を変更しない', async () => {
+    it('作成に失敗すると、デッキ一覧は変わらない', async () => {
       vi.mocked(api.createDeck).mockResolvedValue({ ok: false, error: 'Create failed', status: 400 })
 
       const result = await useDeckStore.getState().createDeck({ ...baseCreateRequest, cards: [] })
@@ -121,12 +121,12 @@ describe('デッキストア', () => {
     })
   })
 
-  describe('updateDeck', () => {
+  describe('デッキの更新', () => {
     beforeEach(() => {
       useDeckStore.setState({ decks: [mockDeckExpanded] })
     })
 
-    it('成功時は該当デッキを更新する', async () => {
+    it('更新に成功すると、該当デッキが一覧上で更新される', async () => {
       const updatedDeck = { ...mockDeck, deck_name: 'Updated Deck' }
       vi.mocked(api.updateDeck).mockResolvedValue({ ok: true, data: updatedDeck, status: 200 })
 
@@ -140,7 +140,7 @@ describe('デッキストア', () => {
       expect(useDeckStore.getState().decks[0]!.deck_name).toBe('Updated Deck')
     })
 
-    it('失敗時は null を返す', async () => {
+    it('更新に失敗すると、デッキ一覧は変わらない', async () => {
       vi.mocked(api.updateDeck).mockResolvedValue({ ok: false, error: 'Update failed', status: 500 })
 
       const result = await useDeckStore.getState().updateDeck(1, {
@@ -154,12 +154,12 @@ describe('デッキストア', () => {
     })
   })
 
-  describe('deleteDeck', () => {
+  describe('デッキの削除', () => {
     beforeEach(() => {
       useDeckStore.setState({ decks: [mockDeckExpanded] })
     })
 
-    it('成功時は decks から該当デッキを削除する', async () => {
+    it('削除に成功すると、一覧から該当デッキが消える', async () => {
       vi.mocked(api.deleteDeck).mockResolvedValue({ ok: true, data: undefined, status: 200 })
 
       const result = await useDeckStore.getState().deleteDeck(1)
@@ -168,7 +168,7 @@ describe('デッキストア', () => {
       expect(useDeckStore.getState().decks).toEqual([])
     })
 
-    it('失敗時は false を返し decks を変更しない', async () => {
+    it('削除に失敗すると、デッキ一覧は変わらない', async () => {
       vi.mocked(api.deleteDeck).mockResolvedValue({ ok: false, error: 'Delete failed', status: 500 })
 
       const result = await useDeckStore.getState().deleteDeck(1)
@@ -178,8 +178,8 @@ describe('デッキストア', () => {
     })
   })
 
-  describe('expandCardIds', () => {
-    it('deck_cards を card_ids 配列に展開する', async () => {
+  describe('取得したデッキのカード ID 展開', () => {
+    it('deck_cards を枚数ぶん並べたカード ID 配列に展開する', async () => {
       vi.mocked(api.getDecks).mockResolvedValue({
         ok: true,
         status: 200,
@@ -197,7 +197,7 @@ describe('デッキストア', () => {
       expect(deck.card_ids).toEqual(['SH-0001', 'SH-0001', 'SH-0001', 'SH-0002', 'SH-0002'])
     })
 
-    it('既存の card_ids を上書きしない', async () => {
+    it('取得したデッキに既にカード ID 配列があれば、上書きしない', async () => {
       const deckWithCardIds = {
         ...mockDeck,
         card_ids: ['NT-0001', 'NT-0002', 'NT-0003'],

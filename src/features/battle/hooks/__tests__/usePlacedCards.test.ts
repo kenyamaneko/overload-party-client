@@ -151,6 +151,25 @@ describe('新規配置カードの検出', () => {
     expect(result.current.size).toBe(2)
   })
 
+  it('null 混在の盤面 ([既存, null, null]) に新カードが置かれると、そのカードだけが新規配置として検出される', () => {
+    const field1: Field = { ...emptyField(), frontend: [makeResource('res-1'), null, null] }
+    const { result, rerender } = renderHook(
+      ({ field }) => usePlacedCards(field),
+      { initialProps: { field: field1 } },
+    )
+
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    expect(result.current.size).toBe(0)
+
+    const field2: Field = { ...emptyField(), frontend: [makeResource('res-1'), makeResource('res-2'), null] }
+    rerender({ field: field2 })
+
+    expect(result.current.size).toBe(1)
+    expect(result.current.has('res-2')).toBe(true)
+  })
+
   it('OpponentField でも新規カードを検出し size が 2 になる (HiddenDeployedSupport)', () => {
     const oppField1: OpponentField = {
       frontend: [],

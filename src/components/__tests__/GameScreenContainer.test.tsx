@@ -28,10 +28,10 @@ describe('ゲーム画面コンテナのレイアウト', () => {
     expect(screen.getByTestId('child')).toBeInTheDocument()
   })
 
-  it.each([
-    { prop: 'overflow', value: 'hidden' },
-    { prop: 'position', value: 'relative' },
-  ] as const)('ゲームエリアの style.$prop が $value になる', ({ prop, value }) => {
+  it.each<['overflow' | 'position', string]>([
+    ['overflow', 'hidden'],
+    ['position', 'relative'],
+  ])('ゲームエリアに %s: %s が設定される', (prop, value) => {
     render(
       <GameScreenContainer>
         <div data-testid="child" />
@@ -41,7 +41,7 @@ describe('ゲーム画面コンテナのレイアウト', () => {
     expect(gameArea.style[prop]).toBe(value)
   })
 
-  it('ゲームエリアの幅と高さに useGameSize のサイズ 360×780 を設定する', () => {
+  it('ゲームエリアが計算されたサイズ 360×780 で描画される', () => {
     render(
       <GameScreenContainer>
         <div data-testid="child" />
@@ -52,7 +52,7 @@ describe('ゲーム画面コンテナのレイアウト', () => {
     expect(gameArea.style.height).toBe('780px')
   })
 
-  it('外側ラッパーにも overflow:hidden を設定し、はみ出しを防ぐ', () => {
+  it('外側ラッパーもはみ出しを隠す', () => {
     render(
       <GameScreenContainer>
         <div data-testid="child" />
@@ -64,11 +64,11 @@ describe('ゲーム画面コンテナのレイアウト', () => {
     expect(outerWrapper.style.overflow).toBe('hidden')
   })
 
-  it.each([
-    { varName: '--gw', value: '360px' },
+  it.each<[string, string]>([
+    ['--gw', '360px'],
     // --card-w = width * 0.162 = 360 * 0.162 = 58.32
-    { varName: '--card-w', value: '58.32px' },
-  ])('ゲームエリアの CSS 変数 $varName が $value になる', ({ varName, value }) => {
+    ['--card-w', '58.32px'],
+  ])('ゲームエリアの CSS 変数 %s が %s になる', (varName, value) => {
     render(
       <GameScreenContainer>
         <div data-testid="child" />
@@ -78,7 +78,7 @@ describe('ゲーム画面コンテナのレイアウト', () => {
     expect(gameArea.style.getPropertyValue(varName)).toBe(value)
   })
 
-  it('CSS 変数 --card-h をカード幅の1.4倍 (縦横比 1:1.4) に設定する', () => {
+  it('カードの高さがカード幅の 1.4 倍 (縦横比 1:1.4) になる', () => {
     render(
       <GameScreenContainer>
         <div data-testid="child" />

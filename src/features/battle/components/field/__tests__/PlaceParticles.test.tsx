@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { PlaceParticles } from '../PlaceParticles'
 
 describe('配置パーティクルの描画', () => {
-  it('パーティクル要素を 8 個描画する', () => {
+  it('パーティクルを 8 個描画する', () => {
     const { container } = render(
       <div style={{ position: 'relative' }}>
         <PlaceParticles />
@@ -14,7 +14,7 @@ describe('配置パーティクルの描画', () => {
     expect(particles).toHaveLength(8)
   })
 
-  it('各パーティクルの animation に particle-fly が設定される', () => {
+  it('各パーティクルに飛散アニメーションが適用される', () => {
     const { container } = render(
       <div style={{ position: 'relative' }}>
         <PlaceParticles />
@@ -27,7 +27,7 @@ describe('配置パーティクルの描画', () => {
     })
   })
 
-  it('各パーティクルに方向を表す CSS カスタムプロパティ --px と --py が px 単位で設定される', () => {
+  it('各パーティクルに飛散方向が px 単位で設定される', () => {
     const { container } = render(
       <div style={{ position: 'relative' }}>
         <PlaceParticles />

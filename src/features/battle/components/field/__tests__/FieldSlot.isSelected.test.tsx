@@ -70,8 +70,8 @@ function makeResource(instanceID: string): DeployedResource {
   }
 }
 
-describe('isSelected による選択グローの表示', () => {
-  it('isSelected=true のとき、青い選択グロー (select-glow) を表示する', () => {
+describe('選択中の強調表示', () => {
+  it('選択中のとき、選択の強調が表示される', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} isSelected />,
@@ -80,7 +80,7 @@ describe('isSelected による選択グローの表示', () => {
     expect(glow).toBeInTheDocument()
   })
 
-  it('isSelected を指定しないとき、選択グロー (select-glow) を表示しない', () => {
+  it('選択中でないとき、選択の強調は表示されない', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -89,7 +89,7 @@ describe('isSelected による選択グローの表示', () => {
     expect(glow).toBeNull()
   })
 
-  it('isSelected と canAttack がどちらも true のとき、攻撃可能グロー (attack-ready) ではなく選択グロー (select-glow) を表示する', () => {
+  it('選択中かつ攻撃可能のとき、攻撃可能の強調でなく選択の強調が表示される', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} canAttack isSelected />,
@@ -100,7 +100,7 @@ describe('isSelected による選択グローの表示', () => {
     expect(attackGlow).toBeNull()
   })
 
-  it('canAttack=true で isSelected を指定しないとき、攻撃可能グロー (attack-ready) を表示する', () => {
+  it('攻撃可能で選択中でないとき、攻撃可能の強調が表示される', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} canAttack />,
@@ -111,7 +111,7 @@ describe('isSelected による選択グローの表示', () => {
     expect(selectGlow).toBeNull()
   })
 
-  it('選択中のカードをクリックすると、onSlotClick が zone=frontend・index=0 で呼ばれる', () => {
+  it('選択中のカードをクリックすると、そのゾーンとインデックスが親に通知される', () => {
     const res = makeResource('res-1')
     const onClick = vi.fn()
     const { container } = render(
@@ -122,7 +122,7 @@ describe('isSelected による選択グローの表示', () => {
     expect(onClick).toHaveBeenCalledWith('frontend', 0)
   })
 
-  it('isSelected=true のとき、選択グロー (select-glow) に枠線 (border-2) が付く', () => {
+  it('選択中のとき、選択の強調に枠線が付く', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} isSelected />,
@@ -132,7 +132,7 @@ describe('isSelected による選択グローの表示', () => {
     expect(glow.className).toContain('border-2')
   })
 
-  it('canAttack=true のとき、攻撃可能グロー (attack-ready) に枠線 (border-2) が付く', () => {
+  it('攻撃可能のとき、攻撃可能の強調に枠線が付く', () => {
     const res = makeResource('res-1')
     const { container } = render(
       <FieldSlot resource={res} zone="frontend" index={0} canAttack />,

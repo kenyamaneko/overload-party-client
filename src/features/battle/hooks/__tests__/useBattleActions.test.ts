@@ -90,6 +90,24 @@ describe('バトルアクションの送信', () => {
       payload: {},
       invoke: (api) => api.endPhase(),
     },
+    {
+      name: '投了を理由なしで呼ぶと、理由 surrender で送信される',
+      type: 'forfeit',
+      payload: { reason: 'surrender' },
+      invoke: (api) => api.forfeit(),
+    },
+    {
+      name: '投了を理由付きで呼ぶと、その理由で送信される',
+      type: 'forfeit',
+      payload: { reason: 'turn_timeout' },
+      invoke: (api) => api.forfeit('turn_timeout'),
+    },
+    {
+      name: 'カード配置を対象・選択肢なしで呼ぶと、targetInstanceId と choiceData は undefined で送信される',
+      type: 'play_card',
+      payload: { cardInstanceId: 'h1', position: { zone: 'frontend', index: 0 }, targetInstanceId: undefined, choiceData: undefined },
+      invoke: (api) => api.playCard('h1', { zone: 'frontend', index: 0 }),
+    },
   ])('$name', ({ type, payload, invoke }) => {
     const { result } = renderHook(() => useBattleActions())
     invoke(result.current)

@@ -6,8 +6,8 @@ describe('スタンプストア', () => {
     useStampStore.getState().clearStamp()
   })
 
-  describe('showStamp', () => {
-    it('showStamp で activeStamp を設定する', () => {
+  describe('スタンプ表示', () => {
+    it('スタンプを表示すると、表示中のスタンプとして反映される', () => {
       useStampStore.getState().showStamp({
         stampNo: 3,
         isOpponent: true,
@@ -20,7 +20,7 @@ describe('スタンプストア', () => {
       })
     })
 
-    it('showStamp を続けて呼ぶと直前のスタンプを上書きする', () => {
+    it('続けて表示すると、直前のスタンプを上書きする', () => {
       useStampStore.getState().showStamp({
         stampNo: 1,
         isOpponent: false,
@@ -36,8 +36,8 @@ describe('スタンプストア', () => {
     })
   })
 
-  describe('clearStamp', () => {
-    it('clearStamp で activeStamp を null にする', () => {
+  describe('スタンプ消去', () => {
+    it('消去すると、表示中のスタンプが無くなる', () => {
       useStampStore.getState().showStamp({
         stampNo: 2,
         isOpponent: false,
@@ -48,7 +48,7 @@ describe('スタンプストア', () => {
       expect(useStampStore.getState().activeStamp).toBeNull()
     })
 
-    it('activeStamp が既に null のとき clearStamp しても null のまま', () => {
+    it('表示中のスタンプが無いとき、消去しても無いまま', () => {
       useStampStore.getState().clearStamp()
       expect(useStampStore.getState().activeStamp).toBeNull()
     })

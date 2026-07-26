@@ -90,7 +90,7 @@ function makeServerGameState(): ClientGameState {
   }
 }
 
-describe('game_state 受信パス', () => {
+describe('ゲーム状態の受信', () => {
   beforeEach(() => {
     useGameStore.getState().resetGame()
     vi.clearAllMocks()
