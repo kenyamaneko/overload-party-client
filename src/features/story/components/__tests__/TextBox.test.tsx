@@ -21,7 +21,7 @@ vi.mock('framer-motion', () => ({
 
 import { TextBox } from '../TextBox'
 
-describe('ストーリーのテキストボックス (TextBox)', () => {
+describe('ストーリーのテキストボックス', () => {
   const defaultProps = {
     speakerName: null,
     speakerColor: null,
@@ -32,48 +32,48 @@ describe('ストーリーのテキストボックス (TextBox)', () => {
     onTap: vi.fn(),
   }
 
-  it('displayedSegments のテキストが dialogue-text に表示される', () => {
+  it('渡されたセリフが本文に表示される', () => {
     render(<TextBox {...defaultProps} />)
     expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Hello World')
   })
 
   describe('話者名の表示', () => {
-    it('話者名が渡されると、speaker-name に話者名が表示される', () => {
+    it('話者名が渡されると、表示される', () => {
       render(<TextBox {...defaultProps} speakerName="Uni" speakerColor="#a3d6ff" />)
       expect(screen.getByTestId('speaker-name')).toHaveTextContent('Uni')
     })
 
-    it('話者名が null のとき、speaker-name は表示されない', () => {
+    it('話者名が無いとき、表示されない', () => {
       render(<TextBox {...defaultProps} />)
       expect(screen.queryByTestId('speaker-name')).not.toBeInTheDocument()
     })
   })
 
   describe('タイピングカーソルの表示', () => {
-    it('isTyping が true のとき、typing-cursor が表示される', () => {
+    it('タイプ中のとき、表示される', () => {
       render(<TextBox {...defaultProps} isTyping={true} />)
       expect(screen.getByTestId('typing-cursor')).toBeInTheDocument()
     })
 
-    it('isTyping が false のとき、typing-cursor は表示されない', () => {
+    it('タイプ中でないとき、表示されない', () => {
       render(<TextBox {...defaultProps} isTyping={false} />)
       expect(screen.queryByTestId('typing-cursor')).not.toBeInTheDocument()
     })
   })
 
   describe('タップ送りインジケータの表示', () => {
-    it('タイプ中でなく manual モードのとき、tap-indicator に「▼」が表示される', () => {
+    it('タイプ中でなく手動送りのとき、「▼」が表示される', () => {
       render(<TextBox {...defaultProps} isTyping={false} advanceMode="manual" />)
       expect(screen.getByTestId('tap-indicator')).toHaveTextContent('▼')
     })
 
-    it('auto モードのとき、tap-indicator は表示されない', () => {
+    it('自動送りのとき、表示されない', () => {
       render(<TextBox {...defaultProps} isTyping={false} advanceMode="auto" />)
       expect(screen.queryByTestId('tap-indicator')).not.toBeInTheDocument()
     })
   })
 
-  it('textbox をクリックすると、onTap が1回呼ばれる', () => {
+  it('テキストボックスをクリックすると、タップが親に通知される', () => {
     const onTap = vi.fn()
     render(<TextBox {...defaultProps} onTap={onTap} />)
     fireEvent.click(screen.getByTestId('textbox'))
@@ -86,10 +86,10 @@ describe('ストーリーのテキストボックス (TextBox)', () => {
   })
 
   describe('AUTO ボタンによる送りモードの切り替え', () => {
-    it.each([
-      { advanceMode: 'manual' as const, expected: 'auto' },
-      { advanceMode: 'auto' as const, expected: 'manual' },
-    ])('advanceMode が $advanceMode のとき AUTO をクリックすると、onSetAdvanceMode が $expected で呼ばれる', ({ advanceMode, expected }) => {
+    it.each<[string, string, 'manual' | 'auto', 'auto' | 'manual']>([
+      ['手動送り', '自動送り', 'manual', 'auto'],
+      ['自動送り', '手動送り', 'auto', 'manual'],
+    ])('%sのとき AUTO を押すと%sに切り替わる', (_fromLabel, _toLabel, advanceMode, expected) => {
       const onSetAdvanceMode = vi.fn()
       render(<TextBox {...defaultProps} advanceMode={advanceMode} onSetAdvanceMode={onSetAdvanceMode} />)
       fireEvent.click(screen.getByText('AUTO'))

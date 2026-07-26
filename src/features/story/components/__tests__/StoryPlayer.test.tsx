@@ -88,7 +88,7 @@ describe('ストーリープレイヤー', () => {
     expect(screen.getByTestId('dialogue-text')).toHaveTextContent('Choose wisely.')
   })
 
-  it('全ステップをタップで消化すると、story-player がアンマウントされ表示されなくなる', () => {
+  it('全ステップをタップで消化すると、ストーリーが終了し表示されなくなる', () => {
     render(<StoryPlayer commands={makeTestCommands()} onComplete={onComplete} />)
 
     // ステップ1: スキップ + 進行
