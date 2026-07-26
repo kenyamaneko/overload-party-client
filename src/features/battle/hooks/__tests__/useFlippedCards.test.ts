@@ -389,4 +389,19 @@ describe('カードの反転検出', () => {
       expect(result.current.size).toBe(0)
     })
   })
+
+  describe('固定 3 スロットの空き枠 (null 混在)', () => {
+    it('null 混在の盤面 ([カード, null, null]) では、null スロットは検出対象にならず反転集合はそのカード 1 件のみになる', () => {
+      const fieldDown: Field = { frontend: [], backend: [], support: [makeSupport('s0', false), null, null] }
+      const fieldUp: Field = { frontend: [], backend: [], support: [makeSupport('s0', true), null, null] }
+
+      const { result, rerender } = renderHook(({ field }) => useFlippedCards(field), {
+        initialProps: { field: fieldDown },
+      })
+      rerender({ field: fieldUp })
+
+      expect(result.current.size).toBe(1)
+      expect(result.current.has('s0')).toBe(true)
+    })
+  })
 })
