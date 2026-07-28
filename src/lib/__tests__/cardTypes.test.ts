@@ -3,6 +3,7 @@ import { CARD_TYPES } from '@kenyamaneko/overload-party-game-design-constants'
 import {
   getCardTypeIcon,
   getCardTypeBadgeColor,
+  isDataType,
   CARD_TYPE_ICONS,
   CARD_TYPE_BADGE_COLORS,
 } from '../cardTypes'
@@ -35,5 +36,19 @@ describe('カードタイプバッジ色の取得', () => {
 
   it.each(CARD_TYPES)('カードタイプ %s に対応するバッジ色定義が存在する', (ct) => {
     expect(CARD_TYPE_BADGE_COLORS).toHaveProperty(ct)
+  })
+})
+
+describe('DB/ストレージ系カードタイプの判定', () => {
+  it.each(['Database', 'ObjectStorage', 'CacheDB'])('%s は、DB 系と判定される', (type) => {
+    expect(isDataType(type)).toBe(true)
+  })
+
+  it('Compute は、DB 系と判定されない', () => {
+    expect(isDataType('Compute')).toBe(false)
+  })
+
+  it('未知のカードタイプは、DB 系と判定されない', () => {
+    expect(isDataType('UnknownType')).toBe(false)
   })
 })
