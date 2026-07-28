@@ -116,11 +116,11 @@ function findParticles(container: HTMLElement) {
 
 describe('FieldSlot の表示と操作', () => {
   describe('空きスロットの表示', () => {
-    it.each([
-      { zone: 'frontend', index: 0, label: 'F1' },
-      { zone: 'backend', index: 1, label: 'B2' },
-      { zone: 'support', index: 2, label: 'S3' },
-    ] as const)('zone=$zone index=$index のとき、ゾーンラベル $label を表示する', ({ zone, index, label }) => {
+    it.each<['frontend' | 'backend' | 'support', number, string]>([
+      ['frontend', 0, 'F1'],
+      ['backend', 1, 'B2'],
+      ['support', 2, 'S3'],
+    ])('%s ゾーンの %i 番スロットに、ゾーンラベル %s を表示する', (zone, index, label) => {
       render(<FieldSlot zone={zone} index={index} />)
       expect(screen.getByText(label)).toBeInTheDocument()
     })
@@ -130,19 +130,19 @@ describe('FieldSlot の表示と操作', () => {
       expect(container.querySelector('button')).toBeInTheDocument()
     })
 
-    it('isHighlighted=true のとき、button にパルスアニメーション (animate-) が適用される', () => {
+    it('ハイライト時、空きスロットが強調表示される', () => {
       const { container } = render(<FieldSlot zone="frontend" index={0} isHighlighted />)
       const button = container.querySelector('button')!
       expect(button.className).toContain('animate-')
     })
 
-    it('isHighlighted を指定しないとき、破線の枠線 (border-dashed) を表示する', () => {
+    it('ハイライトされていないとき、破線の枠で表示される', () => {
       const { container } = render(<FieldSlot zone="frontend" index={0} />)
       const border = container.querySelector('div.border-dashed')
       expect(border).toBeInTheDocument()
     })
 
-    it('isSelected=true のとき、button に選択グロー (select-glow) が適用される', () => {
+    it('選択中のとき、空きスロットが選択強調される', () => {
       const { container } = render(<FieldSlot zone="frontend" index={0} isSelected />)
       const button = container.querySelector('button')!
       expect(button.className).toContain('select-glow')
@@ -150,7 +150,7 @@ describe('FieldSlot の表示と操作', () => {
   })
 
   describe('表向きリソースカードの表示', () => {
-    it('表向きリソースカードを表示すると、data-instance-id が付与される', () => {
+    it('表向きリソースカードが実体 ID 付きで描画される', () => {
       const res = makeResource('res-1')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -158,7 +158,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(container.querySelector('[data-instance-id="res-1"]')).toBeInTheDocument()
     })
 
-    it('表向きリソースカードのカード構造 (overflow-hidden コンテナ) を描画する', () => {
+    it('表向きリソースカードのカード本体が描画される', () => {
       const res = makeResource('res-1')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -173,7 +173,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(screen.queryByText('>_ OP')).toBeNull()
     })
 
-    it('isPlaced 等を指定しないとき、リソースカードにアニメーションを適用しない', () => {
+    it('配置直後でないとき、リソースカードにアニメーションを適用しない', () => {
       const res = makeResource('res-1')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -183,8 +183,8 @@ describe('FieldSlot の表示と操作', () => {
     })
   })
 
-  describe('裏向きリソースカード (faceUp=false) の表示', () => {
-    it('faceUp=false のとき、通常のカード構造でなく裏面 (>_ OP) を表示する', () => {
+  describe('裏向きリソースカードの表示', () => {
+    it('裏向きのとき、通常のカードでなく裏面 (>_ OP) を表示する', () => {
       const res = makeResource('res-fd', { faceUp: false })
       render(<FieldSlot resource={res} zone="frontend" index={0} />)
       expect(screen.getByText('>_ OP')).toBeInTheDocument()
@@ -192,7 +192,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(normalCard).toBeNull()
     })
 
-    it('faceUp=false のとき、data-instance-id が付与される', () => {
+    it('裏向きのとき、実体 ID 付きで描画される', () => {
       const res = makeResource('res-fd', { faceUp: false })
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -200,7 +200,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(container.querySelector('[data-instance-id="res-fd"]')).toBeInTheDocument()
     })
 
-    it('isPlaced=true のとき、配置リングとパーティクルを 8 個表示する', () => {
+    it('配置直後のとき、配置リングとパーティクルを 8 個表示する', () => {
       const res = makeResource('res-fd', { faceUp: false })
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isPlaced />,
@@ -209,7 +209,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(findParticles(container)).toHaveLength(8)
     })
 
-    it('isPlaced を指定しないとき、配置リングもパーティクルも表示しない', () => {
+    it('配置直後でないとき、配置リングもパーティクルも表示しない', () => {
       const res = makeResource('res-fd', { faceUp: false })
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -219,9 +219,9 @@ describe('FieldSlot の表示と操作', () => {
     })
   })
 
-  describe('faceUp が false から true へ遷移したときの表示', () => {
+  describe('裏向きから表向きへ切り替わったときの表示', () => {
     // faceUp 切り替え時にクラッシュした不具合 (BUG-1) の再発防止
-    it('faceUp を false から true に変えると、裏面 (>_ OP) からカード表示へクラッシュせず切り替わる', () => {
+    it('裏向きから表向きに変えると、裏面 (>_ OP) からカード表示へクラッシュせず切り替わる', () => {
       const res = makeResource('res-flip', { faceUp: false })
       const { container, rerender } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -255,7 +255,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(screen.getByText('S1')).toBeInTheDocument()
     })
 
-    it('表向きサポートカードに data-instance-id が付与される', () => {
+    it('表向きサポートカードが実体 ID 付きで描画される', () => {
       const sup = makeSupport('sup-up', true)
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} />,
@@ -270,20 +270,20 @@ describe('FieldSlot の表示と操作', () => {
     })
   })
 
-  describe('裏向きサポートカード (DeployedSupport.faceUp=false) の表示', () => {
-    it('faceUp=false のとき、裏面 (>_ OP) を表示する', () => {
+  describe('裏向きサポートカードの表示', () => {
+    it('裏向きのとき、裏面 (>_ OP) を表示する', () => {
       const sup = makeSupport('sup-down', false)
       render(<FieldSlot support={sup} zone="support" index={0} />)
       expect(screen.getByText('>_ OP')).toBeInTheDocument()
     })
 
-    it('faceUp=false のとき、サポートカードの表面 (S#TEST-0300) を表示しない', () => {
+    it('裏向きのとき、表面 (S#TEST-0300) を表示しない', () => {
       const sup = makeSupport('sup-down', false)
       render(<FieldSlot support={sup} zone="support" index={0} />)
       expect(screen.queryByText('S#TEST-0300')).toBeNull()
     })
 
-    it('faceUp=false のとき、data-instance-id が付与される', () => {
+    it('裏向きのとき、実体 ID 付きで描画される', () => {
       const sup = makeSupport('sup-down', false)
       const { container } = render(
         <FieldSlot support={sup} zone="support" index={0} />,
@@ -292,27 +292,27 @@ describe('FieldSlot の表示と操作', () => {
     })
   })
 
-  describe('秘匿サポートカード (HiddenDeployedSupport.faceDown) の表示', () => {
-    it('faceDown=true のとき、裏面 (>_ OP) を表示する', () => {
+  describe('秘匿サポートカードの表示', () => {
+    it('裏向きのとき、裏面 (>_ OP) を表示する', () => {
       const hsup = makeHiddenSupport('hsup-hidden', true)
       render(<FieldSlot support={hsup} zone="support" index={0} />)
       expect(screen.getByText('>_ OP')).toBeInTheDocument()
     })
 
-    it('faceDown=true のとき、サポートカードの表面 (S#TEST-0300) を表示しない', () => {
+    it('裏向きのとき、表面 (S#TEST-0300) を表示しない', () => {
       const hsup = makeHiddenSupport('hsup-hidden', true)
       render(<FieldSlot support={hsup} zone="support" index={0} />)
       expect(screen.queryByText('S#TEST-0300')).toBeNull()
     })
 
-    it('faceDown=false のとき、サポートカードの表面 (S#TEST-0300) を表示する', () => {
+    it('表向きのとき、表面 (S#TEST-0300) を表示する', () => {
       const hsup = makeHiddenSupport('hsup-visible', false)
       render(<FieldSlot support={hsup} zone="support" index={0} />)
       expect(screen.getByText('S#TEST-0300')).toBeInTheDocument()
       expect(screen.queryByText('>_ OP')).toBeNull()
     })
 
-    it('faceDown=true のとき、data-instance-id が付与される', () => {
+    it('裏向きのとき、実体 ID 付きで描画される', () => {
       const hsup = makeHiddenSupport('hsup-1', true)
       const { container } = render(
         <FieldSlot support={hsup} zone="support" index={0} />,
@@ -321,8 +321,8 @@ describe('FieldSlot の表示と操作', () => {
     })
   })
 
-  describe('DeployedSupport の faceUp と HiddenDeployedSupport の faceDown の等価性', () => {
-    it('DeployedSupport(faceUp=false) と HiddenDeployedSupport(faceDown=true) はどちらも裏面 (>_ OP) を表示する', () => {
+  describe('通常サポートと秘匿サポートで裏表の扱いが対応する', () => {
+    it('通常サポートの裏向きと秘匿サポートの裏向きは、どちらも裏面 (>_ OP) を表示する', () => {
       const sup = makeSupport('sup-eq', false)
       const hsup = makeHiddenSupport('hsup-eq', true)
 
@@ -334,7 +334,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(screen.getByText('>_ OP')).toBeInTheDocument()
     })
 
-    it('DeployedSupport(faceUp=true) と HiddenDeployedSupport(faceDown=false) はどちらもサポートカードの表面 (S#TEST-0300) を表示する', () => {
+    it('通常サポートの表向きと秘匿サポートの表向きは、どちらも表面 (S#TEST-0300) を表示する', () => {
       const sup = makeSupport('sup-eq2', true)
       const hsup = makeHiddenSupport('hsup-eq2', false)
 
@@ -348,7 +348,7 @@ describe('FieldSlot の表示と操作', () => {
   })
 
   describe('対戦相手のカード表示', () => {
-    it('isOpponent=true のとき、表向きリソースカードを 180 度回転する', () => {
+    it('対戦相手のとき、表向きリソースカードを 180 度回転する', () => {
       const res = makeResource('opp-res')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isOpponent />,
@@ -357,7 +357,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(card.style.transform).toBe('rotate(180deg)')
     })
 
-    it('isOpponent を指定しないとき、リソースカードを回転しない', () => {
+    it('自分のとき、リソースカードを回転しない', () => {
       const res = makeResource('my-res')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -366,7 +366,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(card.style.transform).toBeFalsy()
     })
 
-    it('isOpponent=true のとき、リソースカードに赤いオーバーレイ (bg-red-900) を重ねる', () => {
+    it('対戦相手のとき、リソースカードに赤いオーバーレイを重ねる', () => {
       const res = makeResource('opp-res')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isOpponent />,
@@ -375,7 +375,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(overlay).toBeInTheDocument()
     })
 
-    it('isOpponent を指定しないとき、赤いオーバーレイ (bg-red-900) を重ねない', () => {
+    it('自分のとき、赤いオーバーレイを重ねない', () => {
       const res = makeResource('my-res')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -384,10 +384,10 @@ describe('FieldSlot の表示と操作', () => {
       expect(overlay).toBeNull()
     })
 
-    it.each([
-      { name: '裏向きサポートカード', element: <FieldSlot support={makeSupport('opp-sup', false)} zone="support" index={0} isOpponent /> },
-      { name: '裏向きリソースカード', element: <FieldSlot resource={makeResource('opp-fd', { faceUp: false })} zone="frontend" index={0} isOpponent /> },
-    ])('isOpponent=true のとき、$name を 180 度回転する', ({ element }) => {
+    it.each<[string, React.ReactElement]>([
+      ['裏向きサポートカード', <FieldSlot support={makeSupport('opp-sup', false)} zone="support" index={0} isOpponent />],
+      ['裏向きリソースカード', <FieldSlot resource={makeResource('opp-fd', { faceUp: false })} zone="frontend" index={0} isOpponent />],
+    ])('対戦相手の%sを 180 度回転する', (_name, element) => {
       const { container } = render(element)
       const card = container.querySelector('[data-instance-id]') as HTMLElement
       expect(card.style.transform).toBe('rotate(180deg)')
@@ -395,18 +395,18 @@ describe('FieldSlot の表示と操作', () => {
   })
 
   describe('配置エフェクトの表示', () => {
-    it.each([
-      { name: '表向きリソースカード', element: <FieldSlot resource={makeResource('res-p')} zone="frontend" index={0} isPlaced /> },
-      { name: '裏向きサポートカード', element: <FieldSlot support={makeSupport('sup-p', false)} zone="support" index={0} isPlaced /> },
-      { name: '表向きサポートカード', element: <FieldSlot support={makeSupport('sup-fup', true)} zone="support" index={0} isPlaced /> },
-      { name: '対戦相手のリソースカード', element: <FieldSlot resource={makeResource('opp-p')} zone="frontend" index={0} isOpponent isPlaced /> },
-    ])('$name に isPlaced=true を指定すると、配置リングとパーティクルを 8 個表示する', ({ element }) => {
+    it.each<[string, React.ReactElement]>([
+      ['表向きリソースカード', <FieldSlot resource={makeResource('res-p')} zone="frontend" index={0} isPlaced />],
+      ['裏向きサポートカード', <FieldSlot support={makeSupport('sup-p', false)} zone="support" index={0} isPlaced />],
+      ['表向きサポートカード', <FieldSlot support={makeSupport('sup-fup', true)} zone="support" index={0} isPlaced />],
+      ['対戦相手のリソースカード', <FieldSlot resource={makeResource('opp-p')} zone="frontend" index={0} isOpponent isPlaced />],
+    ])('%sを配置直後にすると、配置リングとパーティクルを 8 個表示する', (_name, element) => {
       const { container } = render(element)
       expect(findPlacementRing(container)).toBeInTheDocument()
       expect(findParticles(container)).toHaveLength(8)
     })
 
-    it('isPlaced を指定しないとき、配置リングもパーティクルも表示しない', () => {
+    it('配置直後でないとき、配置リングもパーティクルも表示しない', () => {
       const res = makeResource('res-np')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -415,7 +415,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(findParticles(container)).toHaveLength(0)
     })
 
-    it('isPlaced=true のとき、カード要素にアニメーションを適用する', () => {
+    it('配置直後のとき、カード要素にアニメーションを適用する', () => {
       const res = makeResource('res-pa')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isPlaced />,
@@ -424,7 +424,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(card.style.animation).toBeTruthy()
     })
 
-    it('isPlaced を指定しないとき、カード要素にアニメーションを適用しない', () => {
+    it('配置直後でないとき、カード要素にアニメーションを適用しない', () => {
       const res = makeResource('res-npa')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -434,8 +434,8 @@ describe('FieldSlot の表示と操作', () => {
     })
   })
 
-  describe('戦闘状態フィードバック (被弾・退場・優先度) の表示', () => {
-    it('isHit=true のとき、リソースカードに brightness(2) のフィルターを適用する', () => {
+  describe('戦闘状態 (被弾・退場・優先度) の表示', () => {
+    it('被弾したとき、リソースカードが明るく光る', () => {
       const res = makeResource('res-hit')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isHit />,
@@ -444,16 +444,16 @@ describe('FieldSlot の表示と操作', () => {
       expect(card.style.filter).toContain('brightness(2)')
     })
 
-    it.each([
-      { name: 'isHit=true', element: <FieldSlot resource={makeResource('res-hit')} zone="frontend" index={0} isHit /> },
-      { name: 'isDying=true', element: <FieldSlot resource={makeResource('res-die')} zone="frontend" index={0} isDying /> },
-    ])('$name のとき、リソースカードにアニメーションを適用する', ({ element }) => {
+    it.each<[string, React.ReactElement]>([
+      ['被弾時', <FieldSlot resource={makeResource('res-hit')} zone="frontend" index={0} isHit />],
+      ['退場時', <FieldSlot resource={makeResource('res-die')} zone="frontend" index={0} isDying />],
+    ])('%s、リソースカードにアニメーションを適用する', (_name, element) => {
       const { container } = render(element)
       const card = getResourceCard(container)
       expect(card.style.animation).toBeTruthy()
     })
 
-    it('isHit を指定しないとき、brightness フィルターを適用しない', () => {
+    it('被弾していないとき、明るく光らない', () => {
       const res = makeResource('res-nohit')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} />,
@@ -462,7 +462,7 @@ describe('FieldSlot の表示と操作', () => {
       expect(card.style.filter).toBeFalsy()
     })
 
-    it('isDying と isHit がどちらも true のとき、退場 (die) アニメーションを優先し hit・place は選ばない', () => {
+    it('被弾と退場が同時のとき、退場アニメーションを優先する', () => {
       const res = makeResource('res-pri')
       const { container } = render(
         <FieldSlot resource={res} zone="frontend" index={0} isDying isHit isPlaced />,
