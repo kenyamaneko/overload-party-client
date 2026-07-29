@@ -1,23 +1,21 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderHook } from '@testing-library/react'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { renderHook, waitFor } from '@testing-library/react'
 import { useGameStore } from '@/stores/gameStore'
-
-// Mock wsClient
-const mockSendGameAction = vi.fn()
-vi.mock('@/lib/ws', () => ({
-  wsClient: {
-    sendGameAction: (...args: unknown[]) => mockSendGameAction(...args),
-  },
-}))
-
+import { wsClient } from '@/lib/ws'
+import { connectMockWSClient } from '@/test/mocks/wsTestHelpers'
 import { useBattleActions } from '../useBattleActions'
 
 describe('バトルアクションの送信', () => {
   const GAME_ID = 'game-001'
+  let receivedByServer: string[]
 
-  beforeEach(() => {
-    vi.clearAllMocks()
+  beforeEach(async () => {
     useGameStore.setState({ currentGameId: GAME_ID })
+    ;({ receivedByServer } = await connectMockWSClient(wsClient))
+  })
+
+  afterEach(() => {
+    wsClient.disconnect()
   })
 
   it('対戦 ID が無いとき、どのアクションも送信しない', () => {
@@ -30,7 +28,7 @@ describe('バトルアクションの送信', () => {
     result.current.activateIgnition('s0')
     result.current.endPhase()
 
-    expect(mockSendGameAction).not.toHaveBeenCalled()
+    expect(receivedByServer).toHaveLength(0)
   })
 
   it.each<{
@@ -108,24 +106,36 @@ describe('バトルアクションの送信', () => {
       payload: { cardInstanceId: 'h1', position: { zone: 'frontend', index: 0 }, targetInstanceId: undefined, choiceData: undefined },
       invoke: (api) => api.playCard('h1', { zone: 'frontend', index: 0 }),
     },
-  ])('$name', ({ type, payload, invoke }) => {
+  ])('$name', async ({ type, payload, invoke }) => {
     const { result } = renderHook(() => useBattleActions())
     invoke(result.current)
 
-    expect(mockSendGameAction).toHaveBeenCalledWith(GAME_ID, type, payload)
+    await waitFor(() => expect(receivedByServer).toHaveLength(1))
+    expect(JSON.parse(receivedByServer[0]!)).toEqual({
+      type: 'game_action',
+      data: { game_id: GAME_ID, action_type: type, data: payload },
+    })
   })
 
-  it('対戦 ID が変わったとき、変更後の対戦 ID で送信する', () => {
+  it('対戦 ID が変わったとき、変更後の対戦 ID で送信する', async () => {
     const { result, rerender } = renderHook(() => useBattleActions())
 
     result.current.endPhase()
-    expect(mockSendGameAction).toHaveBeenCalledWith(GAME_ID, 'end_phase', {})
+    await waitFor(() => expect(receivedByServer).toHaveLength(1))
+    expect(JSON.parse(receivedByServer[0]!)).toEqual({
+      type: 'game_action',
+      data: { game_id: GAME_ID, action_type: 'end_phase', data: {} },
+    })
 
     useGameStore.setState({ currentGameId: 'game-002' })
     rerender()
 
-    mockSendGameAction.mockClear()
+    receivedByServer.length = 0
     result.current.endPhase()
-    expect(mockSendGameAction).toHaveBeenCalledWith('game-002', 'end_phase', {})
+    await waitFor(() => expect(receivedByServer).toHaveLength(1))
+    expect(JSON.parse(receivedByServer[0]!)).toEqual({
+      type: 'game_action',
+      data: { game_id: 'game-002', action_type: 'end_phase', data: {} },
+    })
   })
 })

@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { renderHook, act } from '@testing-library/react'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { renderHook, act, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { useNpcBattleStart } from '../useNpcBattleStart'
 import { useBattleStore } from '@/stores/battleStore'
@@ -7,30 +7,8 @@ import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
 import { useErrorDialogStore } from '@/stores/errorDialogStore'
 import { wsClient } from '@/lib/ws'
+import { connectMockWSClient } from '@/test/mocks/wsTestHelpers'
 import type { WSEnvelope } from '@/types/ws'
-
-vi.mock('@/lib/ws', () => {
-  const listeners: Record<string, Array<(envelope: WSEnvelope) => void>> = {}
-  return {
-    wsClient: {
-      sendNPCBattleStart: vi.fn(),
-      on: (event: string, handler: (envelope: WSEnvelope) => void) => {
-        listeners[event] = [...(listeners[event] ?? []), handler]
-      },
-      off: (event: string, handler: (envelope: WSEnvelope) => void) => {
-        listeners[event] = (listeners[event] ?? []).filter((h) => h !== handler)
-      },
-      emitForTest: (event: string, envelope: WSEnvelope) => {
-        for (const handler of listeners[event] ?? []) handler(envelope)
-      },
-    },
-  }
-})
-
-const mockWsClient = wsClient as unknown as {
-  sendNPCBattleStart: ReturnType<typeof vi.fn>
-  emitForTest: (event: string, envelope: WSEnvelope) => void
-}
 
 const NPC_ERROR_MESSAGE: WSEnvelope = {
   type: 'error',
@@ -43,11 +21,14 @@ function renderNpcBattleStart() {
 
 describe('NPC対戦開始', () => {
   beforeEach(() => {
-    mockWsClient.sendNPCBattleStart.mockClear()
     useBattleStore.setState({ selectedDeckId: 42, selectedNpcModel: 'model-a' })
     useGameStore.setState({ currentGameId: null, isPreparingBattle: false })
     useConnectionStore.setState({ status: 'disconnected', reconnectAttempt: 0, lastError: null })
     useErrorDialogStore.setState({ isOpen: false, titleKey: '', messageKey: '' })
+  })
+
+  afterEach(() => {
+    wsClient.disconnect()
   })
 
   it('デッキが未選択のとき、対戦開始を試みても対戦は開始されない', () => {
@@ -69,16 +50,19 @@ describe('NPC対戦開始', () => {
     expect(result.current.isStarting).toBe(false)
   })
 
-  it('開始要求後にエラーメッセージを受信すると、ローディングが解除され対戦画面へ遷移しない', () => {
+  it('開始要求後にエラーメッセージを受信すると、ローディングが解除され対戦画面へ遷移しない', async () => {
+    const { sendToClient } = await connectMockWSClient(wsClient)
     useConnectionStore.setState({ status: 'connected' })
     const { result } = renderNpcBattleStart()
 
     act(() => result.current.start())
     expect(result.current.isStarting).toBe(true)
 
-    act(() => mockWsClient.emitForTest('message', NPC_ERROR_MESSAGE))
+    act(() => sendToClient(NPC_ERROR_MESSAGE))
 
-    expect(result.current.isStarting).toBe(false)
+    await waitFor(() => {
+      expect(result.current.isStarting).toBe(false)
+    })
     expect(useGameStore.getState().currentGameId).toBeNull()
   })
 
