@@ -1,19 +1,11 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { UserSettings } from '@/types/settings'
-
-const mockGetSettings = vi.fn()
-const mockUpdateSettings = vi.fn()
-
-vi.mock('@/lib/api/endpoints', () => ({
-  api: {
-    getSettings: (...args: unknown[]) => mockGetSettings(...args),
-    updateSettings: (...args: unknown[]) => mockUpdateSettings(...args),
-  },
-}))
-
-// モック設定後にインポート
+import { http, HttpResponse } from 'msw'
+import { server } from '@/test/mocks/server'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useErrorDialogStore } from '@/stores/errorDialogStore'
+import type { UserSettings } from '@/types/settings'
+
+const SETTINGS_PATH = '*/api/v1/account/me/settings'
 
 const serverDefaults: UserSettings = {
   player_id: 'p1',
@@ -26,7 +18,6 @@ const serverDefaults: UserSettings = {
 
 describe('設定ストア', () => {
   beforeEach(() => {
-    vi.clearAllMocks()
     useSettingsStore.setState({
       bgmVolume: 0.5,
       seVolume: 0.5,
@@ -53,7 +44,7 @@ describe('設定ストア', () => {
       se_volume: 80,
       push_enabled: false,
     }
-    mockGetSettings.mockResolvedValue({ ok: true, data: serverSettings, status: 200 })
+    server.use(http.get(SETTINGS_PATH, () => HttpResponse.json(serverSettings)))
 
     await useSettingsStore.getState().fetchSettings()
 
@@ -66,7 +57,7 @@ describe('設定ストア', () => {
   })
 
   it('設定の取得に失敗すると、読み込み済みにならない', async () => {
-    mockGetSettings.mockResolvedValue({ ok: false, error: 'network error', status: 0 })
+    server.use(http.get(SETTINGS_PATH, () => new HttpResponse(null, { status: 500 })))
 
     await useSettingsStore.getState().fetchSettings()
 
@@ -74,11 +65,7 @@ describe('設定ストア', () => {
   })
 
   it('サーバ設定の言語が ja のとき、表示言語は ja になる', async () => {
-    mockGetSettings.mockResolvedValue({
-      ok: true,
-      data: { ...serverDefaults, language: 'ja' },
-      status: 200,
-    })
+    server.use(http.get(SETTINGS_PATH, () => HttpResponse.json({ ...serverDefaults, language: 'ja' })))
 
     await useSettingsStore.getState().fetchSettings()
 
@@ -92,7 +79,7 @@ describe('設定ストア', () => {
     })
 
     it('サーバ保存が 500 で失敗すると、保存失敗ダイアログが開きローカル値は変更後のまま残る', async () => {
-      mockUpdateSettings.mockResolvedValue({ ok: false, error: 'Internal Server Error', status: 500 })
+      server.use(http.put(SETTINGS_PATH, () => new HttpResponse(null, { status: 500 })))
 
       useSettingsStore.getState().setBgmVolume(0.9)
       await vi.waitFor(() => {
@@ -104,7 +91,7 @@ describe('設定ストア', () => {
     })
 
     it('サーバ保存が通信断で失敗すると、保存失敗ダイアログが開きローカル値は変更後のまま残る', async () => {
-      mockUpdateSettings.mockRejectedValue(new Error('network error'))
+      server.use(http.put(SETTINGS_PATH, () => HttpResponse.error()))
 
       useSettingsStore.getState().setBgmVolume(0.9)
       await vi.waitFor(() => {
@@ -116,49 +103,65 @@ describe('設定ストア', () => {
     })
   })
 
-  it('BGM 音量を変更すると、ストアを更新し bgm_volume をサーバーに保存する', () => {
-    mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
+  it('BGM 音量を変更すると、ストアを更新し bgm_volume をサーバーに保存する', async () => {
+    let capturedBody: unknown
+    server.use(http.put(SETTINGS_PATH, async ({ request }) => {
+      capturedBody = await request.json()
+      return HttpResponse.json(null)
+    }))
 
     useSettingsStore.getState().setBgmVolume(0.75)
 
     expect(useSettingsStore.getState().bgmVolume).toBe(0.75)
-    expect(mockUpdateSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ bgm_volume: 75 }),
-    )
+    await vi.waitFor(() => {
+      expect(capturedBody).toEqual(expect.objectContaining({ bgm_volume: 75 }))
+    })
   })
 
-  it('言語を変更すると、ストアを更新し language をサーバーに保存する', () => {
-    mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
+  it('言語を変更すると、ストアを更新し language をサーバーに保存する', async () => {
+    let capturedBody: unknown
+    server.use(http.put(SETTINGS_PATH, async ({ request }) => {
+      capturedBody = await request.json()
+      return HttpResponse.json(null)
+    }))
 
     useSettingsStore.getState().setLanguage('en')
 
     expect(useSettingsStore.getState().language).toBe('en')
-    expect(mockUpdateSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ language: 'en' }),
-    )
+    await vi.waitFor(() => {
+      expect(capturedBody).toEqual(expect.objectContaining({ language: 'en' }))
+    })
   })
 
-  it('通知設定を変更すると、ストアを更新し push_enabled をサーバーに保存する', () => {
-    mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
+  it('通知設定を変更すると、ストアを更新し push_enabled をサーバーに保存する', async () => {
+    let capturedBody: unknown
+    server.use(http.put(SETTINGS_PATH, async ({ request }) => {
+      capturedBody = await request.json()
+      return HttpResponse.json(null)
+    }))
 
     useSettingsStore.getState().setNotifications(false)
 
     expect(useSettingsStore.getState().isNotificationsEnabled).toBe(false)
-    expect(mockUpdateSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ push_enabled: false }),
-    )
+    await vi.waitFor(() => {
+      expect(capturedBody).toEqual(expect.objectContaining({ push_enabled: false }))
+    })
   })
 
   it.each<[string, number, string, number, 'setBgmVolume' | 'setSeVolume']>([
     ['効果音音量', 0.05, 'se_volume', 5, 'setSeVolume'],
     ['BGM 音量', 1.0, 'bgm_volume', 100, 'setBgmVolume'],
-  ])('%sを %s に設定すると、%s が %s としてサーバーに保存される', (_label, client, field, server, method) => {
-    mockUpdateSettings.mockResolvedValue({ ok: true, data: null, status: 200 })
+  ])('%sを %s に設定すると、%s が %s としてサーバーに保存される', async (_label, client, field, serverValue, method) => {
+    let capturedBody: unknown
+    server.use(http.put(SETTINGS_PATH, async ({ request }) => {
+      capturedBody = await request.json()
+      return HttpResponse.json(null)
+    }))
 
     useSettingsStore.getState()[method](client)
 
-    expect(mockUpdateSettings).toHaveBeenCalledWith(
-      expect.objectContaining({ [field]: server }),
-    )
+    await vi.waitFor(() => {
+      expect(capturedBody).toEqual(expect.objectContaining({ [field]: serverValue }))
+    })
   })
 })
