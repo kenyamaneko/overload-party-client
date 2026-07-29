@@ -9,7 +9,7 @@ import { useErrorDialogStore } from '@/stores/errorDialogStore'
 // 差し替え、実 client.ts を通した結果 (ダイアログ状態・認証状態) を観測して検証するサンプル。
 const ME_PATH = '*/api/v1/account/me'
 
-describe('api client のトークン失効応答時の振る舞い', () => {
+describe('トークン失効応答を受けたときの振る舞い', () => {
   beforeEach(() => {
     useAuthStore.setState({ uid: 'u1', idToken: 'valid-token', displayName: null, isLoading: false })
     useErrorDialogStore.getState().clearError()

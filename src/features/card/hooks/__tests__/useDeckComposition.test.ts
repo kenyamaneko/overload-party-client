@@ -31,14 +31,14 @@ describe('デッキ構成の選択状態管理', () => {
     useProductStore.setState({ products: [productA, productB], isLoading: false })
   })
 
-  it('選択した陣営の product を導出する', () => {
+  it('陣営を選択すると、その陣営のプロダクトが候補になる', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() => result.current.setFaction('SHE'))
     expect(result.current.availableProducts).toEqual([productA])
   })
 
-  it('選択した product の routine / special を区分ごとに導出する', () => {
+  it('プロダクトを選択すると、そのプロダクトのルーチンとスペシャルが区分ごとに候補になる', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() => result.current.setFaction('SHE'))
@@ -48,7 +48,7 @@ describe('デッキ構成の選択状態管理', () => {
     expect(result.current.availableSpecials).toEqual([specialA])
   })
 
-  it('陣営を変更すると product / routine / special をリセットする', () => {
+  it('陣営を変更すると、プロダクト・ルーチン・スペシャルがリセットされる', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() => result.current.setFaction('SHE'))
@@ -63,7 +63,7 @@ describe('デッキ構成の選択状態管理', () => {
     expect(result.current.specialId).toBeNull()
   })
 
-  it('product を変更すると routine / special をリセットする', () => {
+  it('プロダクトを変更すると、ルーチンとスペシャルがリセットされる', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() => result.current.setFaction('SHE'))
@@ -77,7 +77,7 @@ describe('デッキ構成の選択状態管理', () => {
     expect(result.current.specialId).toBeNull()
   })
 
-  it('カードがあるとき陣営をロックする', () => {
+  it('デッキにカードがあるとき、陣営は変更できない', () => {
     const { result } = renderHook(() =>
       useDeckComposition({ faction: 'SHE', productId: null, routineId: null, specialId: null, hasCards: true }),
     )
@@ -87,7 +87,7 @@ describe('デッキ構成の選択状態管理', () => {
     expect(result.current.faction).toBe('SHE')
   })
 
-  it('陣営・product・routine・special が全て揃ったときのみ composed になる', () => {
+  it('陣営・プロダクト・ルーチン・スペシャルが全て揃ったときだけ、デッキ構成が完成する', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     expect(result.current.isComposed).toBe(false)
@@ -101,7 +101,7 @@ describe('デッキ構成の選択状態管理', () => {
     expect(result.current.isComposed).toBe(true)
   })
 
-  it('reset で値を復元する', () => {
+  it('リセットに値を渡すと、その内容に置き換わる', () => {
     const { result } = renderHook(() => useDeckComposition({ ...emptyInit, hasCards: false }))
 
     act(() =>

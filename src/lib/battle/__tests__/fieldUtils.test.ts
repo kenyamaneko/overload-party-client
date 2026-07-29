@@ -39,35 +39,35 @@ function makeHiddenSupport(id: string): HiddenDeployedSupport {
 }
 
 describe('ゾーンスロットの取得', () => {
-  describe('プレイヤー自身のフィールド (Field) の場合', () => {
+  describe('プレイヤー自身のフィールドの場合', () => {
     const field: Field = {
       frontend: [makeResource('f0'), makeResource('f1')],
       backend: [makeResource('b1')],
       support: [makeSupport('s0')],
     }
 
-    it.each([
-      { zone: 'frontend', expectedIds: ['f0', 'f1'] },
-      { zone: 'backend', expectedIds: ['b1'] },
-      { zone: 'support', expectedIds: ['s0'] },
-    ])('ゾーン $zone を指定すると、そのゾーンの instanceID 一覧 $expectedIds を順序どおり返す', ({ zone, expectedIds }) => {
+    it.each<[string, string[]]>([
+      ['frontend', ['f0', 'f1']],
+      ['backend', ['b1']],
+      ['support', ['s0']],
+    ])('%s ゾーンを指定すると、そのゾーンのカードを並び順どおり返す', (zone, expectedIds) => {
       const slots = getZoneSlots(field, zone)
       expect(slots.map((s) => s?.instanceID)).toEqual(expectedIds)
     })
   })
 
-  describe('対戦相手のフィールド (OpponentField) の場合', () => {
+  describe('対戦相手のフィールドの場合', () => {
     const field: OpponentField = {
       frontend: [makeResource('of0')],
       backend: [makeResource('ob2')],
       support: [makeHiddenSupport('os0')],
     }
 
-    it.each([
-      { zone: 'frontend', expectedIds: ['of0'] },
-      { zone: 'backend', expectedIds: ['ob2'] },
-      { zone: 'support', expectedIds: ['os0'] },
-    ])('ゾーン $zone を指定すると、そのゾーンの instanceID 一覧 $expectedIds を返す', ({ zone, expectedIds }) => {
+    it.each<[string, string[]]>([
+      ['frontend', ['of0']],
+      ['backend', ['ob2']],
+      ['support', ['os0']],
+    ])('%s ゾーンを指定すると、そのゾーンのカードを返す', (zone, expectedIds) => {
       const slots = getZoneSlots(field, zone)
       expect(slots.map((s) => s?.instanceID)).toEqual(expectedIds)
     })
@@ -80,13 +80,13 @@ describe('ゾーンスロットの取得', () => {
       support: [],
     }
 
-    it.each([
-      { zone: 'unknown' },
-      { zone: '' },
+    it.each<[string, string]>([
+      ['unknown', 'unknown'],
+      ['空文字', ''],
       // ゾーン名は case-sensitive で照合されるため、大文字始まり・区切り違いは一致しない
-      { zone: 'Frontend' },
-      { zone: 'front_end' },
-    ])('未知のゾーン名 $zone を指定すると、空配列を返す', ({ zone }) => {
+      ['Frontend', 'Frontend'],
+      ['front_end', 'front_end'],
+    ])('未知のゾーン名 %s を指定すると、空配列を返す', (_label, zone) => {
       expect(getZoneSlots(field, zone)).toEqual([])
     })
   })
@@ -110,13 +110,13 @@ describe('ゾーンスロットの取得', () => {
       support: [makeSupport('s0'), makeSupport('s1'), makeSupport('s2')],
     }
 
-    it.each(['frontend', 'backend', 'support'])('ゾーン %s の全スロットが非 null で返る', (zone) => {
+    it.each(['frontend', 'backend', 'support'])('ゾーン %s の全スロットにカードが入って返る', (zone) => {
       const slots = getZoneSlots(field, zone)
       expect(slots.every((s) => s !== null)).toBe(true)
     })
   })
 
-  it.each(['frontend', 'backend', 'support'] as const)('ゾーン %s を指定すると、フィールドのプロパティと同一の配列参照を返す (コピーしない)', (zone) => {
+  it.each(['frontend', 'backend', 'support'] as const)('ゾーン %s を指定すると、フィールドが保持する配列をそのまま返す', (zone) => {
     const field: Field = {
       frontend: [makeResource('f0')],
       backend: [],
