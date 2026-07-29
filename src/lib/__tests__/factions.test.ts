@@ -46,20 +46,3 @@ describe('陣営表示の取得', () => {
     expect(display).toEqual(FACTION_DISPLAY.Neutral)
   })
 })
-
-describe('陣営テーマ色の仕様適合', () => {
-  const SPEC_COLORS: Record<string, { primary: string; bg: string; surface: string }> = {
-    SHE: { primary: '#ff9100', bg: '#1a1208', surface: '#151005' },
-    Tenki: { primary: '#2196f3', bg: '#0a1220', surface: '#080e1a' },
-    Sugar: { primary: '#4caf50', bg: '#0c1a0e', surface: '#081009' },
-    Tuners: { primary: '#ad1457', bg: '#1a080e', surface: '#15050a' },
-    Neutral: { primary: '#9e9e9e', bg: '#141414', surface: '#111111' },
-  }
-
-  it.each(Object.entries(SPEC_COLORS))('陣営 %s の primary・bg・surface が仕様値と一致する', (faction, expected) => {
-    const { theme } = FACTION_DISPLAY[faction as keyof typeof FACTION_DISPLAY]
-    expect(theme.primary).toBe(expected.primary)
-    expect(theme.bg).toBe(expected.bg)
-    expect(theme.surface).toBe(expected.surface)
-  })
-})

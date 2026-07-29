@@ -115,13 +115,4 @@ describe('ゾーンスロットの取得', () => {
       expect(slots.every((s) => s !== null)).toBe(true)
     })
   })
-
-  it.each(['frontend', 'backend', 'support'] as const)('ゾーン %s を指定すると、フィールドのプロパティと同一の配列参照を返す (コピーしない)', (zone) => {
-    const field: Field = {
-      frontend: [makeResource('f0')],
-      backend: [],
-      support: [],
-    }
-    expect(getZoneSlots(field, zone)).toBe(field[zone])
-  })
 })

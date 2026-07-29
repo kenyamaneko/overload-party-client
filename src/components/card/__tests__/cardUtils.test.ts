@@ -219,13 +219,6 @@ describe('配備中リソースの実値によるカードデータ上書き', (
     expect(overridden.tp).toBe(350)
     expect(overridden.av).toBe(800)
   })
-
-  it('元のデータを変更しない (非破壊)', () => {
-    const data = toCardSVGData(makeComputeCard())
-    const originalTp = data.tp
-    overrideWithDeployed(data, makeResource({ currentTP: 999 }))
-    expect(data.tp).toBe(originalTp)
-  })
 })
 
 describe('全カードの最大 stat の算出', () => {

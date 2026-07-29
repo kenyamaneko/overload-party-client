@@ -78,13 +78,22 @@ describe('WebSocket クライアントの生成・接続・切断', () => {
     expect(client.isConnected()).toBe(false)
   })
 
-  it('イベントリスナーを登録して解除してもエラーにならない', () => {
+  it('off したハンドラは以降のイベントで呼ばれない', async () => {
     const client = createWSClient()
-    const handler = vi.fn()
+    const removed = vi.fn()
+    const kept = vi.fn()
 
-    client.on('connected', handler)
-    client.off('connected', handler)
-    // エラーは発生しないはず
+    client.on('connected', removed)
+    client.on('connected', kept)
+    client.off('connected', removed)
+
+    client.connect('localhost:8080', 'test-token')
+
+    // connected イベントが発火したこと (kept で確認) を前提に、off 済みハンドラが呼ばれないこと
+    await vi.waitFor(() => {
+      expect(kept).toHaveBeenCalledOnce()
+    })
+    expect(removed).not.toHaveBeenCalled()
   })
 
   it('接続すると connected イベントが発火し接続済みになる', async () => {
@@ -117,6 +126,21 @@ describe('WebSocket クライアントの生成・接続・切断', () => {
     client.disconnect()
     expect(client.isConnected()).toBe(false)
   })
+
+  it('切断中に送信ヘルパーを呼ぶと未接続の警告が出て送信されない', () => {
+    const client = createWSClient()
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    client.sendMatchmakingStart(1)
+    client.sendMatchmakingCancel()
+    client.sendGameEnter('game-1', 1)
+    client.sendPing()
+
+    // 4 つのヘルパーそれぞれが未接続ガードに到達して警告する
+    expect(warnSpy).toHaveBeenCalledTimes(4)
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('not connected'))
+    warnSpy.mockRestore()
+  })
 })
 
 describe('メッセージ送信', () => {
@@ -136,24 +160,6 @@ describe('メッセージ送信', () => {
       type: 'matchmaking_start',
       data: { deck_id: 42 },
     })
-  })
-
-  it('切断中に送信すると not connected を含む警告が出る', () => {
-    const client = createWSClient()
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    client.sendMatchmakingStart(1)
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('not connected'))
-    warnSpy.mockRestore()
-  })
-
-  it.each<[string, (client: WSClientInstance) => void]>([
-    ['マッチング開始の送信', (client) => client.sendMatchmakingStart(1)],
-    ['マッチングキャンセルの送信', (client) => client.sendMatchmakingCancel()],
-    ['ゲーム入室の送信', (client) => client.sendGameEnter('game-1', 1)],
-    ['ping の送信', (client) => client.sendPing()],
-  ])('切断中に %s を呼び出しても例外を投げない', (_label, send) => {
-    const client = createWSClient()
-    expect(() => send(client)).not.toThrow()
   })
 
   it.each<{ name: string; invoke: (client: WSClientInstance) => void; expected: unknown }>([
