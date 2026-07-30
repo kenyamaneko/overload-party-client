@@ -134,4 +134,21 @@ describe('ゲームストア', () => {
     expect(useGameStore.getState().actionQueue).toEqual([])
     expect(useGameStore.getState().pendingFinalState).toBeNull()
   })
+
+  it('全項目を設定した状態でリセットすると、ターン制御・終了情報・拒否情報・準備中・相手切断も初期値に戻る', () => {
+    useGameStore.getState().setTurnControls({ canEndPhase: true, discardRequired: 2 })
+    useGameStore.getState().setGameOver({ game_id: 'test', winning_player_num: 1, win_reason: 'budget_zero' })
+    useGameStore.getState().setActionRejected({ game_id: 'test', action_type: 'play_card', reason: 'Not enough budget' })
+    useGameStore.getState().setPreparingBattle(true)
+    useGameStore.getState().setOpponentDisconnected(true)
+
+    useGameStore.getState().resetGame()
+
+    const state = useGameStore.getState()
+    expect(state.turnControls).toBeNull()
+    expect(state.gameOver).toBeNull()
+    expect(state.lastRejection).toBeNull()
+    expect(state.isPreparingBattle).toBe(false)
+    expect(state.isOpponentDisconnected).toBe(false)
+  })
 })

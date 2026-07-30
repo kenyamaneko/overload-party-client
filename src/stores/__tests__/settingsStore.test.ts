@@ -13,6 +13,7 @@ vi.mock('@/lib/api/endpoints', () => ({
 
 // モック設定後にインポート
 import { useSettingsStore } from '@/stores/settingsStore'
+import { useErrorDialogStore } from '@/stores/errorDialogStore'
 
 const serverDefaults: UserSettings = {
   player_id: 'p1',
@@ -70,6 +71,49 @@ describe('設定ストア', () => {
     await useSettingsStore.getState().fetchSettings()
 
     expect(useSettingsStore.getState().isLoaded).toBe(false)
+  })
+
+  it('サーバ設定の言語が ja のとき、表示言語は ja になる', async () => {
+    mockGetSettings.mockResolvedValue({
+      ok: true,
+      data: { ...serverDefaults, language: 'ja' },
+      status: 200,
+    })
+
+    await useSettingsStore.getState().fetchSettings()
+
+    expect(useSettingsStore.getState().language).toBe('ja')
+    expect(useSettingsStore.getState().isLoaded).toBe(true)
+  })
+
+  describe('設定のサーバ保存失敗', () => {
+    beforeEach(() => {
+      useErrorDialogStore.getState().clearError()
+    })
+
+    it('サーバ保存が 500 で失敗すると、保存失敗ダイアログが開きローカル値は変更後のまま残る', async () => {
+      mockUpdateSettings.mockResolvedValue({ ok: false, error: 'Internal Server Error', status: 500 })
+
+      useSettingsStore.getState().setBgmVolume(0.9)
+      await vi.waitFor(() => {
+        expect(useErrorDialogStore.getState().isOpen).toBe(true)
+      })
+
+      expect(useErrorDialogStore.getState().messageKey).toBe('settings:saveFailed')
+      expect(useSettingsStore.getState().bgmVolume).toBe(0.9)
+    })
+
+    it('サーバ保存が通信断で失敗すると、保存失敗ダイアログが開きローカル値は変更後のまま残る', async () => {
+      mockUpdateSettings.mockRejectedValue(new Error('network error'))
+
+      useSettingsStore.getState().setBgmVolume(0.9)
+      await vi.waitFor(() => {
+        expect(useErrorDialogStore.getState().isOpen).toBe(true)
+      })
+
+      expect(useErrorDialogStore.getState().messageKey).toBe('settings:saveFailed')
+      expect(useSettingsStore.getState().bgmVolume).toBe(0.9)
+    })
   })
 
   it('BGM 音量を変更すると、ストアを更新し bgm_volume をサーバーに保存する', () => {
