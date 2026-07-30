@@ -1,13 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { http, HttpResponse } from 'msw'
 import type { Product } from '@kenyamaneko/overload-party-api-card'
+import { server } from '@/test/mocks/server'
 import { useProductStore } from '@/stores/productStore'
-import { api } from '@/lib/api'
 
-vi.mock('@/lib/api', () => ({
-  api: {
-    getProducts: vi.fn(),
-  },
-}))
+const PRODUCTS_PATH = '*/api/v1/cards/products'
 
 const productA: Product = {
   product_id: 'PD-TEST-A', faction: 'SHE', product_name: 'Product A', is_active: true,
@@ -22,7 +19,6 @@ const productB: Product = {
 describe('商品ストア', () => {
   beforeEach(() => {
     useProductStore.setState({ products: [], isLoading: false })
-    vi.clearAllMocks()
   })
 
   it('初期状態は商品一覧が空で、読み込み中でない', () => {
@@ -33,7 +29,7 @@ describe('商品ストア', () => {
 
   describe('商品一覧の取得', () => {
     it('取得に成功すると、読み込み中を経て商品一覧に反映される', async () => {
-      vi.mocked(api.getProducts).mockResolvedValue({ ok: true, data: [productA, productB], status: 200 })
+      server.use(http.get(PRODUCTS_PATH, () => HttpResponse.json([productA, productB])))
 
       const promise = useProductStore.getState().fetchProducts()
       expect(useProductStore.getState().isLoading).toBe(true)
@@ -44,7 +40,7 @@ describe('商品ストア', () => {
     })
 
     it('取得に失敗すると、読み込みが終わり商品一覧は空のまま', async () => {
-      vi.mocked(api.getProducts).mockResolvedValue({ ok: false, error: 'Network error', status: 0 })
+      server.use(http.get(PRODUCTS_PATH, () => new HttpResponse(null, { status: 500 })))
 
       await useProductStore.getState().fetchProducts()
       expect(useProductStore.getState().isLoading).toBe(false)

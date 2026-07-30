@@ -1,15 +1,21 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { server } from '@/test/mocks/server'
 import { devLogin, devLogout, restoreDevAuth } from '@/lib/auth/devAuth'
 import { useAuthStore } from '@/stores/authStore'
 import { useSettingsStore } from '@/stores/settingsStore'
+import type { UserSettings } from '@/types/settings'
 
-// devLogin/restoreDevAuth がネットワークアクセスしないよう設定 API をモック
-vi.mock('@/lib/api/endpoints', () => ({
-  api: {
-    getSettings: vi.fn().mockResolvedValue({ ok: true, data: null, status: 200 }),
-    updateSettings: vi.fn().mockResolvedValue({ ok: true, data: null, status: 200 }),
-  },
-}))
+const SETTINGS_PATH = '*/api/v1/account/me/settings'
+
+const serverSettings: UserSettings = {
+  player_id: 'p1',
+  language: 'ja',
+  bgm_volume: 50,
+  se_volume: 50,
+  push_enabled: true,
+  updated_at: '2026-01-01T00:00:00Z',
+}
 
 // localStorage のモック
 const localStorageMock = (() => {
@@ -28,6 +34,8 @@ describe('ローカル開発モードの認証', () => {
   beforeEach(() => {
     localStorageMock.clear()
     useAuthStore.getState().clearUser()
+    // devLogin/restoreDevAuth が呼ぶ fetchSettings がネットワークアクセスできるようにする
+    server.use(http.get(SETTINGS_PATH, () => HttpResponse.json(serverSettings)))
   })
 
   describe('ログイン', () => {
