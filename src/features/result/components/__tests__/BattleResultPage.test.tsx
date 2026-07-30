@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router-dom'
+import { render, screen, fireEvent } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { BattleResultPage } from '../BattleResultPage'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
@@ -13,6 +13,25 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string) => key,
   }),
+}))
+
+vi.mock('framer-motion', () => ({
+  motion: {
+    div: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
+      const { initial: _initial, animate: _animate, transition: _transition, ...rest } = props
+      return <div {...(rest as React.HTMLAttributes<HTMLDivElement>)}>{children}</div>
+    },
+    button: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
+      const { initial: _initial, animate: _animate, transition: _transition, whileTap: _whileTap, ...rest } = props
+      return <button {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}>{children}</button>
+    },
+  },
+}))
+
+// レベルアップ確認は player API を 2 秒後に叩く別軸の関心事 (useLevelUpCheck) のため、
+// このテストの実行時間内では発火しない。
+vi.mock('@/stores/playerStore', () => ({
+  usePlayerStore: { getState: () => ({ player: { level: 1 } }) },
 }))
 
 function makeGameState(myPlayerNum: 1 | 2): ClientGameState {
@@ -57,7 +76,15 @@ function makeGameState(myPlayerNum: 1 | 2): ClientGameState {
 }
 
 function renderResultPage() {
-  return render(<BattleResultPage />, { wrapper: MemoryRouter })
+  return render(
+    <MemoryRouter initialEntries={['/battle/result']}>
+      <Routes>
+        <Route path="/battle/result" element={<BattleResultPage />} />
+        <Route path="/home" element={<div data-testid="home-screen" />} />
+        <Route path="/battle" element={<div data-testid="battle-select-screen" />} />
+      </Routes>
+    </MemoryRouter>,
+  )
 }
 
 describe('バトル結果画面の表示', () => {
@@ -87,6 +114,15 @@ describe('バトル結果画面の表示', () => {
       expect(screen.getByRole('heading', { name: 'defeat' })).toBeInTheDocument()
       expect(screen.queryByRole('heading', { name: 'victory' })).not.toBeInTheDocument()
       expect(screen.queryByRole('heading', { name: 'draw' })).not.toBeInTheDocument()
+    })
+
+    it('相手が勝者のとき、決着理由がそのまま表示される', () => {
+      useGameStore.getState().updateGameState(makeGameState(1))
+      useGameStore.getState().setGameOver({ game_id: 'game-abc', winning_player_num: 2, win_reason: 'repository_out' })
+
+      renderResultPage()
+
+      expect(screen.getByText('repository_out')).toBeInTheDocument()
     })
   })
 
@@ -133,5 +169,39 @@ describe('バトル結果画面の表示', () => {
   it('draw の翻訳キーが日本語・英語の両ロケールに定義されている', () => {
     expect(jaResult.draw).toBeTruthy()
     expect(enResult.draw).toBeTruthy()
+  })
+
+  describe('ホーム・リマッチ操作', () => {
+    beforeEach(() => {
+      useBattleStore.setState({ selectedMode: 'npc', selectedDeckId: 42, selectedNpcModel: 'model-a' })
+    })
+
+    it('ホームへ戻ると、ゲーム状態と対戦選択状態の両方がリセットされホーム画面へ遷移する', () => {
+      useGameStore.getState().updateGameState(makeGameState(1))
+      useGameStore.getState().setGameOver({ game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' })
+
+      renderResultPage()
+
+      fireEvent.click(screen.getByText('home'))
+
+      expect(useGameStore.getState().gameOver).toBeNull()
+      expect(useBattleStore.getState().selectedMode).toBeNull()
+      expect(useBattleStore.getState().selectedDeckId).toBeNull()
+      expect(screen.getByTestId('home-screen')).toBeInTheDocument()
+    })
+
+    it('リマッチすると、ゲーム状態はリセットされるが対戦選択状態は保持されたままバトル選択画面へ遷移する', () => {
+      useGameStore.getState().updateGameState(makeGameState(1))
+      useGameStore.getState().setGameOver({ game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' })
+
+      renderResultPage()
+
+      fireEvent.click(screen.getByText('rematch'))
+
+      expect(useGameStore.getState().gameOver).toBeNull()
+      expect(useBattleStore.getState().selectedMode).toBe('npc')
+      expect(useBattleStore.getState().selectedDeckId).toBe(42)
+      expect(screen.getByTestId('battle-select-screen')).toBeInTheDocument()
+    })
   })
 })
