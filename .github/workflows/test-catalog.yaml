@@ -45,8 +45,8 @@ jobs:
         with:
           title: client テスト観点カタログ
           sections: |
-            外から見た振る舞い:client:vitest-json:vitest-results.json:src/components/,src/features/
-            内部の挙動:client:vitest-json:vitest-results.json:src/hooks/,src/lib/,src/stores/
+            外から見た振る舞い:client:vitest-json:vitest-results.json:src/components/,src/features/,src/test/
+            内部の挙動:client:vitest-json:vitest-results.json:src/hooks/,src/lib/,src/stores/,src/types/
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
