@@ -10,6 +10,8 @@
   "owned": "購入済み",
   "purchase": {
     "title": "購入",
-    "buy": "購入する"
+    "buy": "購入する",
+    "comingSoon": "準備中",
+    "comingSoonDetail": "購入機能は現在準備中です。もうしばらくお待ちください。"
   }
 }

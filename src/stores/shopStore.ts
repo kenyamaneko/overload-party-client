@@ -12,7 +12,6 @@ export interface ShopState {
 
   fetchItems: () => Promise<void>
   setCategory: (cat: ShopCategory | 'all') => void
-  purchase: (productId: string) => Promise<boolean>
   getFilteredItems: () => ProductResponse[]
 }
 
@@ -38,13 +37,6 @@ export const useShopStore = create<ShopState>()(
 
       setCategory: (cat) =>
         set({ selectedCategory: cat }, undefined, 'shop/setCategory'),
-
-      purchase: async (productId) => {
-        // TODO(https://github.com/kenyamaneko/overload-party-client/issues/98):
-        // レシート検証つきの購入処理に差し替える。
-        if (import.meta.env.DEV) console.log(`[Shop] Purchase: ${productId}`)
-        return true
-      },
 
       getFilteredItems: () => {
         const { items, selectedCategory } = get()

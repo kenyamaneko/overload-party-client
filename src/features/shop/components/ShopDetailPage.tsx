@@ -14,9 +14,9 @@ export function ShopDetailPage() {
 
   const items = useShopStore((s) => s.items)
   const fetchItems = useShopStore((s) => s.fetchItems)
-  const purchase = useShopStore((s) => s.purchase)
 
   const [isPurchaseVisible, setIsPurchaseVisible] = useState(false)
+  const [isPurchaseUnavailable, setIsPurchaseUnavailable] = useState(false)
   const [hasImgError, setHasImgError] = useState(false)
 
   useEffect(() => {
@@ -34,10 +34,15 @@ export function ShopDetailPage() {
   const disableOwned = item.is_owned && item.type !== 'subscription'
   const hasImage = item.image_url && !hasImgError
 
-  async function handleConfirmPurchase() {
-    if (!productId) return
-    await purchase(productId)
+  // TODO(https://github.com/kenyamaneko/overload-party-client/issues/98):
+  // レシート検証つきの購入処理に差し替える。
+  function handleConfirmPurchase() {
+    setIsPurchaseUnavailable(true)
+  }
+
+  function handleClosePurchase() {
     setIsPurchaseVisible(false)
+    setIsPurchaseUnavailable(false)
   }
 
   return (
@@ -89,7 +94,8 @@ export function ShopDetailPage() {
       <PurchaseModal
         item={item}
         isOpen={isPurchaseVisible}
-        onClose={() => setIsPurchaseVisible(false)}
+        isUnavailable={isPurchaseUnavailable}
+        onClose={handleClosePurchase}
         onConfirm={handleConfirmPurchase}
       />
     </div>
