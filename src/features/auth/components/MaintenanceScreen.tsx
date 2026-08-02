@@ -42,7 +42,7 @@ export function MaintenanceScreen() {
           </p>
         )}
         <Button onClick={handleRetry} isLoading={isRetrying} variant="secondary">
-          {t('maintenance.retry')}
+          {t('common:retry')}
         </Button>
       </div>
     </PageTransition>

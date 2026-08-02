@@ -5,6 +5,7 @@ export type AppScreen =
   | 'splash'
   | 'maintenance'
   | 'force_update'
+  | 'connection_error'
   | 'title'
   | 'signup'
   | 'password_reset'

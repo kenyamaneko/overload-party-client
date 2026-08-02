@@ -71,7 +71,7 @@ describe('スプラッシュ起動チェック', () => {
     expect(useAppStore.getState().storeUrl).toBe('https://store.example.com/app')
   })
 
-  it('サーバに到達できなくても、タイトル画面に進む', async () => {
+  it('サーバに到達できないと、接続エラー画面になる', async () => {
     server.use(
       http.get(HEALTH_PATH, () => HttpResponse.error()),
       http.get(VERSION_PATH, () => HttpResponse.error()),
@@ -82,6 +82,34 @@ describe('スプラッシュ起動チェック', () => {
       await vi.advanceTimersByTimeAsync(1500)
     })
 
-    expect(useAppStore.getState().screen).toBe('title')
+    expect(useAppStore.getState().screen).toBe('connection_error')
+  })
+
+  it('ヘルスチェックだけが 500 で失敗すると、接続エラー画面になる', async () => {
+    server.use(
+      http.get(HEALTH_PATH, () => new HttpResponse(null, { status: 500 })),
+      http.get(VERSION_PATH, () => HttpResponse.json(okVersion)),
+    )
+
+    renderHook(() => useSplashCheck())
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500)
+    })
+
+    expect(useAppStore.getState().screen).toBe('connection_error')
+  })
+
+  it('バージョンチェックだけが 500 で失敗すると、強制更新を判定できないため接続エラー画面になる', async () => {
+    server.use(
+      http.get(HEALTH_PATH, () => HttpResponse.json(okHealth)),
+      http.get(VERSION_PATH, () => new HttpResponse(null, { status: 500 })),
+    )
+
+    renderHook(() => useSplashCheck())
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1500)
+    })
+
+    expect(useAppStore.getState().screen).toBe('connection_error')
   })
 })
