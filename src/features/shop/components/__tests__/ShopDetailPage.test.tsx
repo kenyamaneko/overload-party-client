@@ -107,7 +107,7 @@ describe('ショップ商品の購入', () => {
     useErrorDialogStore.getState().clearError()
   })
 
-  it('1 回限りの商品を購入すると、レシートを添えた購入要求が送られ、購入完了の表示と購入済みの表示に変わる', async () => {
+  it('1 回限りの商品を購入すると、レシートを添えた購入要求が送られ、購入完了が表示され、購入済みの表示に変わる', async () => {
     const backend = startShopBackend(makeProduct())
     renderShopDetailPage()
 
