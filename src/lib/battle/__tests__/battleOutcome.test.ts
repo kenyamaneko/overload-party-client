@@ -20,4 +20,11 @@ describe('バトル結果の判定', () => {
   it('未知の勝者プレイヤー番号 3 のとき、勝敗を判定できずエラーになる', () => {
     expect(() => getBattleOutcome(3, 1)).toThrow(/unknown winning_player_num: 3/)
   })
+
+  it.each([
+    { myPlayerNum: 0 },
+    { myPlayerNum: 3 },
+  ])('勝者がいるのに自分のプレイヤー番号が $myPlayerNum のとき、勝敗を判定できずエラーになる', ({ myPlayerNum }) => {
+    expect(() => getBattleOutcome(1, myPlayerNum)).toThrow(/unknown my player_num/)
+  })
 })

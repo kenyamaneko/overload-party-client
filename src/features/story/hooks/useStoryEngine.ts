@@ -7,6 +7,7 @@ import type {
   TransitionType,
   AdvanceMode,
 } from '../types'
+import { assertNever } from '@/lib/assertNever'
 import { playBGM, stopBGM, playSE } from '@/lib/audio/audioManager'
 import type { BGMTrack, SESound } from '@/lib/audio/audioManager'
 
@@ -383,8 +384,7 @@ function executeFrom(commands: KsCommand[], startPc: number): ExecutionSnapshot 
         break
 
       default:
-        pc++
-        break
+        assertNever(cmd, 'ks command')
     }
   }
 

@@ -135,12 +135,6 @@ export type WSEnvelope =
   | { type: 'opponent_disconnected' }
   | { type: 'opponent_reconnected' }
 
-/** 後方互換用: 未知のメッセージタイプを受け入れる汎用エンベロープ */
-export interface UnknownEnvelope {
-  type: string
-  data?: unknown
-}
-
 // --- クライアント固有型 ---
 
 export type ClientMessageType =

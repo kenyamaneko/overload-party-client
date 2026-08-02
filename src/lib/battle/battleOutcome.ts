@@ -9,7 +9,8 @@ export type BattleOutcome = 'victory' | 'defeat' | 'draw'
 /**
  * winning_player_num から自分視点のバトル結果を判定する。
  * @param winningPlayerNum サーバーが返す勝者のプレイヤー番号。勝者がいないバトルは NO_WINNER_PLAYER_NUM。
- * @returns 自分視点のバトル結果。winningPlayerNum が対戦を構成するプレイヤー番号のいずれでもないときは例外を投げる。
+ * @param myPlayerNum 自分のプレイヤー番号。
+ * @returns 自分視点のバトル結果。いずれかのプレイヤー番号が対戦を構成する番号でないときは例外を投げる。
  */
 export function getBattleOutcome(winningPlayerNum: number, myPlayerNum: number): BattleOutcome {
   if (winningPlayerNum === NO_WINNER_PLAYER_NUM) {
@@ -17,6 +18,9 @@ export function getBattleOutcome(winningPlayerNum: number, myPlayerNum: number):
   }
   if (!PLAYER_NUMS.includes(winningPlayerNum)) {
     throw new Error(`unknown winning_player_num: ${winningPlayerNum}`)
+  }
+  if (!PLAYER_NUMS.includes(myPlayerNum)) {
+    throw new Error(`unknown my player_num: ${myPlayerNum}`)
   }
   return winningPlayerNum === myPlayerNum ? 'victory' : 'defeat'
 }

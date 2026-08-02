@@ -6,6 +6,7 @@ import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
 import { navigateApp } from '@/lib/navigator'
 import { getBattleOutcome } from '@/lib/battle/battleOutcome'
+import { assertNever } from '@/lib/assertNever'
 
 /**
  * WebSocket メッセージを受信して適切な Zustand ストアを更新する。
@@ -45,11 +46,17 @@ export function handleWSMessage(envelope: WSEnvelope): void {
     }
 
     case 'game_over': {
-      const gs = useGameStore.getState().gameState
-      const myPlayerNum = gs?.myView.playerNum ?? 0
-      const outcome = getBattleOutcome(envelope.data.winning_player_num, myPlayerNum)
-      // 引き分け専用の効果音が無いため、勝利以外は敗北の音を鳴らす
-      playSE(outcome === 'victory' ? 'victory' : 'defeat')
+      const myPlayerNum = useGameStore.getState().gameState?.myView.playerNum
+      if (myPlayerNum === undefined) {
+        // 自分のプレイヤー番号が分からないまま勝敗を決めると常に敗北になるため、
+        // 決着の演出は行わずサーバーとの状態不一致として通知する。
+        console.error('[WS] game_over received without game state')
+        showErrorDialog('common:protocolError', 'common:protocolErrorDetail')
+      } else {
+        const outcome = getBattleOutcome(envelope.data.winning_player_num, myPlayerNum)
+        // 引き分け専用の効果音が無いため、勝利以外は敗北の音を鳴らす
+        playSE(outcome === 'victory' ? 'victory' : 'defeat')
+      }
       useGameStore.getState().setOpponentDisconnected(false)
       useGameStore.getState().setGameOver(envelope.data)
       break
@@ -134,6 +141,8 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       break
 
     default:
-      break
+      // 未知の種別はサーバーとの型不一致を意味する。client.ts の onmessage が
+      // この例外を捕捉し protocol_error としてユーザーに通知する。
+      assertNever(envelope, 'WS message type')
   }
 }
