@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/mocks/server'
 import { useAuthStore } from '@/stores/authStore'
@@ -25,35 +25,9 @@ vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => <>{i18nKey}</>,
 }))
 
-// framer-motion の motion.* は多数のタグが各画面で使われるため、Proxy でアニメーション用
-// props を除いた素の DOM 要素に委譲する。AnimatePresence は即座に子要素を描画し、
-// mode="wait" の exit 待ちに依存しない画面切り替えの検証を可能にする。
-vi.mock('framer-motion', () => {
-  const ANIMATION_PROPS = ['initial', 'animate', 'exit', 'transition', 'whileTap', 'whileHover']
-  const componentCache = new Map<string, React.ComponentType<Record<string, unknown>>>()
-  const motionProxy = new Proxy(
-    {},
-    {
-      get: (_target, tag: string) => {
-        const cached = componentCache.get(tag)
-        if (cached) return cached
-        // JSX は小文字タグ名をホスト要素の文字列リテラルとして扱うため、
-        // 動的なタグ名を渡すには大文字始まりのローカル変数に束縛する必要がある。
-        const Tag = tag as unknown as React.ElementType
-        const component = ({ children, ...props }: Record<string, unknown>) => {
-          const rest = { ...props }
-          for (const key of ANIMATION_PROPS) delete rest[key]
-          return <Tag {...rest}>{children as React.ReactNode}</Tag>
-        }
-        componentCache.set(tag, component)
-        return component
-      },
-    },
-  )
-  return {
-    motion: motionProxy,
-    AnimatePresence: ({ children }: { children: React.ReactNode }) => children,
-  }
+vi.mock('framer-motion', async () => {
+  const { createFramerMotionMock } = await import('@/test/mocks/framerMotion')
+  return createFramerMotionMock()
 })
 
 const HEALTH_PATH = '*/health'
@@ -79,6 +53,20 @@ function serveHealthyServer() {
     http.get(HEALTH_PATH, () => HttpResponse.json(okHealth)),
     http.get(VERSION_PATH, () => HttpResponse.json(okVersion)),
     http.get(MANIFEST_PATH, () => HttpResponse.json({ version: '1', assets: {} })),
+  )
+}
+
+function serveMaintenance() {
+  server.use(
+    http.get(HEALTH_PATH, () => HttpResponse.json({ status: 'maintenance', message: 'メンテナンス中です' })),
+    http.get(VERSION_PATH, () => HttpResponse.json(okVersion)),
+  )
+}
+
+function serveForceUpdate() {
+  server.use(
+    http.get(HEALTH_PATH, () => HttpResponse.json(okHealth)),
+    http.get(VERSION_PATH, () => HttpResponse.json({ ...okVersion, forceUpdate: true, storeUrl: 'https://store.example.com/app' })),
   )
 }
 
@@ -111,4 +99,46 @@ describe('起動時のサーバ接続チェック', () => {
     expect(await screen.findByText('tapToStart', undefined, SPLASH_WAIT)).toBeInTheDocument()
     expect(screen.queryByText('connectionFailedDetail')).not.toBeInTheDocument()
   }, CASE_TIMEOUT_MS)
+
+  describe('メンテナンス画面で再試行したとき', () => {
+    async function showMaintenanceScreen() {
+      serveMaintenance()
+      render(<App />)
+      await screen.findByText('maintenance.title', undefined, SPLASH_WAIT)
+    }
+
+    async function clickRetry(user: UserEvent) {
+      await user.click(screen.getByRole('button', { name: 'common:retry' }))
+    }
+
+    it('メンテナンスが明けていると、タイトル画面に進む', async () => {
+      const user = userEvent.setup()
+      await showMaintenanceScreen()
+
+      serveHealthyServer()
+      await clickRetry(user)
+
+      expect(await screen.findByText('tapToStart', undefined, SPLASH_WAIT)).toBeInTheDocument()
+    }, CASE_TIMEOUT_MS)
+
+    it('サーバに到達できなくなっていると、接続エラーの案内が出る', async () => {
+      const user = userEvent.setup()
+      await showMaintenanceScreen()
+
+      serveUnreachableServer()
+      await clickRetry(user)
+
+      expect(await screen.findByText('connectionFailedDetail', undefined, SPLASH_WAIT)).toBeInTheDocument()
+    }, CASE_TIMEOUT_MS)
+
+    it('メンテナンスが明けて強制更新が必要になっていると、強制更新画面になる', async () => {
+      const user = userEvent.setup()
+      await showMaintenanceScreen()
+
+      serveForceUpdate()
+      await clickRetry(user)
+
+      expect(await screen.findByText('forceUpdate.title', undefined, SPLASH_WAIT)).toBeInTheDocument()
+    }, CASE_TIMEOUT_MS)
+  })
 })
