@@ -1,7 +1,18 @@
 import { useAuthStore } from '@/stores/authStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:9001'
+const LOCAL_BASE_URL = 'http://localhost:9001'
+
+function resolveBaseUrl(): string {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL
+    ?? (import.meta.env.DEV ? LOCAL_BASE_URL : undefined)
+  if (!baseUrl) {
+    throw new Error('VITE_API_BASE_URL is not configured')
+  }
+  return baseUrl
+}
+
+const BASE_URL = resolveBaseUrl()
 
 export interface ApiResponse<T> {
   ok: boolean

@@ -138,6 +138,26 @@ describe('バトル結果画面の表示', () => {
     })
   })
 
+  describe('自分のプレイヤー番号が分からないとき', () => {
+    it('自分が勝者でも敗北の見出しは表示されず、勝敗の見出しが出ない', () => {
+      useGameStore.getState().setGameOver({ game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' })
+
+      renderResultPage()
+
+      expect(screen.queryByRole('heading', { name: 'defeat' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'victory' })).not.toBeInTheDocument()
+      expect(screen.queryByRole('heading', { name: 'draw' })).not.toBeInTheDocument()
+    })
+
+    it('決着理由はそのまま表示される', () => {
+      useGameStore.getState().setGameOver({ game_id: 'game-abc', winning_player_num: 1, win_reason: 'repository_out' })
+
+      renderResultPage()
+
+      expect(screen.getByText('repository_out')).toBeInTheDocument()
+    })
+  })
+
   describe('勝者がいない (引き分けの) とき', () => {
     it.each([
       { myPlayerNum: 1 as const },

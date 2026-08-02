@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import type { WSEnvelope, UnknownEnvelope } from '@/types/ws'
+import type { WSEnvelope } from '@/types/ws'
 import type { ClientGameState } from '@/types/game'
 import { useGameStore } from '@/stores/gameStore'
 import { useConnectionStore } from '@/stores/connectionStore'
@@ -199,7 +199,7 @@ describe('WebSocket メッセージの処理', () => {
       expect(useGameStore.getState().isOpponentDisconnected).toBe(false)
     })
 
-    it('ゲーム状態が無いときは勝者を判定できず、敗北の効果音が鳴る', () => {
+    it('ゲーム状態が無いときは勝敗を判定できず、効果音を鳴らさない', () => {
       expect(useGameStore.getState().gameState).toBeNull()
 
       const envelope: WSEnvelope = {
@@ -209,7 +209,24 @@ describe('WebSocket メッセージの処理', () => {
 
       handleWSMessage(envelope)
 
-      expect(playSE).toHaveBeenCalledWith('defeat')
+      expect(playSE).not.toHaveBeenCalled()
+    })
+
+    it('ゲーム状態が無くても決着そのものは記録される', () => {
+      expect(useGameStore.getState().gameState).toBeNull()
+
+      const envelope: WSEnvelope = {
+        type: 'game_over',
+        data: { game_id: 'game-abc', winning_player_num: 1, win_reason: 'budget_zero' },
+      }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().gameOver).toEqual({
+        game_id: 'game-abc',
+        winning_player_num: 1,
+        win_reason: 'budget_zero',
+      })
     })
   })
 
@@ -498,30 +515,6 @@ describe('WebSocket メッセージの処理', () => {
 
       handleWSMessage(envelope)
 
-      expect(playSE).not.toHaveBeenCalled()
-    })
-  })
-
-  describe('未知のメッセージタイプ', () => {
-    it('未知のメッセージタイプは状態を変えず無視される', () => {
-      const envelope: UnknownEnvelope = {
-        type: 'future_unknown_type',
-        data: { foo: 'bar' },
-      }
-
-      handleWSMessage(envelope as WSEnvelope)
-
-      const game = useGameStore.getState()
-      expect(game.currentGameId).toBeNull()
-      expect(game.gameState).toBeNull()
-      expect(game.isInQueue).toBe(false)
-      expect(game.isOpponentDisconnected).toBe(false)
-
-      const conn = useConnectionStore.getState()
-      expect(conn.status).toBe('connected')
-      expect(conn.lastError).toBeNull()
-
-      expect(showErrorDialog).not.toHaveBeenCalled()
       expect(playSE).not.toHaveBeenCalled()
     })
   })

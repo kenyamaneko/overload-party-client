@@ -27,39 +27,9 @@ vi.mock('react-i18next', () => ({
   Trans: ({ i18nKey }: { i18nKey: string }) => <>{i18nKey}</>,
 }))
 
-// framer-motion の motion.* は多数のタグ (div/button/form/p/span 等) が各画面で
-// 使われるため、個別列挙の代わりに Proxy でアニメーション用 props を除いた素の
-// DOM 要素に委譲する。AnimatePresence は即座に子要素を描画し、mode="wait" の
-// exit 待ちに依存しないステージ切り替えの検証を可能にする。
-vi.mock('framer-motion', () => {
-  const ANIMATION_PROPS = ['initial', 'animate', 'exit', 'transition', 'whileTap', 'whileHover']
-  // タグごとにコンポーネント参照をキャッシュする。get トラップの度に新しい関数を
-  // 返すと、再レンダーのたびに React が別コンポーネント型とみなして DOM ごと
-  // アンマウント/リマウントしてしまい、要素参照を跨いだ連続クリックが壊れる。
-  const componentCache = new Map<string, React.ComponentType<Record<string, unknown>>>()
-  const motionProxy = new Proxy(
-    {},
-    {
-      get: (_target, tag: string) => {
-        const cached = componentCache.get(tag)
-        if (cached) return cached
-        // JSX は小文字タグ名をホスト要素の文字列リテラルとして扱うため、
-        // 動的なタグ名を渡すには大文字始まりのローカル変数に束縛する必要がある。
-        const Tag = tag as unknown as React.ElementType
-        const component = ({ children, ...props }: Record<string, unknown>) => {
-          const rest = { ...props }
-          for (const key of ANIMATION_PROPS) delete rest[key]
-          return <Tag {...rest}>{children as React.ReactNode}</Tag>
-        }
-        componentCache.set(tag, component)
-        return component
-      },
-    },
-  )
-  return {
-    motion: motionProxy,
-    AnimatePresence: ({ children }: { children: React.ReactNode }) => children,
-  }
+vi.mock('framer-motion', async () => {
+  const { createFramerMotionMock } = await import('@/test/mocks/framerMotion')
+  return createFramerMotionMock()
 })
 
 const MANIFEST_PATH = '*/manifest.json'

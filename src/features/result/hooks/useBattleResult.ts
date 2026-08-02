@@ -12,8 +12,8 @@ export function useBattleResult() {
   const resetGame = useGameStore((s) => s.resetGame)
   const battleReset = useBattleStore((s) => s.reset)
 
-  const myPlayerNum = gameState?.myView.playerNum ?? 0
-  const outcome: BattleOutcome | null = gameOver
+  const myPlayerNum = gameState?.myView.playerNum
+  const outcome: BattleOutcome | null = gameOver && myPlayerNum !== undefined
     ? getBattleOutcome(gameOver.winning_player_num, myPlayerNum)
     : null
 

@@ -4,7 +4,7 @@ import { useAppStore } from '@/stores/appStore'
 
 /**
  * スプラッシュ画面でヘルスチェック・バージョンチェックを実行するフック。
- * サーバ不達時はスキップしてタイトルへ遷移する。
+ * どちらかの取得に失敗した場合は接続エラー画面へ遷移する。
  */
 export function useSplashCheck() {
   const setScreen = useAppStore((s) => s.setScreen)
@@ -15,7 +15,6 @@ export function useSplashCheck() {
     let cancelled = false
 
     async function runChecks() {
-      console.log('[SplashCheck] runChecks started')
       const minDelay = new Promise((r) => setTimeout(r, 1500))
 
       const [healthRes, versionRes] = await Promise.all([
@@ -24,11 +23,17 @@ export function useSplashCheck() {
         minDelay,
       ])
 
-      console.log('[SplashCheck] health:', healthRes, 'version:', versionRes)
-
       if (cancelled) return
 
-      if (healthRes.ok && healthRes.data?.status === 'maintenance') {
+      // どちらかが取れないとメンテナンス中か強制更新対象かを判定できず、
+      // そのまま進めると強制更新が素通りするため、接続エラーとして止める。
+      if (!healthRes.ok || !versionRes.ok) {
+        console.error('[SplashCheck] startup check failed:', healthRes.error, versionRes.error)
+        setScreen('connection_error')
+        return
+      }
+
+      if (healthRes.data?.status === 'maintenance') {
         setMaintenance(
           healthRes.data.message ?? 'Under maintenance',
           healthRes.data.estimatedEndTime ?? null,
@@ -36,7 +41,7 @@ export function useSplashCheck() {
         return
       }
 
-      if (versionRes.ok && versionRes.data?.forceUpdate) {
+      if (versionRes.data?.forceUpdate) {
         setForceUpdate(versionRes.data.storeUrl ?? '')
         return
       }

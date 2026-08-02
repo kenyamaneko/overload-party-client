@@ -8,6 +8,18 @@ import { showErrorDialog } from '@/stores/errorDialogStore'
 
 const DISCONNECT_GRACE_MS = 2000
 const PING_INTERVAL_MS = 30000
+const LOCAL_WS_HOST = 'localhost:9001'
+
+function resolveWsHost(): string {
+  const host = import.meta.env.VITE_WS_HOST
+    ?? (import.meta.env.DEV ? LOCAL_WS_HOST : undefined)
+  if (!host) {
+    throw new Error('VITE_WS_HOST is not configured')
+  }
+  return host
+}
+
+const WS_HOST = resolveWsHost()
 
 /**
  * WebSocket 接続を管理するフック。
@@ -89,18 +101,25 @@ export function useWSConnection() {
       // 既に接続済み or 接続中なら何もしない
       if (!wsClient.isConnected()) {
         const { setConnecting, setError } = useConnectionStore.getState()
-        setConnecting()
-        const host = import.meta.env.VITE_WS_HOST ?? 'localhost:9001'
-        const token = useAuthStore.getState().idToken ?? ''
-        // 初回 connect() が reject した場合、wsClient 内部の reconnect ループが別途
-        // error/reconnect_failed を emit するが、初回失敗時点で UI フィードバック
-        // を即座に出すためここでも dialog + store に反映しておく。
-        wsClient.connect(host, token).catch((e) => {
-          const message = e instanceof Error ? e.message : String(e)
-          console.error('[WS] initial connect failed:', message)
-          setError(message)
+        const token = useAuthStore.getState().idToken
+        if (token === null) {
+          // 空トークンで接続するとサーバー側が認証エラーとして扱い、原因が
+          // 通信障害と区別できなくなるため、接続を試みずに失敗として通知する。
+          console.error('[WS] id token is missing while authenticated')
+          setError('missing_id_token')
           showErrorDialog('common:connectionFailed', 'common:connectionFailedDetail')
-        })
+        } else {
+          setConnecting()
+          // 初回 connect() が reject した場合、wsClient 内部の reconnect ループが別途
+          // error/reconnect_failed を emit するが、初回失敗時点で UI フィードバック
+          // を即座に出すためここでも dialog + store に反映しておく。
+          wsClient.connect(WS_HOST, token).catch((e) => {
+            const message = e instanceof Error ? e.message : String(e)
+            console.error('[WS] initial connect failed:', message)
+            setError(message)
+            showErrorDialog('common:connectionFailed', 'common:connectionFailedDetail')
+          })
+        }
       }
 
       // ping 開始

@@ -39,6 +39,13 @@ export interface SettingsState {
 }
 
 function saveToServer(state: SettingsState): void {
+  if (!state.isLoaded) {
+    // 未取得の項目まで初期値でサーバーに送るとサーバー側の設定を壊すため、
+    // 取得できていないうちは保存せず失敗として通知する。
+    console.error('[Settings] Cannot save settings before they are fetched')
+    showErrorDialog('common:error', 'settings:saveFailed')
+    return
+  }
   api.updateSettings({
     language: state.language,
     bgm_volume: toServerScale(state.bgmVolume),
@@ -80,6 +87,9 @@ export const useSettingsStore = create<SettingsState>()(
         const res = await api.getSettings()
         if (res.ok && res.data) {
           set(applyServerSettings(res.data), undefined, 'settings/fetched')
+        } else {
+          console.error('[Settings] Failed to fetch settings from server:', res.error)
+          showErrorDialog('common:loadFailed', 'common:loadFailedDetail')
         }
       },
 

@@ -4,7 +4,7 @@ import type { PlayerResponse } from '@kenyamaneko/overload-party-api-account'
 import type { AnnouncementSummary } from '@kenyamaneko/overload-party-api-support'
 import type { NewsListItem } from '@kenyamaneko/overload-party-api-news'
 import { api } from '@/lib/api'
-import { mockAnnouncements } from '@/lib/api/mockData'
+import { showErrorDialog } from '@/stores/errorDialogStore'
 
 export interface PlayerState {
   player: PlayerResponse | null
@@ -38,6 +38,7 @@ export const usePlayerStore = create<PlayerState>()(
           set({ player: res.data }, undefined, 'player/fetchPlayer:ok')
         } else {
           console.error('[PlayerStore] fetchPlayer failed:', res.error)
+          showErrorDialog('common:loadFailed', 'common:loadFailedDetail')
         }
       },
 
@@ -46,7 +47,8 @@ export const usePlayerStore = create<PlayerState>()(
         if (res.ok && res.data) {
           set({ announcements: res.data.announcements }, undefined, 'player/fetchAnnouncements:ok')
         } else {
-          set({ announcements: mockAnnouncements }, undefined, 'player/fetchAnnouncements:mock')
+          console.error('[PlayerStore] fetchAnnouncements failed:', res.error)
+          showErrorDialog('common:loadFailed', 'common:loadFailedDetail')
         }
       },
 
@@ -56,6 +58,7 @@ export const usePlayerStore = create<PlayerState>()(
           set({ cloudNews: res.data.articles }, undefined, 'player/fetchCloudNews:ok')
         } else {
           console.error('[PlayerStore] fetchCloudNews failed:', res.error)
+          showErrorDialog('common:loadFailed', 'common:loadFailedDetail')
         }
       },
 

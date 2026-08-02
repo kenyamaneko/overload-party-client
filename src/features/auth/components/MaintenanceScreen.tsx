@@ -1,7 +1,5 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PageTransition, Button } from '@/components'
-import { api } from '@/lib/api'
 import { useAppStore } from '@/stores/appStore'
 
 /** MaintenanceScreen はメンテナンス画面を表示します */
@@ -10,23 +8,10 @@ export function MaintenanceScreen() {
   const message = useAppStore((s) => s.maintenanceMessage)
   const endTime = useAppStore((s) => s.maintenanceEndTime)
   const setScreen = useAppStore((s) => s.setScreen)
-  const setMaintenance = useAppStore((s) => s.setMaintenance)
-  const [isRetrying, setIsRetrying] = useState(false)
 
-  async function handleRetry() {
-    setIsRetrying(true)
-    const res = await api.health()
-
-    if (res.ok && res.data?.status === 'maintenance') {
-      setMaintenance(
-        res.data.message ?? 'Under maintenance',
-        res.data.estimatedEndTime ?? null,
-      )
-    } else {
-      setScreen('title')
-    }
-    setIsRetrying(false)
-  }
+  // スプラッシュへ戻すと起動チェックが最初からやり直され、メンテナンス終了・強制更新・
+  // サーバ不達の判定を一つの経路にまとめられる。
+  const retry = () => setScreen('splash')
 
   return (
     <PageTransition>
@@ -41,8 +26,8 @@ export function MaintenanceScreen() {
             {t('maintenance.estimatedEnd', { date: new Date(endTime).toLocaleString() })}
           </p>
         )}
-        <Button onClick={handleRetry} isLoading={isRetrying} variant="secondary">
-          {t('maintenance.retry')}
+        <Button onClick={retry} variant="secondary">
+          {t('common:retry')}
         </Button>
       </div>
     </PageTransition>

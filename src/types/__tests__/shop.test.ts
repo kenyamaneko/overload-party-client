@@ -16,6 +16,10 @@ describe('商品タイプ・コンテンツからの表示カテゴリ判定', (
     expect(getProductCategory({ ...baseProduct, type: 'faction_set' })).toBe('pack')
   })
 
+  it('card_pack の商品は、pack に分類される', () => {
+    expect(getProductCategory({ ...baseProduct, type: 'card_pack' })).toBe('pack')
+  })
+
   it('subscription の商品は、premium に分類される', () => {
     expect(getProductCategory({ ...baseProduct, type: 'subscription' })).toBe('premium')
   })

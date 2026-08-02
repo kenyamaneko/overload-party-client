@@ -153,11 +153,11 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
         const envelope = JSON.parse(json) as WSEnvelope
         emit('message', envelope)
       } catch (e) {
-        // JSON パース失敗はプロトコルドリフト（サーバー/クライアントの型不一致）の
-        // シグナル。握りつぶさずに error イベントとして emit し、UI 側でユーザーに
-        // 通知する。
+        // JSON パース失敗も未知のメッセージ種別もプロトコルドリフト（サーバー/
+        // クライアントの型不一致）のシグナル。握りつぶさずに error イベントとして
+        // emit し、UI 側でユーザーに通知する。
         const message = e instanceof Error ? e.message : String(e)
-        console.error(`[WS] Failed to parse message: ${message}`)
+        console.error(`[WS] Failed to handle message: ${message}`)
         emit('error', `protocol_error: ${message}`)
       }
     }
