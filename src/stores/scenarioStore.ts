@@ -25,6 +25,8 @@ export const useScenarioStore = create<ScenarioState>()(
         if (res.ok && res.data) {
           set({ episodes: res.data.episodes, isLoading: false }, undefined, 'scenario/fetchEpisodes:ok')
         } else {
+          console.error('[ScenarioStore] fetchEpisodes failed:', res.error)
+          showErrorDialog('common:loadFailed', 'common:loadFailedDetail')
           set({ isLoading: false }, undefined, 'scenario/fetchEpisodes:error')
         }
       },
@@ -37,10 +39,7 @@ export const useScenarioStore = create<ScenarioState>()(
           return
         }
         // 完了状態と新たにアンロックされたエピソードを更新するために再取得
-        const res = await api.getScenarios()
-        if (res.ok && res.data) {
-          set({ episodes: res.data.episodes }, undefined, 'scenario/completeEpisode:ok')
-        }
+        await useScenarioStore.getState().fetchEpisodes()
       },
     }),
     { name: 'ScenarioStore' },

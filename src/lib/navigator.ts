@@ -12,10 +12,7 @@ export function setAppNavigator(navigate: NavigateFunction | null): void {
 /** navigateApp は登録済みの navigate 関数を使って画面遷移を行います */
 export function navigateApp(to: string): void {
   if (!appNavigator) {
-    // 実行順序上 AppContent mount 後にしか WS message は流れてこないはずだが、
-    // 万一 holder 未設定で呼ばれた場合は握りつぶさずログに残す。
-    console.warn('[navigator] appNavigator not set; navigation skipped:', to)
-    return
+    throw new Error(`appNavigator is not registered; cannot navigate to ${to}`)
   }
   appNavigator(to)
 }
