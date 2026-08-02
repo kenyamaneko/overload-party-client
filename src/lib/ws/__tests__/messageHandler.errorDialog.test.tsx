@@ -97,3 +97,43 @@ describe('サーバーが送ってきた未知のメッセージ種別', () => {
     expect(useGameStore.getState().currentGameId).toBe('npc-game-001')
   })
 })
+
+describe('サーバーの停止通知', () => {
+  beforeEach(() => {
+    useErrorDialogStore.getState().clearError()
+    useGameStore.getState().resetGame()
+    useAuthStore.setState({ uid: 'u1', idToken: 'valid-token', displayName: null, isLoading: false })
+    vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    wsClient.disconnect()
+  })
+
+  it('サーバーの停止通知を受信しても、通信エラーは表示されない', async () => {
+    render(<ErrorDialog />)
+    renderHook(() => useWSConnection())
+    const { sendToClient } = await connectMockWSClient(wsClient)
+
+    await act(async () => {
+      sendToClient({ type: 'server_shutdown' })
+    })
+
+    expect(screen.queryByText('common:protocolErrorDetail')).toBeNull()
+  })
+
+  it('サーバーの停止通知を受信した後でも、既知の種別は引き続き処理される', async () => {
+    render(<ErrorDialog />)
+    renderHook(() => useWSConnection())
+    const { sendToClient } = await connectMockWSClient(wsClient)
+
+    await act(async () => {
+      sendToClient({ type: 'server_shutdown' })
+    })
+    await act(async () => {
+      sendToClient({ type: 'npc_battle_created', data: { game_id: 'npc-game-001' } })
+    })
+
+    expect(useGameStore.getState().currentGameId).toBe('npc-game-001')
+  })
+})

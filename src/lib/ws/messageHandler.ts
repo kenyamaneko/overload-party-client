@@ -136,6 +136,11 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       useGameStore.getState().setOpponentDisconnected(false)
       break
 
+    case 'server_shutdown':
+      // サーバーの計画的な停止の予告であり、直後に続く切断からの復帰は自動再接続が
+      // 担うため、受信時点では何もしない。
+      break
+
     case 'pong':
       break
 
