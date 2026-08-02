@@ -48,3 +48,24 @@ describe('ショップ商品一覧の取得', () => {
     expect(useErrorDialogStore.getState().isOpen).toBe(false)
   })
 })
+
+describe('ショップ商品の購入', () => {
+  beforeEach(() => {
+    useShopStore.setState({ items: availableProducts, selectedCategory: 'all', isLoading: false })
+    useErrorDialogStore.getState().clearError()
+  })
+
+  it('一覧に無い商品を購入しようとすると、商品が見つからないことが通知され購入は成立しない', async () => {
+    const isPurchased = await useShopStore.getState().purchase('TST-PROD-9999')
+
+    expect(isPurchased).toBe(false)
+    expect(useErrorDialogStore.getState().messageKey).toBe('shop:productNotFound')
+  })
+
+  it('課金できない環境で購入しようとすると、購入できないことが通知され購入は成立しない', async () => {
+    const isPurchased = await useShopStore.getState().purchase('TST-PROD-0001')
+
+    expect(isPurchased).toBe(false)
+    expect(useErrorDialogStore.getState().messageKey).toBe('shop:purchaseUnavailableDetail')
+  })
+})

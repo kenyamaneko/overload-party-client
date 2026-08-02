@@ -8,8 +8,15 @@
     "premium": "Premium"
   },
   "owned": "Owned",
+  "purchaseFailed": "Purchase Failed",
+  "productNotFound": "The product was not found. Please reopen the shop.",
+  "purchaseUnavailable": "Purchases Unavailable",
+  "purchaseUnavailableDetail": "Purchases are available only in the mobile app.",
+  "purchaseCancelledOrFailed": "The store purchase was not completed.",
+  "verificationFailed": "Failed to confirm the purchase. Please try again later.",
   "purchase": {
     "title": "Purchase",
-    "buy": "Buy"
+    "buy": "Buy",
+    "completed": "Purchase Complete"
   }
 }

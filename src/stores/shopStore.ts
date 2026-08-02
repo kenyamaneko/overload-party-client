@@ -1,8 +1,11 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
+import type { PurchaseRequest } from '@kenyamaneko/overload-party-api-shop'
 import type { ProductResponse, ShopCategory } from '@/types/shop'
 import { getProductCategory } from '@/types/shop'
 import { api } from '@/lib/api'
+import { iap } from '@/lib/iap'
+import { resolvePurchasePlatform } from '@/lib/iap/purchasePlatform'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
 export interface ShopState {
@@ -40,9 +43,39 @@ export const useShopStore = create<ShopState>()(
         set({ selectedCategory: cat }, undefined, 'shop/setCategory'),
 
       purchase: async (productId) => {
-        // TODO(https://github.com/kenyamaneko/overload-party-client/issues/98):
-        // レシート検証つきの購入処理に差し替える。
-        if (import.meta.env.DEV) console.log(`[Shop] Purchase: ${productId}`)
+        const product = get().items.find((item) => item.product_id === productId)
+        if (!product) {
+          showErrorDialog('shop:purchaseFailed', 'shop:productNotFound')
+          return false
+        }
+
+        const platform = resolvePurchasePlatform()
+        if (platform === null) {
+          showErrorDialog('shop:purchaseUnavailable', 'shop:purchaseUnavailableDetail')
+          return false
+        }
+
+        const storePurchase = await iap.purchase(productId)
+        if (!storePurchase.success || !storePurchase.receipt) {
+          showErrorDialog('shop:purchaseFailed', 'shop:purchaseCancelledOrFailed')
+          return false
+        }
+
+        const req: PurchaseRequest = {
+          product_id: productId,
+          platform,
+          purchase_token: storePurchase.receipt,
+        }
+        const res = product.type === 'subscription'
+          ? await api.subscribeProduct(req)
+          : await api.purchaseProduct(req)
+        if (!res.ok) {
+          console.error('[ShopStore] purchase failed:', res.error)
+          showErrorDialog('shop:purchaseFailed', 'shop:verificationFailed')
+          return false
+        }
+
+        await get().fetchItems()
         return true
       },
 
