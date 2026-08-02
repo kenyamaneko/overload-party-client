@@ -199,7 +199,7 @@ describe('WebSocket メッセージの処理', () => {
       expect(useGameStore.getState().isOpponentDisconnected).toBe(false)
     })
 
-    it('ゲーム状態が無いときは勝敗を判定できず、効果音を鳴らさず通信エラーを通知する', () => {
+    it('ゲーム状態が無いときは勝敗を判定できず、効果音を鳴らさない', () => {
       expect(useGameStore.getState().gameState).toBeNull()
 
       const envelope: WSEnvelope = {
@@ -210,7 +210,6 @@ describe('WebSocket メッセージの処理', () => {
       handleWSMessage(envelope)
 
       expect(playSE).not.toHaveBeenCalled()
-      expect(showErrorDialog).toHaveBeenCalledWith('common:protocolError', 'common:protocolErrorDetail')
     })
 
     it('ゲーム状態が無くても決着そのものは記録される', () => {

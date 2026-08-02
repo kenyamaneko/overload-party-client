@@ -49,9 +49,8 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       const myPlayerNum = useGameStore.getState().gameState?.myView.playerNum
       if (myPlayerNum === undefined) {
         // 自分のプレイヤー番号が分からないまま勝敗を決めると常に敗北になるため、
-        // 決着の演出は行わずサーバーとの状態不一致として通知する。
+        // 判定できないときは決着の演出を行わない。
         console.error('[WS] game_over received without game state')
-        showErrorDialog('common:protocolError', 'common:protocolErrorDetail')
       } else {
         const outcome = getBattleOutcome(envelope.data.winning_player_num, myPlayerNum)
         // 引き分け専用の効果音が無いため、勝利以外は敗北の音を鳴らす
