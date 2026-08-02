@@ -3,6 +3,7 @@ import type { PlayerResponse, BattleLimitResponse, ListFactionsResponse } from '
 import type { AnnouncementListResponse } from '@kenyamaneko/overload-party-api-support'
 import type { NewsListResponse, NewsDetail } from '@kenyamaneko/overload-party-api-news'
 import type { CardWithOwnership, DeckCard, Product } from '@kenyamaneko/overload-party-api-card'
+import type { PurchaseRequest, PurchaseResponse, SubscribeResponse } from '@kenyamaneko/overload-party-api-shop'
 import type {
   EpisodesListResponse,
   ScenarioScriptResponse,
@@ -54,6 +55,8 @@ export const api = {
   getNpcModels: () => apiGet<NpcModelsResponse>('/api/v1/npc/models'),
 
   getShopProducts: () => apiGet<{ products: import('@/types/shop').ProductResponse[] }>('/api/v1/shop/products'),
+  purchaseProduct: (req: PurchaseRequest) => apiPost<PurchaseResponse>('/api/v1/shop/purchase', req),
+  subscribeProduct: (req: PurchaseRequest) => apiPost<SubscribeResponse>('/api/v1/shop/subscribe', req),
 
   getScenarios: () => apiGet<EpisodesListResponse>('/api/v1/scenarios/episodes'),
   getScenarioScript: (episodeId: string, lang: string) =>

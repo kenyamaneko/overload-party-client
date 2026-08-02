@@ -19,25 +19,6 @@ export interface ProductResponse {
   is_owned: boolean
 }
 
-/** PurchaseRequest は POST /shop/purchase のリクエストボディです */
-export interface PurchaseRequest {
-  product_id: string
-  platform: string
-  purchase_token: string
-}
-
-/** PurchaseResponse は POST /shop/purchase の API レスポンス型です */
-export interface PurchaseResponse {
-  message: string
-  product_id: string
-}
-
-/** SubscribeResponse は POST /shop/subscribe の API レスポンス型です */
-export interface SubscribeResponse {
-  message: string
-  expires_at: string
-}
-
 /** 表示側フィルターカテゴリ（商品タイプ + コンテンツから派生） */
 export type ShopCategory = 'pack' | 'cosmetic' | 'stamp' | 'premium'
 
