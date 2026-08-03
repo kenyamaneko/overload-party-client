@@ -1,8 +1,12 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, fireEvent, act } from '@testing-library/react'
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { render, renderHook, screen, act } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { ServerUpdateDialog } from '@/components/ServerUpdateDialog'
-import { handleWSMessage } from '@/lib/ws/messageHandler'
+import { useWSConnection } from '@/hooks/useWSConnection'
+import { wsClient } from '@/lib/ws'
+import { connectMockWSClient } from '@/test/mocks/wsTestHelpers'
+import { useAuthStore } from '@/stores/authStore'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
 
@@ -10,22 +14,12 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }))
 
-vi.mock('framer-motion', () => ({
-  AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
-  motion: {
-    div: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
-      const { initial: _initial, animate: _animate, exit: _exit, transition: _transition, whileTap: _whileTap, ...rest } = props
-      return <div {...(rest as React.HTMLAttributes<HTMLDivElement>)}>{children}</div>
-    },
-    button: ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => {
-      const { initial: _initial, animate: _animate, exit: _exit, transition: _transition, whileTap: _whileTap, ...rest } = props
-      return <button {...(rest as React.ButtonHTMLAttributes<HTMLButtonElement>)}>{children}</button>
-    },
-  },
-}))
+vi.mock('framer-motion', async () => {
+  const { createFramerMotionMock } = await import('@/test/mocks/framerMotion')
+  return createFramerMotionMock()
+})
 
 vi.mock('@/lib/audio/audioManager', () => ({ playSE: vi.fn() }))
-vi.mock('@/lib/navigator', () => ({ navigateApp: vi.fn(), setAppNavigator: vi.fn() }))
 
 function renderDialogWithRouter() {
   return render(
@@ -43,29 +37,52 @@ describe('サーバー更新による切断の開始通知の画面表示への�
   beforeEach(() => {
     useGameStore.getState().resetGame()
     useBattleStore.getState().reset()
+    useAuthStore.setState({ uid: 'u1', idToken: 'valid-token', displayName: null, isLoading: false })
     vi.clearAllMocks()
   })
 
-  it('サーバー更新による切断が通知されると、それを伝える通知が表示される', () => {
+  afterEach(() => {
+    wsClient.disconnect()
+  })
+
+  it('サーバー更新による切断が通知されると、それを伝える通知が表示される', async () => {
     renderDialogWithRouter()
+    renderHook(() => useWSConnection())
+    const { sendToClient } = await connectMockWSClient(wsClient)
     expect(screen.queryByText('serverUpdate')).toBeNull()
 
-    act(() => {
-      handleWSMessage({ type: 'server_update' })
+    await act(async () => {
+      sendToClient({ type: 'server_update' })
     })
 
     expect(screen.getByText('serverUpdate')).toBeInTheDocument()
     expect(screen.getByText('serverUpdateDetail')).toBeInTheDocument()
   })
 
-  it('通知が表示されているとき、ホームへ戻るを選ぶと通知が消えてホーム画面に遷移する', () => {
+  it('サーバー更新による切断が通知されると、接続は閉じられる', async () => {
     renderDialogWithRouter()
-    act(() => {
-      handleWSMessage({ type: 'server_update' })
+    renderHook(() => useWSConnection())
+    const { sendToClient } = await connectMockWSClient(wsClient)
+
+    await act(async () => {
+      sendToClient({ type: 'server_update' })
+    })
+
+    expect(wsClient.isConnected()).toBe(false)
+  })
+
+  it('通知が表示されているとき、ホームへ戻るを選ぶと通知が消えてホーム画面に遷移する', async () => {
+    const user = userEvent.setup()
+    renderDialogWithRouter()
+    renderHook(() => useWSConnection())
+    const { sendToClient } = await connectMockWSClient(wsClient)
+
+    await act(async () => {
+      sendToClient({ type: 'server_update' })
     })
     expect(screen.getByText('serverUpdate')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByText('serverUpdateReturnHome'))
+    await user.click(screen.getByRole('button', { name: 'serverUpdateReturnHome' }))
 
     expect(screen.queryByText('serverUpdate')).not.toBeInTheDocument()
     expect(screen.getByText('ホーム画面のスタブ')).toBeInTheDocument()
