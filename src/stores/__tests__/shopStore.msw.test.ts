@@ -1,11 +1,21 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
+import type { PurchaseRequest } from '@kenyamaneko/overload-party-api-shop'
 import { server } from '@/test/mocks/server'
 import { useShopStore } from '@/stores/shopStore'
 import { useErrorDialogStore } from '@/stores/errorDialogStore'
 import type { ProductResponse } from '@/types/shop'
 
+const runtimePlatform = vi.hoisted(() => ({ value: 'ios' }))
+vi.mock('@capacitor/core', () => ({
+  Capacitor: {
+    getPlatform: () => runtimePlatform.value,
+    isNativePlatform: () => runtimePlatform.value !== 'web',
+  },
+}))
+
 const PRODUCTS_PATH = '*/api/v1/shop/products'
+const PURCHASE_PATH = '*/api/v1/shop/purchase'
 
 const availableProducts: ProductResponse[] = [
   {
@@ -18,6 +28,19 @@ const availableProducts: ProductResponse[] = [
     is_owned: false,
   },
 ]
+
+function startPurchaseBackend() {
+  const purchaseRequests: PurchaseRequest[] = []
+
+  server.use(
+    http.post(PURCHASE_PATH, async ({ request }) => {
+      purchaseRequests.push((await request.json()) as PurchaseRequest)
+      return HttpResponse.json({ message: 'purchase accepted', product_id: 'TST-PROD-0001' })
+    }),
+  )
+
+  return purchaseRequests
+}
 
 describe('ショップ商品一覧の取得', () => {
   beforeEach(() => {
@@ -51,6 +74,7 @@ describe('ショップ商品一覧の取得', () => {
 
 describe('ショップ商品の購入', () => {
   beforeEach(() => {
+    runtimePlatform.value = 'ios'
     useShopStore.setState({ items: availableProducts, selectedCategory: 'all', isLoading: false })
     useErrorDialogStore.getState().clearError()
   })
@@ -63,9 +87,21 @@ describe('ショップ商品の購入', () => {
   })
 
   it('課金できない環境で購入しようとすると、購入できないことが通知され購入は成立しない', async () => {
+    runtimePlatform.value = 'web'
+
     const isPurchased = await useShopStore.getState().purchase('TST-PROD-0001')
 
     expect(isPurchased).toBe(false)
     expect(useErrorDialogStore.getState().messageKey).toBe('shop:purchaseUnavailableDetail')
+  })
+
+  it('アプリ内課金が未提供のとき、スマートフォンアプリで購入しようとしても、購入できないことが通知されサーバーへ購入要求が送られない', async () => {
+    const purchaseRequests = startPurchaseBackend()
+
+    const isPurchased = await useShopStore.getState().purchase('TST-PROD-0001')
+
+    expect(isPurchased).toBe(false)
+    expect(useErrorDialogStore.getState().messageKey).toBe('shop:purchaseUnavailableDetail')
+    expect(purchaseRequests).toEqual([])
   })
 })

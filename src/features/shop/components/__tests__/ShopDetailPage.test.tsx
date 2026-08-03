@@ -29,8 +29,10 @@ vi.mock('@capacitor/core', () => ({
 const storePurchase = vi.hoisted(() => ({
   value: { success: true, receipt: 'TST-RECEIPT-0001' } as { success: boolean; receipt?: string },
 }))
+const storePurchaseAvailability = vi.hoisted(() => ({ value: true }))
 vi.mock('@/lib/iap', () => ({
   iap: { purchase: () => Promise.resolve(storePurchase.value) },
+  isStorePurchaseAvailable: () => storePurchaseAvailability.value,
 }))
 
 const PRODUCTS_PATH = '*/api/v1/shop/products'
@@ -103,6 +105,7 @@ describe('ショップ商品の購入', () => {
   beforeEach(() => {
     runtimePlatform.value = 'ios'
     storePurchase.value = { success: true, receipt: 'TST-RECEIPT-0001' }
+    storePurchaseAvailability.value = true
     useShopStore.setState({ items: [], selectedCategory: 'all', isLoading: false })
     useErrorDialogStore.getState().clearError()
   })
@@ -177,6 +180,15 @@ describe('ショップ商品の購入', () => {
 
   it('課金できない環境では、購入ボタンが表示されず購入できないことが示される', async () => {
     runtimePlatform.value = 'web'
+    startShopBackend(makeProduct())
+    renderShopDetailPage()
+
+    expect(await screen.findByText('purchaseUnavailable')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'purchase.buy' })).not.toBeInTheDocument()
+  })
+
+  it('アプリ内課金が未提供のとき、スマートフォンアプリでも購入ボタンが表示されず購入できないことが示される', async () => {
+    storePurchaseAvailability.value = false
     startShopBackend(makeProduct())
     renderShopDetailPage()
 
