@@ -14,10 +14,14 @@ export async function getProducts(): Promise<IAPProduct[]> {
   ]
 }
 
-/** purchase は指定商品の購入処理を行います */
-export async function purchase(productId: string): Promise<{ success: boolean; receipt?: string }> {
-  console.log(`[Mock IAP] Purchase: ${productId}`)
-  return { success: true, receipt: `mock-receipt-${Date.now()}` }
+// TODO(https://github.com/kenyamaneko/overload-party-client/issues/98):
+// 課金プラグインを導入したら、ストアが発行したレシートを返す
+/**
+ * purchase は指定商品の購入処理を行います
+ * @returns 課金プラグインが未導入の間は、購入していないことを示す結果
+ */
+export async function purchase(_productId: string): Promise<{ success: boolean; receipt?: string }> {
+  return { success: false }
 }
 
 /** restorePurchases は過去の購入情報を復元します */
