@@ -48,6 +48,28 @@ describe('カードSVGの描画', () => {
     expect(nameText).toBeTruthy()
   })
 
+  it('カード名が 10 文字なら、省略記号なしでそのまま表示される', () => {
+    const { container } = render(<CardSVG card={makeCardData({ name: 'AAAAAAAAAA' })} />)
+    const texts = container.querySelectorAll('text')
+    const nameText = Array.from(texts).find((t) => t.textContent === 'AAAAAAAAAA')
+    expect(nameText).toBeTruthy()
+  })
+
+  it('カード名が 11 文字なら、先頭 9 文字と省略記号になる', () => {
+    const { container } = render(<CardSVG card={makeCardData({ name: 'AAAAAAAAAAA' })} />)
+    const texts = container.querySelectorAll('text')
+    const nameText = Array.from(texts).find((t) => t.textContent === 'AAAAAAAAA…')
+    expect(nameText).toBeTruthy()
+  })
+
+  it('未知の陣営は、N のロゴで表示される', () => {
+    const card = makeCardData({ faction: 'UnknownFaction' as unknown as CardSVGProps['card']['faction'] })
+    const { container } = render(<CardSVG card={card} />)
+    const texts = container.querySelectorAll('text')
+    const logoN = Array.from(texts).find((t) => t.textContent === 'N')
+    expect(logoN).toBeTruthy()
+  })
+
   it.each<[string, { artNo?: number }, string]>([
     ['artNo を省略したとき', {}, '/cards/SH-0101_0.webp'],
     ['artNo=2 を指定したとき', { artNo: 2 }, '/cards/SH-0101_2.webp'],
@@ -103,6 +125,22 @@ describe('カードSVGの描画', () => {
     const texts = container.querySelectorAll('text')
     const tp = Array.from(texts).find((t) => t.textContent === 'TP')
     expect(tp).toBeFalsy()
+  })
+
+  it('アタッチ型カードは、TP と AV を表示せず維持費・SLA・Deploy を表示する', () => {
+    const card = makeCardData({ statsType: 'attach', tp: undefined, av: undefined, maintenance: 150, sla: 400, deploy: 3 })
+    const { container } = render(<CardSVG card={card} />)
+    const texts = container.querySelectorAll('text')
+    const tp = Array.from(texts).find((t) => t.textContent === 'TP')
+    const av = Array.from(texts).find((t) => t.textContent === 'AV')
+    const maintenanceValue = Array.from(texts).find((t) => t.textContent === '150')
+    const slaValue = Array.from(texts).find((t) => t.textContent === '400')
+    const deployValue = Array.from(texts).find((t) => t.textContent === '3')
+    expect(tp).toBeFalsy()
+    expect(av).toBeFalsy()
+    expect(maintenanceValue).toBeTruthy()
+    expect(slaValue).toBeTruthy()
+    expect(deployValue).toBeTruthy()
   })
 
   it.each<[string, Partial<CardSVGProps['card']>, string]>([

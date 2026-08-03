@@ -14,16 +14,6 @@ vi.mock('react-i18next', () => ({
 }))
 
 // ---------------------------------------------------------------------------
-// Mock wsClient
-// ---------------------------------------------------------------------------
-vi.mock('@/lib/ws', () => ({
-  wsClient: {
-    sendGameEnter: vi.fn(),
-    sendGameAction: vi.fn(),
-  },
-}))
-
-// ---------------------------------------------------------------------------
 // Mock child components that are not under test
 // ---------------------------------------------------------------------------
 vi.mock('../animations/AnimationLayer', () => ({
@@ -595,7 +585,7 @@ describe('バトル画面', () => {
     expect(highlightedLabels).toContain('F2')
   })
 
-  it('デプロイ可能なカードを選択して空きスロット F2 をクリックすると、playCard が zone: frontend・index: 1 で呼ばれる', () => {
+  it('デプロイ可能なカードを選択して空きスロット F2 をクリックすると、フロントエンドの該当スロットへの配置が要求される', () => {
     const gs = makeMainPhaseState({
       myField: emptyField(),
       opponentField: fullOpponentField(),
@@ -668,7 +658,7 @@ describe('バトル画面', () => {
     expect(attackReadyOverlays.length).toBe(2)
   })
 
-  it('メインフェイズのとき、field.toBattle と field.endTurn の両方のボタンが表示される', () => {
+  it('メインフェイズのとき、対戦フェーズへ進むボタンとターン終了ボタンの両方が表示される', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -681,7 +671,7 @@ describe('バトル画面', () => {
     expect(screen.getByText('field.endTurn')).toBeInTheDocument()
   })
 
-  it('バトルフェイズのとき、field.endTurn ボタンは表示され field.toBattle ボタンは表示されない', () => {
+  it('バトルフェイズのとき、ターン終了ボタンは表示され対戦フェーズへ進むボタンは表示されない', () => {
     const gs = makeBattlePhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -694,7 +684,7 @@ describe('バトル画面', () => {
     expect(screen.queryByText('field.toBattle')).not.toBeInTheDocument()
   })
 
-  it('アタッチメントカードを選択しただけでは対象は光らず、support スロット S1 を選択すると対象リソース 2 件が光る', () => {
+  it('アタッチメントカードを選択しただけでは対象は光らず、サポートスロット S1 を選択すると対象リソース 2 件が光る', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [makeResource('b0', 'TK-0210'), null, null],
@@ -723,7 +713,7 @@ describe('バトル画面', () => {
     expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(2)
   })
 
-  it('アタッチメントカードで support スロットを選んだだけでは playCard は呼ばれず、対象リソース f0 を選ぶと playCard が zone: support・index: 0・target: f0 で呼ばれる', () => {
+  it('アタッチメントカードでサポートスロットを選んだだけでは配置は要求されず、対象リソースを選ぶとサポートへの対象付き配置が要求される', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
@@ -760,7 +750,7 @@ describe('バトル画面', () => {
     expect(mockPlayCard).toHaveBeenCalledWith('h1', { zone: 'support', index: 0 }, 'f0')
   })
 
-  it('アタッチメントカードと support スロットを選択して対象 1 件を光らせた後、カードを再クリックして選択解除すると対象の光が消える', () => {
+  it('アタッチメントカードとサポートスロットを選択して対象 1 件を光らせた後、カードを再クリックして選択解除すると対象の光が消える', () => {
     const myField: Field = {
       frontend: [makeResource('f0', 'SH-0101'), null, null],
       backend: [null, null, null],
@@ -790,7 +780,7 @@ describe('バトル画面', () => {
     expect(myFieldEl.querySelectorAll('[class*="attack-ready"]').length).toBe(0)
   })
 
-  it('gameState が null のとき、field.loading が表示される', () => {
+  it('ゲーム状態が無いとき、読み込み表示が出る', () => {
     battleFieldReturn = {
       ...battleFieldReturn,
       gameState: null,
@@ -804,7 +794,7 @@ describe('バトル画面', () => {
     expect(screen.getByText('field.loading')).toBeInTheDocument()
   })
 
-  it('canEndPhase が false のとき、field.toBattle も field.endTurn も表示されない', () => {
+  it('フェーズ終了不可のとき、対戦フェーズへ進むボタンもターン終了ボタンも表示されない', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], false)
@@ -813,7 +803,7 @@ describe('バトル画面', () => {
     expect(screen.queryByText('field.endTurn')).not.toBeInTheDocument()
   })
 
-  it('自分のターンでないとき、field.toBattle ボタンが表示されない', () => {
+  it('自分のターンでないとき、対戦フェーズへ進むボタンが表示されない', () => {
     const gs = makeMainPhaseState()
     gs.isMyTurn = false
     setBattleFieldReturn(gs)
@@ -822,7 +812,7 @@ describe('バトル画面', () => {
     expect(screen.queryByText('field.toBattle')).not.toBeInTheDocument()
   })
 
-  it('メインフェイズで field.endTurn をクリックすると、field.skipBattleConfirm の確認ダイアログが表示される', () => {
+  it('メインフェイズでターン終了をクリックすると、対戦スキップの確認ダイアログが表示される', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -831,7 +821,7 @@ describe('バトル画面', () => {
     expect(screen.getByText('field.skipBattleConfirm')).toBeInTheDocument()
   })
 
-  it('field.toBattle ボタンをクリックすると、endPhase が呼ばれる', () => {
+  it('対戦フェーズへ進むボタンをクリックすると、フェーズが進む', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)
@@ -840,7 +830,7 @@ describe('バトル画面', () => {
     expect(mockEndPhase).toHaveBeenCalledTimes(1)
   })
 
-  it('設定メニューから field.surrender を選び確認ダイアログで確定すると、forfeit が呼ばれる', () => {
+  it('設定メニューから降参を選び確認ダイアログで確定すると、降参が確定する', () => {
     const gs = makeMainPhaseState()
     setBattleFieldReturn(gs)
     setAvailableActions([], true)

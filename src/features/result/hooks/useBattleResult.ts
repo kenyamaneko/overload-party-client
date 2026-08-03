@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGameStore } from '@/stores/gameStore'
 import { useBattleStore } from '@/stores/battleStore'
+import { getBattleOutcome, type BattleOutcome } from '@/lib/battle/battleOutcome'
 
 /** useBattleResult はバトル結果画面のデータを管理するフックです */
 export function useBattleResult() {
@@ -11,8 +12,10 @@ export function useBattleResult() {
   const resetGame = useGameStore((s) => s.resetGame)
   const battleReset = useBattleStore((s) => s.reset)
 
-  const myPlayerNum = gameState?.myView.playerNum ?? 0
-  const isVictory = gameOver ? gameOver.winning_player_num === myPlayerNum : false
+  const myPlayerNum = gameState?.myView.playerNum
+  const outcome: BattleOutcome | null = gameOver && myPlayerNum !== undefined
+    ? getBattleOutcome(gameOver.winning_player_num, myPlayerNum)
+    : null
 
   const goHome = useCallback(() => {
     resetGame()
@@ -26,8 +29,7 @@ export function useBattleResult() {
   }, [resetGame, navigate])
 
   return {
-    gameOver,
-    isVictory,
+    outcome,
     winReason: gameOver?.win_reason ?? '',
     goHome,
     rematch,

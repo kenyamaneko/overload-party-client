@@ -126,6 +126,8 @@ describe('stat 表示タイプの判定', () => {
     ['Attachment', 'attach'],
     ['Strategy', 'none'],
     ['Platform', 'none'],
+    ['Reactive', 'none'],
+    ['Incident', 'none'],
   ])('card_type が %s のとき、stat 表示タイプは %s になる', (cardType, expected) => {
     expect(resolveStatsType(cardType)).toBe(expected)
   })
@@ -201,6 +203,36 @@ describe('カード定義から SVG 表示データへの変換', () => {
     const data = toCardSVGData(card)
     expect(data.faction).toBe('Neutral')
   })
+
+  it('stats に throughput も yield も無いカードを変換すると、エラーになる', () => {
+    const card = makeComputeCard({
+      stats: { availability: 100, maintenance_cost: 1, sla_penalty: 1 },
+    })
+    expect(() => toCardSVGData(card)).toThrow(
+      /stats must have either throughput \(Compute\) or yield \(Data\) field/,
+    )
+  })
+
+  it('stats の availability が数値でないと、エラーになる', () => {
+    const card = makeComputeCard({
+      stats: { throughput: 1, availability: 'high', maintenance_cost: 1, sla_penalty: 1 },
+    })
+    expect(() => toCardSVGData(card)).toThrow(/stats\.availability must be a number/)
+  })
+
+  it('stats の maintenance_cost が数値でないと、エラーになる', () => {
+    const card = makeComputeCard({
+      stats: { throughput: 1, availability: 100, maintenance_cost: 'low', sla_penalty: 1 },
+    })
+    expect(() => toCardSVGData(card)).toThrow(/stats\.maintenance_cost must be a number/)
+  })
+
+  it('stats の sla_penalty が数値でないと、エラーになる', () => {
+    const card = makeComputeCard({
+      stats: { throughput: 1, availability: 100, maintenance_cost: 1, sla_penalty: 'low' },
+    })
+    expect(() => toCardSVGData(card)).toThrow(/stats\.sla_penalty must be a number/)
+  })
 })
 
 describe('配備中リソースの実値によるカードデータ上書き', () => {
@@ -232,6 +264,18 @@ describe('全カードの最大 stat の算出', () => {
   it.each<[string, CardDefinition[], number, number]>([
     ['複数枚のカードがあるとき、最大 TP 700・最大 AV 1400 になる', [makeComputeCard(), makeDataCard()], 700, 1400],
     ['空配列のとき、最大 TP 1・最大 AV 1 になる', [], 1, 1],
+    [
+      'TP が 1 のカードのみのとき、最大 TP 1・最大 AV 1 になる (下限 1 に張り付く)',
+      [makeComputeCard({ stats: { throughput: 1, availability: 1, maintenance_cost: 1, sla_penalty: 1 } })],
+      1,
+      1,
+    ],
+    [
+      'TP が 2 のカードのみのとき、最大 TP 2・最大 AV 2 になる',
+      [makeComputeCard({ stats: { throughput: 2, availability: 2, maintenance_cost: 1, sla_penalty: 1 } })],
+      2,
+      2,
+    ],
   ])('%s', (_given, cards, expectedMaxTp, expectedMaxAv) => {
     const { maxTp, maxAv } = calcMaxStats(cards)
     expect(maxTp).toBe(expectedMaxTp)

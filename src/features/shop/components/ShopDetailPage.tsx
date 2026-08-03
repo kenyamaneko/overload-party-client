@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components'
+import { GlassDialog } from '@/components/GlassDialog'
 import { useShopStore } from '@/stores/shopStore'
 import { assetUrl } from '@/lib/assets/assetUrl'
+import { resolvePurchasePlatform } from '@/lib/iap/purchasePlatform'
 import { PurchaseModal } from './PurchaseModal'
 
 /** ShopDetailPage はショップ商品の詳細画面を表示します */
@@ -17,6 +19,7 @@ export function ShopDetailPage() {
   const purchase = useShopStore((s) => s.purchase)
 
   const [isPurchaseVisible, setIsPurchaseVisible] = useState(false)
+  const [isCompletionVisible, setIsCompletionVisible] = useState(false)
   const [hasImgError, setHasImgError] = useState(false)
 
   useEffect(() => {
@@ -33,11 +36,13 @@ export function ShopDetailPage() {
 
   const disableOwned = item.is_owned && item.type !== 'subscription'
   const hasImage = item.image_url && !hasImgError
+  const canPurchase = resolvePurchasePlatform() !== null
 
   async function handleConfirmPurchase() {
     if (!productId) return
-    await purchase(productId)
+    const isPurchased = await purchase(productId)
     setIsPurchaseVisible(false)
+    if (isPurchased) setIsCompletionVisible(true)
   }
 
   return (
@@ -78,10 +83,14 @@ export function ShopDetailPage() {
             <div className="w-full text-center text-sm font-bold clip-sm py-2.5 op-text-muted bg-white/3">
               {t('owned')}
             </div>
-          ) : (
+          ) : canPurchase ? (
             <Button variant="primary" size="lg" isWide onClick={() => setIsPurchaseVisible(true)}>
               {t('purchase.buy')}
             </Button>
+          ) : (
+            <div className="w-full text-center text-sm font-bold clip-sm py-2.5 op-text-muted bg-white/3">
+              {t('purchaseUnavailable')}
+            </div>
           )}
         </div>
       </div>
@@ -91,6 +100,14 @@ export function ShopDetailPage() {
         isOpen={isPurchaseVisible}
         onClose={() => setIsPurchaseVisible(false)}
         onConfirm={handleConfirmPurchase}
+      />
+
+      <GlassDialog
+        isOpen={isCompletionVisible}
+        onClose={() => setIsCompletionVisible(false)}
+        accent="green"
+        title={t('purchase.completed')}
+        actions={[{ label: t('common:ok'), variant: 'ok', onClick: () => setIsCompletionVisible(false) }]}
       />
     </div>
   )

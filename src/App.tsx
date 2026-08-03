@@ -13,6 +13,7 @@ import {
   SplashScreen,
   MaintenanceScreen,
   ForceUpdateScreen,
+  ConnectionErrorScreen,
   TitleScreen,
   SignupScreen,
   PasswordResetScreen,
@@ -58,6 +59,7 @@ function OnboardingFlow() {
       {screen === 'splash' && <SplashScreen key="splash" />}
       {screen === 'maintenance' && <MaintenanceScreen key="maintenance" />}
       {screen === 'force_update' && <ForceUpdateScreen key="force_update" />}
+      {screen === 'connection_error' && <ConnectionErrorScreen key="connection_error" />}
       {screen === 'title' && <TitleScreen key="title" />}
       {screen === 'signup' && <SignupScreen key="signup" />}
       {screen === 'password_reset' && <PasswordResetScreen key="password_reset" />}

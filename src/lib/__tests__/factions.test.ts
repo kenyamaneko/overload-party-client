@@ -10,7 +10,7 @@ const THEME_KEYS: (keyof FactionTheme)[] = [
 ]
 
 const factionThemeKeyCases = ALL_FACTIONS.flatMap((faction) =>
-  THEME_KEYS.map((key) => ({ faction, key })),
+  THEME_KEYS.map((key): [typeof ALL_FACTIONS[number], keyof FactionTheme] => [faction, key]),
 )
 
 describe('陣営表示定義', () => {
@@ -18,18 +18,18 @@ describe('陣営表示定義', () => {
     expect(FACTION_DISPLAY).toHaveProperty(faction)
   })
 
-  it.each(ALL_FACTIONS)('陣営 %s の theme オブジェクトが存在する', (faction) => {
+  it.each(ALL_FACTIONS)('陣営 %s のテーマが定義されている', (faction) => {
     expect(FACTION_DISPLAY[faction].theme).toBeDefined()
   })
 
-  it.each(factionThemeKeyCases)('陣営 $faction の theme.$key が非空の文字列である', ({ faction, key }) => {
+  it.each(factionThemeKeyCases)('陣営 %s のテーマの %s が空でない文字列で定義されている', (faction, key) => {
     const { theme } = FACTION_DISPLAY[faction]
     expect(theme[key]).toBeDefined()
     expect(typeof theme[key]).toBe('string')
     expect(theme[key].length).toBeGreaterThan(0)
   })
 
-  it.each(ALL_FACTIONS)('陣営 %s の theme.primary が16進数カラーコードである', (faction) => {
+  it.each(ALL_FACTIONS)('陣営 %s のテーマの primary が16進数カラーコードである', (faction) => {
     expect(FACTION_DISPLAY[faction].theme.primary).toMatch(/^#[0-9a-f]{6}$/i)
   })
 })

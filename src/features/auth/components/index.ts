@@ -1,6 +1,7 @@
 export { SplashScreen } from './SplashScreen'
 export { MaintenanceScreen } from './MaintenanceScreen'
 export { ForceUpdateScreen } from './ForceUpdateScreen'
+export { ConnectionErrorScreen } from './ConnectionErrorScreen'
 export { TitleScreen } from './TitleScreen'
 export { DevLoginOverlay } from './DevLoginOverlay'
 export { SignupScreen } from './SignupScreen'

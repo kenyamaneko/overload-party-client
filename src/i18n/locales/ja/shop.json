@@ -8,8 +8,15 @@
     "premium": "プレミアム"
   },
   "owned": "購入済み",
+  "purchaseFailed": "購入できませんでした",
+  "productNotFound": "商品が見つかりませんでした。ショップを開き直してください。",
+  "purchaseUnavailable": "購入できない環境です",
+  "purchaseUnavailableDetail": "購入はスマートフォンアプリからのみ行えます。",
+  "purchaseCancelledOrFailed": "ストアでの購入が完了しませんでした。",
+  "verificationFailed": "購入の確認に失敗しました。しばらくしてから再度お試しください。",
   "purchase": {
     "title": "購入",
-    "buy": "購入する"
+    "buy": "購入する",
+    "completed": "購入が完了しました"
   }
 }

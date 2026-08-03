@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import type { NpcModelEntry as NpcModel } from '@kenyamaneko/overload-party-game-state'
 import { api } from '@/lib/api'
+import { showErrorDialog } from '@/stores/errorDialogStore'
 
 export type BattleMode = 'pvp' | 'npc'
 
@@ -45,6 +46,7 @@ export const useBattleStore = create<BattleState>()(
           set({ npcModels: res.data.models, isNpcModelsLoading: false }, undefined, 'battle/fetchNpcModels:ok')
         } else {
           console.error('[BattleStore] fetchNpcModels failed:', res.error)
+          showErrorDialog('common:loadFailed', 'common:loadFailedDetail')
           set({ isNpcModelsLoading: false }, undefined, 'battle/fetchNpcModels:error')
         }
       },

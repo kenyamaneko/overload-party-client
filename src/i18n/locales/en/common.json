@@ -15,6 +15,7 @@
   "back": "Back",
   "logout": "Logout",
   "reset": "Reset",
+  "retry": "Retry",
   "connecting": "Connecting to server...",
   "connectionFailed": "Connection Error",
   "connectionFailedDetail": "Failed to connect to the server. Please check your network connection and try again.",

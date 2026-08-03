@@ -1,7 +1,11 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { render, screen, act } from '@testing-library/react'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
+import { render, renderHook, screen, act } from '@testing-library/react'
 import { ErrorDialog } from '@/components/ErrorDialog'
 import { handleWSMessage } from '@/lib/ws/messageHandler'
+import { wsClient } from '@/lib/ws'
+import { useWSConnection } from '@/hooks/useWSConnection'
+import { connectMockWSClient } from '@/test/mocks/wsTestHelpers'
+import { useAuthStore } from '@/stores/authStore'
 import { useErrorDialogStore } from '@/stores/errorDialogStore'
 import { useGameStore } from '@/stores/gameStore'
 
@@ -51,5 +55,70 @@ describe('WS エラーの画面表示への波及', () => {
     })
 
     expect(screen.getByText('matchmaking timed out')).toBeInTheDocument()
+  })
+})
+
+describe('サーバーが送ってきた未知のメッセージ種別', () => {
+  beforeEach(() => {
+    useErrorDialogStore.getState().clearError()
+    useGameStore.getState().resetGame()
+    useAuthStore.setState({ uid: 'u1', idToken: 'valid-token', displayName: null, isLoading: false })
+    vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    wsClient.disconnect()
+  })
+
+  it('未知の種別を受信すると、通信エラーとしてユーザーに通知される', async () => {
+    render(<ErrorDialog />)
+    renderHook(() => useWSConnection())
+    const { sendToClient } = await connectMockWSClient(wsClient)
+
+    await act(async () => {
+      sendToClient({ type: 'future_unknown_type', data: { foo: 'bar' } })
+    })
+
+    expect(screen.getByText('common:protocolErrorDetail')).toBeInTheDocument()
+  })
+
+  it('未知の種別を受信した後でも、既知の種別は引き続き処理される', async () => {
+    render(<ErrorDialog />)
+    renderHook(() => useWSConnection())
+    const { sendToClient } = await connectMockWSClient(wsClient)
+
+    await act(async () => {
+      sendToClient({ type: 'future_unknown_type', data: { foo: 'bar' } })
+    })
+    await act(async () => {
+      sendToClient({ type: 'npc_battle_created', data: { game_id: 'npc-game-001' } })
+    })
+
+    expect(useGameStore.getState().currentGameId).toBe('npc-game-001')
+  })
+})
+
+describe('サーバー更新による切断の開始通知', () => {
+  beforeEach(() => {
+    useErrorDialogStore.getState().clearError()
+    useGameStore.getState().resetGame()
+    useAuthStore.setState({ uid: 'u1', idToken: 'valid-token', displayName: null, isLoading: false })
+    vi.clearAllMocks()
+  })
+
+  afterEach(() => {
+    wsClient.disconnect()
+  })
+
+  it('サーバー更新による切断が通知されても、通信エラーは表示されない', async () => {
+    render(<ErrorDialog />)
+    renderHook(() => useWSConnection())
+    const { sendToClient } = await connectMockWSClient(wsClient)
+
+    await act(async () => {
+      sendToClient({ type: 'server_update' })
+    })
+
+    expect(screen.queryByText('common:protocolErrorDetail')).toBeNull()
   })
 })

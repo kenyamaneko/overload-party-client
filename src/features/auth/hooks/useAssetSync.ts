@@ -42,14 +42,16 @@ export function useAssetSync() {
 
         if (cancelled) return
 
-        storeManifest(latest)
-
         if (result.errorCount > 0) {
+          // 失敗を含むマニフェストを同期済みとして記録すると、次回以降の差分に
+          // 現れず欠落が恒久化するため、全件成功したときだけ記録する。
           console.error(`[AssetSync] ${result.errorCount}/${result.totalCount} assets failed to download`)
           setError(`${result.errorCount}件のアセットのダウンロードに失敗しました`)
           setStatus('error')
           return
         }
+
+        storeManifest(latest)
         setStatus('ready')
       } catch (e) {
         if (cancelled) return

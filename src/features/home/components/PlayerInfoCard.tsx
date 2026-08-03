@@ -6,9 +6,40 @@ import type { BattleLimitResponse } from '@kenyamaneko/overload-party-api-accoun
 import { Panel } from '@/components/Panel'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 
+const UNLIMITED_DAILY_BATTLE_LIMIT = -1
+const PERCENT_MAX = 100
+
+/** DailyBattleRow は本日の対戦回数と上限を表示します */
+function DailyBattleRow({ battleLimit }: { battleLimit: BattleLimitResponse }) {
+  const { t } = useTranslation('home')
+  const isUnlimited = battleLimit.daily_battle_limit === UNLIMITED_DAILY_BATTLE_LIMIT
+  const battleCount = battleLimit.daily_battle_count
+  const battleMax = battleLimit.daily_battle_limit
+  const battlePercent = isUnlimited
+    ? PERCENT_MAX
+    : battleMax > 0
+      ? Math.min(PERCENT_MAX, Math.round((battleCount / battleMax) * PERCENT_MAX))
+      : 0
+
+  return (
+    <div className="flex items-center gap-2.5" style={{ padding: '7px 10px' }}>
+      <span className="text-[9px] tracking-wider font-bold op-text-warm whitespace-nowrap">{t('dailyBattle.label')}</span>
+      <div className="h-1 bg-op-yellow/5" style={{ width: 80, flexShrink: 0, clipPath: 'polygon(2px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 2px)' }}>
+        <div className="h-full" style={{ width: `${battlePercent}%`, background: 'linear-gradient(90deg, #ffd740, #ffb300)' }} />
+      </div>
+      {isUnlimited ? (
+        <span className="text-[10px] font-extrabold text-op-accent leading-none">
+          {t('dailyBattle.unlimited')}
+        </span>
+      ) : (
+        <span className="text-[10px] font-extrabold text-op-yellow leading-none">{battleCount}/{battleMax}</span>
+      )}
+    </div>
+  )
+}
+
 /** PlayerInfoCard はプレイヤーの基本情報カードを表示します */
 export function PlayerInfoCard() {
-  const { t } = useTranslation('home')
   const player = usePlayerStore((s) => s.player)
   const [battleLimit, setBattleLimit] = useState<BattleLimitResponse | null>(null)
 
@@ -47,11 +78,6 @@ export function PlayerInfoCard() {
     ? Math.min(100, Math.round((currentExp / nextLevelExp) * 100))
     : 0
 
-  const battleCount = battleLimit?.daily_battle_count ?? 0
-  const battleMax = battleLimit?.daily_battle_limit ?? 10
-  const isPremium = battleLimit?.daily_battle_limit === -1
-  const battlePercent = isPremium ? 100 : battleMax > 0 ? Math.min(100, Math.round((battleCount / battleMax) * 100)) : 0
-
   return (
     <Panel className="p-3 overflow-hidden" edgeColor="linear-gradient(90deg, #7aa2f7, #b388ff, transparent)">
       {/* Player info row */}
@@ -85,21 +111,7 @@ export function PlayerInfoCard() {
       </div>
 
       {/* Daily battle count */}
-      {battleLimit && (
-        <div className="flex items-center gap-2.5" style={{ padding: '7px 10px' }}>
-          <span className="text-[9px] tracking-wider font-bold op-text-warm whitespace-nowrap">{t('dailyBattle.label')}</span>
-          <div className="h-1 bg-op-yellow/5" style={{ width: 80, flexShrink: 0, clipPath: 'polygon(2px 0%, 100% 0%, 100% 100%, 0% 100%, 0% 2px)' }}>
-            <div className="h-full" style={{ width: `${battlePercent}%`, background: 'linear-gradient(90deg, #ffd740, #ffb300)' }} />
-          </div>
-          {isPremium ? (
-            <span className="text-[10px] font-extrabold text-op-accent leading-none">
-              {t('dailyBattle.unlimited')}
-            </span>
-          ) : (
-            <span className="text-[10px] font-extrabold text-op-yellow leading-none">{battleCount}/{battleMax}</span>
-          )}
-        </div>
-      )}
+      {battleLimit && <DailyBattleRow battleLimit={battleLimit} />}
     </Panel>
   )
 }

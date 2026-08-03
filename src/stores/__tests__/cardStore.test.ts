@@ -1,13 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach } from 'vitest'
+import { http, HttpResponse } from 'msw'
+import { server } from '@/test/mocks/server'
 import { useCardStore } from '@/stores/cardStore'
-import { api } from '@/lib/api'
 
-vi.mock('@/lib/api', () => ({
-  api: {
-    getAllCards: vi.fn(),
-    getOwnedCards: vi.fn(),
-  },
-}))
+const ALL_CARDS_PATH = '*/api/v1/cards/cards/with-ownership'
+const OWNED_CARDS_PATH = '*/api/v1/cards/cards'
 
 // openapi で free_tier は int64 として公開されているため数値で表現する。
 const FREE_TIER_DISABLED = 0
@@ -54,7 +51,6 @@ describe('カードストア', () => {
       ownedCards: [],
       isLoading: false,
     })
-    vi.clearAllMocks()
   })
 
   it('初期状態は全カードと所持カードが空で、読み込み中でない', () => {
@@ -66,7 +62,7 @@ describe('カードストア', () => {
 
   describe('全カードの取得', () => {
     it('取得に成功すると、読み込み中を経て全カードに反映される', async () => {
-      vi.mocked(api.getAllCards).mockResolvedValue({ ok: true, data: mockAllCards, status: 200 })
+      server.use(http.get(ALL_CARDS_PATH, () => HttpResponse.json(mockAllCards)))
 
       const promise = useCardStore.getState().fetchAllCards()
       expect(useCardStore.getState().isLoading).toBe(true)
@@ -77,7 +73,7 @@ describe('カードストア', () => {
     })
 
     it('取得に失敗すると、読み込みが終わり全カードは空のまま', async () => {
-      vi.mocked(api.getAllCards).mockResolvedValue({ ok: false, error: 'Network error', status: 0 })
+      server.use(http.get(ALL_CARDS_PATH, () => new HttpResponse(null, { status: 500 })))
 
       await useCardStore.getState().fetchAllCards()
       expect(useCardStore.getState().isLoading).toBe(false)
@@ -87,14 +83,14 @@ describe('カードストア', () => {
 
   describe('所持カードの取得', () => {
     it('取得に成功すると、所持カードに反映される', async () => {
-      vi.mocked(api.getOwnedCards).mockResolvedValue({ ok: true, data: mockOwnedCards, status: 200 })
+      server.use(http.get(OWNED_CARDS_PATH, () => HttpResponse.json(mockOwnedCards)))
 
       await useCardStore.getState().fetchOwnedCards()
       expect(useCardStore.getState().ownedCards).toEqual(mockOwnedCards)
     })
 
     it('取得に失敗すると、所持カードは空のまま', async () => {
-      vi.mocked(api.getOwnedCards).mockResolvedValue({ ok: false, error: 'Server error', status: 500 })
+      server.use(http.get(OWNED_CARDS_PATH, () => new HttpResponse(null, { status: 500 })))
 
       await useCardStore.getState().fetchOwnedCards()
       expect(useCardStore.getState().ownedCards).toEqual([])

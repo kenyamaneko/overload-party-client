@@ -47,13 +47,13 @@ describe('バトルアニメーションキューの管理', () => {
     vi.useRealTimers()
   })
 
-  it('初期状態では isAnimating が false・currentAction が null になる', () => {
+  it('初期状態ではアニメーション中でなく、再生中のアクションが無い', () => {
     const { result } = renderHook(() => useBattleAnimations())
     expect(result.current.isAnimating).toBe(false)
     expect(result.current.currentAction).toBeNull()
   })
 
-  it('アクションをキューに積むと、isAnimating が true・currentAction が非 null になる', async () => {
+  it('アクションをキューに積むと、アニメーション中になり再生中のアクションが設定される', async () => {
     const { result } = renderHook(() => useBattleAnimations())
 
     const action = {
@@ -76,7 +76,7 @@ describe('バトルアニメーションキューの管理', () => {
     expect(result.current.currentAction).not.toBeNull()
   })
 
-  it('アクションを処理し遅延後に isAnimating が false・currentAction が null になりキューが空になる', async () => {
+  it('アクションを処理し遅延が経過すると、アニメーションが終わり再生中のアクションが無くなりキューが空になる', async () => {
     const { result } = renderHook(() => useBattleAnimations())
 
     const action = {
@@ -173,7 +173,7 @@ describe('バトルアニメーションキューの管理', () => {
     expect(playSE).toHaveBeenCalledWith(sound)
   })
 
-  it('end_phase アクションを処理しても SE は再生されない', async () => {
+  it('フェーズ終了のアクションを処理しても、効果音は再生されない', async () => {
     renderHook(() => useBattleAnimations())
 
     const action = {
@@ -194,7 +194,7 @@ describe('バトルアニメーションキューの管理', () => {
     expect(playSE).not.toHaveBeenCalled()
   })
 
-  it('全アクション処理後、pending state が gameState に適用され pendingFinalState が null になる', async () => {
+  it('全アクション処理後、保留していた最新状態がゲーム状態に適用され保留が解消される', async () => {
     renderHook(() => useBattleAnimations())
 
     const pendingState = mockStates.battlePhaseMyTurn()
