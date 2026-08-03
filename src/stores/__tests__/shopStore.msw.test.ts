@@ -6,6 +6,7 @@ import { useShopStore } from '@/stores/shopStore'
 import { useErrorDialogStore } from '@/stores/errorDialogStore'
 import type { ProductResponse } from '@/types/shop'
 
+// iap がどの実装を選ぶかは import 時の isNativePlatform で決まるため、初期値をネイティブにする
 const runtimePlatform = vi.hoisted(() => ({ value: 'ios' }))
 vi.mock('@capacitor/core', () => ({
   Capacitor: {
