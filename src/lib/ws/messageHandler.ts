@@ -5,6 +5,7 @@ import { useStampStore } from '@/stores/stampStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
 import { navigateApp } from '@/lib/navigator'
+import { wsClient } from '@/lib/ws'
 import { getBattleOutcome } from '@/lib/battle/battleOutcome'
 import { assertNever } from '@/lib/assertNever'
 
@@ -136,9 +137,11 @@ export function handleWSMessage(envelope: WSEnvelope): void {
       useGameStore.getState().setOpponentDisconnected(false)
       break
 
-    case 'server_shutdown':
-      // サーバーの計画的な停止の予告であり、直後に続く切断からの復帰は自動再接続が
-      // 担うため、受信時点では何もしない。
+    case 'server_update':
+      // 自動再接続を試みると reconnect_failed で接続エラーダイアログもこの通知に重ねて
+      // 表示されるため、自動再接続を試みず切断する。
+      wsClient.disconnect()
+      useGameStore.getState().setServerUpdating(true)
       break
 
     case 'pong':

@@ -478,6 +478,16 @@ describe('WebSocket メッセージの処理', () => {
     })
   })
 
+  describe('サーバー更新による切断の開始通知', () => {
+    it('サーバー更新中として記録される', () => {
+      const envelope: WSEnvelope = { type: 'server_update' }
+
+      handleWSMessage(envelope)
+
+      expect(useGameStore.getState().isServerUpdating).toBe(true)
+    })
+  })
+
   describe('pong の受信', () => {
     it('状態は変化しない', () => {
       const envelope: WSEnvelope = { type: 'pong' }
