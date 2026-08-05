@@ -1,3 +1,4 @@
+import type { WSClientMsgType } from '@kenyamaneko/overload-party-ws-constants'
 import type { WSEnvelope } from '@/types/ws'
 
 // ================================================================
@@ -40,7 +41,7 @@ type EventName = keyof WSEventMap
 export interface WSClient {
   connect: (host: string, firebaseToken: string) => Promise<void>
   disconnect: () => void
-  send: (type: string, data?: unknown) => void
+  send: (type: WSClientMsgType, data?: unknown) => void
   on: <E extends EventName>(event: E, handler: WSEventMap[E]) => void
   off: <E extends EventName>(event: E, handler: WSEventMap[E]) => void
   isConnected: () => boolean
@@ -212,7 +213,7 @@ export function createWSClient(userConfig?: WSClientConfig): WSClient {
   }
 
   // --- 送信 ---
-  function send(type: string, data?: unknown) {
+  function send(type: WSClientMsgType, data?: unknown) {
     if (!ws || ws.readyState !== WebSocket.OPEN) {
       console.warn(`[WS] Cannot send '${type}': not connected.`)
       return

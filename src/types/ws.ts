@@ -3,6 +3,7 @@
 // ================================================================
 
 import type { Zone, InstanceFamily, Rank } from '@kenyamaneko/overload-party-game-design-constants'
+import type { WSServerMsgType } from '@kenyamaneko/overload-party-ws-constants'
 import type {
   PlayCardEventData,
   AttachCardEventData,
@@ -117,56 +118,30 @@ export interface NPCBattleStartMessage {
 
 // --- エンベロープ ---
 
-export type WSEnvelope =
-  | { type: 'match_found'; data: MatchFoundMessage }
-  | { type: 'game_state'; data: ClientGameState }
-  | { type: 'game_over'; data: GameOverMessage }
-  | { type: 'action_rejected'; data: ActionRejectedMessage }
-  | { type: 'stamp_used'; data: StampUsedMessage }
-  | { type: 'error'; data: ErrorMessage }
-  | { type: 'matchmaking_started' }
-  | { type: 'matchmaking_cancelled' }
-  | { type: 'game_entered'; data: GameEnteredMessage }
-  | { type: 'game_state_restore'; data: ClientGameState }
-  | { type: 'action_performed'; data: ActionPerformedMessage }
-  | { type: 'turn_controls'; data: TurnControlsMessage }
-  | { type: 'npc_battle_created'; data: NPCBattleCreatedMessage }
-  | { type: 'pong' }
-  | { type: 'opponent_disconnected' }
-  | { type: 'opponent_reconnected' }
-  | { type: 'server_update' }
+/** WSMessageDataMap は data を伴うサーバーメッセージ種別と、その data の型の対応。 */
+interface WSMessageDataMap {
+  match_found: MatchFoundMessage
+  game_state: ClientGameState
+  game_state_restore: ClientGameState
+  game_over: GameOverMessage
+  action_rejected: ActionRejectedMessage
+  stamp_used: StampUsedMessage
+  error: ErrorMessage
+  game_entered: GameEnteredMessage
+  action_performed: ActionPerformedMessage
+  turn_controls: TurnControlsMessage
+  npc_battle_created: NPCBattleCreatedMessage
+}
+
+/** WSEnvelope はサーバーから届く WS メッセージのエンベロープ。 */
+export type WSEnvelope = {
+  [T in WSServerMsgType]: T extends keyof WSMessageDataMap
+    ? { type: T; data: WSMessageDataMap[T] }
+    : { type: T }
+}[WSServerMsgType]
 
 // --- クライアント固有型 ---
 
-export type ClientMessageType =
-  | 'matchmaking_start'
-  | 'matchmaking_cancel'
-  | 'npc_battle_start'
-  | 'game_enter'
-  | 'game_action'
-  | 'use_stamp'
-  | 'ping'
-
-export type ServerMessageType =
-  | 'match_found'
-  | 'game_state'
-  | 'game_state_restore'
-  | 'game_over'
-  | 'action_rejected'
-  | 'stamp_used'
-  | 'error'
-  | 'matchmaking_started'
-  | 'matchmaking_cancelled'
-  | 'game_entered'
-  | 'action_performed'
-  | 'turn_controls'
-  | 'npc_battle_created'
-  | 'opponent_disconnected'
-  | 'opponent_reconnected'
-  | 'server_update'
-  | 'pong'
-
-/** game_entered はパッケージに含まれないクライアント固有のメッセージ */
 export interface GameEnteredMessage {
   game_id: string
 }
