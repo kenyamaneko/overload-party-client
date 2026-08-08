@@ -49,7 +49,6 @@ describe('WS エラーの画面表示への波及', () => {
         data: {
           error_code: 'matchmaking_error',
           message: 'matchmaking timed out',
-          retryable: true,
         },
       })
     })

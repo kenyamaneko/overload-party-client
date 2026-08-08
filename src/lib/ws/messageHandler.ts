@@ -1,6 +1,5 @@
 import type { WSEnvelope } from '@/types/ws'
 import { useGameStore } from '@/stores/gameStore'
-import { useConnectionStore } from '@/stores/connectionStore'
 import { useStampStore } from '@/stores/stampStore'
 import { showErrorDialog } from '@/stores/errorDialogStore'
 import { playSE } from '@/lib/audio/audioManager'
@@ -92,9 +91,6 @@ export function handleWSMessage(envelope: WSEnvelope): void {
         navigateApp('/battle')
         showErrorDialog('common:matchmakingFailed', err.message)
         break
-      }
-      if (!err.retryable) {
-        useConnectionStore.getState().setError(`${err.error_code}: ${err.message}`)
       }
       showErrorDialog('common:error', err.message)
       break

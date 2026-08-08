@@ -12,7 +12,7 @@ import type { WSEnvelope } from '@/types/ws'
 
 const NPC_ERROR_MESSAGE: WSEnvelope = {
   type: 'error',
-  data: { error_code: 'internal_error', message: 'boom', retryable: false },
+  data: { error_code: 'internal_error', message: 'boom' },
 }
 
 function renderNpcBattleStart() {
