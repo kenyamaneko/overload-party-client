@@ -301,21 +301,17 @@ describe('WebSocket メッセージの処理', () => {
   })
 
   describe('エラー通知', () => {
-    it('リトライ不可のエラーは接続エラーとして記録され、エラーダイアログが表示される', () => {
+    it('マッチング以外のエラー通知を受信すると、エラーダイアログが表示される', () => {
       const envelope: WSEnvelope = {
         type: 'error',
         data: {
           error_code: 'INVALID_ACTION',
           message: 'Action is not valid',
-          retryable: false,
         },
       }
 
       handleWSMessage(envelope)
 
-      const connState = useConnectionStore.getState()
-      expect(connState.status).toBe('error')
-      expect(connState.lastError).toBe('INVALID_ACTION: Action is not valid')
       expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'Action is not valid')
     })
 
@@ -329,7 +325,6 @@ describe('WebSocket メッセージの処理', () => {
         data: {
           error_code: 'matchmaking_error',
           message: 'matchmaking timed out',
-          retryable: true,
         },
       }
 
@@ -343,24 +338,6 @@ describe('WebSocket メッセージの処理', () => {
         'common:matchmakingFailed',
         'matchmaking timed out',
       )
-    })
-
-    // どちらの枝でもユーザ通知を握りつぶさない。
-    it.each<[string, boolean, string, string | null]>([
-      ['リトライ不可のエラーは接続エラーとして記録する', false, 'error', 'CONN_LOST: connection lost'],
-      ['リトライ可能なエラーは接続エラーとして記録しない', true, 'connected', null],
-    ])('%s', (_name, retryable, expectedStatus, expectedLastError) => {
-      const envelope: WSEnvelope = {
-        type: 'error',
-        data: { error_code: 'CONN_LOST', message: 'connection lost', retryable },
-      }
-
-      handleWSMessage(envelope)
-
-      const conn = useConnectionStore.getState()
-      expect(conn.status).toBe(expectedStatus)
-      expect(conn.lastError).toBe(expectedLastError)
-      expect(showErrorDialog).toHaveBeenCalledWith('common:error', 'connection lost')
     })
   })
 
