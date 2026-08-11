@@ -1,4 +1,4 @@
-# リポジトリ構成・セットアップ・開発
+# セットアップ
 
 ## リポジトリ構成
 
@@ -40,7 +40,7 @@ overload-party-client/
 └── package.json
 ```
 
-## セットアップ
+## インストールと起動
 
 ```bash
 # @kenyamaneko スコープの npm は Cloudsmith (keyandnotes/overload-party-npm) から取得する。
