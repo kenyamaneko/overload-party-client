@@ -18,7 +18,7 @@
 | Styling | Tailwind CSS 4.2 |
 | i18n | react-i18next (ja / en) |
 | Networking | WebSocket (native API) + REST |
-| Auth | Firebase Authentication（Dev Auth で代替中） |
+| Auth | Firebase Authentication（開発時は Dev Auth を使用） |
 | Testing | Vitest + React Testing Library |
 
 ## リポジトリ構成
@@ -40,7 +40,7 @@ overload-party-client/
 │   │   ├── shop/          # ショップ
 │   │   └── story/         # ストーリーエンジン（ADV形式VNプレイヤー）
 │   ├── hooks/             # カスタムフック
-│   ├── i18n/              # 多言語対応（ja / en, 11 namespaces）
+│   ├── i18n/              # 多言語対応（ja / en）
 │   ├── lib/               # ユーティリティ・API クライアント
 │   │   ├── api/           # REST API クライアント
 │   │   ├── assets/        # アセットURL管理
@@ -50,7 +50,7 @@ overload-party-client/
 │   │   ├── firebase/      # Firebase 初期設定
 │   │   ├── iap/           # アプリ内課金
 │   │   └── ws/            # WebSocket クライアント
-│   ├── stores/            # Zustand ストア（15個）
+│   ├── stores/            # Zustand ストア
 │   └── types/             # 型定義
 ├── public/                # 静的ファイル（sw.js 含む）
 ├── ios/                   # Capacitor iOS プロジェクト
@@ -117,5 +117,5 @@ make run
 | `npm run preview` | ビルド結果のプレビュー |
 | `npm run test` | テスト実行 |
 | `npm run lint` | ESLint 実行 |
-| `npx cap sync` | Capacitor ネイティブプロジェクトの同期 |
+| `npm run cap:sync` | Capacitor ネイティブプロジェクトの同期 |
 
