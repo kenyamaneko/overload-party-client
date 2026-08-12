@@ -1,0 +1,95 @@
+# セットアップ
+
+## リポジトリ構成
+
+```
+overload-party-client/
+├── src/
+│   ├── components/        # 共通UIコンポーネント
+│   ├── contexts/          # React Context プロバイダ
+│   ├── features/          # 機能別モジュール
+│   │   ├── auth/          # 認証（ログイン/サインアップ）
+│   │   ├── battle/        # バトル画面
+│   │   ├── card/          # カード一覧・詳細・デッキ編集
+│   │   ├── home/          # ホーム画面
+│   │   ├── matchmaking/   # マッチング待機
+│   │   ├── navigation/    # 初回ナビゲーション（カフカストーリー）
+│   │   ├── result/        # バトル結果
+│   │   ├── settings/      # 設定
+│   │   ├── shop/          # ショップ
+│   │   └── story/         # ストーリーエンジン（ADV形式VNプレイヤー）
+│   ├── hooks/             # カスタムフック
+│   ├── i18n/              # 多言語対応（ja / en）
+│   ├── lib/               # ユーティリティ・API クライアント
+│   │   ├── api/           # REST API クライアント
+│   │   ├── assets/        # アセットURL管理
+│   │   ├── audio/         # BGM / SE 管理（Howler.js）
+│   │   ├── auth/          # 認証ヘルパー（Dev Auth）
+│   │   ├── battle/        # バトルユーティリティ
+│   │   ├── firebase/      # Firebase 初期設定
+│   │   ├── iap/           # アプリ内課金
+│   │   └── ws/            # WebSocket クライアント
+│   ├── stores/            # Zustand ストア
+│   └── types/             # 型定義
+├── public/                # 静的ファイル（sw.js 含む）
+├── ios/                   # Capacitor iOS プロジェクト
+├── android/                # Capacitor Android プロジェクト
+├── capacitor.config.ts
+├── vite.config.ts
+├── tsconfig.json
+└── package.json
+```
+
+## インストールと起動
+
+```bash
+# @kenyamaneko スコープの npm は Cloudsmith (keyandnotes/overload-party-npm) から取得する。
+# Cloudsmith Web UI で個人 entitlement token を発行し、~/.npmrc に追記する:
+#   //npm.cloudsmith.io/keyandnotes/overload-party-npm/:_authToken=YOUR_CLOUDSMITH_TOKEN
+# リポ直下の .npmrc には token を書かない (registry 設定のみ)。
+
+# 依存インストール
+npm install
+
+# 環境変数ファイル作成
+cp .env.example .env.local
+# VITE_WS_HOST / VITE_API_BASE_URL をローカル gateway に合わせる
+
+# 開発サーバー起動
+npm run dev
+
+# iOS ビルド
+npx cap sync ios
+npx cap open ios
+
+# Android ビルド
+npx cap sync android
+npx cap open android
+```
+
+## 開発
+
+### Gateway 起動
+
+```bash
+cd ../overload-party-gateway
+make run
+```
+
+### 接続先
+
+| 環境 | REST | WebSocket |
+|------|------|-----------|
+| ローカル | `http://localhost:9001` | `ws://localhost:9001/ws` |
+| 開発 | `https://overloadparty-dev.keyandnotes.com` | `wss://overloadparty-dev.keyandnotes.com/ws` |
+
+### 主要コマンド
+
+| コマンド | 説明 |
+|---------|------|
+| `npm run dev` | Vite 開発サーバー起動 |
+| `npm run build` | プロダクションビルド |
+| `npm run preview` | ビルド結果のプレビュー |
+| `npm run test` | テスト実行 |
+| `npm run lint` | ESLint 実行 |
+| `npm run cap:sync` | Capacitor ネイティブプロジェクトの同期 |
