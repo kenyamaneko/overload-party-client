@@ -1,6 +1,6 @@
 # Overload Party Client
 
-カードゲーム Overload Party のフロントエンドクライアント。
+カードゲーム Overload Party のフロントエンドクライアント。gateway サービスのみと通信する。
 
 ## 技術スタック
 
